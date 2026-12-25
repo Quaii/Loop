@@ -1,0 +1,28 @@
+Pulse: notices for the work it contains
+=======================================
+
+Pulse contains parts of NOOP and NOOP Forge, which are licensed under the PolyForm Noncommercial License 1.0.0
+(see LICENSE). Pulse as a whole is therefore passed on under that license, for noncommercial use only.
+Whoever passes on any part of it must include the license and both of these lines:
+
+Required Notice: Copyright 2026 NoopApp
+Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop_forge
+
+OpenStrap: https://github.com/OpenStrap/edge
+  License: MIT (release v0.10.0), full text in Licenses/OpenStrap-LICENSE.txt
+  Used for: the ECG reading flow of the WHOOP MG, in Packages/WhoopProtocol.
+
+whoop-formulas: https://github.com/majcheradam/whoop-formulas
+  License: MIT, full text in Licenses/whoop-formulas-LICENSE.txt
+  Used for: recovery, sleep performance, sleep need and the day's strain, in Packages/Engine/Sources/Engine/Formulas.swift.
+
+Weather data by Open-Meteo.com: https://open-meteo.com
+  License: CC BY 4.0. Asked for only after a city was picked.
+
+The pictures of the bands belong to WHOOP, Inc. and are not covered by the license above.
+
+Protocol facts, without code, come from:
+  johnmiddleton12/my-whoop: https://github.com/johnmiddleton12/my-whoop (WHOOP 4.0)
+  b-nnett/goose: https://github.com/b-nnett/goose (WHOOP 5.0 and MG)
+
+ATTRIBUTION.md says which files were taken over and credits the people behind them.

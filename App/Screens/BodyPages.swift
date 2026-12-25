@@ -1,0 +1,293 @@
+import Charts
+import Engine
+import Link
+import SwiftUI
+import Vault
+
+extension Model {
+    /// The fitness of the last weeks. Nil until enough days are known.
+    var fitness: Fitness? { Fitness(days.values.filter { !$0.isRunning() }.sorted { $0.day < $1.day }, on: Self.key(.now), person: person) }
+    var load: TrainingLoad? { TrainingLoad(Dictionary(days.values.compactMap { r in r.daily.strain.map { (r.day, $0) } }, uniquingKeysWith: { $1 }), on: Self.key(.now)) }
+}
+
+/// Soft light that drifts slowly inside a circle, with fine marks around it. It stands still when the person asked for less motion.
+struct AgeOrb: View {
+    let age: Double, own: Double
+    var size: CGFloat = 250
+    @Environment(\.accessibilityReduceMotion) private var isStill
+    @Environment(\.isColorful) private var isColorful
+
+    private var tints: [Color] {
+        guard isColorful else { return [Color(white: 0.72), Color(white: 0.55), Color(white: 0.85)] }
+        return age <= own ? [Color(dark: 0x7FB8A4, light: 0x8CC4B0), Color(dark: 0x6E9FC0, light: 0x8FB9D6), Color(dark: 0xC9DDB0, light: 0xD8E7C0)]
+                          : [Color(dark: 0xD9A27C, light: 0xE6B592), Color(dark: 0xC47F74, light: 0xDB9C91), Color(dark: 0xE8CF9F, light: 0xF1DDB4)]
+    }
+
+    var body: some View {
+        ZStack {
+            marks
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: isStill)) { time in
+                let t = isStill ? 4 : time.date.timeIntervalSinceReferenceDate
+                light(t).scaleEffect(1 + 0.018 * sin(t * 0.7))
+            }
+            .frame(width: size * 0.78, height: size * 0.78)
+            VStack(spacing: 0) {
+                Text(verbatim: age.digits(1)).font(.system(size: size * 0.24, weight: .semibold, design: .rounded)).monospacedDigit()
+                Text("Body age").font(.subheadline.weight(.medium)).opacity(0.7)
+            }
+            .foregroundStyle(Color(white: 0.1)).lineLimit(1)
+        }
+        .frame(width: size, height: size).accessibilityElement(children: .combine)
+    }
+
+    private func light(_ t: Double) -> some View {
+        Canvas { c, s in
+            c.fill(Path(CGRect(origin: .zero, size: s)), with: .color(tints[2]))
+            c.addFilter(.blur(radius: s.width * 0.13))
+            for i in 0..<5 {
+                let a = t * (0.11 + 0.03 * Double(i)) + Double(i) * 1.9, far = s.width * (0.2 + 0.07 * sin(t * 0.17 + Double(i)))
+                let r = s.width * (0.24 + 0.04 * Double(i % 3)), x = s.width / 2 + cos(a) * far, y = s.height / 2 + sin(a * 0.9) * far
+                c.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)), with: .color(tints[i % 3].opacity(0.85)))
+            }
+            let glow = s.width * 0.28
+            c.fill(Path(ellipseIn: CGRect(x: s.width * 0.16, y: s.height * 0.08, width: glow * 1.5, height: glow)), with: .color(.white.opacity(0.4)))
+        }
+        .clipShape(.circle)
+    }
+
+    /// Ten years to each side of the real age, which is at the top.
+    private var marks: some View {
+        let part = min(max((age - own) / 10, -1), 1)
+        return ZStack {
+            ForEach(-30...30, id: \.self) { i in
+                let place = Double(i) / 30, isIn = part < 0 ? place <= 0 && place >= part : place >= 0 && place <= part
+                Capsule().fill(isIn ? AnyShapeStyle(tints[1]) : AnyShapeStyle(Color.primary.opacity(i % 15 == 0 ? 0.45 : 0.18)))
+                    .frame(width: 2, height: i % 15 == 0 ? 13 : 8).offset(y: -size / 2 + 7).rotationEffect(.degrees(place * 130))
+            }
+        }
+    }
+}
+
+struct BodyAgePage: View {
+    @Environment(Model.self) private var model
+
+    var body: some View {
+        let f = model.fitness, own = model.person.age()
+        SettingsForm(Text("Body age"), mood: (f?.age ?? own) <= own ? .sage : .sand) {
+            if let f, let age = f.age {
+                VStack(spacing: 14) {
+                    AgeOrb(age: age, own: own)
+                    Text(verbatim: words(age - own)).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity).padding(.top, 12)
+                SettingsSection {
+                    ForEach(f.parts) { p in
+                        HStack(spacing: 12) {
+                            Image(systemName: p.kind.icon).foregroundStyle(.secondary).frame(width: 24).accessibilityHidden(true)
+                            Text(p.kind.name)
+                            Spacer(minLength: 6)
+                            Text(verbatim: signed(p.years)).fontWeight(.semibold).monospacedDigit()
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.75).accessibilityElement(children: .combine)
+                    }
+                } header: { Text("What it is made of") } footer: { Text("In years. Minus makes you younger. Calculated from the last four weeks with findings from large studies. It is an estimate and not a medical result.") }
+            } else { Empty(icon: "hourglass", title: "Not enough days yet", text: "Wear the band for about two weeks, also at night.") }
+        }
+    }
+
+    private func signed(_ y: Double) -> String { abs(y) < 0.05 ? "0" : (y > 0 ? "+" : "−") + abs(y).digits(1) }
+    private func words(_ d: Double) -> String { abs(d) < 0.5 ? tr("As old as you are") : d < 0 ? tr("\(abs(d).digits(1)) years younger") : tr("\(d.digits(1)) years older") }
+}
+
+extension Fitness.Part.Kind {
+    var name: LocalizedStringKey { switch self { case .resting: "Resting pulse"; case .oxygen: "VO₂max"; case .sleep: "Sleep"; case .regularity: "Regularity"; case .variability: "HRV"; case .steps: "Steps" } }
+    var icon: String { switch self { case .resting: "heart.fill"; case .oxygen: "wind"; case .sleep: "moon.fill"; case .regularity: "clock.fill"; case .variability: "waveform.path.ecg"; case .steps: "figure.walk" } }
+}
+
+/// What a page shows while there is nothing on it.
+struct Empty: View {
+    let icon: String, title: LocalizedStringKey, text: LocalizedStringKey
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: icon).font(.system(size: 34)).foregroundStyle(.secondary).accessibilityHidden(true)
+            Text(title).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(text).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity).padding(.top, 60).padding(.horizontal, 20).accessibilityElement(children: .combine)
+    }
+}
+
+struct FitnessPage: View {
+    @Environment(Model.self) private var model
+
+    var body: some View {
+        let f = model.fitness, load = model.load
+        SettingsForm(Text("Fitness"), mood: .sea) {
+            if f == nil, load == nil { Empty(icon: "figure.run", title: "Not enough days yet", text: "Wear the band for about two weeks, also at night.") }
+            if let load {
+                SettingsSection {
+                    LabeledContent("Right now") { Text(load.standing.name) }
+                    LabeledContent("Last 7 days") { Text(verbatim: load.week.digits(1)).monospacedDigit() }
+                    LabeledContent("Last 4 weeks") { Text(verbatim: load.month.digits(1)).monospacedDigit() }
+                } header: { Text("Training load") } footer: { Text("Your average daily strain this week against the last four weeks. Large jumps are what the body copes with least.") }
+                WeeksCard("Strain", top: 21, marks: [0, 10, 20], tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
+            }
+            if let f {
+                SettingsSection {
+                    LabeledContent("Yours") { Text(verbatim: f.oxygen.digits(1)).monospacedDigit() }
+                    LabeledContent("Usual at your age") { Text(verbatim: f.usualOxygen.digits(1)).monospacedDigit() }
+                } header: { Text("VO₂max") } footer: { f.isMeasured ? Text("Estimated from your resting heart rate, activity, age and waist, in ml per kg and minute.") : Text("Estimated from your resting heart rate, activity and age, in ml per kg and minute. With your waist in the profile it gets better.") }
+            }
+        }
+    }
+}
+
+extension TrainingLoad.Standing {
+    var name: LocalizedStringKey { switch self { case .less: "Less than usual"; case .usual: "As usual"; case .more: "More than usual"; case .muchMore: "Much more than usual" } }
+}
+
+// MARK: Measuring
+
+/// One minute of calm, and then the heart rate variability of that minute.
+struct VariabilityPage: View {
+    @Environment(Model.self) private var model
+    @State private var beats: [Double] = []
+    @State private var began: Date?
+    @State private var result: (ms: Double, bpm: Double)?
+    @State private var hasFailed = false
+    private static let length = 60.0
+
+    private var earlier: [(id: UUID, at: Date, ms: Double)] { model.entries.compactMap { e in if case .variability(let ms, _) = e.content { (e.id, Date(timeIntervalSince1970: Double(e.at)), ms) } else { nil } } }
+
+    var body: some View {
+        let strap = model.strap
+        SettingsForm(Text("Measure HRV"), mood: .sage) {
+            TimelineView(.periodic(from: .now, by: 0.5)) { time in
+                let gone = began.map { min(time.date.timeIntervalSince($0), Self.length) } ?? 0
+                ZStack {
+                    Circle().stroke(Color.primary.opacity(0.12), lineWidth: 14)
+                    Circle().trim(from: 0, to: result != nil ? 1 : gone / Self.length).stroke(Color.primary.opacity(0.8), style: StrokeStyle(lineWidth: 14, lineCap: .round)).rotationEffect(.degrees(-90)).animation(.linear(duration: 0.5), value: gone)
+                    VStack(spacing: 2) {
+                        if let result { Figure("\(result.ms.digits(0)) ms", font: .system(size: 46), unit: .title3); Text(verbatim: "\(result.bpm.digits(0)) bpm").foregroundStyle(.secondary) }
+                        else if began != nil { Figure(Int(Self.length - gone).formatted(), font: .system(size: 46)); Text(verbatim: strap.beat.map { "\($0) bpm" } ?? "–").foregroundStyle(.secondary) }
+                        else { Image(systemName: "waveform.path.ecg").font(.system(size: 44)).foregroundStyle(.secondary) }
+                    }
+                    .monospacedDigit()
+                }
+                .frame(width: 190, height: 190)
+                .onChange(of: gone >= Self.length) { if gone >= Self.length { finish() } }
+            }
+            .frame(maxWidth: .infinity).padding(.top, 16)
+            SettingsSection {
+                if began != nil { Button("Stop") { stop() } }
+                else { Button(result == nil ? "Start" : "Measure again") { start() }.disabled(strap.state != .connected) }
+            } footer: {
+                if hasFailed { Text("Too few clean beats. Keep your arm still and wear the band a little tighter.") }
+                else if strap.state != .connected { Text("The band has to be connected for this.") }
+                else { Text("Sit still and breathe calmly for one minute. It is best at the same time each day.") }
+            }
+            EntryLine(title: "Earlier", points: earlier.map { ($0.at, $0.ms) }, tone: .health) { "\($0.digits(0)) ms" }
+        }
+        .onDisappear(perform: stop)
+    }
+
+    private func start() {
+        beats = []; result = nil; hasFailed = false; began = .now
+        model.strap.beats = { beats += $0 }
+        model.strap.setLive(true)
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+    private func stop() {
+        guard began != nil else { return }
+        began = nil; model.strap.beats = { _ in }; model.strap.setLive(false); UIApplication.shared.isIdleTimerDisabled = false
+    }
+    private func finish() {
+        guard began != nil else { return }
+        stop()
+        if let r = Measurement.variability(beats) { result = r; Task { await model.put(.variability(ms: r.ms, bpm: r.bpm)) } } else { hasFailed = true }
+    }
+}
+
+struct HeartTracePage: View {
+    @Environment(Model.self) private var model
+    @AppStorage("wearsLeft") private var isLeft = true
+
+    private var earlier: [(id: UUID, at: Date, trace: HeartTrace)] { model.entries.compactMap { e in if case .heart(let t) = e.content { (e.id, Date(timeIntervalSince1970: Double(e.at)), t) } else { nil } } }
+
+    var body: some View {
+        let strap = model.strap, trace = strap.trace, isBusy = trace.map { !$0.isOver } ?? false
+        let canRecord = strap.state == .connected && (model.showsSample || strap.paired?.model?.uppercased().contains("MG") == true)
+        SettingsForm(Text("ECG"), mood: .clay) {
+            if let trace {
+                switch trace {
+                case .preparing: SettingsSection { HStack(spacing: 10) { ProgressView(); Text("One moment") } }
+                case .waiting: SettingsSection { HStack(spacing: 10) { ProgressView(); Text("Hold the clasp with two fingers") } }
+                case .running(let percent, let pulse, let samples): VStack(spacing: 14) { TraceLine(samples: Array(samples.suffix(400)), height: 150); ProgressView(value: Double(percent), total: 100); Text(verbatim: "\(pulse) bpm").foregroundStyle(.secondary).monospacedDigit() }
+                case .done(let result, let pulse, let samples): TraceCard(trace: HeartTrace(result: result, pulse: pulse, samples: samples), at: .now)
+                case .failed(let why): SettingsSection { Text(words(why)) }
+                }
+            }
+            SettingsSection {
+                if isBusy { Button("Stop") { strap.stopTrace() } }
+                else {
+                    RowPicker("Band on", selection: $isLeft) { Text("Left wrist").tag(true); Text("Right wrist").tag(false) }
+                    Button("Record") { strap.startTrace(leftWrist: isLeft) }.disabled(!canRecord)
+                }
+            } footer: {
+                if canRecord || isBusy { Text("Experimental. The result is what the band itself says. This is not a medical device: with chest pain or if you feel unwell, call for help.") }
+                else { Text("Only the WHOOP MG can record an ECG, and it has to be connected.") }
+            }
+            if !earlier.isEmpty {
+                SettingsSection("Earlier") {
+                    ForEach(earlier, id: \.id) { e in
+                        PageLink { SettingsForm(Text("ECG"), mood: .clay) { TraceCard(trace: e.trace, at: e.at); RemoveButton(id: e.id) } } label: {
+                            LabeledContent { Text(verbatim: e.at.formatted(.inApp.day().month(.abbreviated).hour().minute())) } label: { Text(TraceCard.name(e.trace.result)) }.lineLimit(1).minimumScaleFactor(0.75)
+                        }
+                    }
+                }
+            }
+        }
+        .onChange(of: trace) { if case .done(let result, let pulse, let samples) = strap.trace { Task { await model.put(.heart(HeartTrace(result: result, pulse: pulse, samples: samples))) } } }
+        .onDisappear { if strap.trace.map({ !$0.isOver }) ?? false { strap.stopTrace() }; strap.forgetTrace() }
+    }
+
+    private func words(_ f: Trace.Failure) -> LocalizedStringKey {
+        switch f {
+        case .refused: "The band turned the recording down."; case .noTouch: "No finger was on the clasp."; case .letGo: "The finger left the clasp too early."
+        case .unreadable: "The recording can't be read. Try again and keep still."; case .lost: "The connection was lost."; case .stopped: "Stopped"
+        }
+    }
+}
+
+private struct TraceCard: View {
+    let trace: HeartTrace, at: Date
+    static func name(_ result: String) -> LocalizedStringKey {
+        switch result {
+        case "sinusRhythm": "Sinus rhythm"; case "lowHeartRate": "Low heart rate"; case "possibleAfib": "Possible atrial fibrillation"; case "afibHighHeartRate": "Possible atrial fibrillation, high heart rate"
+        case "highHeartRate": "High heart rate"; case "highHeartRateNoAfib": "High heart rate, no atrial fibrillation"; case "inconclusive": "Inconclusive"; default: "Unreadable"
+        }
+    }
+    var body: some View {
+        Card {
+            Text(Self.name(trace.result)).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(verbatim: "\(trace.pulse) bpm, \(at.formatted(.inApp.day().month(.abbreviated).hour().minute()))").font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+            // The whole recording in rows of ten seconds, as on paper.
+            ForEach(Array(stride(from: 0, to: trace.samples.count, by: trace.rate * 10)), id: \.self) { i in TraceLine(samples: Array(trace.samples[i..<min(i + trace.rate * 10, trace.samples.count)]), full: trace.rate * 10, height: 84) }
+        }
+    }
+}
+
+private struct TraceLine: View {
+    let samples: [Int]
+    var full = 400, height: CGFloat = 90
+    @Environment(\.tones) private var tones
+    var body: some View {
+        Canvas { c, s in
+            for x in stride(from: 0, through: s.width, by: s.width / 20) { c.stroke(Path { $0.move(to: .init(x: x, y: 0)); $0.addLine(to: .init(x: x, y: s.height)) }, with: .color(.primary.opacity(0.06)), lineWidth: 1) }
+            guard let low = samples.min(), let high = samples.max(), high > low else { return }
+            let line = Path { p in for (i, v) in samples.enumerated() { let at = CGPoint(x: s.width * Double(i) / Double(max(full - 1, 1)), y: s.height * (0.94 - 0.88 * Double(v - low) / Double(high - low))); if i == 0 { p.move(to: at) } else { p.addLine(to: at) } } }
+            c.stroke(line, with: .color(tones(.heart)), style: StrokeStyle(lineWidth: 1.4, lineJoin: .round))
+        }
+        .frame(height: height).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+    }
+}

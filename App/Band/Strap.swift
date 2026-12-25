@@ -1,0 +1,214 @@
+import Engine
+import Foundation
+import Link
+import Observation
+import UIKit
+import WhoopProtocol
+
+/// The band as the screens see it.
+@MainActor @Observable class Strap {
+    fileprivate(set) var state = Band.State.none
+    fileprivate(set) var found: [Band.Found] = []
+    fileprivate(set) var paired: Paired?
+    fileprivate(set) var sync = Sync.idle
+    fileprivate(set) var beat: Int?
+    /// Several bands are near, so the person has to say which one is theirs.
+    fileprivate(set) var mustChoose = false
+    /// The only band around is still connected to the WHOOP app on this iPhone.
+    var isHeld: Bool { paired == nil && !found.isEmpty && found.allSatisfy(\.isHeld) }
+    var lastSync: Date? { UserDefaults.standard.object(forKey: Self.syncKey) as? Date }
+
+    /// Saves a piece of history. The band forgets it once this has returned.
+    @ObservationIgnored var take: @Sendable (Chunk, String) async throws -> Void = { _, _ in }
+    /// A transfer ended, well or not. What came is saved.
+    @ObservationIgnored var arrived: () -> Void = {}
+    /// The times between beats in milliseconds, for whoever is measuring.
+    @ObservationIgnored var beats: ([Double]) -> Void = { _ in }
+    @ObservationIgnored var pulsed: (Int) -> Void = { _ in }
+    /// During a workout no page may switch the live pulse off.
+    @ObservationIgnored var keepsLive = false { didSet { if !keepsLive, oldValue { setLive(false) } } }
+    @ObservationIgnored var tapped: () -> Void = {}
+    @ObservationIgnored var changedFacts: () -> Void = {}
+    /// The ECG that is being recorded, or the last one.
+    fileprivate(set) var trace: Trace?
+    @ObservationIgnored private var band: Band?
+    @ObservationIgnored private var alarm: Date??
+    @ObservationIgnored private var decision: Task<Void, Never>?
+    @ObservationIgnored private var asks = false
+
+    private static let key = "band", syncKey = "lastSync"
+
+    init() { paired = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(Paired.self, from: $0) } }
+
+    /// Has to run right at the start of the app, also when iOS starts it unseen because the band has something to say.
+    func start(alarm: Date??) {
+        self.alarm = alarm
+        if paired != nil { open() }
+    }
+
+    /// What is wrong and what helps, in words.
+    var trouble: String? {
+        let facts = paired?.facts
+        switch state {
+        case .off: return tr("Bluetooth is off. Turn it on in Control Center.")
+        case .denied: return tr("The app may not use Bluetooth. Allow it in the Settings app, under Pulse.")
+        case .refused: return tr("The band turned the connection down. Close the WHOOP app, remove the band from the Bluetooth settings of this iPhone, and tap the band until its light blinks blue. Then try again.")
+        default: break
+        }
+        if facts?.locked == true { return tr("The band's firmware keeps its recordings from other apps. The live heart rate may still work, the history doesn't.") }
+        if facts?.clockWrong == true { return tr("The band has lost the time and can't be set. Charge it for a while, then sync again.") }
+        return nil
+    }
+
+    private func open() {
+        guard band == nil else { return }
+        let take = take
+        var handlers = Band.Handlers(
+            save: { try await take($0, $1) },
+            state: { [weak self] s in Task { @MainActor in self?.state = s; if s != .connected { self?.beat = nil } } },
+            found: { [weak self] f in Task { @MainActor in self?.saw(f) } },
+            paired: { [weak self] p in Task { @MainActor in self?.keep(p) } },
+            pulse: { [weak self] b in Task { @MainActor in self?.beat = b; self?.pulsed(b) } },
+            sync: { [weak self] s in Task { @MainActor in self?.changed(s) } })
+        handlers.beats = { [weak self] b in Task { @MainActor in self?.beats(b) } }
+        handlers.tapped = { [weak self] in Task { @MainActor in self?.tapped() } }
+        handlers.trace = { [weak self] t in Task { @MainActor in self?.trace = t } }
+        band = Band(paired: paired, alarm: alarm, handlers: handlers)
+        setRhythm()
+    }
+
+    private func keep(_ p: Paired?) {
+        paired = p
+        UserDefaults.standard.set(p.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.key)
+        changedFacts()
+    }
+
+    private func changed(_ s: Sync) {
+        sync = s
+        if case .done(let at) = s { UserDefaults.standard.set(at, forKey: Self.syncKey) }
+        if case .running = s {} else { arrived() }
+    }
+
+    /// Connects the band by itself when it is clear which one it is.
+    func search() { asks = false; look() }
+    /// The one that was connected belongs to somebody else, so now the person picks.
+    func searchForAnother() { unpair(); asks = true; look() }
+
+    private func look() { decision?.cancel(); decision = nil; found = []; mustChoose = false; open(); band?.search() }
+
+    private func saw(_ f: [Band.Found]) {
+        guard paired == nil else { return }
+        found = f
+        if asks { mustChoose = !f.isEmpty; return }
+        guard decision == nil, f.contains(where: { !$0.isHeld }) else { return }
+        // A moment for other bands to show up, and for the person to see what was found.
+        decision = Task {
+            try? await Task.sleep(for: .seconds(1.8))
+            guard !Task.isCancelled, paired == nil else { return }
+            decision = nil
+            if let own = Band.obvious(found) { pair(own) } else { mustChoose = found.contains { !$0.isHeld } }
+        }
+    }
+
+    func stopSearching() { decision?.cancel(); decision = nil; band?.stopSearching() }
+    func pair(_ f: Band.Found) { decision?.cancel(); decision = nil; mustChoose = false; keep(band?.paired(for: f)); band?.pair(f.id) }
+    func unpair() { band?.unpair(); keep(nil); sync = .idle }
+    func retry() { band?.retry() }
+    /// The person is back in the app: a band that was given up on in the night gets a new chance.
+    /// It isn't asked again when it has just been.
+    func wake() { if state == .refused { retry() } else if lastSync.map({ Date.now.timeIntervalSince($0) > 180 }) ?? true { syncNow() } }
+    func setRhythm() { band?.setRhythm(WakeAlarm.saved?.isWindow() == true ? 300 : Rhythm.current.seconds(battery: paired?.facts.battery)) }
+    func syncNow() { band?.syncNow() }
+    func buzz(_ times: Int = 2) { band?.buzz(times) }
+    func startTrace(leftWrist: Bool) { trace = .preparing; band?.startTrace(leftWrist: leftWrist) }
+    func stopTrace() { band?.stopTrace() }
+    func forgetTrace() { trace = nil }
+    func setLive(_ on: Bool) { guard on || !keepsLive else { return }; band?.setLive(on); if !on { beat = nil } }
+
+    func setNextAlarm(_ a: WakeAlarm?) {
+        guard let a else { return }
+        let at = a.next()
+        guard alarm != .some(at) else { return }
+        alarm = .some(at)
+        band?.setAlarm(at)
+    }
+}
+
+/// The band of the sample. It is made up and talks to nothing, but everything on the screens can be tried with it.
+final class SampleStrap: Strap {
+    @ObservationIgnored private var synced = Date.now.addingTimeInterval(-240)
+    @ObservationIgnored private var step: Task<Void, Never>?
+    @ObservationIgnored private var pulse: Task<Void, Never>?
+    @ObservationIgnored private var recording: Task<Void, Never>?
+
+    private static let found = Band.Found(id: UUID(), name: "WHOOP 5A0000000", family: .whoop5, signal: -48)
+    private static var band: Paired {
+        var p = Paired(peripheral: found.id, family: found.family.rawValue, name: tr("Sample band"), id: "sample", model: "5.0")
+        p.facts.battery = 76; p.facts.charging = false; p.facts.worn = true; p.facts.firmware = "50.35.3.0"
+        return p
+    }
+
+    override init() {
+        super.init()
+        paired = Self.band; state = .connected; sync = .done(synced)
+    }
+
+    override var lastSync: Date? { synced }
+    override var trouble: String? { nil }
+
+    private func then(_ seconds: Double, _ what: @escaping @MainActor () -> Void) {
+        step?.cancel()
+        step = Task { try? await Task.sleep(for: .seconds(seconds)); if !Task.isCancelled { what() } }
+    }
+
+    override func start(alarm: Date??) {}
+    override func search() {
+        found = []; mustChoose = false; state = .searching
+        then(2.4) { [weak self] in self?.found = [Self.found]; self?.then(1.4) { self?.pair(Self.found) } }
+    }
+    override func searchForAnother() { unpair(); search() }
+    override func pair(_ f: Band.Found) {
+        paired = Self.band; state = .connecting
+        then(1.2) { [weak self] in self?.state = .connected; self?.setLive(true) }
+    }
+    override func unpair() { step?.cancel(); setLive(false); paired = nil; found = []; state = .none; sync = .idle }
+    override func stopSearching() { if paired == nil { step?.cancel(); found = []; state = .none } }
+    override func syncNow() {
+        sync = .running(upTo: nil)
+        then(1.8) { [weak self] in self?.synced = .now; self?.sync = .done(.now) }
+    }
+    override func buzz(_ times: Int = 2) { if Haptics.isOn { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
+    override func setLive(_ on: Bool) {
+        if !on, keepsLive { return }
+        if on, pulse != nil { return }
+        pulse?.cancel(); pulse = nil; beat = nil
+        guard on, state == .connected else { return }
+        pulse = Task { [weak self] in
+            var now = 63
+            while !Task.isCancelled {
+                // During a workout it climbs, so that the zones can be seen.
+                let goal = self?.keepsLive == true ? 148 : 63
+                now = min(max(now + Int.random(in: -2...2) + (goal - now).signum() * (abs(goal - now) > 6 ? 2 : 0), 57), 156)
+                self?.beat = now; self?.pulsed(now)
+                self?.beats([60_000 / Double(now) + Double.random(in: -45...45)])
+                try? await Task.sleep(for: .seconds(1.1))
+            }
+        }
+    }
+    override func startTrace(leftWrist: Bool) {
+        recording?.cancel(); trace = .preparing
+        recording = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1)); guard !Task.isCancelled else { return }
+            self?.trace = .waiting
+            try? await Task.sleep(for: .seconds(1.5))
+            let all = Sample.heartbeat(seconds: 30, bpm: 62)
+            for i in 1...60 where !Task.isCancelled { self?.trace = .running(i * 100 / 60, pulse: 62, samples: Array(all.prefix(i * 50))); try? await Task.sleep(for: .seconds(0.25)) }
+            if !Task.isCancelled { self?.trace = .done("sinusRhythm", pulse: 62, samples: all) }
+        }
+    }
+    override func stopTrace() { recording?.cancel(); trace = .failed(.stopped) }
+    override func retry() {}
+    override func wake() {}
+    override func setRhythm() {}
+    override func setNextAlarm(_ a: WakeAlarm?) {}
+}

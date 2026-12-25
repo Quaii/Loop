@@ -1,0 +1,94 @@
+import Engine
+import Foundation
+import UserNotifications
+import Vault
+
+extension DayRecord {
+    /// Whether the night is still going on. A band that was taken off after waking sends nothing more, so this ends by itself after two hours.
+    func isRunning(_ now: Date = .now) -> Bool { stillAsleep == true && now.timeIntervalSince1970 - Double(night?.upperBound ?? 0) < 7_200 }
+}
+
+/// The messages of the app. They are made on this iPhone.
+enum Notices {
+    static let key = "morningNotice"
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: key) }
+
+    static func ask() async -> Bool { (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false }
+
+    /// A night is over when the person has been up for a while. Otherwise a sync in the middle of the night would already bring the message.
+    /// With night shifts a night may end at any time of the day. The model sets it.
+    nonisolated(unsafe) static var atAnyHour = false
+    static func isOver(_ r: DayRecord, now: Date, _ calendar: Calendar = .current) -> Bool {
+        guard let night = r.night, r.daily.recovery != nil, !r.isRunning(now) else { return false }
+        return now.timeIntervalSince1970 - Double(night.upperBound) > 1_800 && night.count > 10_800 && (atAnyHour || calendar.component(.hour, from: now) >= 5)
+    }
+
+    /// Repeats by itself, so it also comes when the app doesn't run.
+    static func wake(_ a: WakeAlarm) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: (1...7).map { "wake\($0)" })
+        guard a.isOn, a.alsoPhone else { return }
+        for day in a.days where !a.isSkipped(day) {
+            let c = UNMutableNotificationContent()
+            c.title = tr("Time to get up")
+            c.sound = .default
+            let at = DateComponents(hour: a.time(on: day) / 60, minute: a.time(on: day) % 60, weekday: day)
+            center.add(UNNotificationRequest(identifier: "wake\(day)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: at, repeats: true)))
+        }
+    }
+
+    static let unusualKey = "unusualNotice", batteryKey = "batteryNotice", bedKey = "bedNotice"
+
+    private static func tell(_ id: String, _ title: String, _ body: String, at: Date? = nil) {
+        let c = UNMutableNotificationContent()
+        c.title = title; c.body = body; c.sound = .default
+        let when = at.map { UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: $0), repeats: false) }
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: c, trigger: when))
+    }
+
+    /// Several values of the night point the way they do before an illness. Once a day at most.
+    static func unusual(_ r: DayRecord, before: [DayRecord], now: Date = .now) {
+        guard UserDefaults.standard.bool(forKey: unusualKey), isOver(r, now: now), UserDefaults.standard.string(forKey: "unusualNoticeDay") != r.day else { return }
+        let values = Warning.unusual(r, before: before)
+        guard !values.isEmpty else { return }
+        UserDefaults.standard.set(r.day, forKey: "unusualNoticeDay")
+        tell("unusual", tr("Several values are unusual"), values.map(\.shortName).formatted(.list(type: .and).locale(AppLanguage.current.locale)) + ". " + tr("Take it easy today."))
+    }
+
+    /// Once each time the band runs low.
+    static func battery(_ level: Double?, charging: Bool) {
+        let told = "batteryNoticeTold"
+        guard let level else { return }
+        if level > 30 || charging { UserDefaults.standard.set(false, forKey: told); return }
+        guard level <= 20, UserDefaults.standard.bool(forKey: batteryKey), !UserDefaults.standard.bool(forKey: told) else { return }
+        UserDefaults.standard.set(true, forKey: told)
+        tell("battery", tr("Charge your band"), tr("Its battery is at \(Int(level.rounded())) %."))
+    }
+
+    /// Ahead of the time to go to bed. Without one from the calculation, the message is taken back.
+    static func bed(_ at: Date?, now: Date = .now) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["bed"])
+        guard UserDefaults.standard.bool(forKey: bedKey) else { return }
+        let wish = Bedtime.saved, lead = Double(wish.lead) * 60
+        if !wish.isAutomatic {
+            // A time of one's own repeats by itself, so it also comes when the app doesn't run.
+            let c = UNMutableNotificationContent(), t = (wish.minutes - wish.lead + 1_440) % 1_440
+            c.title = wish.lead == 0 ? tr("Time for bed") : tr("Time for bed soon"); c.sound = .default
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "bed", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: t / 60, minute: t % 60), repeats: true)))
+            return
+        }
+        guard let at, at.addingTimeInterval(-lead) > now else { return }
+        tell("bed", wish.lead == 0 ? tr("Time for bed") : tr("Time for bed soon"), tr("Asleep by \(at.formatted(.inApp.hour().minute())), you get the sleep you need."), at: at.addingTimeInterval(-lead))
+    }
+
+    static func morning(_ r: DayRecord, now: Date = .now) async {
+        let told = "morningNoticeDay"
+        guard isOn, isOver(r, now: now), UserDefaults.standard.string(forKey: told) != r.day, let recovery = r.daily.recovery else { return }
+        UserDefaults.standard.set(r.day, forKey: told)
+        let c = UNMutableNotificationContent()
+        c.title = tr("Recovery \(Int(recovery.rounded())) %")
+        if let asleep = r.daily.totalSleepMin { c.body = tr("You slept \(asleep.hoursAndMinutes).") }
+        c.sound = .default
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "morning", content: c, trigger: nil))
+    }
+}

@@ -1,0 +1,122 @@
+import Analytics
+import Foundation
+
+/// The stress of a day, in pieces of ten minutes.
+public struct StressDay: Codable, Equatable, Sendable {
+    public static let unknown = -1, moving = -2
+    /// Tenths on the scale from 0 to 3, or one of the two above. The first piece begins at midnight.
+    public var levels: [Int]
+    /// The person's pulse in the calmest waking hours of this day.
+    public var calm: Double?
+    /// Of the time awake, as the minutes at each level are.
+    public var average: Double, low: Int, medium: Int, high: Int
+
+    public init(levels: [Int], calm: Double?, average: Double, low: Int, medium: Int, high: Int) {
+        self.levels = levels; self.calm = calm; self.average = average; self.low = low; self.medium = medium; self.high = high
+    }
+}
+
+/// Everything worked out or entered for one day. Small, and kept for good.
+public struct DayRecord: Codable, Equatable, Sendable {
+    public enum Origin: String, Codable, Sendable { case band, whoopExport, noop }
+
+    public var day: String
+    public var origin: Origin
+    /// Which version of the calculations made it.
+    public var recipe: Int
+    public var daily: DailyMetric
+    public var sleeps: [CachedSleepSession]
+    public var workouts: [WorkoutRow]
+    /// Sleep score, 0 to 100, and what the person needed that night.
+    public var rest: Double?
+    public var needHours: Double?
+    /// From falling asleep to getting up, without naps.
+    public var night: Range<Int>?
+    /// The recordings end while the person still sleeps, so the scores of the night are not final.
+    public var stillAsleep: Bool?
+    /// How alike the last nights were, 0 to 100.
+    public var consistency: Double?
+    /// The highest pulse held in a workout. It teaches the app the person's highest heart rate.
+    public var peak: Double?
+    public var stress: StressDay?
+    /// Minutes awake in each heart rate zone. The first is below zone 1.
+    public var zones: [Int]?
+    /// Steps in each hour from midnight.
+    public var stepHours: [Int]?
+
+    public init(day: String, origin: Origin, recipe: Int, daily: DailyMetric, sleeps: [CachedSleepSession] = [],
+                workouts: [WorkoutRow] = [], rest: Double? = nil, needHours: Double? = nil) {
+        self.day = day; self.origin = origin; self.recipe = recipe; self.daily = daily
+        self.sleeps = sleeps; self.workouts = workouts; self.rest = rest; self.needHours = needHours
+    }
+
+    var hasScores: Bool { daily.recovery != nil || daily.avgHrv != nil || daily.totalSleepMin != nil }
+}
+
+private extension DayRecord.Origin {
+    var rank: Int { switch self { case .band: 2; case .whoopExport: 1; case .noop: 0 } }
+}
+
+/// The results, one readable JSON file per month, each with a checksum and the version before it beside it.
+public actor Results {
+    public nonisolated let folder: URL
+    private var months: [String: [String: DayRecord]] = [:]
+    public private(set) var problems: [Vault.Problem] = []
+
+    public init(folder: URL) throws {
+        self.folder = folder.appendingPathComponent("results")
+        try FileManager.default.createDirectory(at: self.folder, withIntermediateDirectories: true)
+        var bad: [Vault.Problem] = []
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: self.folder.path)) ?? []
+        let keys = Set(names.filter { $0.hasSuffix(".json") }.map { String($0.prefix(7)) })
+        for m in keys {
+            let now = self.folder.appendingPathComponent("\(m).json"), before = self.folder.appendingPathComponent("\(m).before.json")
+            if let r = try? Self.open(now) { months[m] = r } else {
+                bad.append(.init(file: "results/\(m)", what: "not readable, used the version before"))
+                months[m] = (try? Self.open(before)) ?? [:]
+            }
+        }
+        problems = bad
+    }
+
+    public func all() -> [DayRecord] { months.values.flatMap(\.values).sorted { $0.day < $1.day } }
+    public func day(_ key: String) -> DayRecord? { months[String(key.prefix(7))]?[key] }
+
+    /// Saves days. A day that already has scores is never replaced by one without: a new version of the app, a
+    /// band still sending or thinned recordings must not be able to empty the past.
+    @discardableResult
+    public func save(_ days: [DayRecord]) throws -> Int {
+        var touched: Set<String> = [], n = 0
+        for d in days {
+            let m = String(d.day.prefix(7))
+            if let old = months[m]?[d.day] {
+                if old == d || (old.hasScores && !d.hasScores) { continue }
+                // What the band measured itself outranks an import, and WHOOP's own numbers those of another app.
+                if old.hasScores, old.origin.rank > d.origin.rank { continue }
+            }
+            months[m, default: [:]][d.day] = d
+            touched.insert(m); n += 1
+        }
+        for m in touched { try write(m) }
+        return n
+    }
+
+    private func write(_ m: String) throws {
+        let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
+        let body = try e.encode((months[m] ?? [:]).values.sorted { $0.day < $1.day })
+        let now = folder.appendingPathComponent("\(m).json")
+        if (try? Self.open(now)) != nil {
+            try Disk.replace(folder.appendingPathComponent("\(m).before.json"), with: Data(contentsOf: now))
+        }
+        try Disk.replace(now, with: Data("PLSR1 \(hex(fingerprint(body)))\n".utf8) + body)
+    }
+
+    static func open(_ url: URL) throws -> [String: DayRecord] { try parse(Data(contentsOf: url)) }
+
+    static func parse(_ d: Data) throws -> [String: DayRecord] {
+        guard let nl = d.firstIndex(of: 10), let head = String(data: d[..<nl], encoding: .utf8) else { throw Damaged("no first line") }
+        let body = Data(d[d.index(after: nl)...]), w = head.split(separator: " ")
+        guard w.count == 2, w[0] == "PLSR1", w[1] == hex(fingerprint(body)) else { throw Damaged("checksum") }
+        return Dictionary(try JSONDecoder().decode([DayRecord].self, from: body).map { ($0.day, $0) }, uniquingKeysWith: { $1 })
+    }
+}

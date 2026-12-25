@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "enums": {
+    "PacketType": {"35": "COMMAND", "36": "COMMAND_RESPONSE", "37": "PUFFIN_COMMAND",
+      "38": "PUFFIN_COMMAND_RESPONSE", "40": "REALTIME_DATA",
+      "43": "REALTIME_RAW_DATA", "47": "HISTORICAL_DATA", "48": "EVENT", "49": "METADATA",
+      "50": "CONSOLE_LOGS", "51": "REALTIME_IMU_DATA_STREAM", "52": "HISTORICAL_IMU_DATA_STREAM",
+      "53": "RELATIVE_PUFFIN_EVENTS", "54": "PUFFIN_EVENTS_FROM_STRAP",
+      "55": "RELATIVE_BATTERY_PACK_CONSOLE_LOGS", "56": "PUFFIN_METADATA"},
+    "MetadataType": {"1": "HISTORY_START", "2": "HISTORY_END", "3": "HISTORY_COMPLETE"},
+    "EventNumber": {"0": "UNDEFINED", "1": "ERROR", "2": "CONSOLE_OUTPUT", "3": "BATTERY_LEVEL",
+      "4": "SYSTEM_CONTROL", "5": "EXTERNAL_5V_ON", "6": "EXTERNAL_5V_OFF",
+      "7": "CHARGING_ON", "8": "CHARGING_OFF", "9": "WRIST_ON",
+      "10": "WRIST_OFF", "11": "BLE_CONNECTION_UP", "12": "BLE_CONNECTION_DOWN", "13": "RTC_LOST",
+      "14": "DOUBLE_TAP", "15": "BOOT", "16": "SET_RTC", "17": "TEMPERATURE_LEVEL",
+      "18": "PAIRING_MODE", "19": "SERIAL_HEAD_CONNECTED", "20": "SERIAL_HEAD_REMOVED",
+      "21": "BATTERY_PACK_CONNECTED", "22": "BATTERY_PACK_REMOVED",
+      "23": "BLE_BONDED", "24": "BLE_HR_PROFILE_ENABLED", "25": "BLE_HR_PROFILE_DISABLED",
+      "26": "TRIM_ALL_DATA", "27": "TRIM_ALL_DATA_ENDED", "28": "FLASH_INIT_COMPLETE",
+      "29": "STRAP_CONDITION_REPORT", "30": "BOOT_REPORT", "31": "EXIT_VIRGIN_MODE",
+      "32": "CAPTOUCH_AUTOTHRESHOLD_ACTION", "33": "BLE_REALTIME_HR_ON", "34": "BLE_REALTIME_HR_OFF",
+      "35": "ACCELEROMETER_RESET", "36": "AFE_RESET", "37": "SHIP_MODE_ENABLED",
+      "38": "SHIP_MODE_DISABLED", "39": "SHIP_MODE_BOOT", "40": "CH1_SATURATION_DETECTED",
+      "41": "CH2_SATURATION_DETECTED", "42": "ACCELEROMETER_SATURATION_DETECTED",
+      "43": "BLE_SYSTEM_RESET", "44": "BLE_SYSTEM_ON", "45": "BLE_SYSTEM_INITIALIZED",
+      "46": "RAW_DATA_COLLECTION_ON", "47": "RAW_DATA_COLLECTION_OFF",
+      "56": "STRAP_DRIVEN_ALARM_SET", "57": "STRAP_DRIVEN_ALARM_EXECUTED",
+      "58": "APP_DRIVEN_ALARM_EXECUTED", "59": "STRAP_DRIVEN_ALARM_DISABLED",
+      "60": "HAPTICS_FIRED", "63": "EXTENDED_BATTERY_INFORMATION",
+      "96": "HIGH_FREQ_SYNC_PROMPT", "97": "HIGH_FREQ_SYNC_ENABLED", "98": "HIGH_FREQ_SYNC_DISABLED",
+      "100": "HAPTICS_TERMINATED"},
+    "CommandNumber": {"1": "LINK_VALID", "2": "GET_MAX_PROTOCOL_VERSION", "3": "TOGGLE_REALTIME_HR",
+      "7": "REPORT_VERSION_INFO", "10": "SET_CLOCK", "11": "GET_CLOCK",
+      "14": "TOGGLE_GENERIC_HR_PROFILE", "16": "TOGGLE_R7_DATA_COLLECTION",
+      "19": "RUN_HAPTIC_PATTERN_MAVERICK", "20": "ABORT_HISTORICAL_TRANSMITS",
+      "22": "SEND_HISTORICAL_DATA", "23": "HISTORICAL_DATA_RESULT", "25": "FORCE_TRIM",
+      "26": "GET_BATTERY_LEVEL", "29": "REBOOT_STRAP", "32": "POWER_CYCLE_STRAP",
+      "33": "SET_READ_POINTER", "34": "GET_DATA_RANGE", "35": "GET_HELLO_HARVARD",
+      "36": "START_FIRMWARE_LOAD", "37": "LOAD_FIRMWARE_DATA", "38": "PROCESS_FIRMWARE_IMAGE",
+      "39": "SET_LED_DRIVE", "40": "GET_LED_DRIVE", "41": "SET_TIA_GAIN", "42": "GET_TIA_GAIN",
+      "43": "SET_BIAS_OFFSET", "44": "GET_BIAS_OFFSET", "45": "ENTER_BLE_DFU",
+      "48": "SEND_EVENT_PACKETS", "52": "SET_DP_TYPE", "53": "FORCE_DP_TYPE",
+      "61": "SET_AFE_PARAMETERS", "62": "GET_AFE_PARAMETERS", "63": "SEND_R10_R11_REALTIME",
+      "66": "SET_ALARM_TIME", "67": "GET_ALARM_TIME", "68": "RUN_ALARM", "69": "DISABLE_ALARM",
+      "76": "GET_ADVERTISING_NAME_HARVARD", "77": "SET_ADVERTISING_NAME_HARVARD",
+      "79": "RUN_HAPTICS_PATTERN", "80": "GET_ALL_HAPTICS_PATTERN",
+      "81": "START_RAW_DATA", "82": "STOP_RAW_DATA", "83": "VERIFY_FIRMWARE_IMAGE",
+      "84": "GET_BODY_LOCATION_AND_STATUS", "96": "ENTER_HIGH_FREQ_SYNC", "97": "EXIT_HIGH_FREQ_SYNC",
+      "98": "GET_EXTENDED_BATTERY_INFO", "99": "RESET_FUEL_GAUGE", "100": "CALIBRATE_CAPSENSE",
+      "105": "TOGGLE_IMU_MODE_HISTORICAL", "106": "TOGGLE_IMU_MODE", "107": "ENABLE_OPTICAL_DATA",
+      "108": "TOGGLE_OPTICAL_MODE", "115": "START_DEVICE_CONFIG_KEY_EXCHANGE",
+      "116": "SEND_NEXT_DEVICE_CONFIG", "117": "START_FF_KEY_EXCHANGE", "118": "SEND_NEXT_FF",
+      "119": "SET_DEVICE_CONFIG_VALUE", "120": "SET_FF_VALUE", "121": "GET_DEVICE_CONFIG_VALUE",
+      "122": "STOP_HAPTICS", "123": "SELECT_WRIST", "124": "TOGGLE_LABRADOR_DATA_GENERATION",
+      "125": "TOGGLE_LABRADOR_RAW_SAVE", "128": "GET_FF_VALUE", "131": "SET_RESEARCH_PACKET",
+      "132": "GET_RESEARCH_PACKET", "139": "TOGGLE_LABRADOR_FILTERED",
+      "140": "SET_ADVERTISING_NAME", "141": "GET_ADVERTISING_NAME",
+      "142": "START_FIRMWARE_LOAD_NEW", "143": "LOAD_FIRMWARE_DATA_NEW",
+      "144": "PROCESS_FIRMWARE_IMAGE_NEW", "145": "GET_HELLO", "151": "GET_BATTERY_PACK_INFO",
+      "153": "TOGGLE_PERSISTENT_R20", "154": "TOGGLE_PERSISTENT_R21"},
+    "CommandResult": {"0": "FAILURE", "1": "SUCCESS", "2": "PENDING", "3": "UNSUPPORTED"}
+  },
+  "envelope": [
+    {"off": 0, "len": 1, "name": "SOF", "cat": "frame"},
+    {"off": 1, "len": 2, "name": "length", "cat": "frame"},
+    {"off": 3, "len": 1, "name": "crc8", "cat": "frame"},
+    {"off": 4, "len": 1, "name": "packet_type", "cat": "frame", "enum": "PacketType"},
+    {"off": 5, "len": 1, "name": "seq", "cat": "frame"}
+  ],
+  "packets": {
+    "REALTIME_DATA": {
+      "type": 40, "post": "realtime_data",
+      "fields": [
+        {"off": 6, "len": 4, "dtype": "u32", "name": "timestamp", "cat": "time"},
+        {"off": 10, "len": 2, "dtype": "u16", "name": "subseconds", "cat": "time"},
+        {"off": 12, "len": 1, "dtype": "u8", "name": "heart_rate", "cat": "hr", "note": "bpm"},
+        {"off": 13, "len": 1, "dtype": "u8", "name": "rr_count", "cat": "rr"}
+      ]
+    },
+    "REALTIME_RAW_DATA": {
+      "type": 43, "post": "raw_data",
+      "fields": [
+        {"off": 6, "len": 1, "dtype": "u8", "name": "cmd", "cat": "cmd"},
+        {"off": 7, "len": 4, "dtype": "u32", "name": "record_hdr", "cat": "meta"},
+        {"off": 11, "len": 4, "dtype": "u32", "name": "timestamp", "cat": "time", "note": "device epoch"},
+        {"off": 15, "len": 2, "dtype": "u16", "name": "subseconds", "cat": "time"},
+        {"off": 17, "len": 4, "dtype": "u32", "name": "unknown_hdr", "cat": "meta"}
+      ],
+      "variants": {
+        "1917": {
+          "kind": "imu",
+          "hr_off": 21, "rr_count_off": 22, "rr_first_off": 23,
+          "samples": 100,
+          "axes": [["accelX", 89, "accel"], ["accelY", 289, "accel"], ["accelZ", 489, "accel"],
+                   ["gyroX", 692, "gyro"], ["gyroY", 892, "gyro"], ["gyroZ", 1092, "gyro"]],
+          "accel_scale": 0.000244140625,
+          "accel_unit": "g",
+          "gyro_scale": 0.06103515625,
+          "gyro_unit": "deg/s",
+          "tail_from": 1292,
+          "note": "Gen4-VERIFIED (motion_capture.jsonl + gyro_calib 720deg rotations): 100 samples/axis @~100Hz (1 pkt/s), signed int16 LITTLE-endian. ACCEL scale 1/4096 LSB/g (sphere-fit |g|=0.99, residual 0.0%). GYRO scale 2000/32768 = 0.06104 deg/s/LSB = full-scale +/-2000 dps (16.4 LSB per deg/s); verified via controlled 720deg rotation (rotA = exact 16.4 LSB/dps; +/-~10% from turn-count precision). openwhoop's div-15 (0.0667) is within tolerance. Gaps [24:82],[682:685] + tail [1292:1917] (~36%) still unmapped."
+        },
+        "1921": {
+          "kind": "optical",
+          "ppg_off": 42, "ppg_stride": 4, "ppg_dtype": "s24", "ppg_samples": 50, "ppg_rate_hz": 52,
+          "config_from": 17, "config_to": 42,
+          "slot_from": 17, "slot_stride": 425, "slots": 4, "slot_desc_len": 25, "lane_offs": [25, 225],
+          "trailer_from": 1717,
+          "note": "WHOOP 4.0 R11, measured on one strap (41.17.6.0, 24,219 frames, record subtype 11 at @5): FOUR slots at @17 + 425k (k = 0..3). Each is a 25-byte descriptor, then two lanes of 50 samples, lane A at slot + 25 and lane B at slot + 225, each sample a signed 24-bit LE value in a 4-byte container whose top byte is its sign extension (9,687,600 of 9,687,600). 50 samples per lane per frame, about 52 Hz at ~1 frame per 0.96 s. Slot 1 carries the pulse at rest (both lanes; they correlate at r 0.98 within a frame); slot 4 shows it only weakly. Slots 1 and 4 were active in 23,720 frames, all four in 496, slot 4 alone in 3; an inactive slot's lanes are all zero. The descriptors are not decoded. @1717 to the CRC is a trailer, constant in every frame seen. ppg_off / ppg_samples are slot 1 lane A."
+        }
+      }
+    },
+    "HISTORICAL_DATA": {
+      "type": 47, "post": "historical_data",
+      "fields": [],
+      "note": "The 14-day biometric store. Version = seq byte (frame[5]). Reachable only via the high-freq-sync handshake + valid RTC. Field offsets below are FRAME-absolute (= openwhoop data offset + 7).",
+      "versions": {
+        "24": {
+          "kind": "biometric",
+          "fields": [
+            {"off": 11, "len": 4, "dtype": "u32", "name": "unix", "cat": "time", "note": "real unix seconds"},
+            {"off": 19, "len": 2, "dtype": "u16", "name": "coarse_temp", "cat": "temp", "note": "whole degrees C x10 (200-490, always a multiple of 10); tracks skin temperature @76 (r 0.98). Measured on a WHOOP 4.0 (41.17.6.0)"},
+            {"off": 21, "len": 1, "dtype": "u8", "name": "heart_rate", "cat": "hr", "note": "bpm"},
+            {"off": 22, "len": 1, "dtype": "u8", "name": "rr_count", "cat": "rr"},
+            {"off": 33, "len": 2, "dtype": "u16", "name": "unknown_33", "cat": "unknown", "note": "was ppg_green: carries no optical information on a WHOOP 4.0 (41.17.6.0) (|rho| <= 0.018 against 1,000 raw PPG sample positions per second, 22,421 s)"},
+            {"off": 35, "len": 1, "dtype": "u8", "name": "beat_confidence", "cat": "quality", "note": "the strap's per-record beat confidence, 0-255 (255 = best); was the low byte of ppg_red_ir. Strap R-R > 100 ms off waveform beats: 2.8 % at 255, ~9 % at 200-254, ~50 % below 150 (WHOOP 4.0 (41.17.6.0), 15,660 R-R)"},
+            {"off": 36, "len": 4, "dtype": "f32", "name": "motion_intensity", "cat": "motion", "note": "the strap's per-second motion intensity (~ mean change of |accel| over the second; log-r 0.95 vs raw accel). The strap's own sleep detector counts records with this > 0.03. Measured on a WHOOP 4.0 (41.17.6.0)"},
+            {"off": 40, "len": 4, "dtype": "f32", "name": "gravity_x", "cat": "accel", "note": "g"},
+            {"off": 44, "len": 4, "dtype": "f32", "name": "gravity_y", "cat": "accel", "note": "g"},
+            {"off": 48, "len": 4, "dtype": "f32", "name": "gravity_z", "cat": "accel", "note": "g"},
+            {"off": 55, "len": 1, "dtype": "u8", "name": "skin_contact", "cat": "contact", "note": "NOT a contact flag on a WHOOP 4.0 (41.17.6.0): the top byte of the f32 at @52 (a delayed copy of motion_intensity, or battery-runtime values). 0 in 2.9 % of records, 97 % of those with HR. Name kept for ReTools"},
+            {"off": 56, "len": 4, "dtype": "f32", "name": "gravity2_x", "cat": "accel", "note": "byte-identical copy of gravity_x (120,145/120,145 WHOOP 4.0 (41.17.6.0) records)"},
+            {"off": 60, "len": 4, "dtype": "f32", "name": "gravity2_y", "cat": "accel", "note": "byte-identical copy of gravity_y"},
+            {"off": 64, "len": 4, "dtype": "f32", "name": "gravity2_z", "cat": "accel", "note": "byte-identical copy of gravity_z"},
+            {"off": 68, "len": 2, "dtype": "u16", "name": "spo2_red", "cat": "spo2", "note": "MISNAMED, kept for the stored rows and the shared decoder oracles: not a red-LED ADC sample on a WHOOP 4.0 (41.17.6.0). A slow reference word: 470-623 over 170,111 records, changing in 3.3 % of them (median step 1), and no more often inside the SpO2 measurement windows; rank r within +-0.31 of every R11 lane mean (24,219 same-tick frames). The byte at @18 has bit 2 set exactly when 1000 x (@72 - @68) >= 49 x @68 (170,111/170,111), so @68 is that comparator's reference. Unit and physical meaning unknown."},
+            {"off": 70, "len": 2, "dtype": "u16", "name": "spo2_ir", "cat": "spo2", "note": "MISNAMED, kept for the stored rows and the shared decoder oracles: not an IR ADC sample on a WHOOP 4.0 (41.17.6.0). A slow word: 558-634 over 170,111 records, changing in 0.9 % of them (median step 7), and less often inside the SpO2 measurement windows (0.4 %); rank r within +-0.46 of every R11 lane mean. When it changes, @68 moves by the same step in 1,389 of 1,398 cases. Its level tracks @74 (rank r 0.96) but its record-to-record changes do not (-0.01). Unit and physical meaning unknown."},
+            {"off": 72, "len": 2, "dtype": "u16", "name": "unknown_72", "cat": "unknown", "note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."},
+            {"off": 74, "len": 2, "dtype": "u16", "name": "unknown_74", "cat": "unknown", "note": "was ambient: not ambient light on a WHOOP 4.0 (41.17.6.0) (moved <= 40 counts while the LED-off photodiode lanes went from -12 to 205,170 under a staged light test)"},
+            {"off": 76, "len": 2, "dtype": "u16", "name": "skin_temp_raw", "cat": "temp", "note": "skin temperature, DECIdegrees (°C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 °C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."},
+            {"off": 78, "len": 2, "dtype": "u16", "name": "unknown_78", "cat": "unknown", "note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"},
+            {"off": 80, "len": 2, "dtype": "u16", "name": "resp_rate_raw", "cat": "resp", "note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"},
+            {"off": 82, "len": 2, "dtype": "u16", "name": "unknown_82", "cat": "unknown", "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"},
+            {"off": 86, "len": 1, "dtype": "u8", "name": "spo2_candidate_86", "cat": "spo2", "note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"},
+            {"off": 92, "len": 4, "dtype": "u32", "name": "step_counter_92", "cat": "motion", "note": "CANDIDATE: cumulative step-like counter, never decreases; +21 % against seven hand-counted walks and counts arm shaking (#2945, one wearer). Logged only, not shown as steps"}
+          ],
+          "rr_first_off": 23,
+          "note": "V24 (this WHOOP 4.0). Verified on 762 device records: HR 57-70, |gravity|~1g. Raw ADCs (SpO2/temp/resp) are NOT converted client-side; WHOOP computes them in cloud."
+        },
+        "12": {"kind": "biometric", "ref": "24", "note": "V12 = same DSP layout as V24 (openwhoop)."},
+        "5": {"kind": "generic", "fields": [
+            {"off": 11, "len": 4, "dtype": "u32", "name": "unix", "cat": "time"},
+            {"off": 21, "len": 1, "dtype": "u8", "name": "heart_rate", "cat": "hr", "note": "bpm"},
+            {"off": 22, "len": 1, "dtype": "u8", "name": "rr_count", "cat": "rr"}
+          ], "rr_first_off": 23, "note": "Generic HR/RR-only record (no DSP sensor block)."},
+        "7": {"kind": "generic", "ref": "5"},
+        "9": {"kind": "generic", "ref": "5"}
+      }
+    },
+    "EVENT": {
+      "type": 48, "post": "event",
+      "fields": [
+        {"off": 6, "len": 1, "dtype": "u8", "name": "event", "cat": "event", "enum": "EventNumber"},
+        {"off": 8, "len": 4, "dtype": "u32", "name": "event_timestamp", "cat": "time"}
+      ]
+    },
+    "COMMAND_RESPONSE": {
+      "type": 36, "post": "command_response",
+      "fields": [
+        {"off": 6, "len": 1, "dtype": "u8", "name": "resp_cmd", "cat": "cmd", "enum": "CommandNumber"}
+      ]
+    },
+    "METADATA": {
+      "type": 49, "post": "metadata",
+      "fields": [
+        {"off": 6, "len": 1, "dtype": "u8", "name": "meta_type", "cat": "meta", "enum": "MetadataType"}
+      ]
+    },
+    "CONSOLE_LOGS": {"type": 50, "post": "console_logs", "fields": []}
+  }
+}

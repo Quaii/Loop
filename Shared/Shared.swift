@@ -1,0 +1,100 @@
+import ActivityKit
+import AppIntents
+import Foundation
+
+/// The folder that the app and its widgets both see. Without one, which depends on how the app was signed, the widgets stay empty.
+enum SharedFolder {
+    static var url: URL? {
+        // Sideloading apps rename the group and write the new name down here.
+        let given = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? [], own = Bundle.main.object(forInfoDictionaryKey: "AppGroupIdentifier") as? String
+        return (given + [own].compactMap { $0 }).lazy.compactMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }.first
+    }
+}
+
+/// What the widgets show.
+struct Snapshot: Codable, Equatable {
+    var day = Date.now, sleep: Double?, recovery: Double?, strain: Double?, asleep: Double?, variability: Double?, resting: Int?, language: String?
+    /// When to be in bed tonight, and the words for how the night was.
+    var bed: Date?, need: Double?
+
+    static var saved: Snapshot? { SharedFolder.url.flatMap { try? Data(contentsOf: $0.appending(path: "widget.json")) }.flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) } }
+    func save() -> Bool {
+        guard let url = SharedFolder.url, let d = try? JSONEncoder().encode(self) else { return false }
+        return (try? d.write(to: url.appending(path: "widget.json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil
+    }
+    static let example = Snapshot(sleep: 86, recovery: 72, strain: 9.4, asleep: 452, variability: 58, resting: 52, bed: Calendar.current.date(bySettingHour: 22, minute: 45, second: 0, of: .now), need: 8.1)
+}
+
+struct WorkoutAttributes: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        /// As if the workout had begun then and never paused.
+        var start: Date
+        var pausedAt: Date?
+        var pulse: Int?, zone = 0, kcal: Int?, meters: Double?, laps = 0
+        /// The end of the break after a set. Optional, because an activity from an older version doesn't have it.
+        var restUntil: Date?
+    }
+    let name: String, icon: String, language: String?
+}
+
+/// The buttons on the Lock Screen. They run inside the app, which sets what they do.
+enum WorkoutControl {
+    enum Act { case pause, lap, longer, skip }
+    @MainActor static var act: (Act) -> Void = { _ in }
+    @MainActor static var begin: () async -> Void = {}
+}
+
+struct PauseWorkoutIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Pause or go on"
+    static var isDiscoverable = false
+    func perform() async throws -> some IntentResult { await MainActor.run { WorkoutControl.act(.pause) }; return .result() }
+}
+struct LongerRestIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "15 seconds more rest"
+    static var isDiscoverable = false
+    func perform() async throws -> some IntentResult { await MainActor.run { WorkoutControl.act(.longer) }; return .result() }
+}
+struct SkipRestIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Skip the rest"
+    static var isDiscoverable = false
+    func perform() async throws -> some IntentResult { await MainActor.run { WorkoutControl.act(.skip) }; return .result() }
+}
+
+/// What was tapped in Control Center while the app wasn't open. The app takes it over the next time it runs.
+struct Waiting: Codable {
+    enum What: String, Codable { case water, coffee }
+    let id: UUID, what: What, at: Date
+    private static var folder: URL? { SharedFolder.url?.appending(path: "waiting", directoryHint: .isDirectory) }
+
+    /// A file for each, so that the app and the button never write to the same one.
+    static func add(_ what: What) throws {
+        guard let folder else { throw CocoaError(.fileNoSuchFile) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let w = Waiting(id: UUID(), what: what, at: .now)
+        try JSONEncoder().encode(w).write(to: folder.appending(path: "\(w.id).json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+    static var all: [Waiting] { (folder.flatMap { try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil) } ?? []).compactMap { (try? Data(contentsOf: $0)).flatMap { try? JSONDecoder().decode(Waiting.self, from: $0) } } }
+    func remove() { if let f = Self.folder { try? FileManager.default.removeItem(at: f.appending(path: "\(id).json")) } }
+}
+struct QuickWaterIntent: AppIntent {
+    static var title: LocalizedStringResource = "Glass of water"
+    static var isDiscoverable = false
+    func perform() async throws -> some IntentResult { try Waiting.add(.water); return .result() }
+}
+struct QuickCoffeeIntent: AppIntent {
+    static var title: LocalizedStringResource = "Coffee"
+    static var isDiscoverable = false
+    func perform() async throws -> some IntentResult { try Waiting.add(.coffee); return .result() }
+}
+struct OpenWorkoutIntent: AppIntent {
+    static var title: LocalizedStringResource = "Start a workout"
+    static var isDiscoverable = false
+    static var openAppWhenRun = true
+    func perform() async throws -> some IntentResult { await WorkoutControl.begin(); return .result() }
+}
+
+struct LapIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Lap"
+    static var isDiscoverable = false
+    func perform() async throws -> some IntentResult { await MainActor.run { WorkoutControl.act(.lap) }; return .result() }
+}

@@ -1,0 +1,145 @@
+import SwiftUI
+
+/// What a color stands for. Each kind of value has its own, on Home as well as on its page.
+enum Tone { case plain, sleep, strain, stress, heart, health, steps, awake, rem, light, deep }
+
+/// Gives each kind of value its color. Switched off, everything is black and white.
+struct Tones {
+    var isOn = true
+
+    func callAsFunction(_ tone: Tone) -> Color {
+        guard isOn, let color = Self.colors[tone] else { return .toneless }
+        return color
+    }
+
+    private static let colors: [Tone: Color] = [
+        .sleep: Color(dark: 0x8F7BFF, light: 0x5D45E0), .strain: Color(dark: 0x3D9BFF, light: 0x1573E0), .stress: Color(dark: 0xFFA047, light: 0xD9731A),
+        .heart: Color(dark: 0xFF5C6C, light: 0xE0354A), .health: Color(dark: 0x35CDB4, light: 0x0E9C87), .steps: Color(dark: 0xA8D93A, light: 0x6B9A12),
+        // Tested for color blindness. Each stage also has its own row and its name.
+        .awake: Color(dark: 0xE27E30, light: 0xDE7428), .rem: Color(dark: 0x14A2B2, light: 0x0A93A6), .light: Color(dark: 0xA680E8, light: 0xB094EE), .deep: Color(dark: 0x6E4AF2, light: 0x5530D0),
+    ]
+}
+
+extension EnvironmentValues {
+    @Entry var isColorful = true
+    #if os(iOS)
+    /// The color of the last recovery, for the pages that aren't about a day.
+    @Entry var lastMood: Mood = .dusk
+    #endif
+    var tones: Tones { Tones(isOn: isColorful) }
+}
+
+extension Color {
+    static let colorfulKey = "colorful"
+
+    init(dark: Int, light: Int) {
+        func parts(_ hex: Int) -> (CGFloat, CGFloat, CGFloat) { (CGFloat(hex >> 16 & 255) / 255, CGFloat(hex >> 8 & 255) / 255, CGFloat(hex & 255) / 255) }
+        let d = parts(dark), l = parts(light)
+        #if os(iOS)
+        self.init(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: d.0, green: d.1, blue: d.2, alpha: 1) : UIColor(red: l.0, green: l.1, blue: l.2, alpha: 1) })
+        #else
+        self.init(nsColor: NSColor(name: nil) { let c = $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? d : l; return NSColor(red: c.0, green: c.1, blue: c.2, alpha: 1) })
+        #endif
+    }
+
+    #if os(iOS)
+    static var toneless: Color { .plain }
+    #else
+    static var toneless: Color { .primary }
+    #endif
+}
+
+#if os(iOS)
+/// The light of a landscape out of focus, which lies behind a page. The names say what it is like.
+enum Mood: String, CaseIterable {
+    case sage, sand, clay, dusk, sea, grey
+
+    /// The sky at the top, the sky at the horizon, and the hill in front of it.
+    var colors: (high: Color, low: Color, hill: Color) {
+        switch self {
+        case .sage: (Color(dark: 0x47605A, light: 0xBFD3CB), Color(dark: 0x5F736A, light: 0xE3EBE2), Color(dark: 0x101B18, light: 0xF1F3EC))
+        case .sand: (Color(dark: 0x5E4E43, light: 0xE0CDBB), Color(dark: 0x7A6451, light: 0xF1E6DA), Color(dark: 0x1D1510, light: 0xF7F2EB))
+        case .clay: (Color(dark: 0x5F413D, light: 0xE3C3BB), Color(dark: 0x7A5047, light: 0xF2DFD7), Color(dark: 0x1E110F, light: 0xF8F0EC))
+        case .dusk: (Color(dark: 0x41435F, light: 0xC6C8E0), Color(dark: 0x625D74, light: 0xE6E3EE), Color(dark: 0x12121D, light: 0xF3F2F6))
+        case .sea: (Color(dark: 0x3A4F62, light: 0xBED0DF), Color(dark: 0x556A7A, light: 0xE1E9EE), Color(dark: 0x0E161D, light: 0xF1F4F5))
+        case .grey: (Color(dark: 0x48484A, light: 0xD2D2D3), Color(dark: 0x626264, light: 0xE9E9E9), Color(dark: 0x141415, light: 0xF4F4F4))
+        }
+    }
+}
+
+struct Landscape: View {
+    let mood: Mood?
+    /// Only Home has a moving sky.
+    var moves = false
+    @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
+    @Environment(\.isColorful) private var isColorful
+
+    var body: some View {
+        GeometryReader { space in
+            if let mood {
+                let sky = scene == .weather ? Self.sky : nil, c = sky.map(SkyView.colors) ?? (isColorful ? mood : .grey).colors, size = space.size
+                ZStack {
+                    LinearGradient(stops: [.init(color: c.high, location: 0), .init(color: c.low, location: 0.42), .init(color: c.low, location: 1)], startPoint: .top, endPoint: .bottom)
+                    if let sky { SkyView(sky: sky, moves: moves) }
+                    // A far hill still in the haze, and a near one in the shade.
+                    Hill(left: 0.34, middle: 0.4, right: 0.27).fill(c.high.mixed(with: c.hill, 0.45)).padding(-60).blur(radius: 34)
+                    Hill(left: 0.4, middle: 0.5, right: 0.62).fill(LinearGradient(colors: [c.high.mixed(with: c.hill, 0.6), c.hill, c.hill], startPoint: .top, endPoint: .bottom)).padding(-60).blur(radius: 26)
+                }
+                .frame(width: size.width, height: size.height).clipped()
+            }
+        }
+        .background(Color.homePage)
+        .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true).animation(.smooth(duration: 0.6), value: mood)
+    }
+
+    static var sky: Sky {
+        #if DEBUG
+        // To look at a weather: -sky "61,0.9,13" is the code, the clouds and the hour.
+        if let p = UserDefaults.standard.string(forKey: "sky")?.split(separator: ",").compactMap({ Double($0) }), p.count == 3 {
+            let start = Calendar.current.startOfDay(for: .now)
+            return Sky(.init(celsius: 7, code: Int(p[0]), clouds: p[1], sunrise: start + 7 * 3_600, sunset: start + 19 * 3_600, at: .now), at: start + p[2] * 3_600)
+        }
+        #endif
+        return Sky(Weather.shared.current)
+    }
+
+    /// Everything below a soft line. The numbers say how far down it runs.
+    private struct Hill: Shape {
+        let left: CGFloat, middle: CGFloat, right: CGFloat
+        func path(in r: CGRect) -> Path {
+            func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + r.width * x, y: r.minY + r.height * y) }
+            return Path { p in
+                p.move(to: at(0, left))
+                p.addCurve(to: at(1, right), control1: at(0.35, left - 0.05), control2: at(0.6, middle + 0.08))
+                p.addLine(to: at(1, 1)); p.addLine(to: at(0, 1)); p.closeSubpath()
+            }
+        }
+    }
+}
+
+private extension Color {
+    /// Part of the way to another color, in light and in dark.
+    func mixed(with other: Color, _ part: CGFloat) -> Color {
+        let one = UIColor(self), two = UIColor(other)
+        return Color(UIColor { traits in
+            func parts(_ color: UIColor) -> [CGFloat] { var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0; color.resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: nil); return [r, g, b] }
+            let m = zip(parts(one), parts(two)).map { $0 + ($1 - $0) * part }
+            return UIColor(red: m[0], green: m[1], blue: m[2], alpha: 1)
+        })
+    }
+}
+
+extension View {
+    /// Like `pinnedHeader`, for a page that isn't one plain color: what scrolls away fades out itself, so nothing has to be painted over it.
+    func scenicPage<Header: View>(_ mood: Mood?, moves: Bool = false, @ViewBuilder header: () -> Header) -> some View {
+        let header = header()
+        return withoutTopEdgeEffect()
+            .mask {
+                VStack(spacing: 0) { LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 16); Color.black }
+                    .ignoresSafeArea(edges: [.bottom, .horizontal])
+            }
+            .safeAreaInset(edge: .top, spacing: 0) { header.frame(maxWidth: .infinity) }
+            .background { Landscape(mood: mood, moves: moves) }
+    }
+}
+#endif

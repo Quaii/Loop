@@ -1,0 +1,403 @@
+import BackgroundTasks
+import Engine
+import Foundation
+import Handoff
+import Link
+import Observation
+import UIKit
+import Vault
+import WidgetKit
+
+/// What the screens show, and what happens behind them. The person's own data and the sample data lie in two folders.
+/// Whatever the band sends goes into the own folder, also while the sample is on show.
+@MainActor @Observable final class Model {
+    enum Source: Equatable { case opening, own, sample }
+
+    private(set) var source = Source.opening
+    /// Results by the start of their day.
+    private(set) var days: [Date: DayRecord] = [:]
+    private(set) var problem: String?
+    private(set) var isCalculating = false
+    private(set) var person = Person()
+    private(set) var tuning = Tuning()
+    /// Days on which both the phone and a WHOOP 4.0 have counted.
+    private(set) var learned = 0
+    private(set) var wishes = Wishes()
+    /// What the person entered, the newest first.
+    private(set) var entries: [Entry] = []
+    private(set) var alarm = WakeAlarm.saved ?? WakeAlarm()
+    /// Whether the sample is on show, or about to be.
+    private(set) var showsSample = UserDefaults.standard.bool(forKey: Model.sampleKey)
+    /// The band the screens are about. The person's own goes on by itself while the sample is on show.
+    var strap: Strap { showsSample ? sampleStrap : ownStrap }
+    private let ownStrap = Strap(), sampleStrap = SampleStrap()
+    let keeper = Keeper()
+    let files = FileKeeper()
+    let training = Training()
+    let appleHealth = AppleHealth()
+    let coach = Coach()
+    static let shared = Model()
+
+    @ObservationIgnored private var own: Health?
+    @ObservationIgnored private var shown: Health?
+    @ObservationIgnored private var again = false
+    @ObservationIgnored private var calls: Calls?
+    /// How long the battery of the person's own band will last.
+    private(set) var outlook = UserDefaults.standard.data(forKey: "batteryOutlook").flatMap { try? JSONDecoder().decode(BatteryOutlook.self, from: $0) } ?? BatteryOutlook()
+    /// When the battery will be nearly empty. The one of the sample is made up.
+    var batteryEnds: Date? { showsSample ? Calendar.current.date(byAdding: .hour, value: 74, to: .now) : outlook.empty.map { $0.date } }
+
+    static let refresh = "local.pulse.app.refresh"
+    private static let sampleKey = "showsSample"
+    private static func folder(_ name: String) -> URL { URL.applicationSupportDirectory.appending(path: name, directoryHint: .isDirectory) }
+
+    /// Runs before any screen exists, because iOS also starts the app unseen for the band.
+    init() {
+        do { own = try Health(folder: Self.folder("Health")) } catch { problem = error.localizedDescription }
+        let own = own
+        ownStrap.take = { chunk, band in
+            guard let own else { throw CocoaError(.fileWriteUnknown) }
+            try await own.take(chunk.streams, unread: chunk.unread, from: band, chunk.family)
+        }
+        ownStrap.arrived = { [weak self] in self?.calculate() }
+        ownStrap.tapped = { [weak self] in self?.tapped(own) }
+        ownStrap.changedFacts = { [weak self] in self?.ownStrap.setRhythm(); if let f = self?.ownStrap.paired?.facts { self?.watchBattery(f.battery.map { Double($0) }, f.charging == true); Notices.battery(f.battery.map { Double($0) }, charging: f.charging == true) } }
+        calls = Calls { [weak self] in self?.ownStrap.buzz(3) }
+        WorkoutControl.begin = { [weak self] in
+            guard let self else { return }
+            await start()
+            guard training.session == nil else { training.isPresented = true; return }
+            let sport = UserDefaults.standard.string(forKey: "lastSport") ?? "running"
+            startWorkout(sport, route: Sports.isOutside(sport) && UserDefaults.standard.object(forKey: "recordsRoute") as? Bool ?? true)
+        }
+        ownStrap.start(alarm: WakeAlarm.saved.map { $0.next() })
+    }
+
+    func start() async {
+        guard source == .opening, shown == nil else { return }
+        if showsSample { await showSample() } else { await showOwn() }
+        if let s = Training.takeLeftOver() { await save(s) }
+        await takeWaiting()
+        // Something may have been left over when the app was stopped.
+        calculate()
+    }
+
+    func showOwn() async {
+        UserDefaults.standard.set(false, forKey: Self.sampleKey)
+        showsSample = false
+        shown = own
+        await read()
+        source = .own
+    }
+
+    /// Made anew each time, so that it always ends today.
+    func showSample() async {
+        UserDefaults.standard.set(true, forKey: Self.sampleKey)
+        showsSample = true
+        source = .opening
+        problem = nil
+        do { shown = try await Task.detached(priority: .userInitiated) { try await Sample.make(in: Self.folder("Sample")) }.value } catch { problem = error.localizedDescription }
+        await read()
+        source = .sample
+    }
+
+    private func read() async {
+        if let own { person = await own.person; tuning = await own.tuning }
+        entries = await shown?.notebook.all() ?? []
+        wishes = await shown?.wishes ?? Wishes()
+        let results = await shown?.days() ?? []
+        days = Dictionary(results.compactMap { r in Self.date(r.day).map { ($0, r) } }, uniquingKeysWith: { $1 })
+    }
+
+    // MARK: Calculating
+
+    /// Works out what is new. One at a time; a wish that comes in between runs right after.
+    func calculate() {
+        guard !isCalculating else { again = true; return }
+        guard let own else { return }
+        isCalculating = true
+        // iOS would otherwise stop the app a few seconds after the band's last word.
+        let time = UIApplication.shared.beginBackgroundTask()
+        Task {
+            repeat {
+                again = false
+                // A few days at a time, so that after an import they appear one after the other.
+                do { while true { try await own.update(most: 12); guard await own.hasMore else { break }; await read() } } catch { problem = error.localizedDescription }
+            } while again
+            await read()
+            isCalculating = false
+            ownStrap.setNextAlarm(WakeAlarm.saved)
+            await watchAlarm(own)
+            ownStrap.setRhythm()
+            await tell(own)
+            await feedWidgets(own)
+            if await appleHealth.sync(own) { await read(); await weigh() }
+            if UIApplication.shared.applicationState == .active { await keeper.backUpIfDue(own); await files.copyIfDue(own) }
+            UIApplication.shared.endBackgroundTask(time)
+        }
+    }
+
+    /// iOS gives the app a moment now and then, best at night.
+    func background() async {
+        Self.planBackground()
+        guard let own else { return }
+        ownStrap.syncNow()
+        // iOS gives half a minute. The rest is done the next time, or as soon as the app is opened.
+        _ = try? await own.update(most: 2)
+        await watchAlarm(own)
+        await tell(own)
+        await feedWidgets(own)
+        await appleHealth.sync(own)
+        await keeper.backUpIfDue(own)
+        await files.copyIfDue(own)
+    }
+
+    private func watchBattery(_ level: Double?, _ charging: Bool) {
+        guard let level else { return }
+        let old = outlook
+        outlook.add(level, charging: charging, at: Int(Date.now.timeIntervalSince1970))
+        if old != outlook { UserDefaults.standard.set(try? JSONEncoder().encode(outlook), forKey: "batteryOutlook") }
+    }
+
+    /// Wakes earlier when enough was slept, and leaves the alarm out for somebody who is up.
+    private func watchAlarm(_ own: Health) async {
+        guard var a = WakeAlarm.saved, a.isOn, let at = a.next(), at.timeIntervalSinceNow < 3 * 3_600, let r = await own.results.day(Self.key(.now)), let night = r.night, let asleep = r.daily.totalSleepMin else { return }
+        let up = Date.now.timeIntervalSince1970 - Double(night.upperBound)
+        if a.offWhenUp == true, r.stillAsleep != true, up > 1_200, asleep > 180 {
+            a.skipped = at; set(a)
+        } else if let early = a.early, at.timeIntervalSinceNow <= Double(early) * 60, let need = r.needHours, asleep >= need * 60, r.stillAsleep == true, UserDefaults.standard.object(forKey: "wokenEarly") as? Date != at {
+            // The alarm itself stays, in case the person sleeps on.
+            UserDefaults.standard.set(at, forKey: "wokenEarly"); ownStrap.buzz(5)
+        }
+    }
+
+    /// What was tapped in Control Center meanwhile.
+    private func takeWaiting() async {
+        for w in Waiting.all {
+            do { try await own?.notebook.put([Entry(w.what == .water ? .water(ml: 250) : .caffeine(mg: 95), at: Int(w.at.timeIntervalSince1970))]); w.remove() } catch { problem = error.localizedDescription }
+        }
+        entries = await shown?.notebook.all() ?? []
+    }
+
+    /// The messages that are due, always about the person's own days.
+    private func tell(_ own: Health) async {
+        let start = Calendar.current.startOfDay(for: .now), wishes = await own.wishes
+        Notices.atAnyHour = wishes.pause(on: Self.key(start)) == .nights
+        guard let today = await own.results.day(Self.key(start)) else { if !Bedtime.saved.isAutomatic { Notices.bed(nil) }; return }
+        await Notices.morning(today)
+        let from = Self.key(Calendar.current.date(byAdding: .day, value: -28, to: start) ?? start)
+        let earlier = await own.days().filter { $0.day >= from && $0.day < today.day }.sorted { $0.day < $1.day }
+        // Somebody who said that they are ill knows it already.
+        if wishes.pause(on: today.day) != .ill { Notices.unusual(today, before: earlier) }
+        Notices.bed(tonight(today, earlier, start)?.bed)
+    }
+
+    private func feedWidgets(_ own: Health) async {
+        guard let r = await own.days().filter({ !$0.isRunning() && $0.daily.recovery != nil }).max(by: { $0.day < $1.day }) else { return }
+        var s = Snapshot()
+        s.day = Self.date(r.day) ?? .now; s.sleep = Score.sleep.value(r); s.recovery = Score.recovery.value(r); s.strain = Score.strain.value(r)
+        s.asleep = r.daily.totalSleepMin; s.variability = r.daily.avgHrv; s.resting = r.daily.restingHr; s.language = AppLanguage.current.locale.identifier
+        if r.day == Self.key(.now) { let start = Calendar.current.startOfDay(for: .now), earlier = await own.days().filter { $0.day < r.day }.sorted { $0.day < $1.day }.suffix(28); let t = tonight(r, Array(earlier), start); s.bed = t?.bed; s.need = t?.needHours }
+        if s != Snapshot.saved, s.save() { WidgetCenter.shared.reloadAllTimelines() }
+    }
+
+    func connectAppleHealth() async { if let own { await appleHealth.turnOn(own); await read() } }
+
+    func planMessages() { Task { if let own { await tell(own) } } }
+
+    // MARK: Entries
+
+    /// Into what is on show, so everything can also be tried in the sample.
+    func put(_ new: [Entry]) async { await put(new, in: shown); await weigh() }
+    func put(_ content: Entry.Content, at: Date = .now) async { await put([Entry(content, at: Int(at.timeIntervalSince1970))]) }
+    /// The calculations go by the newest weight that was entered.
+    private func weigh() async {
+        guard !showsSample, let kg = entries.lazy.compactMap({ e in if case .weight(let kg, _) = e.content { kg } else { nil } }).first, abs(kg - person.weightKg) >= 0.1 else { return }
+        var p = person; p.weightKg = kg
+        await set(p)
+    }
+    func remove(_ ids: Set<UUID>) async {
+        do { try await shown?.notebook.remove(ids) } catch { problem = error.localizedDescription }
+        entries = await shown?.notebook.all() ?? []
+    }
+    func set(_ w: Wishes) async {
+        let before = wishes.pauses ?? []
+        wishes = w
+        do { try await shown?.set(w) } catch { problem = error.localizedDescription }
+        // An illness changes what is usual, so the days after it are worked out again.
+        if before != w.pauses ?? [], !showsSample { calculate() }
+    }
+
+    /// Keeps a workout, and tells the calculation about it, so that the band's recording of it is counted as one.
+    func save(_ s: Workout) async {
+        await put([Entry(.workout(s), at: s.start)])
+        let time = s.start..<max(s.end, s.start + 1)
+        guard time.count >= 60 else { return }
+        isCalculating = true
+        do { try await shown?.correct(Self.key(s.start.date)) { c in c.added.append(.init(time: time)); c.removed.removeAll { $0.overlaps(time) }; c.names.append(.init(time: time, name: s.sport)) } } catch { problem = error.localizedDescription }
+        isCalculating = false
+        await read()
+        if again { again = false; calculate() }
+    }
+
+    private func put(_ new: [Entry], in health: Health?) async {
+        do { try await health?.notebook.put(new) } catch { problem = error.localizedDescription }
+        entries = await shown?.notebook.all() ?? []
+    }
+
+    private func tapped(_ own: Health?) {
+        let now = Int(Date.now.timeIntervalSince1970)
+        func keep(_ c: Entry.Content) { Task { await put([Entry(c, at: now)], in: own); ownStrap.buzz(1) } }
+        switch DoubleTap.current {
+        case .nothing: break
+        case .water: keep(.water(ml: 250))
+        case .caffeine: keep(.caffeine(mg: 95))
+        case .moment: keep(.note(tr("Marked on the band")))
+        case .phone: DoubleTap.ring()
+        case .workout: if training.session == nil { startWorkout(UserDefaults.standard.string(forKey: "lastSport") ?? "running") } else { Task { await endWorkout() } }; ownStrap.buzz(2)
+        case .lap: training.lap()
+        }
+    }
+
+    static func planBackground() {
+        let r = BGAppRefreshTaskRequest(identifier: refresh)
+        r.earliestBeginDate = .now + 2 * 3_600
+        try? BGTaskScheduler.shared.submit(r)
+    }
+
+    // MARK: The person's wishes
+
+    func set(_ p: Person) async {
+        do { try await own?.set(p) } catch { problem = error.localizedDescription }
+        person = p
+        calculate()
+    }
+
+    func set(_ a: WakeAlarm) {
+        alarm = a
+        a.save()
+        ownStrap.setNextAlarm(a)
+        Notices.wake(a)
+        SecondTry.set(a)
+    }
+
+    func importWhoop(_ url: URL) async throws -> Int {
+        guard let own else { return 0 }
+        let isOpen = url.startAccessingSecurityScopedResource()
+        defer { if isOpen { url.stopAccessingSecurityScopedResource() } }
+        let n = try await own.importWhoop(url)
+        await showOwn()
+        calculate()
+        return n
+    }
+
+    /// Takes over a backup of the NOOP app. The results come after it, day by day.
+    func importNoop(_ url: URL, progress: @escaping @MainActor (Double) -> Void) async throws -> Health.Taken {
+        guard let own else { return Health.Taken() }
+        let isOpen = url.startAccessingSecurityScopedResource()
+        defer { if isOpen { url.stopAccessingSecurityScopedResource() } }
+        let taken = try await own.importNoop(url) { part in Task { @MainActor in progress(part) } }
+        await showOwn()
+        calculate()
+        return taken
+    }
+
+    /// The person is back in the app.
+    func wake() { ownStrap.wake(); calculate(); Task { await countSteps(); if source != .opening { await takeWaiting() } } }
+
+    /// Lets the phone's own step count teach what the motion of a WHOOP 4.0 is worth.
+    func countSteps() async {
+        guard let own, PhoneSteps.isOn else { return }
+        let days = await PhoneSteps.lastDays()
+        guard !days.isEmpty else { return }
+        learned = (try? await own.learnSteps(days)) ?? 0
+        let now = await own.person
+        if now != person { person = now; calculate() }
+    }
+
+    /// Changes a day by hand. In the sample as well, to try it out.
+    func correct(_ record: DayRecord, _ change: (inout Correction) -> Void) async {
+        isCalculating = true
+        do { try await shown?.correct(record.day, change) } catch { problem = error.localizedDescription }
+        isCalculating = false
+        await read()
+        if again { again = false; calculate() }
+    }
+
+    func correction(_ record: DayRecord) async -> Correction { await shown?.corrections[record.day] ?? Correction() }
+
+    func makeFile() async -> URL? { if let own { await files.make(own) } else { nil } }
+    func chooseFolder(_ url: URL) async { if let own { await files.choose(url, own) } }
+    func restore(file url: URL, password: String? = nil) async -> String {
+        guard let own else { return "" }
+        let words = await files.restore(url, into: own, password: password)
+        OwnPhoto.shared.read(); coach.read()
+        await showOwn()
+        calculate()
+        return words
+    }
+
+    func backUp() async { if let own { await keeper.backUp(own) } }
+
+    func restore(_ shelf: Shelf) async {
+        guard let own else { return }
+        await keeper.restore(shelf, into: own)
+        OwnPhoto.shared.read(); coach.read()
+        await showOwn()
+        calculate()
+    }
+
+    // MARK: For the charts
+
+    /// The pulse of a whole day.
+    func pulse(on day: Date) async -> [PulsePoint] {
+        let end = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day
+        return await shown?.pulse(from: Int(day.timeIntervalSince1970), to: Int(end.timeIntervalSince1970) - 1) ?? []
+    }
+
+    func pulse(in span: ClosedRange<Date>) async -> [PulsePoint] {
+        let from = Int(span.lowerBound.timeIntervalSince1970), to = Int(span.upperBound.timeIntervalSince1970)
+        return await shown?.pulse(from: from, to: to, step: max(15, (to - from) / 120)) ?? []
+    }
+
+    private func before(_ day: Date) -> [DayRecord] {
+        let from = Calendar.current.date(byAdding: .day, value: -28, to: day) ?? day, ill = illDays
+        return days.filter { from <= $0.key && $0.key < day && !ill.contains($0.value.day) }.sorted { $0.key < $1.key }.map(\.value)
+    }
+
+    /// Where a value of the night usually lies.
+    func range(_ v: Vital, before day: Date) -> ClosedRange<Double>? { v.usual(before(day)) }
+
+    /// Only for today, and only once the night before is over.
+    func tonight(_ day: Date) -> Tonight? {
+        guard Calendar.current.isDateInToday(day), let today = days[day] else { return nil }
+        return tonight(today, before(day), day)
+    }
+
+    private func tonight(_ today: DayRecord, _ earlier: [DayRecord], _ day: Date) -> Tonight? {
+        guard !today.isRunning(), today.daily.totalSleepMin != nil else { return nil }
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day
+        let wakes = (earlier + [today]).compactMap { r in r.night.map { n in let end = Date(timeIntervalSince1970: Double(n.upperBound)); return Int(end.timeIntervalSince(Calendar.current.startOfDay(for: end))) } }
+        let alarm = alarm.next(after: max(.now, today.night.map { Date(timeIntervalSince1970: Double($0.upperBound)) } ?? .now))
+        guard let wake = alarm.flatMap({ Calendar.current.isDate($0, inSameDayAs: tomorrow) ? $0 : nil }) ?? Tonight.usualWake(wakes).map({ tomorrow.addingTimeInterval(Double($0)) }) else { return nil }
+        return Tonight(today: today, before: earlier, formulas: formulas, wake: wake)
+    }
+
+    /// What is usual for the person: the average of the four weeks before a day. Nil until there are five days.
+    func usual(before day: Date, _ value: (DayRecord) -> Double?) -> Double? {
+        let from = Calendar.current.date(byAdding: .day, value: -28, to: day) ?? day
+        let values = days.filter { from <= $0.key && $0.key < day }.compactMap { value($0.value) }
+        return values.count < 5 ? nil : values.reduce(0, +) / Double(values.count)
+    }
+
+    private static func date(_ key: String) -> Date? {
+        let p = key.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        return Calendar(identifier: .gregorian).date(from: DateComponents(year: p[0], month: p[1], day: p[2])).map(Calendar.current.startOfDay)
+    }
+
+    static func key(_ date: Date) -> String {
+        let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+}

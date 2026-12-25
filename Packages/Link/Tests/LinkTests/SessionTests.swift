@@ -1,0 +1,230 @@
+import WhoopProtocol
+import XCTest
+@testable import Link
+
+/// A band made of code. It keeps records until they are acknowledged, like a real one.
+final class FakeBand {
+    let family: DeviceFamily, at: Int
+    var stored: [Int], perRound = 3, perPart = 40, clock: Int?, out: [[UInt8]] = [], heard: [UInt8] = [], silentAfter = Int.max, takesShort = true
+    private var offered = 0, left = 0, parts = 0
+
+    init(_ family: DeviceFamily, stored: [Int], clock: Int? = nil) { self.family = family; self.stored = stored; self.clock = clock; at = family == .whoop5 ? 8 : 4 }
+
+    func wrap(_ type: UInt8, _ seq: UInt8, _ cmd: UInt8, _ body: [UInt8]) -> [UInt8] {
+        family == .whoop5 ? puffinCommandFrame(cmd: cmd, seq: seq, payload: body, type: type) : frameFromPayload(body, type: type, seq: seq, cmd: cmd)
+    }
+    private func le(_ v: Int) -> [UInt8] { (0..<4).map { UInt8(truncatingIfNeeded: v >> (8 * $0)) } }
+
+    func record(_ t: Int) -> [UInt8] {
+        let hex = Array(family == .whoop5 ? Records.five : Records.four)
+        var f = stride(from: 0, to: hex.count, by: 2).map { UInt8(String(hex[$0...$0 + 1]), radix: 16)! }
+        let u = family == .whoop5 ? 15 : 11
+        for (i, b) in le(t).enumerated() { f[u + i] = b }
+        let c = crc32(f, at, f.count - 4)
+        for i in 0..<4 { f[f.count - 4 + i] = UInt8(truncatingIfNeeded: c >> (8 * UInt32(i))) }
+        return f
+    }
+    private func meta(_ kind: UInt8, _ body: [UInt8] = []) -> [UInt8] { wrap(49, 0, kind, body) }
+
+    func offer() {
+        guard left > 0, !stored.isEmpty, parts < silentAfter else { if parts < silentAfter { out.append(meta(3, [UInt8](repeating: 0, count: 14))) }; return }
+        left -= 1; parts += 1; offered = min(perPart, stored.count)
+        out += stored.prefix(offered).map(record)
+        out.append(meta(2, le(stored[offered - 1]) + [0, 0] + (family == .whoop5 ? [0, 0, 0, 0] : [0, 0, 0, 0]) + le(stored[offered - 1]) + [7, 7, 7, 7]))
+    }
+
+    func hear(_ f: [UInt8]) {
+        if f == DeviceFamily.whoop5ClientHello { return }
+        XCTAssertTrue(verifyFrame(f, family: family).ok)
+        let seq = f[at + 1], cmd = f[at + 2], body = Array(f[(at + 3)...])
+        heard.append(cmd)
+        func say(_ b: [UInt8]) { out.append(wrap(family == .whoop5 ? 38 : 36, 9, cmd, [seq, 1] + b)) }
+        switch cmd {
+        case 10:
+            // Older firmware only takes the long form, and acknowledges both.
+            if family == .whoop4, takesShort || f.count == 20 { clock = (0..<4).reduce(0) { $0 | Int(body[$1]) << (8 * $1) } }
+            say([])
+        case 11: if let clock { say(le(clock) + [0, 0]) }
+        case 22: left = perRound; out.append(meta(1, [UInt8](repeating: 0, count: 14))); offer()
+        case 23:
+            XCTAssertEqual(Array(body[5..<9]), [7, 7, 7, 7])
+            stored.removeFirst(offered); offered = 0; offer()
+        case 26: say([0x4E, 0x03])
+        case 34: if let a = stored.first, let b = stored.last { say([0] + le(a) + le(b)) }
+        case 67: say([1, 0] + le(1_800_000_000) + [0, 0, 0, 0, 0])
+        default: say([0])
+        }
+    }
+}
+
+final class SessionTests: XCTestCase {
+    private var saved: [Streams] = [], syncs: [Sync] = [], now = 1_790_000_000.0, saveWorks = true, refused = false, traces: [Trace] = [], taps: [Int] = []
+
+    /// Lets phone and band talk until both are done or the time is up.
+    private func run(_ s: inout Session, _ b: FakeBand, _ first: [Act], until: Double) {
+        var acts = first
+        while true {
+            var next: [Act] = []
+            for a in acts {
+                switch a {
+                case let .write(f, confirmed): b.hear(f); if confirmed { next += s.written(ok: true, now: now) }
+                case .subscribe: b.out = []; next += s.subscribed(now: now)
+                case let .save(c):
+                    // Not acknowledged before it is saved.
+                    let n = b.stored.count
+                    next += s.saved(c.number, ok: saveWorks, now: now)
+                    XCTAssertEqual(b.stored.count, n)
+                    if saveWorks { saved.append(c.streams) }
+                    XCTAssertEqual(c.unread, [])
+                case let .sync(x): syncs.append(x)
+                case .refused: refused = true
+                case let .trace(t): traces.append(t)
+                case let .tap(t): taps.append(t)
+                case .pulse, .facts, .log: break
+                }
+            }
+            if next.isEmpty, !b.out.isEmpty { next = s.received(b.out.removeFirst(), now: now); if next.isEmpty, !b.out.isEmpty { acts = []; continue } }
+            if next.isEmpty, b.out.isEmpty {
+                guard let w = s.wakeAt, w <= until else { now = until; return }
+                now = max(now, w); next = s.tick(now: now)
+                if next.isEmpty, (s.wakeAt ?? .infinity) <= now { return XCTFail("does not move on") }
+            }
+            acts = next
+        }
+    }
+    private var hours: [Int] { saved.flatMap { $0.hr.map(\.ts) } }
+
+    func testBothFamiliesHandOverEverythingOnceAndInOrder() {
+        for family in DeviceFamily.allCases {
+            saved = []; syncs = []; now = 1_790_000_000
+            let all = Array(1_789_999_000..<1_789_999_990), b = FakeBand(family, stored: all, clock: 1_790_000_000)
+            var s = Session(family: family)
+            run(&s, b, s.start(now: now), until: now + 1_000)
+            XCTAssertEqual(hours, all, "\(family)")
+            XCTAssertEqual(b.stored, [])
+            guard case .done = s.sync else { return XCTFail("\(s.sync)") }
+            // Later the band is asked again for what is new.
+            b.stored = Array(1_790_000_100..<1_790_000_800)
+            run(&s, b, [], until: now + 1_000)
+            XCTAssertEqual(hours.count, all.count + 700)
+            if family == .whoop4 { XCTAssertEqual(s.facts.battery, 84.6) }
+        }
+    }
+
+    func testABandWithAWrongClockIsSetAndItsOldRecordsAreMovedToTheRightTime() {
+        // The band thinks it is 1971 and only takes the long form.
+        let b = FakeBand(.whoop4, stored: [], clock: 40_000_000); b.takesShort = false
+        var s = Session(family: .whoop4)
+        run(&s, b, s.start(now: now), until: now + 60)
+        XCTAssertEqual(b.clock.map { abs($0 - Int(now)) < 100 }, true)
+        XCTAssertFalse(s.facts.clockWrong)
+    }
+
+    func testNothingIsAcknowledgedThatCouldNotBeSaved() {
+        saveWorks = false
+        let b = FakeBand(.whoop5, stored: Array(1_789_999_000..<1_789_999_100))
+        var s = Session(family: .whoop5)
+        run(&s, b, s.start(now: now), until: now + 100)
+        XCTAssertEqual(b.stored.count, 100); XCTAssertFalse(b.heard.contains(23)); XCTAssertEqual(s.sync, .failed(.notSaved))
+        saveWorks = true
+        run(&s, b, [], until: now + 1_000)
+        XCTAssertEqual(hours, Array(1_789_999_000..<1_789_999_100))
+    }
+
+    func testABandThatGoesSilentIsAskedAgain() {
+        let b = FakeBand(.whoop4, stored: Array(1_789_990_000..<1_789_990_200), clock: 1_790_000_000); b.silentAfter = 2
+        var s = Session(family: .whoop4)
+        run(&s, b, s.start(now: now), until: now + 40)
+        XCTAssertEqual(hours.count, 80)
+        b.silentAfter = .max
+        run(&s, b, [], until: now + 200)
+        XCTAssertEqual(hours, Array(1_789_990_000..<1_789_990_200))
+    }
+
+    func testARefusalIsReportedAndAnAlarmReachesTheBand() {
+        var s = Session(family: .whoop5)
+        _ = s.start(now: now)
+        XCTAssertTrue(s.written(ok: false, now: now).contains { if case .refused = $0 { true } else { false } })
+
+        let b = FakeBand(.whoop4, stored: [], clock: 1_790_000_000)
+        s = Session(family: .whoop4, alarm: .some(Date(timeIntervalSince1970: 1_800_000_000)))
+        run(&s, b, s.start(now: now), until: now + 30)
+        XCTAssertTrue(b.heard.contains(66)); XCTAssertEqual(s.facts.alarm, Date(timeIntervalSince1970: 1_800_000_000))
+        run(&s, b, s.setAlarm(nil, now: now), until: now + 5)
+        XCTAssertTrue(b.heard.contains(69)); XCTAssertNil(s.facts.alarm)
+    }
+
+    func testTheOwnBandIsRecognised() {
+        func found(_ name: String, _ signal: Int, _ family: DeviceFamily = .whoop5, held: Bool = false) -> Band.Found { Band.Found(id: UUID(), name: name, family: family, signal: signal, isHeld: held) }
+        XCTAssertEqual(found("WHOOP 5AM0123456", -60).model, "MG"); XCTAssertEqual(found("WHOOP 5AG0123456", -60).model, "5.0")
+        XCTAssertEqual(found("WHOOP 4A0123456", -60, .whoop4).model, "4.0"); XCTAssertNil(found("Kim's band", -60).model)
+        let near = found("WHOOP 5AG0123456", -45), far = found("WHOOP 4A0123456", -80, .whoop4), close = found("WHOOP 4A0999999", -50, .whoop4)
+        XCTAssertNil(Band.obvious([])); XCTAssertEqual(Band.obvious([far]), far); XCTAssertEqual(Band.obvious([far, near]), near)
+        // Two next to each other, or one that the WHOOP app still holds: only the person can know.
+        XCTAssertNil(Band.obvious([near, close])); XCTAssertNil(Band.obvious([found("WHOOP", 0, held: true)])); XCTAssertNil(Band.obvious([far, found("WHOOP", 0, held: true)]))
+    }
+
+    func testOnlyHarmlessCommandsExist() {
+        // Erasing, restarting, power off, firmware and configuration, by their numbers. 123 only says which wrist a recording of the heart is made on.
+        let never: Set<UInt8> = [25, 29, 32, 36, 37, 38, 77, 99, 119, 120, 142, 143, 144]
+        XCTAssertTrue(Command.allCases.allSatisfy { !never.contains($0.rawValue) })
+    }
+
+    /// What an MG sends while it records: the header, and four samples.
+    private func packet(_ b: FakeBand, _ n: Int, progress: Int, touched: Bool = true, result: UInt8 = 0) -> [UInt8] {
+        var body: [UInt8] = [UInt8(n), 0, 0, 0] + [UInt8](repeating: 0, count: 6) + [3, touched ? touch : 0, result, progress == 100 ? 2 : 1, UInt8(progress), 0, 62, 61, 0, 0, 0, 4, 0]
+        for v in [n, -n, 400, -400] { let u = UInt16(bitPattern: Int16(v)); body += [UInt8(u & 255), UInt8(u >> 8)] }
+        return b.wrap(43, revision, 0, body)
+    }
+    private let touch: UInt8 = 10, revision: UInt8 = 17
+
+    func testAnMGRecordsTheHeartAndIsAlwaysToldToStop() {
+        let b = FakeBand(.whoop5, stored: [])
+        var s = Session(family: .whoop5)
+        run(&s, b, s.start(now: now), until: now + 30)
+        b.heard = []
+        run(&s, b, s.startTrace(leftWrist: true, now: now), until: now + 1)
+        XCTAssertEqual(b.heard, [123, 139, 125, 20, 124]); XCTAssertEqual(traces, [.preparing, .waiting]); XCTAssertEqual(s.facts.isTracing, true)
+        b.heard = []; traces = []
+        b.out = [packet(b, 1, progress: 0, touched: false), packet(b, 2, progress: 10), packet(b, 3, progress: 60), packet(b, 4, progress: 100, result: 1)]
+        run(&s, b, [], until: now + 1)
+        XCTAssertEqual(traces.count, 3); XCTAssertEqual(traces.last, .done("sinusRhythm", pulse: 62, samples: [2, -2, 400, -400, 3, -3, 400, -400, 4, -4, 400, -400]))
+        XCTAssertEqual(b.heard, [124, 125, 139]); XCTAssertNil(s.facts.isTracing)
+        // The history goes on afterwards.
+        run(&s, b, [], until: now + 10)
+        XCTAssertTrue(b.heard.contains(22))
+
+        // Nobody touches it.
+        b.heard = []; traces = []
+        run(&s, b, s.startTrace(leftWrist: false, now: now), until: now + 80)
+        XCTAssertEqual(traces.last, .failed(.noTouch)); XCTAssertEqual(b.heard.filter { [124, 125, 139].contains($0) }.suffix(3), [124, 125, 139])
+        // Broken off by the person.
+        traces = []
+        run(&s, b, s.startTrace(leftWrist: false, now: now), until: now + 1)
+        run(&s, b, s.stopTrace(now: now), until: now + 1)
+        XCTAssertEqual(traces, [.preparing, .waiting, .failed(.stopped)])
+        // The connection was lost meanwhile: the next one ends it.
+        var facts = Facts(); facts.isTracing = true
+        b.heard = []; s = Session(family: .whoop5, facts: facts)
+        run(&s, b, s.start(now: now), until: now + 1)
+        XCTAssertTrue(b.heard.contains(139)); XCTAssertNil(s.facts.isTracing)
+    }
+
+    func testTheTimesBetweenBeatsAreRead() {
+        XCTAssertEqual(Band.beats([0x10, 60, 0xE8, 0x03, 0x00, 0x04], .whoop5), [1_000, 1_024])
+        XCTAssertEqual(Band.beats([0x19, 60, 0, 1, 1, 0x00, 0x04], .whoop4), [1_000]); XCTAssertEqual(Band.beats([0x00, 60], .whoop4), [])
+    }
+
+    func testTheStandardPulseIsRead() {
+        XCTAssertEqual(Band.pulse([0x00, 61]), 61); XCTAssertEqual(Band.pulse([0x01, 0x2C, 0x00]), 44); XCTAssertNil(Band.pulse([0x00, 0])); XCTAssertNil(Band.pulse([]))
+    }
+
+    /// Asking less often only moves the next round, and a shorter wish takes effect at once.
+    func testRhythm() {
+        var s = Session(family: .whoop5, rhythm: 3_600)
+        _ = s.start(now: 0); _ = s.written(ok: true, now: 1); _ = s.subscribed(now: 2)
+        XCTAssertEqual(s.rhythm, 3_600)
+        _ = s.setRhythm(60, now: 3); XCTAssertEqual(s.rhythm, 300)
+        XCTAssertLessThan(s.wakeAt ?? .infinity, 303)
+    }
+}

@@ -1,0 +1,17 @@
+import SwiftUI
+import WhoopProtocol
+
+/// The band as it looks. WHOOP 5.0 and MG have the same shape and announce themselves the same way, so they share a picture.
+struct BandPicture: View {
+    static let families = [DeviceFamily.whoop4.rawValue, DeviceFamily.whoop5.rawValue]
+    /// With the clasp open and the blue light on, as it has to be for connecting.
+    var isPairing = false
+    let family: String, height: CGFloat
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Image("\(isPairing ? "Pairing" : "Band")\(family == DeviceFamily.whoop4.rawValue ? 4 : 5)").resizable().scaledToFit().frame(height: height)
+            // The black band would get lost on a dark card.
+            .brightness(scheme == .dark ? 0.1 : 0).accessibilityHidden(true)
+    }
+}

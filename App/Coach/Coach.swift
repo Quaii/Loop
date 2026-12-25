@@ -1,0 +1,300 @@
+import Analytics
+import Engine
+import Foundation
+import FoundationModels
+import Observation
+import Vault
+
+/// Who answers. Everyone but the iPhone itself is asked with the person's own key.
+enum CoachService: String, CaseIterable, Identifiable, Codable {
+    case none, apple, claude, openai, gemini, mistral, openrouter, custom
+    static let key = "coachService"
+    var id: Self { self }
+    var name: String { switch self { case .none: tr("Off"); case .apple: tr("On this iPhone"); case .claude: "Claude"; case .openai: "OpenAI"; case .gemini: "Google Gemini"; case .mistral: "Mistral"; case .openrouter: "OpenRouter"; case .custom: tr("Your own server") } }
+    var address: String {
+        switch self {
+        case .claude: "https://api.anthropic.com/v1"; case .openai: "https://api.openai.com/v1"; case .gemini: "https://generativelanguage.googleapis.com/v1beta/openai"; case .mistral: "https://api.mistral.ai/v1"; case .openrouter: "https://openrouter.ai/api/v1"; default: ""
+        }
+    }
+    var model: String { switch self { case .claude: "claude-opus-5-6"; case .openai: "gpt-6.2-sol"; case .gemini: "gemini-helium"; case .mistral: "mistral-medium-latest"; case .openrouter: "~openai/gpt-sol-latest"; default: "" } }
+    var keyPage: URL? { switch self { case .claude: URL(string: "https://platform.claude.com/settings/keys"); case .openai: URL(string: "https://platform.openai.com/api-keys"); case .gemini: URL(string: "https://aistudio.google.com/apikey"); case .mistral: URL(string: "https://console.mistral.ai/api-keys"); case .openrouter: URL(string: "https://openrouter.ai/settings/keys"); default: nil } }
+    var isRemote: Bool { self != .none && self != .apple }
+    static var hasApple: Bool { if #available(iOS 26, *) { SystemLanguageModel.default.isAvailable } else { false } }
+}
+
+struct CoachAccount: Codable, Equatable {
+    var key = "", address: String, model: String
+    init(_ s: CoachService) { address = s.address; model = s.model }
+    static func saved(_ s: CoachService) -> CoachAccount { Keychain.load("coach-\(s.rawValue)").flatMap { try? JSONDecoder().decode(CoachAccount.self, from: $0) } ?? CoachAccount(s) }
+    func save(_ s: CoachService) { if let d = try? JSONEncoder().encode(self) { Keychain.save(d, as: "coach-\(s.rawValue)") } }
+}
+
+struct CoachTrouble: LocalizedError { let text: String; var errorDescription: String? { text } }
+
+@MainActor @Observable final class Coach {
+    struct Line: Identifiable, Equatable, Codable {
+        var id: UUID = UUID()
+        var isMine: Bool
+        var text: String
+        var charts: [CoachChart] = []
+        var at: Date = Date.now
+    }
+    struct Talk: Identifiable, Equatable, Codable {
+        var id = UUID(), lines: [Line] = []
+        var at: Date { lines.last?.at ?? .distantPast }
+        var title: String { lines.first?.text ?? "" }
+    }
+    static let looksUpKey = "coachLooksUp", lineKey = "coachLine"
+    static var looksUp: Bool { UserDefaults.standard.object(forKey: looksUpKey) as? Bool ?? true }
+
+    private(set) var talks: [Talk] = []
+    private(set) var talk = Talk()
+    var lines: [Line] { talk.lines }
+    private(set) var isAnswering = false
+    private(set) var isLookingUp = false
+    private(set) var trouble: String? = nil
+    /// Everything that went out since the app was opened, word for word, the newest last.
+    private(set) var sent: [(at: Date, to: String, text: String)] = []
+    /// One sentence for Home, made once a day.
+    private(set) var dayLine: (day: String, text: String)? = nil
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var isMakingLine = false
+    @ObservationIgnored private var triedLine = ""
+
+    /// Beside the other settings, so the talks are part of a backup.
+    private static let file = URL.applicationSupportDirectory.appending(path: "Health/settings/talks.json")
+    init() {
+        read()
+        if let v = UserDefaults.standard.stringArray(forKey: "coachDayLine"), v.count == 2 { dayLine = (v[0], v[1]) }
+    }
+    func read() { talks = (try? Data(contentsOf: Self.file)).flatMap { try? JSONDecoder().decode([Talk].self, from: $0) } ?? [] }
+
+    func clear() { stop(); talk = Talk(); trouble = nil }
+    func stop() { task?.cancel(); task = nil; isAnswering = false; isLookingUp = false }
+    func open(_ t: Talk) { stop(); talk = t; trouble = nil }
+    func remove(_ t: Talk) { talks.removeAll { $0.id == t.id }; write(); if talk.id == t.id { clear() } }
+    /// Talks about made-up days aren't kept.
+    private func keep(_ isKept: Bool) {
+        guard isKept, !talk.lines.isEmpty else { return }
+        talks.removeAll { $0.id == talk.id }; talks.insert(talk, at: 0)
+        if talks.count > 60 { talks.removeLast(talks.count - 60) }
+        write()
+    }
+    private func write() {
+        try? FileManager.default.createDirectory(at: Self.file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder().encode(talks).write(to: Self.file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    func ask(_ question: String, _ service: CoachService, _ model: Model) {
+        guard !isAnswering else { return }
+        trouble = nil; isAnswering = true
+        talk.lines.append(Line(isMine: true, text: question))
+        let id = talk.id, past = talk.lines, answer = Line(isMine: false, text: ""), keeps = !model.showsSample
+        talk.lines.append(answer)
+        let rules = Self.rules + "\n\n" + Self.summary(model), tools = Self.looksUp ? CoachTools(lookup: Self.lookup(model)) : nil
+        task = Task {
+            @MainActor func change(_ what: (inout Line) -> Void) { if talk.id == id, let i = talk.lines.firstIndex(where: { $0.id == answer.id }) { what(&talk.lines[i]) } }
+            let ears = Ears(text: { t in self.isLookingUp = false; change { $0.text = t } }, chart: { c in change { if !$0.charts.contains(c), $0.charts.count < 3 { $0.charts.append(c) } } }, looksUp: { self.isLookingUp = true }, sent: { self.note(service, $0) })
+            do {
+                if service == .apple { try await Self.apple(rules, past, tools, ears) } else { try await Self.remote(service, rules, past, tools, ears) }
+                if !Task.isCancelled, let l = talk.lines.last, l.id == answer.id, l.text.isEmpty, l.charts.isEmpty { throw CoachTrouble(text: tr("No answer came.")) }
+            } catch is CancellationError {} catch let e as URLError where e.code == .cancelled {} catch { if talk.id == id { trouble = error.localizedDescription } }
+            guard talk.id == id else { return }
+            talk.lines.removeAll { $0.id == answer.id && $0.text.isEmpty && $0.charts.isEmpty }
+            keep(keeps)
+            if !Task.isCancelled { isAnswering = false; isLookingUp = false }
+        }
+    }
+    private func note(_ service: CoachService, _ text: String) { sent.append((.now, service.name, text)); if sent.count > 40 { sent.removeFirst() } }
+
+    // MARK: The line on Home
+
+    static func wantsLine(_ service: CoachService) -> Bool { UserDefaults.standard.object(forKey: lineKey) as? Bool ?? (service == .apple) }
+    private static var service: CoachService { UserDefaults.standard.string(forKey: CoachService.key).flatMap(CoachService.init) ?? .none }
+    func line(for day: String) -> String? { Self.wantsLine(Self.service) && dayLine?.day == day ? dayLine?.text : nil }
+
+    /// Once a day, when the night is over. A failure stays quiet.
+    func makeLine(_ model: Model) async {
+        let service = Self.service, today = Calendar.current.startOfDay(for: .now), key = Model.key(today)
+        guard service != .none, Self.wantsLine(service), !model.showsSample, let r = model.days[today], Notices.isOver(r, now: .now), dayLine?.day != key, triedLine != key, !isMakingLine else { return }
+        isMakingLine = true; triedLine = key
+        defer { isMakingLine = false }
+        let rules = Self.rules + "\n\n" + Self.summary(model), question = Line(isMine: true, text: "Write one short sentence, at most 16 words, about what stands out today in my numbers and what fits it. No greeting.")
+        var made = ""
+        let ears = Ears(text: { made = $0 }, chart: { _ in }, looksUp: {}, sent: { self.note(service, $0) })
+        if service == .apple { try? await Self.apple(rules, [question], nil, ears) } else { try? await Self.remote(service, rules, [question], nil, ears) }
+        let text = made.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        dayLine = (key, text); UserDefaults.standard.set([key, text], forKey: "coachDayLine")
+    }
+
+    // MARK: What it gets
+
+    private static var rules: String {
+        "You are a calm, friendly coach inside Pulse, an app for sleep, recovery and training. The person reads you in a chat, like messages from a friend. Answer in \(Locale(identifier: "en").localizedString(forIdentifier: AppLanguage.current.locale.identifier) ?? "English"). Be short and concrete, in plain sentences without headings, lists or tables. Today is \(Model.key(.now)). Use the person's numbers below, look up older days if you have tools for it, and say when something is missing instead of guessing. The values are estimates from a wristband. You are no doctor: don't diagnose, and with worrying signs advise seeing one."
+    }
+
+    static func lookup(_ model: Model) -> Lookup {
+        var workouts: [String: [String]] = [:]
+        for (d, r) in model.days { let w = model.workouts(on: d).map(words); if !w.isEmpty { workouts[r.day] = w } }
+        return Lookup(Array(model.days.values), workouts: workouts, today: Model.key(.now))
+    }
+    private static func words(_ w: WorkoutRow) -> String { "\(w.sport.isEmpty ? "workout" : w.sport) \((w.endTs - w.startTs) / 60) min" }
+
+    /// The last two weeks in a few lines. This is what goes along with every question.
+    static func summary(_ model: Model) -> String {
+        let from = Calendar.current.date(byAdding: .day, value: -13, to: Calendar.current.startOfDay(for: .now)) ?? .now, p = model.person
+        func n(_ v: Double?, _ d: Int = 0) -> String { v.map { String(format: "%.\(d)f", $0) } ?? "-" }
+        var out = ["Age \(Int(p.age())), sex \(p.sex == "nonbinary" ? "not given" : p.sex), \(n(p.heightCm)) cm, \(n(p.weightKg)) kg.", "day; recovery %; hours asleep; sleep score %; strain 0-21; HRV ms; resting bpm; steps; workouts"]
+        for (d, r) in model.days.filter({ $0.key >= from }).sorted(by: { $0.key < $1.key }) {
+            let sports = model.workouts(on: d).map(words).joined(separator: ", ")
+            out.append([r.day, n(Score.recovery.value(r)), n(r.daily.totalSleepMin.map { $0 / 60 }, 1), n(Score.sleep.value(r)), n(Score.strain.value(r), 1), n(r.daily.avgHrv), r.daily.restingHr.map(String.init) ?? "-", r.daily.steps.map(String.init) ?? "-", sports.isEmpty ? "-" : sports].joined(separator: "; "))
+        }
+        if let f = model.fitness { out.append("Estimated VO2max \(n(f.oxygen, 1)), body age \(n(f.age, 1)).") }
+        if !model.wishes.goals.isEmpty { out.append("Goals: " + model.wishes.goals.map { "\($0.kind.rawValue) \(n($0.target, 1))" }.joined(separator: ", ")) }
+        return out.joined(separator: "\n")
+    }
+
+    /// Where the parts of an answer go.
+    @MainActor private struct Ears {
+        let text: (String) -> Void, chart: (CoachChart) -> Void, looksUp: () -> Void, sent: (String) -> Void
+    }
+
+    private static func apple(_ rules: String, _ talk: [Line], _ tools: CoachTools?, _ ears: Ears) async throws {
+        guard #available(iOS 26, *), SystemLanguageModel.default.isAvailable else { throw CoachTrouble(text: tr("Apple Intelligence isn't available on this iPhone.")) }
+        let past = talk.suffix(5).map { ($0.isMine ? "Person: " : "Coach: ") + $0.text }.joined(separator: "\n")
+        let own: [any Tool] = tools.map { t in [AppleTrend(tools: t), AppleChart(tools: t) { c in await ears.chart(c) }] } ?? []
+        for try await part in LanguageModelSession(tools: own, instructions: rules).streamResponse(to: past) { ears.text(part.content) }
+    }
+
+    /// What one answer of a service consists of. The model may ask for a tool instead of finishing.
+    private struct Turn { var text = "", blocks: [Int: [String: Any]] = [:], inputs: [Int: String] = [:], calls: [[String: Any]] = [], stop = "" }
+    private static let mostRounds = 6
+
+    private static func remote(_ service: CoachService, _ rules: String, _ talk: [Line], _ tools: CoachTools?, _ ears: Ears) async throws {
+        let a = CoachAccount.saved(service), isClaude = service == .claude
+        guard let base = URL(string: a.address.trimmingCharacters(in: .whitespaces)), base.host() != nil, ["https", "http"].contains(base.scheme) else { throw CoachTrouble(text: tr("The address isn't a web address.")) }
+        var q = URLRequest(url: base.appending(path: isClaude ? "messages" : "chat/completions"), timeoutInterval: 300)
+        q.httpMethod = "POST"; q.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        // Earlier questions and answers as plain text. What the model asked for back then isn't repeated.
+        var messages: [[String: Any]] = talk.filter { !$0.text.isEmpty }.map { ["role": $0.isMine ? "user" : "assistant", "content": $0.text] }
+        var body: [String: Any] = ["model": a.model, "stream": true], hasTools = tools != nil
+        if isClaude {
+            q.setValue(a.key, forHTTPHeaderField: "x-api-key"); q.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
+            body["max_tokens"] = 16_000; body["system"] = rules
+            if ["claude-opus-5", "claude-sonnet-5", "claude-fable-5"].contains(where: a.model.hasPrefix) { body["output_config"] = ["effort": "medium"] }
+            if ["claude-opus-5", "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-fable-5"].contains(where: a.model.hasPrefix) {
+                // Another Claude model answers when a harmless question is declined by mistake.
+                q.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta"); body["fallbacks"] = "default"
+            }
+            if hasTools { body["tools"] = CoachTools.schemas.map { ["name": $0.name, "description": $0.about, "input_schema": $0.input, "eager_input_streaming": true] } }
+        } else {
+            if !a.key.isEmpty { q.setValue("Bearer \(a.key)", forHTTPHeaderField: "Authorization") }
+            messages.insert(["role": "system", "content": rules], at: 0)
+            if hasTools { body["tools"] = CoachTools.schemas.map { ["type": "function", "function": ["name": $0.name, "description": $0.about, "parameters": $0.input]] } }
+        }
+        ears.sent(rules + "\n\n" + talk.filter { !$0.text.isEmpty }.map { ($0.isMine ? "> " : "< ") + $0.text }.joined(separator: "\n"))
+        var said = "", round = 0
+        while true {
+            body["messages"] = messages
+            q.httpBody = try JSONSerialization.data(withJSONObject: body)
+            var (bytes, response) = try await URLSession.shared.bytes(for: q)
+            if hasTools, round == 0, (response as? HTTPURLResponse)?.statusCode == 400, service == .custom || service == .openrouter {
+                // Not every model there knows tools.
+                hasTools = false; body["tools"] = nil
+                q.httpBody = try JSONSerialization.data(withJSONObject: body)
+                (bytes, response) = try await URLSession.shared.bytes(for: q)
+            }
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            guard (200..<300).contains(code) else {
+                var d = Data()
+                for try await b in bytes { d.append(b); if d.count > 20_000 { break } }
+                throw CoachTrouble(text: [401, 403].contains(code) ? tr("\(service.name) didn't accept the key.") : "\(service.name): \(reason(d) ?? "\(code)")")
+            }
+            let turn = try await read(bytes, service) { now in ears.text(said.isEmpty ? now : now.isEmpty ? said : said + "\n\n" + now) }
+            if turn.stop == "refusal" { throw CoachTrouble(text: tr("\(service.name) declined to answer this.")) }
+            if !turn.text.isEmpty { said += (said.isEmpty ? "" : "\n\n") + turn.text }
+            round += 1
+            // Only a finished wish is carried out. One that was cut off could ask for something else than meant.
+            guard let tools, hasTools, round <= mostRounds, turn.stop == (isClaude ? "tool_use" : "tool_calls") else { return }
+            ears.looksUp()
+            func answer(_ name: String, _ json: String) -> CoachTools.Result {
+                if round == mostRounds { return .init(text: "No more lookups for this question. Answer now with what you have.", isError: true, chart: nil) }
+                guard let input = json.isEmpty ? [:] : (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { return .init(text: "Error: the input was no valid JSON: \(json.prefix(300))", isError: true, chart: nil) }
+                let r = tools.run(name, input)
+                if let c = r.chart { ears.chart(c) }
+                ears.sent("\(name) \(json)\n\n\(r.text)")
+                return r
+            }
+            if isClaude {
+                var results: [[String: Any]] = [], content: [[String: Any]] = []
+                let order = turn.blocks.keys.sorted()
+                // After a switch to another model only its own thoughts and wishes may be sent back.
+                let edge = order.last { turn.blocks[$0]?["type"] as? String == "fallback" }
+                for i in order {
+                    guard var b = turn.blocks[i], let type = b["type"] as? String else { continue }
+                    if let edge, i < edge, !["text", "fallback"].contains(type) { continue }
+                    if type == "text", (b["text"] as? String ?? "").isEmpty { continue }
+                    if type == "tool_use" {
+                        let json = turn.inputs[i] ?? "", input = json.isEmpty ? [:] : (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any]
+                        b["input"] = input ?? ["INVALID_JSON": json]
+                        let r = answer(b["name"] as? String ?? "", json)
+                        results.append(["type": "tool_result", "tool_use_id": b["id"] as? String ?? "", "content": r.text, "is_error": r.isError])
+                    }
+                    content.append(b)
+                }
+                guard !results.isEmpty else { return }
+                messages.append(["role": "assistant", "content": content]); messages.append(["role": "user", "content": results])
+            } else {
+                guard !turn.calls.isEmpty else { return }
+                messages.append(["role": "assistant", "content": turn.text.isEmpty ? NSNull() : turn.text as Any, "tool_calls": turn.calls])
+                for c in turn.calls { let f = c["function"] as? [String: Any]; messages.append(["role": "tool", "tool_call_id": c["id"] as? String ?? "", "content": answer(f?["name"] as? String ?? "", f?["arguments"] as? String ?? "").text]) }
+            }
+        }
+    }
+
+    /// Puts together what arrives in small pieces.
+    private static func read(_ bytes: URLSession.AsyncBytes, _ service: CoachService, _ show: @MainActor (String) -> Void) async throws -> Turn {
+        var t = Turn()
+        for try await line in bytes.lines where line.hasPrefix("data:") {
+            guard let e = try? JSONSerialization.jsonObject(with: Data(line.dropFirst(5).utf8)) as? [String: Any] else { continue }
+            if let error = e["error"] as? [String: Any] { throw CoachTrouble(text: "\(service.name): \(error["message"] as? String ?? "")") }
+            if service == .claude {
+                let i = e["index"] as? Int ?? 0, d = e["delta"] as? [String: Any]
+                switch e["type"] as? String {
+                case "content_block_start": t.blocks[i] = e["content_block"] as? [String: Any]
+                case "content_block_delta":
+                    func add(_ k: String) { let old = t.blocks[i]?[k] as? String ?? ""; t.blocks[i]?[k] = old + (d?[k] as? String ?? "") }
+                    switch d?["type"] as? String {
+                    case "text_delta": add("text"); t.text += d?["text"] as? String ?? ""; show(t.text)
+                    case "thinking_delta": add("thinking")
+                    case "signature_delta": t.blocks[i]?["signature"] = d?["signature"]
+                    case "input_json_delta": t.inputs[i, default: ""] += d?["partial_json"] as? String ?? ""
+                    default: break
+                    }
+                case "message_delta": if let s = d?["stop_reason"] as? String { t.stop = s }
+                default: break
+                }
+            } else if let c = (e["choices"] as? [[String: Any]])?.first {
+                let d = c["delta"] as? [String: Any]
+                if let more = d?["content"] as? String, !more.isEmpty { t.text += more; show(t.text) }
+                for piece in d?["tool_calls"] as? [[String: Any]] ?? [] {
+                    let i = piece["index"] as? Int ?? (piece["id"] == nil ? max(t.calls.count - 1, 0) : t.calls.count)
+                    while t.calls.count <= i { t.calls.append(["type": "function", "function": ["name": "", "arguments": ""]]) }
+                    // Some services add marks of their own, which they want back unchanged.
+                    for (k, v) in piece where !["index", "function"].contains(k) && !(v is NSNull) { t.calls[i][k] = v }
+                    var f = t.calls[i]["function"] as? [String: Any] ?? [:]
+                    if let g = piece["function"] as? [String: Any] { if let n = g["name"] as? String, !n.isEmpty { f["name"] = n }; f["arguments"] = (f["arguments"] as? String ?? "") + (g["arguments"] as? String ?? "") }
+                    t.calls[i]["function"] = f
+                }
+                // Some say "stop" although they want something looked up.
+                if let s = c["finish_reason"] as? String { t.stop = s == "stop" && !t.calls.isEmpty ? "tool_calls" : s }
+            }
+        }
+        return t
+    }
+    private static func reason(_ d: Data) -> String? {
+        let all = try? JSONSerialization.jsonObject(with: d), one = (all as? [String: Any]) ?? (all as? [[String: Any]])?.first
+        return (one?["error"] as? [String: Any])?["message"] as? String ?? one?["message"] as? String
+    }
+}

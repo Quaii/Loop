@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+Pulse.xcodeproj/
+Info.plist
+*.xcuserstate
+.swiftpm/
+Package.resolved
+
+# Copies of Plocal that came along when the session moved here. Not part of Pulse.
+/LocalPlaud/
+/icon-ideas/
+/PLAN.md

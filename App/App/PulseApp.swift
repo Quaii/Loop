@@ -1,0 +1,28 @@
+import Handoff
+import SwiftUI
+
+@main struct PulseApp: App {
+    @State private var model = Model.shared
+    @AppStorage(Color.colorfulKey) private var colorful = true
+    @AppStorage(AppLanguage.key) private var language = AppLanguage.system
+
+    @AppStorage("introduced") private var introduced = false
+    @Environment(\.scenePhase) private var phase
+
+    var body: some Scene {
+        WindowGroup {
+            Group { if introduced { Shell().transition(.opacity) } else { OnboardingView { withAnimation(.fade) { introduced = true } }.transition(.opacity) } }
+                .environment(model)
+                .environment(\.isColorful, colorful)
+                .environment(\.locale, language.locale).environment(\.layoutDirection, language.layoutDirection)
+                .tint(.plain)
+                .task { await model.start() }
+                .onOpenURL { model.keeper.offered = Pairing(link: $0) }
+                .onChange(of: phase) {
+                    if phase == .active { model.wake() }
+                    if phase == .background { Model.planBackground() }
+                }
+        }
+        .backgroundTask(.appRefresh(Model.refresh)) { await model.background() }
+    }
+}

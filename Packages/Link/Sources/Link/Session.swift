@@ -1,0 +1,461 @@
+import Foundation
+@preconcurrency import WhoopProtocol
+
+/// What is known about a band.
+public struct Facts: Equatable, Codable, Sendable {
+    public var battery: Double?, charging: Bool?, worn: Bool?
+    public var firmware: String?, serial: String?
+    /// The band says that it holds back its data from other apps (firmware 50.43 and later).
+    public var locked = false
+    /// The band lost the time and could not be set. It records nothing until that works.
+    public var clockWrong = false
+    /// The wake time the band says it has stored. Only a WHOOP 4.0 answers this.
+    public var alarm: Date?
+    /// A recording of the heart was begun and never seen to end. The band is told to stop when it is back.
+    public var isTracing: Bool?
+    public init() {}
+}
+
+/// A recording of the heart's electricity with an MG, from the first command to the last.
+public enum Trace: Equatable, Sendable {
+    /// The band waits for a finger on its clasp.
+    case preparing, waiting
+    /// Percent, the pulse, and everything recorded so far, in microvolts, 100 a second.
+    case running(Int, pulse: Int, samples: [Int])
+    /// What the band says about it, as `EcgCategory`.
+    case done(String, pulse: Int, samples: [Int])
+    case failed(Failure)
+    public enum Failure: Equatable, Sendable { case refused, noTouch, letGo, unreadable, lost, stopped }
+    public var isOver: Bool { switch self { case .done, .failed: true; default: false } }
+}
+
+/// How far the transfer of stored data is.
+public enum Sync: Equatable, Sendable {
+    case idle, running(upTo: Date?), done(Date)
+    case failed(Failure)
+    public enum Failure: Equatable, Sendable { case silent, notSaved }
+}
+
+/// A piece of history, to be saved before the band may forget it.
+public struct Chunk: Sendable {
+    public let number: Int
+    public let family: DeviceFamily
+    public let streams: Streams
+    /// Records nobody can read yet. They are kept so that a later version can.
+    public let unread: [[UInt8]]
+}
+
+/// What has to happen next.
+public enum Act: Sendable {
+    case write([UInt8], confirmed: Bool)
+    case subscribe
+    case save(Chunk)
+    case pulse(Int)
+    case facts(Facts)
+    case sync(Sync)
+    /// Somebody tapped the band twice, at this time.
+    case tap(Int)
+    case trace(Trace)
+    /// The band did not accept this phone.
+    case refused
+    case log(String)
+}
+
+/// One connection to a band, from hello to goodbye, without any Bluetooth in it: events go in with the time they
+/// happened, and what to do comes out. That way every order of events can be tried without a band.
+public struct Session {
+    enum Phase: Equatable { case new, bonding, subscribing, greeting, ready }
+    /// The strap sends on its own when it is done with a part. Longer silence means it stopped.
+    static let silence = 60.0, retry = 900.0
+    /// Rounds in a row, each up to a few hours of data. More than two weeks fit in no band.
+    static let mostRounds = 60
+
+    public let family: DeviceFamily
+    public private(set) var facts: Facts
+    public private(set) var sync = Sync.idle { didSet { if sync != oldValue { acts.append(.sync(sync)) } } }
+    private(set) var phase = Phase.new
+    private var acts: [Act] = [], seq: UInt8 = 0
+    private var clock = StrapClockExchange(), asked: [UInt8: Int] = [:]
+    private var device = 0, wall = 0, oldest: Int?, newest: Int?
+    /// When the next round of history is asked for, and until when an answer has to come.
+    private var next: Double?, quiet: Double?
+    private var frames: [[UInt8]] = [], number = 0, waiting: (number: Int, end: [UInt8], trim: UInt32, rows: Int, last: Int?)?, complete = false
+    private var rounds = 0, rows = 0, last: Int?, trim: UInt32?, before: UInt32?
+    /// The wake time to keep on the band: nil leaves the band's own alone, `.some(nil)` clears it.
+    private var alarm: Date??
+    private var live = false
+    /// Seconds between two rounds of history. The band keeps everything until then, so asking less often only saves power.
+    public private(set) var rhythm: Double
+
+    private struct Tracing {
+        var left: [EcgControlPlan.Command], gate: EcgCommandAcknowledgement?, state = EcgReadingState(retriesUsed: 1)
+        /// What to say once the band has stopped. Nil as long as it goes on.
+        var end: Trace?
+        /// Until when a finger has to be on the clasp.
+        var until: Double
+    }
+    private var tracing: Tracing?
+
+    public init(family: DeviceFamily, facts: Facts = Facts(), alarm: Date?? = nil, rhythm: Double = 900) {
+        self.rhythm = max(rhythm, 300)
+        self.family = family; self.facts = facts; self.alarm = alarm
+    }
+
+    /// When `tick` wants to be called.
+    public var wakeAt: Double? { (tracing == nil ? [clock.wakeAt, next, quiet] : [clock.wakeAt, tracing?.gate?.deadline ?? tracing?.until]).compactMap { $0 }.min() }
+
+    // MARK: Events
+
+    /// The band's channels are known. The first confirmed write makes the phone and the band a pair.
+    public mutating func start(now: Double) -> [Act] {
+        phase = .bonding
+        if let hello = family.clientHello { acts.append(.write(hello, confirmed: true)) } else { send(.battery, [0], confirmed: true) }
+        return take()
+    }
+
+    /// The band confirmed a write or refused it.
+    public mutating func written(ok: Bool, now: Double) -> [Act] {
+        guard phase == .bonding else { return [] }
+        if ok { phase = .subscribing; acts.append(.subscribe) } else { phase = .new; acts.append(.refused) }
+        return take()
+    }
+
+    /// The band's channels are open.
+    public mutating func subscribed(now: Double) -> [Act] {
+        guard phase == .subscribing else { return [] }
+        if family == .whoop5 {
+            phase = .ready
+            send(.setClock, SetClockPayload.withSubseconds(epochMs: Int64(now * 1000)))
+            send(.getClock, [])
+            send(.hello5, [HelloLockState.revision])
+            settle(now)
+        } else {
+            phase = .greeting
+            // A raw motion stream left on by another app would take most of the radio time.
+            send(.rawMotion, [0]); send(.leaveFastSync, [0])
+            let out = clock.begin(leadIn: [Command.hello4, .name, .version].map(\.rawValue), now: now)
+            apply(out, now)
+        }
+        return take()
+    }
+
+    /// A complete frame from the band.
+    public mutating func received(_ f: [UInt8], now: Double) -> [Act] {
+        let at = family == .whoop5 ? 8 : 4
+        guard f.count > at + 2 else { return [] }
+        if tracing != nil { trace(f, now) }
+        let type = f[at], history = [47, 48, 49, 50, 52, 56].contains(type)
+        if history, quiet != nil, waiting == nil { quiet = now + Self.silence }
+        let p = parseFrame(f, family: family)
+        if history, quiet != nil {
+            switch classifyHistoricalMeta(p) {
+            case .start: frames = []
+            case .end(_, let trim): end(f, trim, now)
+            case .complete: if waiting == nil { finish(now) } else { complete = true }
+            case .other: if type != 49, type != 56 { frames.append(f) }
+            }
+        }
+        if p.ok {
+            switch p.typeName {
+            case "COMMAND_RESPONSE": reply(f, p, at, now)
+            case "EVENT": event(p, now)
+            case "REALTIME_DATA": if let b = p.parsed["heart_rate"]?.intValue, 25...240 ~= b { acts.append(.pulse(b)) }
+            default: break
+            }
+        }
+        return take() + tick(now: now)
+    }
+
+    public mutating func tick(now: Double) -> [Act] {
+        if let w = clock.wakeAt, w <= now { let out = clock.tick(now: now); apply(out, now) }
+        if let q = quiet, q <= now {
+            quiet = nil; frames = []; complete = false
+            acts.append(.log("The band went silent during a sync"))
+            // What came is saved. The band sends the rest again.
+            if rows > 0, rounds < Self.mostRounds { next = now + 5 } else { sync = .failed(.silent); rounds = 0; next = now + min(rhythm, Self.retry) }
+        }
+        if let t = tracing {
+            if let g = t.gate, g.deadline <= now { answered(false, now) }
+            else if t.gate == nil, t.end == nil, t.until <= now { stop(.failed(.noTouch), now) }
+        } else if let n = next, n <= now, phase == .ready, quiet == nil { ask(now) }
+        return take()
+    }
+
+    /// The chunk is safely on disk, or could not be written.
+    public mutating func saved(_ chunk: Int, ok: Bool, now: Double) -> [Act] {
+        guard let w = waiting, w.number == chunk else { return [] }
+        waiting = nil
+        guard ok else {
+            // Not telling the band is what keeps the data: it sends it again next time.
+            quiet = nil; frames = []; complete = false; rounds = 0; next = now + min(rhythm, Self.retry)
+            sync = .failed(.notSaved)
+            return take()
+        }
+        rows += w.rows; last = [last, w.last].compactMap { $0 }.max()
+        acknowledge(w.end, w.trim, now)
+        sync = .running(upTo: last.map { Date(timeIntervalSince1970: Double($0)) })
+        if complete { finish(now) }
+        return take()
+    }
+
+    // MARK: Wishes
+
+    public mutating func syncNow(now: Double) -> [Act] {
+        guard phase == .ready, quiet == nil, tracing == nil else { return [] }
+        next = now
+        return tick(now: now)
+    }
+
+    public mutating func setRhythm(_ seconds: Double, now: Double) -> [Act] {
+        rhythm = max(seconds, 300)
+        if let n = next, n > now + rhythm { next = now + rhythm }
+        return take() + tick(now: now)
+    }
+
+    public mutating func setLive(_ on: Bool, now: Double) -> [Act] {
+        guard live != on else { return [] }
+        live = on
+        if phase == .ready { send(.liveHeart, [on ? 1 : 0]) }
+        return take()
+    }
+
+    public mutating func setAlarm(_ at: Date?, now: Double) -> [Act] {
+        alarm = .some(at)
+        if phase == .ready { arm(now) }
+        return take()
+    }
+
+    /// Lets the band vibrate, to find it or to say something: once is short, more is longer.
+    public mutating func buzz(_ times: Int = 2, now: Double) -> [Act] {
+        guard phase == .ready else { return [] }
+        if family == .whoop5 { send(.maverickBuzz, MaverickHaptics.notificationBuzz(loops: times), confirmed: true) } else {
+            send(.buzz, StrapBuzz.presetPayload(pulses: times, family: family), confirmed: true)
+        }
+        return take()
+    }
+
+    /// Records the heart's electricity. Only an MG can, and only this asks it to. What the history was at is broken off; the band sends it again.
+    public mutating func startTrace(leftWrist: Bool, now: Double) -> [Act] {
+        guard phase == .ready, family == .whoop5, tracing == nil else { return [] }
+        quiet = nil; waiting = nil; frames = []; complete = false; rounds = 0; next = nil
+        if case .running = sync { sync = .idle }
+        tracing = Tracing(left: EcgControlPlan.start(wrist: leftWrist ? .left : .right), gate: nil, end: nil, until: now + 60)
+        note { $0.isTracing = true }
+        acts.append(.trace(.preparing))
+        go(now)
+        return take()
+    }
+
+    public mutating func stopTrace(now: Double) -> [Act] { if tracing != nil, tracing?.end == nil { stop(.failed(.stopped), now) }; return take() }
+
+    // MARK: Inside a recording
+
+    private mutating func go(_ now: Double) {
+        guard var t = tracing else { return }
+        guard let c = t.left.first, let command = Command(rawValue: c.opcode) else {
+            if let end = t.end {
+                tracing = nil; next = now + 5
+                acts.append(.trace(end))
+            } else { t.gate = nil; t.until = now + 60; tracing = t; acts.append(.trace(.waiting)) }
+            return
+        }
+        t.left.removeFirst()
+        t.gate = EcgCommandAcknowledgement(opcode: c.opcode, sequence: send(command, c.payload, confirmed: true), now: now)
+        tracing = t
+    }
+
+    private mutating func answered(_ ok: Bool, _ now: Double) {
+        guard let t = tracing else { return }
+        tracing?.gate = nil
+        // Every step of stopping is tried, whatever the band says to the one before.
+        if t.end == nil, !ok { stop(.failed(.refused), now); return }
+        if t.end != nil, !ok { acts.append(.log("The band did not confirm that it stopped recording")) }
+        if t.end != nil, ok, t.left.isEmpty { note { $0.isTracing = nil } }
+        go(now)
+    }
+
+    private mutating func stop(_ end: Trace, _ now: Double) {
+        tracing?.end = end; tracing?.gate = nil; tracing?.left = EcgControlPlan.cleanup
+        go(now)
+    }
+
+    private mutating func trace(_ f: [UInt8], _ now: Double) {
+        if let g = tracing?.gate, let r = g.resolve(frame: f, now: now) { answered(r == .accepted, now); return }
+        guard let t = tracing, t.end == nil, let p = Whoop5Ecg.r17FromFrame(f) else { return }
+        let (state, effects) = t.state.reduce(p), samples = state.accepted.flatMap { $0.samples.map(Int.init) }
+        tracing?.state = state
+        for e in effects {
+            switch e {
+            case .clear: break
+            case .sendRestart: tracing?.left = EcgControlPlan.restart; go(now)
+            case .fail(let why): stop(.failed(why == "interruptions" ? .letGo : .unreadable), now)
+            case .terminal(let o):
+                if [.completed, .inconclusiveFinal].contains(o.kind) { stop(.done(o.savedCategory.rawValue, pulse: Int(p.averageHR), samples: samples), now) } else { stop(.failed(.unreadable), now) }
+            }
+        }
+        guard tracing?.end == nil, tracing?.gate == nil else { return }
+        switch state.phase {
+        case .active: tracing?.until = now + 60; acts.append(.trace(.running(Int(p.progress.raw), pulse: Int(p.liveHR), samples: samples)))
+        case .contactLost: acts.append(.trace(.waiting))
+        default: break
+        }
+    }
+
+    // MARK: Inside
+
+    private mutating func take() -> [Act] { defer { acts = [] }; return acts }
+
+    @discardableResult
+    private mutating func send(_ c: Command, _ body: [UInt8], confirmed: Bool = false) -> UInt8 {
+        seq &+= 1
+        acts.append(.write(c.frame(family, seq: seq, body), confirmed: confirmed))
+        return seq
+    }
+
+    /// The conversation is open: what waited for it goes out, and history is due shortly after.
+    private mutating func settle(_ now: Double) {
+        phase = .ready
+        if alarm != nil { arm(now) }
+        if live { send(.liveHeart, [1]) }
+        if facts.isTracing == true {
+            for c in EcgControlPlan.cleanup { if let command = Command(rawValue: c.opcode) { send(command, c.payload, confirmed: true) } }
+            note { $0.isTracing = nil }
+        }
+        next = now + StrapClockExchange.offloadDelay
+    }
+
+    private mutating func apply(_ out: StrapClockExchange.Output, _ now: Double) {
+        for w in out.writes { if let c = Command(rawValue: w.command) { asked[send(c, w.payload, confirmed: w.confirmed)] = w.number } }
+        out.log.forEach { acts.append(.log($0)) }
+        if let c = out.correlation { device = c.device; wall = c.wall }
+        guard out.ended else { return }
+        judge()
+        if phase == .greeting { settle(now) } else if next != nil { next = now + StrapClockExchange.offloadDelay }
+    }
+
+    private mutating func note(_ change: (inout Facts) -> Void) {
+        let old = facts
+        change(&facts)
+        if facts != old { acts.append(.facts(facts)) }
+    }
+
+    private mutating func judge() {
+        let wrong = clock.verdict.standing == .wrong
+        note { $0.clockWrong = wrong }
+    }
+
+    private mutating func ask(_ now: Double) {
+        if family == .whoop4 {
+            switch clock.offloadDue() {
+            case .wait: next = now + 0.5; return
+            case .checkFirst: let out = clock.begin(now: now); apply(out, now); return
+            case .go: break
+            }
+            send(.battery, [0]); send(.range, [0])
+        }
+        next = nil; frames = []; complete = false; rows = 0; before = trim; rounds += 1
+        quiet = now + Self.silence
+        if case .running = sync {} else { sync = .running(upTo: nil) }
+        send(.history, [0], confirmed: true)
+    }
+
+    private mutating func end(_ f: [UInt8], _ trim: UInt32, _ now: Double) {
+        let from = family == .whoop5 ? 21 : 17
+        guard f.count >= from + 8, waiting == nil else { return }
+        let end = Array(f[from..<from + 8]), got = frames
+        frames = []
+        guard !got.isEmpty else { acknowledge(end, trim, now); return }
+        // A WHOOP 5.0 dates every record itself. A 4.0 may be off by what the clock exchange found.
+        let t = Int(now), known = family == .whoop4 && wall != 0
+        let parsed = got.map { parseFrame($0, family: family) }
+        let s = extractHistoricalStreams(parsed, deviceClockRef: known ? device : t, wallClockRef: known ? wall : t, family: family, sessionOldestUnix: oldest, sessionNewestUnix: newest)
+        let c = Chunk(number: number, family: family, streams: s, unread: rejectedHistoricalRecords(got, parsed: parsed, family: family))
+        waiting = (number, end, trim, s.hr.count + s.gravity.count + s.rr.count, [s.hr.last?.ts, s.gravity.last?.ts].compactMap { $0 }.max())
+        number += 1
+        // Saving takes as long as it takes, the band waits for the answer.
+        quiet = .infinity
+        acts.append(.save(c))
+    }
+
+    private mutating func acknowledge(_ end: [UInt8], _ trim: UInt32, _ now: Double) {
+        send(.historyStored, [1] + end, confirmed: true)
+        if trim != .max { self.trim = trim }
+        quiet = now + Self.silence
+    }
+
+    private mutating func finish(_ now: Double) {
+        quiet = nil; complete = false; frames = []
+        // The band sends its history in rounds. There is more when this one brought something and did not reach the present.
+        let behind = last.map { now - Double($0) > 60 } ?? false
+        if rows > 0, trim != before, behind, rounds < Self.mostRounds { next = now + 0.5; return }
+        rounds = 0
+        next = now + rhythm
+        sync = .done(Date(timeIntervalSince1970: now))
+    }
+
+    private mutating func arm(_ now: Double) {
+        guard let alarm else { return }
+        if family == .whoop5 {
+            if let alarm { send(.setAlarm, AlarmPayload.setAlarmRev4(wakeEpochMs: Int64(alarm.timeIntervalSince1970 * 1000)), confirmed: true) } else {
+                send(.clearAlarm, AlarmPayload.disableRev2(), confirmed: true)
+            }
+        } else if let alarm {
+            func four(_ v: Double) -> [UInt8] { let n = UInt32(clamping: Int(v)); return (0..<4).map { UInt8(truncatingIfNeeded: n >> (8 * $0)) } }
+            // An alarm goes by the band's own clock, so that is set right before, in both forms firmwares understand.
+            send(.setClock, four(now) + [0, 0, 0, 0], confirmed: true); send(.setClock, four(now) + [0, 0, 0, 0, 0], confirmed: true)
+            send(.setAlarm, [1] + four(alarm.timeIntervalSince1970) + [0, 0, 0, 0], confirmed: true)
+            send(.getAlarm, [1])
+        } else { send(.clearAlarm, [1], confirmed: true); note { $0.alarm = nil } }
+    }
+
+    private mutating func reply(_ f: [UInt8], _ p: ParsedFrame, _ at: Int, _ now: Double) {
+        guard let c = Command(rawValue: f[at + 2]) else { return }
+        let end = min(f.count, (Int(f[family == .whoop5 ? 2 : 1]) | Int(f[family == .whoop5 ? 3 : 2]) << 8) + (family == .whoop5 ? 4 : 0))
+        // Sequence number and result come before the content.
+        let body = at + 5 < end ? Array(f[(at + 5)..<end]) : []
+        if family == .whoop4 {
+            let n = f.count > at + 3 ? asked[f[at + 3]] : nil
+            let out = clock.reply(command: c.rawValue, number: n, clock: p.parsed["clock"]?.intValue, now: now)
+            apply(out, now)
+        }
+        switch c {
+        case .battery: if let b = p.parsed["battery_pct"]?.doubleValue, 0...100 ~= b { note { $0.battery = b } }
+        case .version: if let v = p.parsed["fw_harvard"]?.stringValue { note { $0.firmware = v } }
+        case .hello4: if let s = Whoop4HelloSerial.decode(payload: body) { note { $0.serial = s } }
+        case .hello5:
+            note {
+                if let s = p.parsed["strap_serial"]?.stringValue { $0.serial = s }
+                if let v = p.parsed["fw_version"]?.stringValue { $0.firmware = v }
+                if let l = p.parsed["lock_state"]?.stringValue { $0.locked = l == "locked" }
+            }
+        case .range where !DataRange.isPendingResponse(f, cmdOff: at + 2):
+            newest = DataRange.newestUnix(from: f, wallNowUnix: Int(now), futureSkewSeconds: 86_400); oldest = DataRange.oldestUnix(from: f, cmdOff: at + 2)
+            if let newest { let out = clock.newestRecord(newest, now: now); apply(out, now); judge() }
+        case .getAlarm where family == .whoop4:
+            let t = [2, 1, 0].lazy.compactMap { i -> Int? in
+                guard body.count >= i + 4 else { return nil }
+                let v = (0..<4).reduce(0) { $0 | Int(body[i + $1]) << (8 * $1) }
+                return 1_500_000_000...4_102_444_800 ~= v ? v : nil
+            }.first
+            note { $0.alarm = t.map { Date(timeIntervalSince1970: Double($0)) } }
+        default: break
+        }
+    }
+
+    /// Events also come with the history. Only fresh ones say how things are now.
+    private mutating func event(_ p: ParsedFrame, _ now: Double) {
+        guard let name = p.parsed["event"]?.stringValue else { return }
+        if let t = p.parsed["event_timestamp"]?.intValue {
+            guard abs(now - Double(t)) < 120 else { return }
+            if family == .whoop4, quiet == nil { let out = clock.liveTime(t, now: now); apply(out, now) }
+            // The history brings the same tap again later. Whoever listens tells them apart by their time.
+            if name.hasPrefix("DOUBLE_TAP"), abs(now - Double(t)) < 45 { acts.append(.tap(t)) }
+        } else if name.hasPrefix("DOUBLE_TAP") { acts.append(.tap(Int(now))) }
+        note {
+            if let b = p.parsed["battery_pct"]?.doubleValue, 0...100 ~= b { $0.battery = b }
+            if let c = p.parsed["battery_charging"]?.intValue { $0.charging = c == 1 }
+            if name.hasPrefix("WRIST_ON") { $0.worn = true } else if name.hasPrefix("WRIST_OFF") { $0.worn = false }
+            if name.hasPrefix("CHARGING_ON") { $0.charging = true } else if name.hasPrefix("CHARGING_OFF") { $0.charging = false }
+        }
+    }
+}

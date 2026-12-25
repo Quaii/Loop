@@ -1,0 +1,171 @@
+import Foundation
+import Vault
+
+/// What the person wants to reach and to keep track of. Kept with the settings, so a backup has it.
+public struct Wishes: Codable, Equatable, Sendable {
+    public struct Goal: Codable, Equatable, Hashable, Sendable, Identifiable {
+        public enum Kind: String, Codable, CaseIterable, Sendable {
+            case sleep, steps, energy, workouts, water, protein, weight
+            /// Food isn't tracked any more. The name stays, so that older files can be read.
+            public static let offered = allCases.filter { $0 != .protein }
+            /// Counted over the week instead of the day.
+            public var isWeekly: Bool { self == .workouts }
+            public var usual: Double { switch self { case .sleep: 8; case .steps: 10_000; case .energy: 2_300; case .workouts: 3; case .water: 2_000; case .protein: 110; case .weight: 70 } }
+            public var step: Double { switch self { case .sleep: 0.25; case .steps: 500; case .energy: 50; case .workouts: 1; case .water: 250; case .protein: 5; case .weight: 0.5 } }
+            public var range: ClosedRange<Double> { switch self { case .sleep: 5...12; case .steps: 1_000...40_000; case .energy: 1_000...6_000; case .workouts: 1...14; case .water: 500...6_000; case .protein: 20...300; case .weight: 30...250 } }
+        }
+        public var kind: Kind, target: Double
+        public var id: Kind { kind }
+        public init(_ kind: Kind, _ target: Double) { self.kind = kind; self.target = target }
+    }
+    public var goals: [Goal] = []
+    /// Which habits the journal asks about, by their names in `Habit` or in the person's own words.
+    public var habits: [String] = ["alcohol", "lateMeal", "lateCaffeine", "stress"]
+    public var tracksCycle = false
+    // From here on optional, or a file from before could not be read any more.
+    public var pauses: [Pause]?
+    public var trial: Trial?
+
+    public init() {}
+}
+
+/// Whether something the person does goes along with better or worse nights.
+public struct Influence: Equatable, Sendable, Identifiable {
+    public let habit: String, withIt: Int, without: Int
+    /// Points of recovery the following night differs by on average, and how far that can be off.
+    public let points: Double, range: Double
+    public var id: String { habit }
+    /// More than chance alone would easily do.
+    public var isClear: Bool { abs(points) > range }
+
+    static let fewest = 4
+
+    /// - Parameters:
+    ///   - answers: for each day what the person said about each habit.
+    ///   - recovery: by day. What somebody does today shows in the recovery of tomorrow.
+    public static func all(_ answers: [String: [String: Bool]], recovery: [String: Double]) -> [Influence] {
+        var yes: [String: [Double]] = [:], no: [String: [Double]] = [:]
+        for (day, said) in answers {
+            guard let d = Vault.day(key: day), let r = recovery[Vault.key(d + 1)] else { continue }
+            for (h, did) in said { if did { yes[h, default: []].append(r) } else { no[h, default: []].append(r) } }
+        }
+        return yes.compactMap { h, a in
+            guard let b = no[h], a.count >= fewest, b.count >= fewest else { return nil }
+            let (ma, va) = Self.spread(a), (mb, vb) = Self.spread(b)
+            return Influence(habit: h, withIt: a.count, without: b.count, points: ma - mb, range: 2 * (va / Double(a.count) + vb / Double(b.count)).squareRoot())
+        }
+        .sorted { ($0.isClear ? 1 : 0, abs($0.points)) > ($1.isClear ? 1 : 0, abs($1.points)) }
+    }
+
+    private static func spread(_ v: [Double]) -> (Double, Double) { let m = v.reduce(0, +) / Double(v.count); return (m, v.reduce(0) { $0 + ($1 - m) * ($1 - m) } / Double(max(v.count - 1, 1))) }
+}
+
+/// How closely two values go together.
+public struct Kinship: Equatable, Sendable {
+    /// From -1 to 1.
+    public let r: Double, days: Int
+    public enum Strength: Sendable { case none, slight, clear }
+    public var strength: Strength { abs(r) < max(0.2, 2 / Double(days).squareRoot()) ? .none : abs(r) < 0.5 ? .slight : .clear }
+
+    /// Nil under ten days, or when one of them never changes.
+    public init?(_ pairs: [(Double, Double)]) {
+        guard pairs.count >= 10 else { return nil }
+        let n = Double(pairs.count), a = pairs.reduce(0) { $0 + $1.0 } / n, b = pairs.reduce(0) { $0 + $1.1 } / n
+        let ab = pairs.reduce(0) { $0 + ($1.0 - a) * ($1.1 - b) }, aa = pairs.reduce(0) { $0 + ($1.0 - a) * ($1.0 - a) }, bb = pairs.reduce(0) { $0 + ($1.1 - b) * ($1.1 - b) }
+        guard aa > 1e-12, bb > 1e-12 else { return nil }
+        r = ab / (aa * bb).squareRoot(); days = pairs.count
+    }
+}
+
+/// Caffeine still in the body. Half of it is gone after about five hours, and it takes three quarters of an hour to arrive.
+public enum Caffeine {
+    public static func left(_ drunk: [(at: Int, mg: Double)], at t: Int) -> Double {
+        let out = log(2) / 5.0, into = log(2) / 0.2
+        return drunk.reduce(0) { sum, d in
+            let h = Double(t - d.at) / 3_600
+            return h <= 0 ? sum : sum + d.mg * into / (into - out) * (exp(-out * h) - exp(-into * h))
+        }
+    }
+}
+
+/// The menstrual cycle, from the days with bleeding the person entered. An estimate, not for contraception.
+public struct Cycle: Equatable, Sendable {
+    public enum Phase: Sendable { case period, before, fertile, after }
+    /// First days of the periods, oldest first, as day numbers.
+    public let starts: [Int]
+    /// The usual length, from the last six cycles.
+    public let length: Int, period: Int
+
+    /// Nil without any bleeding.
+    public init?(bleeding days: [String]) {
+        let all = Set(days.compactMap { Vault.day(key: $0) }).sorted()
+        guard !all.isEmpty else { return nil }
+        // Up to two days without any still belong to the same period.
+        var runs: [[Int]] = []
+        for d in all { if let last = runs.last?.last, d - last <= 3 { runs[runs.count - 1].append(d) } else { runs.append([d]) } }
+        // Spotting in the middle of a cycle is no new period.
+        var firsts: [Int] = [], lengths: [Int] = []
+        for r in runs { if let last = firsts.last, r[0] - last < 15 { continue }; firsts.append(r[0]); lengths.append(r.last! - r[0] + 1) }
+        starts = firsts
+        let gaps = zip(firsts.dropFirst(), firsts).map { $0 - $1 }.filter { 15...60 ~= $0 }.suffix(6).sorted()
+        length = gaps.isEmpty ? 28 : gaps[gaps.count / 2]
+        let sorted = lengths.suffix(6).sorted()
+        period = min(max(sorted.count > 1 ? sorted[sorted.count / 2] : max(sorted.first ?? 5, 4), 2), 10)
+    }
+
+    public var next: Int { (starts.last ?? 0) + length }
+    /// Day of the cycle, beginning with 1. Nil before the first period.
+    public func day(_ d: Int) -> Int? { starts.last { $0 <= d }.map { d - $0 + 1 } }
+    /// The second half is always about 14 days long, so it is counted back from the next period.
+    public func ovulation(_ start: Int) -> Int { let next = starts.first { $0 > start } ?? start + length; return next - 14 }
+
+    public func phase(_ d: Int) -> Phase? {
+        // Beyond today the cycles are thought to go on as usual.
+        guard let last = starts.last, let first = starts.first, d >= first else { return nil }
+        let start = d >= last ? last + (d - last) / length * length : starts.last { $0 <= d }!
+        if d - start < period { return .period }
+        let o = d >= last ? start + length - 14 : ovulation(start)
+        return o - 5...o + 1 ~= d ? .fertile : d < o ? .before : .after
+    }
+}
+
+/// The last week against the one before it.
+public struct WeekReport: Equatable, Sendable {
+    public struct Line: Equatable, Sendable {
+        public let now: Double?, before: Double?
+        public var change: Double? { now.flatMap { n in before.map { n - $0 } } }
+    }
+    public let first: String, last: String
+    public let sleep: Line, recovery: Line, strain: Line, stress: Line, variability: Line, resting: Line, steps: Line, workouts: Line
+    public let best: String?, hardest: String?, longest: String?
+
+    /// The seven days that end with `day`.
+    public init(_ all: [String: DayRecord], workouts count: (String) -> Int, ending day: String) {
+        let end = Vault.day(key: day) ?? 0
+        func days(_ back: Int) -> [DayRecord] { (0..<7).compactMap { all[Vault.key(end - back - $0)] } }
+        let now = days(0), before = days(7)
+        func line(_ v: (DayRecord) -> Double?) -> Line {
+            func mean(_ d: [DayRecord]) -> Double? { let x = d.compactMap(v); return x.count < 3 ? nil : x.reduce(0, +) / Double(x.count) }
+            return Line(now: mean(now), before: mean(before))
+        }
+        first = Vault.key(end - 6); last = day
+        sleep = line { $0.daily.totalSleepMin }; recovery = line { $0.daily.recovery }; strain = line { $0.daily.strain.map(Scale.strain) }; stress = line { $0.stress?.average }
+        variability = line { $0.daily.avgHrv }; resting = line { $0.daily.restingHr.map(Double.init) }; steps = line { $0.daily.steps.map(Double.init) }
+        func sum(_ back: Int) -> Double { Double((0..<7).reduce(0) { $0 + count(Vault.key(end - back - $1)) }) }
+        workouts = Line(now: sum(0), before: before.isEmpty ? nil : sum(7))
+        func top(_ v: (DayRecord) -> Double?) -> String? { now.compactMap { r in v(r).map { (r.day, $0) } }.max { $0.1 < $1.1 }?.0 }
+        best = top { $0.daily.recovery }; hardest = top { $0.daily.strain }; longest = top { $0.daily.totalSleepMin }
+    }
+}
+
+/// Several values of one night beyond their usual range often come before a cold, or after too much of something.
+public enum Warning {
+    /// Only the direction that is no good counts. Two are needed, because a single one is often chance.
+    public static func unusual(_ r: DayRecord, before: [DayRecord]) -> [Vital] {
+        let found = Vital.allCases.filter { v in
+            guard let now = v.value(r), let range = v.usual(before) else { return false }
+            switch v { case .variability, .oxygen: return now < range.lowerBound; case .resting, .breathing, .warmth: return now > range.upperBound }
+        }
+        return found.count >= 2 ? found : []
+    }
+}
