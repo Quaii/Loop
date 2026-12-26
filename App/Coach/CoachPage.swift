@@ -33,7 +33,7 @@ struct CoachPage: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scenicPage(scene.mood(.dusk)) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar)
-            .overlay { if service == .none { setUp } else if coach.lines.isEmpty, !isTyping { hello } }
+            .overlay { if coach.lines.isEmpty { if service == .none { setUp } else if !isTyping { hello } } }
             .modifier(PageTitle(title: Text("Coach")))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button { page = .talks } label: { Image(systemName: "list.bullet") }.accessibilityLabel("Earlier talks") }
