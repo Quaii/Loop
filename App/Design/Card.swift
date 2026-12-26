@@ -11,8 +11,7 @@ extension Color {
 }
 
 extension Color {
-    /// What the pages and the bar below them lie on, and the sidebar behind them.
-    static let sidebar = Color(UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.075 : 0.945, alpha: 1) })
+    /// What the pages lie on. The bar below them and the sidebar have the same color, so that they are one surface.
     static let frame = Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
 }
 

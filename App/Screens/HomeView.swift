@@ -66,7 +66,7 @@ struct HomeView: View {
     }
 }
 
-/// The band in the corner of Home: a small ring that shows how full it is.
+/// The band in the corner of Home: a small vessel that is as full as the battery.
 private struct BandCircle: View {
     @Environment(Model.self) private var model
 
@@ -76,16 +76,28 @@ private struct BandCircle: View {
             ZStack {
                 if strap.paired == nil { Image(systemName: "sensor.tag.radiowaves.forward").font(.footnote.weight(.semibold)) }
                 else {
-                    Circle().stroke(Color.primary.opacity(0.15), lineWidth: 2.5)
-                    if let level { Circle().trim(from: 0, to: level / 100).stroke(level > 20 ? Color.plain : .red, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).rotationEffect(.degrees(-90)) }
-                    if isSyncing { Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 10, weight: .bold)) }
-                    else if strap.state == .refused { Image(systemName: "exclamationmark").font(.system(size: 11, weight: .bold)) }
-                    else { Text(verbatim: level?.digits(0) ?? "–").font(.system(size: 10, weight: .semibold)).monospacedDigit().minimumScaleFactor(0.7).padding(2) }
+                    if let level { Filling(part: level / 100).fill(level > 20 ? Color.primary.opacity(0.17) : .red.opacity(0.55)) }
+                    if isSyncing { Image(systemName: "arrow.triangle.2.circlepath").font(.caption.weight(.semibold)) }
+                    else if strap.state == .refused { Image(systemName: "exclamationmark").font(.caption.weight(.bold)) }
+                    else { Text(verbatim: level?.digits(0) ?? "–").font(.caption.weight(.semibold)).monospacedDigit().minimumScaleFactor(0.7).padding(.horizontal, 5) }
                 }
             }
-            .frame(width: 25, height: 25).frame(width: 34, height: 34).contentShape(.circle)
+            .lineLimit(1).frame(width: 34, height: 34).clipShape(.circle).contentShape(.circle)
         }
         .buttonStyle(.plain).glass(in: .circle, interactive: true).animation(.fade, value: isSyncing)
         .accessibilityLabel(strap.paired == nil ? "Connect a band" : "Band").accessibilityValue(level.map { "\($0.digits(0)) %" } ?? "")
+    }
+}
+
+/// Fills its place from below, with a soft wave on top.
+private struct Filling: Shape {
+    let part: Double
+    func path(in r: CGRect) -> Path {
+        let y = r.maxY - r.height * part, bow = part > 0.95 ? 0 : r.height * 0.07
+        return Path { p in
+            p.move(to: CGPoint(x: r.minX, y: y))
+            p.addCurve(to: CGPoint(x: r.maxX, y: y), control1: CGPoint(x: r.minX + r.width * 0.35, y: y - bow * 2), control2: CGPoint(x: r.minX + r.width * 0.65, y: y + bow * 2))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY)); p.closeSubpath()
+        }
     }
 }

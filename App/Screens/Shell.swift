@@ -25,20 +25,19 @@ struct Shell: View {
     private var width: CGFloat { min(320, screen * 0.8) }
     private var shift: CGFloat { min(max((isOpen ? width : 0) + pulled, 0), width) }
     private var opened: CGFloat { shift / width }
-    private var corner: CGFloat { 48 * min(opened * 4, 1) }
+    private var corner: CGFloat { 38 * min(opened * 4, 1) }
     private var side: CGFloat { direction == .rightToLeft ? -1 : 1 }
 
     var body: some View {
         ZStack(alignment: .leading) {
-            Color.sidebar.ignoresSafeArea()
+            Color.frame.ignoresSafeArea()
             Sidebar { sidePage = $0; move(open: false) }.frame(width: width).offset(x: (opened - 1) * 60).accessibilityHidden(!isOpen)
             VStack(spacing: 0) {
                 panel
                 bar
             }
             .background(Color.frame.ignoresSafeArea())
-            .overlay { if opened > 0 { PageShape(radius: corner).fill(Color.primary.opacity(0.04 * opened)).overlay { PageShape(radius: corner).stroke(Color.primary.opacity(0.1), lineWidth: 1) }.contentShape(.rect).onTapGesture { move(open: false) } } }
-            .clipShape(PageShape(radius: corner))
+            .overlay { if opened > 0 { Color.clear.contentShape(.rect).onTapGesture { move(open: false) } } }
             .offset(x: shift).accessibilityHidden(isOpen)
         }
         // Pages with a text field make room for the keyboard themselves.
@@ -66,8 +65,8 @@ struct Shell: View {
             held(.coach) { NavigationStack { CoachPage() } }
             held(.training) { NavigationStack { TrainingPage() } }
         }
-        .clipShape(PanelShape())
-        .overlay { PanelShape().stroke(Color.primary.opacity(0.06), lineWidth: 1).allowsHitTesting(false) }
+        .clipShape(PanelShape(top: corner))
+        .overlay { PanelShape(top: corner).stroke(Color.primary.opacity(0.06), lineWidth: 1).allowsHitTesting(false) }
     }
 
     /// The bar in the frame below the page: five equal places, with the coach in the middle and everything that can be added at the end.
@@ -122,21 +121,14 @@ struct Shell: View {
     #endif
 }
 
-/// The page with its round corners at the bottom. It reaches up behind the clock, past the view's own frame.
+/// The page with its round corners. The upper ones appear when it is pulled aside. It reaches up behind the clock, past the view's own frame.
 private struct PanelShape: Shape {
+    var top: CGFloat
+    var animatableData: CGFloat { get { top } set { top = newValue } }
     func path(in rect: CGRect) -> Path {
         let up = Screen.edges.top
-        return UnevenRoundedRectangle(bottomLeadingRadius: 38, bottomTrailingRadius: 38, style: .continuous).path(in: CGRect(x: rect.minX, y: rect.minY - up, width: rect.width, height: rect.height + up))
-    }
-}
-
-/// The whole screen with round corners.
-private struct PageShape: Shape {
-    var radius: CGFloat
-    var animatableData: CGFloat { get { radius } set { radius = newValue } }
-    func path(in rect: CGRect) -> Path {
-        let e = Screen.edges
-        return Path(roundedRect: CGRect(x: rect.minX, y: rect.minY - e.top, width: rect.width, height: rect.height + e.top + e.bottom), cornerRadius: radius, style: .continuous)
+        return UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: 38, bottomTrailingRadius: 38, topTrailingRadius: top, style: .continuous)
+            .path(in: CGRect(x: rect.minX, y: rect.minY - up, width: rect.width, height: rect.height + up))
     }
 }
 
