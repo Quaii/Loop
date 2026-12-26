@@ -434,7 +434,7 @@ struct HomeCalendar: View {
             .background {
                 // Fire behind the number. Outside of the weeks that still go on it has burnt down and stands still.
                 if let burns = flames[day.id] {
-                    Fire(seed: Double(calendar.component(.day, from: day.id)), moves: burns && isThere && yearPart < 0.5).frame(width: min(cellWidth, rowHeight * 1.08), height: rowHeight * 1.04).offset(y: -rowHeight * 0.06)
+                    Fire(seed: Double(calendar.component(.day, from: day.id)), moves: burns && isThere && yearPart < 0.5).frame(width: min(cellWidth, rowHeight * 1.08), height: rowHeight * 0.98).offset(y: rowHeight * 0.01)
                         .opacity((burns ? 1 : 0.3) * (day.isInMonth ? 1 : mix(1, 0.35, monthPart)))
                 }
             }
