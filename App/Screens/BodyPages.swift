@@ -130,7 +130,7 @@ struct FitnessPage: View {
                     LabeledContent("Last 7 days") { Text(verbatim: load.week.digits(1)).monospacedDigit() }
                     LabeledContent("Last 4 weeks") { Text(verbatim: load.month.digits(1)).monospacedDigit() }
                 } header: { Text("Training load") } footer: { Text("Your average daily strain this week against the last four weeks. Large jumps are what the body copes with least.") }
-                WeeksCard("Strain", top: 21, marks: [0, 10, 20], tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
+                WeeksCard("Strain", tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
             }
             if let f {
                 SettingsSection {
@@ -143,6 +143,7 @@ struct FitnessPage: View {
 }
 
 extension TrainingLoad.Standing {
+    var word: String { switch self { case .less: tr("Less than usual"); case .usual: tr("As usual"); case .more: tr("More than usual"); case .muchMore: tr("Much more than usual") } }
     var name: LocalizedStringKey { switch self { case .less: "Less than usual"; case .usual: "As usual"; case .more: "More than usual"; case .muchMore: "Much more than usual" } }
 }
 

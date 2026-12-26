@@ -93,6 +93,8 @@ struct HomeCalendar: View {
     @Binding var selection: Date
     /// Where the page names the month itself. The calendar then has no line for it.
     var named: Binding<Date>?
+    /// Days with a small flame below their number. It burns while they belong to what is still going on, and is faint otherwise.
+    var flames: [Date: Bool] = [:]
 
     @AppStorage(WeekdayNames.key) private var names = WeekdayNames.letter
     /// 0 shows the week, 1 the month and 2 the year. While a finger pulls it is anywhere between.
@@ -429,6 +431,9 @@ struct HomeCalendar: View {
             .foregroundStyle(isToday ? .primary : day.id == chosen || hasResults ? .primary : .secondary)
             .opacity(day.isInMonth ? (isFuture ? 0.55 : 1) : mix(isFuture ? 0.55 : 1, 0.35, monthPart))
             .frame(width: cellWidth, height: rowHeight)
+            .overlay(alignment: .bottom) {
+                if let burns = flames[day.id] { Image(systemName: "flame.fill").font(.system(size: 9)).foregroundStyle(burns ? AnyShapeStyle(Flame.fire) : AnyShapeStyle(Color.primary.opacity(0.22))).padding(.bottom, 1).accessibilityHidden(true) }
+            }
             .contentShape(.rect)
             .onTapGesture { pick(day) }
             .accessibilityElement(children: .ignore)

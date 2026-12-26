@@ -7,6 +7,9 @@ struct StartWorkoutPage: View {
     @Environment(Model.self) private var model
     @Environment(\.dismiss) private var dismiss
     @AppStorage("lastSport") private var sport = "running"
+    @State private var showsAll = false
+    /// Stay in their places while the page is open.
+    @State private var usual: [String] = []
     @AppStorage("recordsRoute") private var route = true
     @AppStorage(RestTimer.key) private var rest = 90
     @AppStorage(RestTimer.zoneKey) private var zones = false
@@ -15,10 +18,13 @@ struct StartWorkoutPage: View {
     var body: some View {
         NavigationStack {
             SettingsForm(Text("Start a workout"), mood: .sea) {
-                SettingsSection {
-                    PageLink { SportChoice(sport: $sport) } label: { LabeledContent("Sport") { Label(Sports.name(sport), systemImage: Sports.icon(sport)).labelStyle(.titleAndIcon) }.lineLimit(1) }
-                    if Sports.isOutside(sport) { Toggle("Record the route", isOn: $route).switchTint() }
-                } footer: { if Sports.isOutside(sport), route { Text("The route stays on this iPhone. Only the piece of map around it is loaded from Apple.") } }
+                SportGrid {
+                    // A sport picked from the whole list takes the first place, so that it can be seen.
+                    let usual = usual.contains(sport) ? usual : [sport] + usual.dropLast()
+                    ForEach(usual, id: \.self) { id in SportTile(icon: Sports.icon(id), name: Sports.name(id), isPicked: sport == id) { withAnimation(.quick) { sport = id } } }
+                    SportTile(icon: "square.grid.2x2.fill", name: tr("All sports"), isPicked: false) { showsAll = true }
+                }
+                if Sports.isOutside(sport) { SettingsSection { Toggle("Record the route", isOn: $route).switchTint() } footer: { if route { Text("The route stays on this iPhone. Only the piece of map around it is loaded from Apple.") } } }
                 SettingsSection {
                     Toggle("Intervals", isOn: $intervals.isOn).switchTint()
                     if intervals.isOn {
@@ -33,9 +39,12 @@ struct StartWorkoutPage: View {
                 } footer: { if sport == "strength", rest == RestTimer.byPulse { Text("The band vibrates when your pulse is halfway back to rest, after five minutes at the latest.") } else if zones { Text("Twice when you get into a higher zone, once for a lower one.") } }
                 if model.strap.state != .connected { Note("Without a connected band there is no heart rate now. If you wear it, it sends the workout later.") }
             }
+            .haptic(.selection, trigger: sport)
+            .onAppear { if usual.isEmpty { usual = model.usualSports(7) } }
+            .navigationDestination(isPresented: $showsAll) { SportChoice(sport: $sport) }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             .bottomBar {
-                Button { UserDefaults.standard.set(try? JSONEncoder().encode(intervals), forKey: "intervals"); dismiss(); model.startWorkout(sport, route: route && Sports.isOutside(sport), intervals: intervals) } label: { Text("Start").font(.headline).foregroundStyle(Color(.systemBackground)).frame(maxWidth: .infinity).frame(height: 36) }
+                Button { UserDefaults.standard.set(try? JSONEncoder().encode(intervals), forKey: "intervals"); dismiss(); model.startWorkout(sport, route: route && Sports.isOutside(sport), intervals: intervals) } label: { HStack(spacing: 8) { Image(systemName: Sports.icon(sport)); Text("Start") }.font(.headline).foregroundStyle(Color(.systemBackground)).frame(maxWidth: .infinity).frame(height: 36) }
                     .glassButton(prominent: true).padding(.horizontal, 20).padding(.bottom, 8)
             }
         }

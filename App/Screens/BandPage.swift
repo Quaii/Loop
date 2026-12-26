@@ -51,14 +51,11 @@ struct BandPage: View {
             .lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity)
             let hasPack = isNear && facts.hasPack()
             HStack(spacing: 10) {
-                if let level = facts.battery {
-                    let caption = facts.charging == true ? tr("Charging") : model.batteryEnds.map { tr("until \($0.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))") } ?? ""
-                    charge("Battery", facts.charging == true ? "bolt.fill" : "battery.75percent", level, caption)
-                }
-                if hasPack { charge("Battery pack", "battery.100percent.bolt", facts.pack, tr("Attached")) } else { HeartTile(isWide: facts.battery == nil) }
+                charge("Battery", facts.charging == true ? "bolt.fill" : "battery.75percent", facts.battery, facts.charging == true ? tr("Charging") : model.batteryEnds.map { tr("until \($0.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))") } ?? "")
+                charge("Battery pack", "battery.100percent.bolt", hasPack ? facts.pack : nil, hasPack ? tr("Attached") : tr("Not attached"))
             }
             .fixedSize(horizontal: false, vertical: true)
-            if hasPack { HeartTile(isWide: true) }
+            HeartTile()
             HStack(spacing: 10) {
                 if strap.state == .refused { action("Try again", "arrow.clockwise") { strap.retry() } }
                 else {
@@ -100,19 +97,16 @@ struct BandPage: View {
 
 /// The heart as it beats now, with a line of the last beats.
 private struct HeartTile: View {
-    /// Alone on its line, with the number at the left and the beats at the right.
-    let isWide: Bool
     @Environment(Model.self) private var model
     @Environment(\.tones) private var tones
     @State private var last: [Double] = []
 
     var body: some View {
         let strap = model.strap, color = tones(.heart), caption = strap.paired?.facts.worn.map { $0 ? tr("On the wrist") : tr("Not worn") } ?? ""
-        Tile("Heart rate", "heart.fill", detail: isWide ? caption : "") {
+        Tile("Heart rate", "heart.fill", detail: caption) {
             let number = Figure(strap.beat.map { "\($0) bpm" } ?? "–", font: .title2).contentTransition(.numericText())
             let line = WeekLine(values: last, color: color, end: color).opacity(last.count > 1 ? 1 : 0).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
-            if isWide { HStack(spacing: 18) { number.layoutPriority(1); line.frame(height: 30) } }
-            else { number; line.frame(height: 26).frame(maxHeight: .infinity, alignment: .bottom) }
+            HStack(spacing: 18) { number.layoutPriority(1); line.frame(height: 30) }
         }
         .onChange(of: strap.beat, initial: true) { if let b = strap.beat { withAnimation(.fade) { last = (last + [Double(b)]).suffix(24) } } else { last = [] } }
     }

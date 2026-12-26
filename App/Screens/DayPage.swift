@@ -15,58 +15,54 @@ extension DayRecord {
 struct DayPage: View {
     let day: Date, record: DayRecord, isEmpty: Bool
     @Environment(Model.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(HiddenCards.key) private var hidden = HiddenCards()
     @AppStorage(CardOrder.key) private var order = CardOrder()
     @State private var pulse: [PulsePoint] = []
+    private let editing = HomeEditing.shared
 
     var body: some View {
+        let cards = DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse, model: model)
         VStack(spacing: 10) {
             VStack(spacing: 10) {
                 RingRow(sleep: Score.sleep.value(record), recovery: Score.recovery.value(record), strain: Score.strain.value(record), day: day)
                 if !isEmpty { Words(day: day, record: record) }
                 else if !model.days.isEmpty, !Calendar.current.isDateInToday(day) { Text("No results for this day.").font(.headline).lineLimit(1).minimumScaleFactor(0.7) }
             }
-            .padding(.bottom, 12)
-            ForEach(groups, id: \.first) { cards in if let first = cards.first { if HomeCard.small.contains(first) { SmallCards(cards: cards, day: day, record: record) } else { wide(first) } } }
-            NavigationLink { CardsPage() } label: { Text("Choose cards").font(.subheadline.weight(.medium)).foregroundStyle(.secondary).padding(.horizontal, 16).frame(height: 44).contentShape(.rect) }
-                .buttonStyle(.plain).padding(.top, 4)
+            .padding(.bottom, 12).allowsHitTesting(!editing.isOn)
+            CardFlow(columns: typeSize.isAccessibilitySize ? 1 : 2) {
+                ForEach(order.all.filter { !hidden.contains($0) && (editing.isOn || cards.has($0)) }) { card in
+                    Group {
+                        // Without a link nothing can open when the finger that pressed long is lifted.
+                        if editing.isOn { EditableCard(card: card) { CardFace(card: card, cards: cards) } }
+                        else { CardLink(card: card, cards: cards).simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in editing.begin() }) }
+                    }
+                    .isSmallCard(HomeCard.small.contains(card))
+                }
+            }
+            .haptic(.impact(weight: .medium), trigger: editing.isOn)
+            Button { if editing.isOn { editing.isAdding = true } else { editing.begin() } } label: {
+                Text(editing.isOn ? "Add cards" : "Edit Home").font(.subheadline.weight(.medium)).foregroundStyle(.secondary).padding(.horizontal, 16).frame(height: 44).contentShape(.capsule)
+            }
+            .buttonStyle(.plain).padding(.top, 4)
         }
+        .sheet(isPresented: Binding { editing.isAdding } set: { editing.isAdding = $0 }) { AddCards(cards: cards).environment(model) }
         .task(id: record) { pulse = isEmpty ? [] : await model.pulse(on: day); await model.coach.makeLine(model) }
     }
+}
 
-    /// The cards in the person's order. Small ones that follow each other are one group.
-    private var groups: [[HomeCard]] {
-        order.all.filter(shows).reduce(into: []) { out, card in
-            if HomeCard.small.contains(card), let last = out.last?.last, HomeCard.small.contains(last) { out[out.count - 1].append(card) } else { out.append([card]) }
-        }
-    }
+/// What the cards of one day are made of.
+@MainActor struct DayCards {
+    let day: Date, record: DayRecord, isEmpty: Bool, pulse: [PulsePoint], model: Model
 
-    @ViewBuilder private func wide(_ card: HomeCard) -> some View {
-        switch card {
-        case .plan: page(.strain) { PlanTile(day: day, record: record) }
-        case .coach: CoachLine(day: day)
-        case .log: LogTile()
-        case .sleep: page(.sleep) { SleepTile(night: NightCourse(record), need: record.needHours) }
-        case .heart: page(.strain) { PulseTile(points: pulse, day: day, marks: model.marks(on: day).filter(\.isInChart)) }
-        case .battery: if let e = energy { page(.recovery) { EnergyTile(day: day, energy: e) } }
-        case .pace: if let p = pace { page(.strain) { PaceTile(pace: p, day: day) } }
-        case .timeline: NavigationLink { TimeOfDayPage(day: day) } label: { TimelineTile(marks: model.marks(on: day)) }.buttonStyle(CardPress())
-        case .week: page(.recovery) { WeekTile(day: day) }
-        case .workouts: ForEach(model.workouts(on: day), id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w) }.buttonStyle(CardPress()) }
-        case .tonight: if let tonight = model.tonight(day) { NavigationLink { NeedPage() } label: { TonightTile(tonight: tonight, wake: record.night.map { $0.upperBound.date } ?? day) }.buttonStyle(CardPress()) }
-        default: EmptyView()
-        }
-    }
-
-    private var energy: EnergyDay? { EnergyDay(record, dayStart: Int(day.timeIntervalSince1970), now: min(Int(Date.now.timeIntervalSince1970), Int(day.timeIntervalSince1970) + 86_400)) }
-    private var pace: StepsPace? {
+    var energy: EnergyDay? { EnergyDay(record, dayStart: Int(day.timeIntervalSince1970), now: min(Int(Date.now.timeIntervalSince1970), Int(day.timeIntervalSince1970) + 86_400)) }
+    var pace: StepsPace? {
         guard let from = Calendar.current.date(byAdding: .day, value: -28, to: day) else { return nil }
         return StepsPace(record, before: model.days.filter { from <= $0.key && $0.key < day }.sorted { $0.key < $1.key }.map(\.value), hour: Calendar.current.isDateInToday(day) ? Calendar.current.component(.hour, from: .now) : 23)
     }
 
     /// What was not measured is left out. The page without any values shows its cards all the same.
-    private func shows(_ card: HomeCard) -> Bool {
-        guard !hidden.contains(card) else { return false }
+    func has(_ card: HomeCard) -> Bool {
         if isEmpty { return ![.oxygen, .workouts, .tonight, .plan, .coach, .battery, .pace, .timeline].contains(card) && (card != .log || Calendar.current.isDateInToday(day)) }
         switch card {
         case .plan: return model.plan(on: day) != nil
@@ -77,15 +73,58 @@ struct DayPage: View {
         case .timeline: return model.marks(on: day).count > 1
         case .sleep: return NightCourse(record) != nil
         case .heart: return !pulse.isEmpty
-        case .week, .workouts: return true
+        case .week: return true
+        case .workouts: return !model.workouts(on: day).isEmpty
         case .tonight: return model.tonight(day) != nil
         default: return SmallCard.value(card, record) != nil
         }
     }
+}
 
-    private func page(_ score: Score, @ViewBuilder _ tile: () -> some View) -> some View {
-        NavigationLink { ScorePage(score: score, day: day) } label: { tile() }.buttonStyle(CardPress())
+/// How a card looks. Without a value for the day only its name stands there, so that it can still be moved.
+struct CardFace: View {
+    let card: HomeCard, cards: DayCards
+
+    var body: some View {
+        let day = cards.day, record = cards.record, model = cards.model
+        if !cards.has(card), !HomeCard.small.contains(card) { Tile(card.name, card.icon) { Baseline().frame(height: 30) } }
+        else {
+            switch card {
+            case .plan: PlanTile(day: day, record: record)
+            case .coach: CoachLine(day: day)
+            case .log: LogTile()
+            case .sleep: SleepTile(night: NightCourse(record), need: record.needHours)
+            case .heart: PulseTile(points: cards.pulse, day: day, marks: model.marks(on: day).filter(\.isInChart))
+            case .battery: if let e = cards.energy { EnergyTile(day: day, energy: e) }
+            case .pace: if let p = cards.pace { PaceTile(pace: p, day: day) }
+            case .timeline: TimelineTile(marks: model.marks(on: day))
+            case .week: WeekTile(day: day)
+            case .workouts: VStack(spacing: 10) { ForEach(model.workouts(on: day), id: \.startTs) { WorkoutTile(workout: $0) } }
+            case .tonight: if let tonight = model.tonight(day) { TonightTile(tonight: tonight, wake: record.night.map { $0.upperBound.date } ?? day) }
+            default: SmallCard(card: card, day: day, record: record)
+            }
+        }
     }
+}
+
+/// A card with the page behind it.
+private struct CardLink: View {
+    let card: HomeCard, cards: DayCards
+
+    var body: some View {
+        let face = CardFace(card: card, cards: cards), day = cards.day
+        switch card {
+        case .coach, .log: face
+        case .workouts: VStack(spacing: 10) { ForEach(cards.model.workouts(on: day), id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w) }.buttonStyle(CardPress()) } }
+        case .timeline: link(face) { TimeOfDayPage(day: day) }
+        case .tonight: link(face) { NeedPage() }
+        case .sleep, .regularity, .missing: link(face) { ScorePage(score: .sleep, day: day) }
+        case .battery, .week: link(face) { ScorePage(score: .recovery, day: day) }
+        case .stress: link(face) { ScorePage(score: .stress, day: day) }
+        default: if let vital = card.vital { link(face) { VitalPage(vital: vital, day: day) } } else { link(face) { ScorePage(score: .strain, day: day) } }
+        }
+    }
+    private func link(_ face: some View, @ViewBuilder _ page: () -> some View) -> some View { NavigationLink(destination: page) { face }.buttonStyle(CardPress()) }
 }
 
 /// The day in a sentence, and the first value of the night that isn't as usual.
@@ -137,24 +176,6 @@ private struct SleepTile: View {
 }
 
 // MARK: Small cards
-
-/// Two beside each other. When one is left over, it takes the whole width.
-private struct SmallCards: View {
-    let cards: [HomeCard], day: Date, record: DayRecord
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let isLarge = typeSize.isAccessibilitySize, rows = stride(from: 0, to: cards.count, by: isLarge ? 1 : 2).map { Array(cards[$0..<min($0 + (isLarge ? 1 : 2), cards.count)]) }
-        ForEach(rows, id: \.first) { row in
-            HStack(spacing: 10) { ForEach(row) { card in NavigationLink { page(card) } label: { SmallCard(card: card, day: day, record: record) }.buttonStyle(CardPress()) } }.fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    @ViewBuilder private func page(_ card: HomeCard) -> some View {
-        if let vital = card.vital { VitalPage(vital: vital, day: day) }
-        else { ScorePage(score: [.regularity, .missing].contains(card) ? .sleep : card == .stress ? .stress : .strain, day: day) }
-    }
-}
 
 /// One value with its name, and its last week drawn right on the card.
 private struct SmallCard: View {
@@ -241,7 +262,7 @@ struct WeekLine: View {
 }
 
 /// Small bars, right on their card.
-private struct Bars: View {
+struct Bars: View {
     let values: [Double], color: Color, strong: Int?
     @Environment(\.tones) private var tones
 
@@ -284,13 +305,28 @@ private struct WeekTile: View {
     }
 }
 
+/// The pulse from midnight on. What happened stands right on the line, where it happened.
 private struct PulseTile: View {
     let points: [PulsePoint], day: Date
     var marks: [Mark] = []
     @Environment(\.tones) private var tones
 
+    /// What is worth a sign, with the height of the line there. Two that would touch become one: a workout before getting up, and that before a coffee.
+    private func signs(_ span: TimeInterval) -> [(mark: Mark, bpm: Double)] {
+        func rank(_ m: Mark) -> Int { switch m.kind { case .workout: 0; case .up: 1; case .nap: 2; default: 3 } }
+        var out: [Mark] = []
+        for m in marks.sorted(by: { rank($0) < rank($1) }) where out.allSatisfy({ abs($0.at.timeIntervalSince(m.at)) > span * 0.075 }) { out.append(m) }
+        return out.compactMap { m in
+            // The highest beat around it, so that the sign stands clear of the line.
+            let near = points.filter { abs(Double($0.start) - m.at.timeIntervalSince1970) < span * 0.03 }.map(\.bpm).max()
+            return near.map { (m, $0) }
+        }
+    }
+
     var body: some View {
-        let low = points.map(\.bpm).min() ?? 40, high = points.map(\.bpm).max() ?? 180, floor = low - (high - low) * 0.35, color = tones(.heart)
+        let low = points.map(\.bpm).min() ?? 40, high = points.map(\.bpm).max() ?? 180, room = high - low, floor = low - room * 0.35, color = tones(.heart)
+        // The line goes from one edge of the card to the other.
+        let first = points.first?.start.date ?? day, last = max(points.last?.start.date ?? day, first.addingTimeInterval(1)), span = last.timeIntervalSince(first)
         Tile("Heart rate", "heart.fill", detail: points.isEmpty ? "" : tr("Lowest and highest")) {
             Figure(points.isEmpty ? "–" : "\(low.digits(0)) – \(high.digits(0)) bpm", font: .title2, unit: .footnote)
             if points.isEmpty { Baseline().frame(height: 40) } else {
@@ -301,13 +337,13 @@ private struct PulseTile: View {
                         LineMark(x: .value("Time", p.start.date), y: .value("bpm", p.bpm), series: .value("Part", p.stretch))
                             .foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
                     }
-                    if let last = points.last, Calendar.current.isDateInToday(day) { PointMark(x: .value("Time", last.start.date), y: .value("bpm", last.bpm)).symbolSize(60).foregroundStyle(color) }
-                    ForEach(marks) { m in
-                        PointMark(x: .value("Time", m.at), y: .value("bpm", floor + (high - low) * 0.1)).symbol { Image(systemName: m.icon).font(.system(size: 11)).foregroundStyle(.secondary) }
+                    ForEach(signs(span), id: \.mark.id) { s in
+                        PointMark(x: .value("Time", s.mark.at), y: .value("bpm", s.bpm)).symbolSize(0)
+                            .annotation(position: .top, spacing: 5, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { Image(systemName: s.mark.icon).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary) }
                     }
                 }
-                .chartXScale(domain: day...day.addingTimeInterval(86_400)).chartYScale(domain: floor...high + (high - low) * 0.12)
-                .chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 70).bleeds().accessibilityHidden(true)
+                .chartXScale(domain: first...last).chartYScale(domain: floor...high + room * 0.3)
+                .chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 84).bleeds().environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
             }
         }
     }
@@ -442,10 +478,9 @@ struct PulseCard: View {
                 }
             }
             .chartXScale(domain: span).chartYScale(domain: max(0, low - 10)...high + 10)
-            .chartXAxis { AxisMarks(values: isDay ? .stride(by: .hour, count: 6) : .automatic(desiredCount: 4)) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel(format: isDay ? .inApp.hour() : .inApp.hour().minute()) } }
-            .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel() } }
-            .chartXSelection(value: $touched)
-            .frame(height: 150).padding(.top, 4)
+            .chartXAxis { AxisMarks(values: isDay ? .stride(by: .hour, count: 6) : .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: isDay ? .inApp.hour() : .inApp.hour().minute()) } }
+            .chartYAxis(.hidden).chartXSelection(value: $touched).keepsSwipes()
+            .frame(height: 140).bleedsAside()
         }
     }
 }

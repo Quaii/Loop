@@ -11,6 +11,7 @@ struct ScorePage: View {
     @Environment(Model.self) private var model
     init(score: Score, day: Date) { self.score = score; _day = State(initialValue: day) }
     @State private var pulse: [PulsePoint] = []
+    @State private var showsScore = false
 
     var body: some View {
         SettingsForm(Text(score.name), mood: score.mood(model.days[day].flatMap(score.value))) {
@@ -62,30 +63,38 @@ struct ScorePage: View {
     // MARK: Sleep
 
     @ViewBuilder private func sleep(_ r: DayRecord) -> some View {
+        VStack(spacing: 10) {
+            if let night = NightCourse(r) { NightCard(night: night, need: r.needHours) }
+            QuickRow {
+                QuickTile("Sleep need", "moon.zzz.fill", .sleep) { NeedPage() }
+                QuickTile("Body clock", "clock.fill", .strain) { ClockPage() }
+                QuickTile("Habits", "checklist", .health) { TrialPage() }
+                QuickTile("Details", "list.bullet", .stress) { SleepDetails(day: day) }
+            }
+            CardFlow {
+                tile("Missing sleep", "zzz", r, \.hoursAndMinutes) { r in r.isRunning() ? nil : r.needHours.flatMap { n in r.daily.totalSleepMin.map { max(0, n * 60 - $0) } } }
+                tile("Efficiency", "bed.double.fill", r, { $0.digits(0) + " %" }) { $0.daily.efficiency.map { $0 <= 1 ? $0 * 100 : $0 } }
+                tile("Regularity", "calendar", r, { $0.digits(0) + " %" }) { $0.consistency }
+                tile("Times awake", "eye.fill", r, { $0.digits(0) }) { $0.daily.disturbances.map(Double.init) }
+            }
+        }
         if let night = NightCourse(r) {
-            NightCard(night: night, need: r.needHours)
-            ValueRows(title: "Stages", day: day, record: r, rows: [
-                .init("Awake", stage: .wake, text: \.hoursAndMinutes) { NightCourse($0).flatMap { $0.pieces.isEmpty ? nil : $0.minutes(.wake) } },
-                .init("REM", stage: .rem, text: \.hoursAndMinutes) { $0.daily.remMin },
-                .init("Light", stage: .light, text: \.hoursAndMinutes) { $0.daily.lightMin },
-                .init("Deep", stage: .deep, text: \.hoursAndMinutes) { $0.daily.deepMin },
-            ])
-            ValueRows(title: "How well you slept", day: day, record: r, rows: [
-                .init("Missing sleep", text: \.hoursAndMinutes) { r in r.isRunning() ? nil : r.needHours.flatMap { n in r.daily.totalSleepMin.map { max(0, n * 60 - $0) } } },
-                .init("Efficiency", "%") { $0.daily.efficiency.map { $0 <= 1 ? $0 * 100 : $0 } },
-                .init("Regularity", "%") { $0.consistency },
-                .init("Times awake") { $0.daily.disturbances.map(Double.init) },
-            ])
             NightNote(day: day, record: r, pulse: pulse)
             if Score.sleep.value(r).map({ $0 < 75 }) ?? false || Score.recovery.value(r).map({ $0 < 40 }) ?? false { RoughNight(day: day) }
             NapRows(naps: NightCourse.naps(r))
             if !pulse.isEmpty { Part("Heart rate") { PulseCard(span: night.start.date...night.end.date, points: pulse, workouts: []) } }
-            Shares(score: .sleep, day: day)
         }
-        SettingsSection { PageRow("Sleep need", "moon.zzz") { NeedPage() }; PageRow("Body clock", "clock") { ClockPage() }; PageRow("Try out a habit", "checklist") { TrialPage() } }
-        WeeksCard("Time asleep", marks: [0, 4, 8], day: day, tone: .sleep, value: { $0.daily.totalSleepMin.map { $0 / 60 } }) { ($0 * 60).hoursAndMinutes }
-        WeeksCard("Sleep score", top: 100, day: day, tone: .sleep, value: { Score.sleep.value($0) }) { "\($0.digits(0)) %" }
-        Note("The score compares how long you slept with what you needed. It also counts how regular and how sound your nights are.")
+        Part("Last five weeks") {
+            VStack(spacing: 10) {
+                Picker("Last five weeks", selection: $showsScore) { Text("Time asleep").tag(false); Text("Sleep score").tag(true) }.pickerStyle(.segmented).labelsHidden()
+                if showsScore { WeeksCard(nil, day: day, tone: .sleep, value: { Score.sleep.value($0) }) { "\($0.digits(0)) %" } }
+                else { WeeksCard(nil, day: day, tone: .sleep, value: { $0.daily.totalSleepMin.map { $0 / 60 } }) { ($0 * 60).hoursAndMinutes } }
+            }
+        }
+    }
+
+    @ViewBuilder private func tile(_ name: LocalizedStringKey, _ icon: String, _ r: DayRecord, _ text: @escaping (Double) -> String, _ value: @escaping (DayRecord) -> Double?) -> some View {
+        if let now = value(r) { ValueTile(name: name, icon: icon, value: text(now), caption: model.usual(before: day, value).map { tr("usually \(text($0))") } ?? "") }
     }
 
     // MARK: Recovery
@@ -98,7 +107,7 @@ struct ScorePage: View {
             .init("Breaths per minute", digits: 1) { $0.daily.respRateBpm },
             .init("Sleep score", "%") { Score.sleep.value($0) },
         ])
-        WeeksCard("Last five weeks", top: 100, day: day, color: { tones, v in tones.recovery(v) }, value: { Score.recovery.value($0) }) { "\($0.digits(0)) %" }
+        WeeksCard("Last five weeks", day: day, tone: .health, value: { Score.recovery.value($0) }) { "\($0.digits(0)) %" }
         WeeksCard("Heart rate variability", day: day, tone: .health, value: { $0.daily.avgHrv }) { "\($0.digits(0)) ms" }
         WeeksCard("Resting heart rate", day: day, tone: .heart, value: { $0.daily.restingHr.map(Double.init) }) { "\($0.digits(0)) bpm" }
         Note("Recovery compares last night with what is usual for you. High heart rate variability, a low resting heart rate and good sleep raise it.")
@@ -113,7 +122,7 @@ struct ScorePage: View {
         let workouts = model.workouts(on: day)
         if !workouts.isEmpty { WorkoutRows(workouts: workouts) }
         if let zones = r.zones, zones.count == 6, zones[1...].contains(where: { $0 > 0 }) { ShareRows(title: "Heart rate zones", tone: .heart, rows: ShareRows.zones(zones.map(Double.init))) }
-        WeeksCard("Last five weeks", top: 21, marks: [0, 10, 20], day: day, tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
+        WeeksCard("Last five weeks", day: day, tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
         Note("Strain adds up how high your heart rate was, and for how long. It goes up to 21, and every further point is harder to reach.")
     }
 
@@ -124,9 +133,29 @@ struct ScorePage: View {
             StressCard(day: day, stress: s)
             ShareRows(title: "Time awake", tone: .stress, rows: [.init(name: tr("High"), minutes: Double(s.high)), .init(name: tr("Medium"), minutes: Double(s.medium)), .init(name: tr("Low"), minutes: Double(s.low))])
             Efforts(stress: s)
-            WeeksCard("Last five weeks", top: 3, marks: [0, 1, 2, 3], day: day, tone: .stress, value: { Score.stress.value($0) }) { $0.digits(1) }
+            WeeksCard("Last five weeks", day: day, tone: .stress, value: { Score.stress.value($0) }) { $0.digits(1) }
         }
         Note("Stress shows how far your heart rate is above your own calm level, from 0 to 3. Times when you move are left out, because then a high heart rate is normal. It is an estimate.")
+    }
+}
+
+/// Each stage against what is usual, and how the score came about.
+private struct SleepDetails: View {
+    let day: Date
+    @Environment(Model.self) private var model
+    var body: some View {
+        SettingsForm(Text("Details"), mood: .dusk) {
+            if let r = model.days[day] {
+                ValueRows(title: "Stages", day: day, record: r, rows: [
+                    .init("Awake", stage: .wake, text: \.hoursAndMinutes) { NightCourse($0).flatMap { $0.pieces.isEmpty ? nil : $0.minutes(.wake) } },
+                    .init("REM", stage: .rem, text: \.hoursAndMinutes) { $0.daily.remMin },
+                    .init("Light", stage: .light, text: \.hoursAndMinutes) { $0.daily.lightMin },
+                    .init("Deep", stage: .deep, text: \.hoursAndMinutes) { $0.daily.deepMin },
+                ])
+                Shares(score: .sleep, day: day)
+            }
+            Note("The score compares how long you slept with what you needed. It also counts how regular and how sound your nights are.")
+        }
     }
 }
 

@@ -95,21 +95,73 @@ struct PageRow<Page: View>: View {
     var body: some View { PageLink(destination: page) { HStack(spacing: 12) { Image(systemName: icon).foregroundStyle(.secondary).frame(width: 26).accessibilityHidden(true); Text(name) }.lineLimit(1) } }
 }
 
-/// One value of the night: how it is, and how it was in the last weeks.
+/// One value of the night: how it is, how it was in the last weeks, and what goes together with it.
 struct VitalPage: View {
     let vital: Vital, day: Date
     @Environment(Model.self) private var model
+    @State private var pulse: [PulsePoint] = []
+
+    private func values(_ from: Int, _ to: Int) -> [(day: Date, value: Double)] {
+        guard let first = Calendar.current.date(byAdding: .day, value: from, to: day), let last = Calendar.current.date(byAdding: .day, value: to, to: day) else { return [] }
+        return model.days.filter { $0.key >= first && $0.key <= last && !$0.value.isRunning() }.compactMap { d, r in vital.value(r).map { (d, $0) } }
+    }
+    private func mean(_ v: [(day: Date, value: Double)]) -> Double? { v.count < 3 ? nil : v.map(\.value).reduce(0, +) / Double(v.count) }
 
     var body: some View {
-        let now = model.days[day].flatMap { $0.isRunning() ? nil : vital.value($0) }
+        let now = model.days[day].flatMap { $0.isRunning() ? nil : vital.value($0) }, range = model.range(vital, before: day), tone: Tone = vital == .resting ? .heart : .health
+        let month = values(-27, 0), week = mean(values(-6, 0)), before = mean(values(-13, -7)), low = month.min { $0.value < $1.value }, high = month.max { $0.value < $1.value }
         SettingsForm(Text(vital.name), mood: .sage) {
             VStack(alignment: .leading, spacing: 4) {
                 Figure(now.map { vital.text($0) } ?? "–", font: .system(size: 44), unit: .title3)
                 Text(verbatim: day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline.weight(.medium)).foregroundStyle(Color.primary.opacity(0.7))
             }
-            .padding(.horizontal, 6).padding(.bottom, -8).accessibilityElement(children: .combine)
-            if let now { SettingsSection { VitalRow(vital: vital, now: now, range: model.range(vital, before: day), isAlone: true) } }
-            WeeksCard("Last five weeks", floats: true, day: day, tone: vital == .resting ? .heart : .health, value: { $0.isRunning() ? nil : vital.value($0) }) { vital.text($0) }
+            .padding(.horizontal, 6).padding(.bottom, -14).accessibilityElement(children: .combine)
+            VStack(spacing: 10) {
+                if let now { SettingsSection { VitalRow(vital: vital, now: now, range: range, isAlone: true) } }
+                WeeksCard(nil, day: day, tone: tone, usual: range, value: { $0.isRunning() ? nil : vital.value($0) }) { vital.text($0) }
+                CardFlow {
+                    if let week { ValueTile(name: "Last 7 days", icon: "calendar", value: vital.text(week), caption: change(week, before)) }
+                    if let all = mean(month) { ValueTile(name: "Last 4 weeks", icon: "calendar", value: vital.text(all), caption: tr("on average")) }
+                    if month.count > 2, let low { ValueTile(name: "Lowest", icon: "arrow.down", value: vital.text(low.value), caption: low.day.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated))) }
+                    if month.count > 2, let high { ValueTile(name: "Highest", icon: "arrow.up", value: vital.text(high.value), caption: high.day.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated))) }
+                }
+            }
+            if [.resting, .variability].contains(vital), !pulse.isEmpty, let night = model.days[day].flatMap(NightCourse.init) { Part("Heart rate that night") { PulseCard(span: night.start.date...night.end.date, points: pulse, workouts: []) } }
+            let goes = model.influences { vital.value($0) }.filter(\.isClear).prefix(4)
+            if !goes.isEmpty {
+                SettingsSection {
+                    ForEach(Array(goes)) { i in
+                        PageLink { HabitPage(habit: i.habit) } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: Habits.icon(i.habit)).foregroundStyle(.secondary).frame(width: 26).accessibilityHidden(true)
+                                Text(verbatim: Habits.name(i.habit)); Spacer(minLength: 6)
+                                Text(verbatim: (i.points > 0 ? "+" : "−") + abs(i.points).digits(1)).fontWeight(.semibold).monospacedDigit()
+                            }
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                        }
+                    }
+                } header: { Text("What goes together with it") } footer: { Text("From your journal: how this value differs the night after. It shows what goes together, not what causes it.") }
+            }
+            SettingsSection("What it says") { Text(vital.meaning).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+        }
+        .task(id: day) { if [.resting, .variability].contains(vital), let n = model.days[day].flatMap(NightCourse.init) { pulse = await model.pulse(in: n.start.date...n.end.date) } }
+    }
+
+    private func change(_ now: Double, _ before: Double?) -> String {
+        guard let before, before > 0 else { return tr("on average") }
+        let part = (now - before) / before * 100
+        return abs(part) < 1 ? tr("as the week before") : tr("\((part > 0 ? "+" : "−") + abs(part).digits(0)) % to the week before")
+    }
+}
+
+extension Vital {
+    var meaning: LocalizedStringKey {
+        switch self {
+        case .variability: "The time between two heartbeats is never quite the same. The more it varies at night, the better your body has recovered. Only compare it with yourself, because it differs a lot between people."
+        case .resting: "How slowly your heart beats while you sleep. It falls over months as you get fitter. A night well above your usual range often follows alcohol, a late meal, hard training or the start of an illness."
+        case .breathing: "How often you breathe in a minute while you sleep. It hardly changes from night to night, so a clear rise can be an early sign of an illness."
+        case .oxygen: "How much oxygen your blood carries while you sleep. Most people are between 95 and 100 %. Single low values are often only a loose band."
+        case .warmth: "How warm your skin is at night. It rises with a warm bedroom, a fever, or in the second half of the cycle."
         }
     }
 }

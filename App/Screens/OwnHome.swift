@@ -51,35 +51,14 @@ struct CardOrder: RawRepresentable {
         }
         return out
     }
-    mutating func move(_ from: IndexSet, _ to: Int) { var a = all; a.move(fromOffsets: from, toOffset: to); rawValue = a.map(\.rawValue).joined(separator: ",") }
-}
-
-/// Which cards stand on Home and in what order. Apple's own list, because it can be sorted with a finger.
-struct CardsPage: View {
-    @AppStorage(HiddenCards.key) private var hidden = HiddenCards()
-    @AppStorage(CardOrder.key) private var order = CardOrder()
-    @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
-    @Environment(\.lastMood) private var lastMood
-
-    var body: some View {
-        List {
-            Section {
-                ForEach(order.all) { card in
-                    HStack(spacing: 12) {
-                        Button { hidden.set(card, hidden: !hidden.contains(card)) } label: { Image(systemName: hidden.contains(card) ? "circle" : "checkmark.circle.fill").font(.title3).foregroundStyle(hidden.contains(card) ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary)) }
-                            .buttonStyle(.plain).accessibilityLabel(card.name).accessibilityAddTraits(hidden.contains(card) ? [] : .isSelected)
-                        Image(systemName: card.icon).foregroundStyle(.secondary).frame(width: 26).accessibilityHidden(true)
-                        Text(card.name)
-                    }
-                    .lineLimit(1).minimumScaleFactor(0.75).listRowBackground(Color.homeCard)
-                }
-                .onMove { order.move($0, $1) }
-            } footer: { Text("Hidden cards are still measured. You find them on the other pages.") }
-        }
-        .environment(\.editMode, .constant(.active)).scrollContentBackground(.hidden).background { Landscape(mood: scene.mood(lastMood)) }
-        .toolbarBackground(.hidden, for: .navigationBar).modifier(PageTitle(title: Text("Cards")))
-        .toolbar { if !order.rawValue.isEmpty { ToolbarItem(placement: .topBarTrailing) { Button("Reset") { withAnimation { order = CardOrder() } } } } }
+    /// Takes the place of another card, which makes room towards where this one came from.
+    mutating func put(_ card: HomeCard, at other: HomeCard) {
+        var a = all
+        guard let from = a.firstIndex(of: card), let to = a.firstIndex(of: other), from != to else { return }
+        a.move(fromOffsets: [from], toOffset: to > from ? to + 1 : to)
+        rawValue = a.map(\.rawValue).joined(separator: ",")
     }
+    mutating func append(_ card: HomeCard) { rawValue = (all.filter { $0 != card } + [card]).map(\.rawValue).joined(separator: ",") }
 }
 
 /// What lies behind Home: a landscape in the color of the recovery, always the same one, or nothing.

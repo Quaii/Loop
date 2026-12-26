@@ -47,10 +47,10 @@ struct StressCard: View {
             Card {
                 Headline(value: picked.map { $0.level?.digits(1) ?? tr("Moving") } ?? stress.average.digits(1), caption: picked.map { $0.start.formatted(.inApp.hour().minute()) } ?? tr("on average"), isWide: true)
                 StressBars(day: day, stress: stress, picked: picked?.id)
-                    .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 6)) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel(format: .inApp.hour()) } }
-                    .chartYAxis { AxisMarks(values: [0, 1, 2, 3]) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel() } }
-                    .chartXSelection(value: $touched)
-                    .frame(height: 150).padding(.top, 4)
+                    .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 6)) { _ in AxisValueLabel(format: .inApp.hour()) } }
+                    .chartYAxis(.hidden)
+                    .chartXSelection(value: $touched).keepsSwipes()
+                    .frame(height: 130).padding(.top, 4)
             }
         }
     }

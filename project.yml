@@ -30,7 +30,7 @@ targets:
   Pulse:
     type: application
     platform: iOS
-    sources: [App, Shared, {path: NOTICE, buildPhase: resources}, Localization/Localizable.xcstrings, Localization/iPhone/InfoPlist.xcstrings, Localization/iPhone/AppShortcuts.xcstrings]
+    sources: [App, Shared, AppIcons, {path: NOTICE, buildPhase: resources}, Localization/Localizable.xcstrings, Localization/iPhone/InfoPlist.xcstrings, Localization/iPhone/AppShortcuts.xcstrings]
     dependencies:
       - package: Engine
       - package: Analytics
@@ -38,11 +38,17 @@ targets:
       - package: Link
       - package: Handoff
       - target: PulseWidgets
+    postBuildScripts:
+      - name: Keep the app icons small
+        script: '"$SRCROOT/tools/small_icons.sh" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Assets.car" "$DERIVED_FILE_DIR" "$PLATFORM_NAME"'
+        basedOnDependencyAnalysis: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.pulse.app
         CODE_SIGN_ENTITLEMENTS: App/Pulse.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: IconMono IconBlue IconPurple IconPink IconRed IconOrange IconYellow IconTeal
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: NO

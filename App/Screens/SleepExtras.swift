@@ -82,11 +82,7 @@ struct RoughNight: View {
     var body: some View {
         let evening = Calendar.current.date(byAdding: .day, value: -1, to: day) ?? day, said = model.answers[Model.key(evening)] ?? [:]
         SettingsSection {
-            ForEach(["alcohol", "lateMeal", "lateCaffeine", "stress", "ill"], id: \.self) { h in
-                ChoiceRow(isPicked: said[h] == true) { Task { await model.answer(h, said[h] == true ? nil : true, on: evening) } } label: {
-                    HStack(spacing: 12) { Image(systemName: Habits.icon(h)).foregroundStyle(.secondary).frame(width: 24); Text(verbatim: Habits.name(h)) }.lineLimit(1)
-                }
-            }
+            HabitGrid { ForEach(["alcohol", "lateMeal", "lateCaffeine", "stress", "ill"], id: \.self) { h in HabitChip(habit: h, said: said[h] == true ? true : nil) { Task { await model.answer(h, said[h] == true ? nil : true, on: evening) } } } }
         } header: { Text("Was something different?") } footer: { Text("About the evening before. It goes into your journal, and with time the app sees what costs you sleep.") }
     }
 }

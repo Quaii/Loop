@@ -176,9 +176,7 @@ final class SampleStrap: Strap {
     private static var band: Paired {
         var p = Paired(peripheral: found.id, family: found.family.rawValue, name: tr("Sample band"), id: "sample", model: "5.0")
         p.facts.battery = 76; p.facts.charging = false; p.facts.worn = true; p.facts.firmware = "50.35.3.0"
-        #if DEBUG
-        if UserDefaults.standard.bool(forKey: "pack") { p.facts.pack = 57; p.facts.packSeen = .now; p.facts.charging = true }
-        #endif
+        p.facts.pack = 57; p.facts.packSeen = .distantFuture; p.facts.charging = true
         return p
     }
 

@@ -115,9 +115,11 @@ struct OnboardingView: View {
                     comes("arrow.clockwise.heart", "Recovery", model.tuning.whoop.isEmpty ? tr("After four nights") : tr("Tomorrow"))
                     comes("chart.bar", "What is usual for you", model.tuning.whoop.isEmpty ? tr("After five days") : tr("Tomorrow"))
                 }
+                #if targetEnvironment(simulator)
                 if strap.paired == nil {
                     SettingsSection { Button("Look around with a sample first") { Task { await model.showSample(); finish() } }.choiceRow() } footer: { Text("You can connect your band later, at the top right of Home.") }
                 }
+                #endif
                 Note("Don't swipe the app away, or iOS stops the band from sending. All values are estimates, not a medical check.")
                 Spacer(minLength: 0)
             }

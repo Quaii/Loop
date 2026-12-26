@@ -1,4 +1,3 @@
-import Charts
 import Engine
 import SwiftUI
 import Vault
@@ -25,21 +24,13 @@ struct EntryLine: View {
     @State private var touched: Date?
 
     var body: some View {
-        let all = points.sorted { $0.0 < $1.0 }
-        if all.count > 1, let first = all.first?.0, let last = all.last?.0 {
-            let low = all.map(\.1).min() ?? 0, high = all.map(\.1).max() ?? 1, room = max((high - low) * 0.25, 0.2)
-            let picked = touched.flatMap { t in all.min { abs($0.0.timeIntervalSince(t)) < abs($1.0.timeIntervalSince(t)) } } ?? all[all.count - 1]
+        let all = points.sorted { $0.0 < $1.0 }.map { FlowChart.Point(at: $0.0, value: $0.1) }
+        if all.count > 1, let last = all.last {
+            let picked = touched.flatMap { t in all.min { abs($0.at.timeIntervalSince(t)) < abs($1.at.timeIntervalSince(t)) } } ?? last
             Part(title) {
                 Card {
-                    Headline(value: text(picked.1), caption: picked.0.formatted(.inApp.day().month(.abbreviated).year()), isWide: true)
-                    Chart(all, id: \.0) { p in
-                        LineMark(x: .value("Day", p.0), y: .value("Value", p.1)).interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
-                        PointMark(x: .value("Day", p.0), y: .value("Value", p.1)).symbolSize(p.0 == picked.0 ? 60 : 14)
-                    }
-                    .foregroundStyle(tones(tone)).chartXScale(domain: first...last).chartYScale(domain: low - room...high + room)
-                    .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: .inApp.day().month(.abbreviated)) } }
-                    .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel() } }
-                    .chartXSelection(value: $touched).frame(height: 130).padding(.top, 4)
+                    Headline(value: text(picked.value), caption: picked.at.formatted(.inApp.day().month(.abbreviated).year()), isWide: true)
+                    FlowChart(points: all, color: tones(tone), height: 120, ends: (all[0].at.formatted(.inApp.day().month(.abbreviated)), last.at.formatted(.inApp.day().month(.abbreviated))), touched: $touched)
                 }
             }
         }
@@ -56,9 +47,11 @@ struct RemoveButton: View {
 /// A line of a list that can be deleted again.
 struct EntryRow: View {
     let id: UUID, name: Text, detail: String
+    var icon: String?
     @Environment(Model.self) private var model
     var body: some View {
         HStack(spacing: 10) {
+            if let icon { Image(systemName: icon).foregroundStyle(.secondary).frame(width: 24).accessibilityHidden(true) }
             name
             Spacer(minLength: 6)
             Text(verbatim: detail).foregroundStyle(.secondary).monospacedDigit()
@@ -131,35 +124,40 @@ extension Model {
 struct DrinksPage: View {
     @Environment(Model.self) private var model
     @Environment(\.tones) private var tones
+    @State private var count = 0
 
     var body: some View {
-        let today = model.entries.filter { Calendar.current.isDateInToday($0.date) }, water = model.water(on: .now)
+        let start = Calendar.current.startOfDay(for: .now), water = Double(model.water(on: .now)), goal = model.wishes.goals.first { $0.kind == .water }?.target
+        let days = (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0 - 6, to: start) }, body = model.caffeine(at: .now)
         SettingsForm(Text("Drinks"), mood: .sand) {
-            SettingsSection {
-                LabeledContent("Water") { Text(verbatim: "\((Double(water) / 1_000).digits(2)) l").monospacedDigit() }
-                HStack(spacing: 10) { ForEach([150, 250, 500], id: \.self) { ml in quick("\(ml) ml") { .water(ml: Double(ml)) } } }
-            }
-            SettingsSection {
-                LabeledContent("Caffeine in your body") { Text(verbatim: "\(model.caffeine(at: .now).digits(0)) mg").monospacedDigit() }
-                HStack(spacing: 10) { quick(tr("Espresso")) { .caffeine(mg: 65) }; quick(tr("Coffee")) { .caffeine(mg: 95) }; quick(tr("Tea")) { .caffeine(mg: 45) } }
-                Chart(0..<25, id: \.self) { h in
-                    let t = Calendar.current.startOfDay(for: .now).addingTimeInterval(Double(h) * 3_600)
-                    AreaMark(x: .value("Time", t), y: .value("mg", model.caffeine(at: t))).foregroundStyle(tones(.stress).opacity(0.35)).interpolationMethod(.monotone)
-                    LineMark(x: .value("Time", t), y: .value("mg", model.caffeine(at: t))).foregroundStyle(tones(.stress)).interpolationMethod(.monotone)
+            VStack(spacing: 10) {
+                Tile("Water", "drop.fill", detail: tr("Last 7 days")) {
+                    HStack(alignment: .bottom, spacing: 20) {
+                        Headline(value: "\((water / 1_000).digits(2)) l", caption: goal.map { tr("of \(($0 / 1_000).digits(1)) l") } ?? tr("today")).layoutPriority(1)
+                        Bars(values: days.map { Double(model.water(on: $0)) }, color: tones(.strain), strong: 6).frame(height: 44).accessibilityHidden(true)
+                    }
+                    HStack(spacing: 8) { ForEach([150, 250, 500], id: \.self) { ml in quick("\(ml) ml") { .water(ml: Double(ml)) } } }.padding(.top, 8)
                 }
-                .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 6)) { _ in AxisValueLabel(format: .inApp.hour()) } }.chartYAxis(.hidden).frame(height: 90)
-            } footer: { Text("Half of it is gone after about five hours. That differs a lot between people.") }
-            let rows = today.compactMap { e -> (UUID, String, String)? in
+                Tile("Caffeine", "cup.and.saucer.fill", detail: tr("in your body now")) {
+                    Headline(value: "\(body.digits(0)) mg", caption: tr("\(model.caffeineEaten(on: .now)) mg today"), isWide: true)
+                    HStack(spacing: 8) { quick(tr("Espresso")) { .caffeine(mg: 65) }; quick(tr("Coffee")) { .caffeine(mg: 95) }; quick(tr("Tea")) { .caffeine(mg: 45) } }.padding(.vertical, 8)
+                    FlowChart(points: (0..<49).map { let t = start.addingTimeInterval(Double($0) * 1_800); return .init(at: t, value: model.caffeine(at: t)) }, color: tones(.stress), height: 84,
+                              ends: (start.formatted(.inApp.hour()), start.addingTimeInterval(86_400).formatted(.inApp.hour())), margin: 14)
+                }
+            }
+            let rows = model.entries.filter { Calendar.current.isDateInToday($0.date) }.compactMap { e -> (id: UUID, icon: String, name: String, amount: String, at: String)? in
                 switch e.content {
-                case .water(let ml): (e.id, tr("Water"), "\(ml.digits(0)) ml"); case .caffeine(let mg): (e.id, tr("Caffeine"), "\(mg.digits(0)) mg"); default: nil
+                case .water(let ml): (e.id, "drop.fill", tr("Water"), "\(ml.digits(0)) ml", e.at.clockTime); case .caffeine(let mg): (e.id, "cup.and.saucer.fill", tr("Caffeine"), "\(mg.digits(0)) mg", e.at.clockTime); default: nil
                 }
             }
-            if !rows.isEmpty { SettingsSection("Today") { ForEach(rows, id: \.0) { EntryRow(id: $0.0, name: Text(verbatim: $0.1), detail: $0.2) } } }
+            if !rows.isEmpty { SettingsSection("Today") { ForEach(rows, id: \.id) { r in EntryRow(id: r.id, name: Text(verbatim: r.name), detail: "\(r.amount) · \(r.at)", icon: r.icon) } } }
+            Note("Half of the caffeine is gone after about five hours. That differs a lot between people.")
         }
+        .haptic(.success, trigger: count)
     }
 
     private func quick(_ name: String, _ what: @escaping () -> Entry.Content) -> some View {
-        Button { Task { await model.put(what()) } } label: { Text(verbatim: name).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity).frame(height: 38).background(Color.primary.opacity(0.08), in: .capsule) }.buttonStyle(CardPress())
+        Button { count += 1; Task { await model.put(what()) } } label: { HStack(spacing: 5) { Image(systemName: "plus").font(.caption2.weight(.bold)).foregroundStyle(.secondary); Text(verbatim: name) }.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity).frame(height: 40).background(Color.primary.opacity(0.08), in: .capsule) }.buttonStyle(CardPress())
     }
 }
 
@@ -187,54 +185,115 @@ struct JournalPage: View {
     private func answer(_ habit: String) -> Bool? { here.lazy.compactMap { if case .habit(habit, let yes) = $0.content { yes } else { nil } }.first }
     /// Entries for an earlier day lie in its evening.
     private var time: Date { Calendar.current.isDateInToday(day) ? .now : day.addingTimeInterval(21 * 3_600) }
+    /// Days on which something about the day itself was said.
+    private var written: Set<Date> { Set(model.entries.filter { e in switch e.content { case .mood, .habit, .note: true; default: false } }.map { Calendar.current.startOfDay(for: $0.date) }) }
 
     var body: some View {
+        let habits = model.wishes.habits, open = habits.filter { answer($0) == nil }
         SettingsForm(Text("Journal"), mood: .dusk) {
-            SettingsSection {
-                DatePicker("Day", selection: $day, in: ...Date.now, displayedComponents: .date)
-                HStack(spacing: 0) {
-                    ForEach(1...5, id: \.self) { m in
-                        Button { replace(.mood(m)) { if case .mood = $0 { true } else { false } } } label: {
-                            Circle().fill(Color.primary.opacity(mood == m ? 0.85 : 0.1)).frame(width: 40, height: 40)
-                                .overlay { Text(verbatim: "\(m)").font(.headline).foregroundStyle(mood == m ? AnyShapeStyle(.background) : AnyShapeStyle(.primary)) }.frame(maxWidth: .infinity)
+            HomeCalendar(used: written, selection: $day).padding(.bottom, -18)
+            VStack(spacing: 10) {
+                Tile("How was your day?", "sun.max.fill") {
+                    HStack(spacing: 0) {
+                        ForEach(1...5, id: \.self) { m in
+                            Button { replace(mood == m ? nil : .mood(m)) { if case .mood = $0 { true } else { false } } } label: { MoodFace(mood: m, isPicked: mood == m).frame(maxWidth: .infinity).contentShape(.rect) }
+                                .buttonStyle(CardPress()).accessibilityLabel("Mood \(m) of 5").accessibilityAddTraits(mood == m ? .isSelected : [])
                         }
-                        .buttonStyle(CardPress()).accessibilityLabel("Mood \(m) of 5").accessibilityAddTraits(mood == m ? .isSelected : [])
+                    }
+                    .padding(.vertical, 6)
+                }
+                Tile("What was there?", "checklist", detail: "\(habits.count - open.count) / \(habits.count)") {
+                    HabitGrid { ForEach(habits, id: \.self) { h in HabitChip(habit: h, said: answer(h)) { let now = answer(h); say(h, now == nil ? true : now == true ? false : nil) } } }.padding(.top, 5)
+                    HStack {
+                        if !open.isEmpty { Button { Task { for h in open { await model.answer(h, false, on: day) } } } label: { Text(open.count == habits.count ? "None of it" : "The rest: no").frame(minHeight: 40).contentShape(.rect) } }
+                        Spacer(minLength: 8)
+                        NavigationLink { HabitChoice() } label: { Text("Edit").foregroundStyle(.secondary).frame(minWidth: 44, minHeight: 40, alignment: .trailing).contentShape(.rect) }
+                    }
+                    .font(.subheadline.weight(.semibold)).buttonStyle(.plain).padding(.bottom, -8)
+                }
+                Tile("Note", "text.alignleft") {
+                    HStack(alignment: .bottom, spacing: 10) {
+                        TextField("Note", text: $note, prompt: Text("Anything else about this day"), axis: .vertical).lineLimit(1...6).padding(.vertical, 8)
+                        let words = note.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !words.isEmpty {
+                            Button { note = ""; Task { await model.put(.note(words), at: time) } } label: { Image(systemName: "arrow.up").font(.subheadline.weight(.bold)).foregroundStyle(Color(.systemBackground)).frame(width: 34, height: 34).background(Color.primary, in: .circle) }.buttonStyle(CardPress()).accessibilityLabel("Save the note")
+                        }
                     }
                 }
-            } footer: { Text("How you feel, from 1 for bad to 5 for very good.") }
-            SettingsSection {
-                ForEach(model.wishes.habits, id: \.self) { h in
-                    HStack(spacing: 12) {
-                        Image(systemName: Habits.icon(h)).foregroundStyle(.secondary).frame(width: 26).accessibilityHidden(true)
-                        Text(verbatim: Habits.name(h)).lineLimit(1).minimumScaleFactor(0.7)
-                        Spacer(minLength: 4)
-                        Picker(Habits.name(h), selection: Binding { answer(h) } set: { v in replace(v.map { .habit(h, $0) }) { if case .habit(h, _) = $0 { true } else { false } } }) { Text("No").tag(Bool?.some(false)); Text("Yes").tag(Bool?.some(true)) }.pickerStyle(.segmented).labelsHidden().frame(width: 118)
-                    }
-                }
-                PageLink { HabitChoice() } label: { Text("Choose questions") }
-                PageLink { TrialPage() } label: { Text("Try out a habit") }
             }
+            let rows = here.sorted { $0.at < $1.at }.compactMap { e -> (id: UUID, icon: String, name: String, detail: String)? in
+                switch e.content {
+                case .note(let n): (e.id, "text.alignleft", n, e.at.clockTime)
+                case .water(let ml): (e.id, "drop.fill", tr("Water"), "\(ml.digits(0)) ml · \(e.at.clockTime)")
+                case .caffeine(let mg): (e.id, "cup.and.saucer.fill", tr("Caffeine"), "\(mg.digits(0)) mg · \(e.at.clockTime)")
+                default: nil
+                }
+            }
+            if !rows.isEmpty { SettingsSection("Entered") { ForEach(rows, id: \.id) { r in EntryRow(id: r.id, name: Text(verbatim: r.name), detail: r.detail, icon: r.icon) } } }
             let influences = model.influences()
             if !influences.isEmpty {
                 SettingsSection {
                     ForEach(influences) { i in
-                        PageLink { HabitPage(habit: i.habit) } label: { LabeledContent { Text(verbatim: (i.points > 0 ? "+" : "−") + abs(i.points).digits(0) + " %").fontWeight(i.isClear ? .semibold : .regular).monospacedDigit() } label: { Text(verbatim: Habits.name(i.habit)) }.opacity(i.isClear ? 1 : 0.55).lineLimit(1) }
+                        PageLink { HabitPage(habit: i.habit) } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: Habits.icon(i.habit)).foregroundStyle(.secondary).frame(width: 26).accessibilityHidden(true)
+                                Text(verbatim: Habits.name(i.habit)); Spacer(minLength: 6)
+                                Text(verbatim: (i.points > 0 ? "+" : "−") + abs(i.points).digits(0) + " %").fontWeight(i.isClear ? .semibold : .regular).monospacedDigit()
+                            }
+                            .opacity(i.isClear ? 1 : 0.55).lineLimit(1).minimumScaleFactor(0.75)
+                        }
                     }
                 } header: { Text("What affects your recovery") } footer: { Text("The recovery of the next morning, with and without. Faint ones may be chance. It shows what goes together, not what causes it.") }
             }
-            SettingsSection {
-                TextField("Note", text: $note, axis: .vertical).lineLimit(1...6)
-                Button("Save the note") { let n = note.trimmingCharacters(in: .whitespacesAndNewlines); note = ""; Task { await model.put(.note(n), at: time) } }.disabled(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                ForEach(here.compactMap { e -> (UUID, String, String)? in if case .note(let n) = e.content { (e.id, n, e.at.clockTime) } else { nil } }, id: \.0) { EntryRow(id: $0.0, name: Text(verbatim: $0.1), detail: $0.2) }
-            }
+            SettingsSection { PageRow("Try out a habit", "checklist") { TrialPage() } }
         }
-        .haptic(.selection, trigger: mood)
+        .haptic(.selection, trigger: mood).haptic(.selection, trigger: open.count)
     }
+
+    private func say(_ habit: String, _ yes: Bool?) { Task { await model.answer(habit, yes, on: day) } }
 
     /// One answer a day, so a new one takes the place of the old.
     private func replace(_ c: Entry.Content?, _ isSame: (Entry.Content) -> Bool) {
         let old = Set(here.filter { $0.content.map(isSame) ?? false }.map(\.id)), at = time
         Task { if !old.isEmpty { await model.remove(old) }; if let c { await model.put(c, at: at) } }
+    }
+}
+
+/// A face from sad to happy.
+private struct MoodFace: View {
+    let mood: Int, isPicked: Bool
+    var body: some View {
+        let ink = isPicked ? Color(.systemBackground) : Color.primary
+        Canvas { c, s in
+            let w = s.width
+            for x in [0.36, 0.64] { c.fill(Path(ellipseIn: CGRect(x: w * x - w * 0.045, y: w * 0.37, width: w * 0.09, height: w * 0.11)), with: .color(ink)) }
+            let bend = CGFloat(mood - 3) * 0.1, y = 0.65 - bend * 0.45
+            c.stroke(Path { $0.move(to: .init(x: w * 0.32, y: w * y)); $0.addQuadCurve(to: .init(x: w * 0.68, y: w * y), control: .init(x: w * 0.5, y: w * (y + bend * 1.7))) }, with: .color(ink), style: StrokeStyle(lineWidth: w * 0.06, lineCap: .round))
+        }
+        .frame(width: 46, height: 46).background(Color.primary.opacity(isPicked ? 1 : 0.08), in: .circle).animation(.quick, value: isPicked)
+    }
+}
+
+struct HabitGrid<Chips: View>: View {
+    @ViewBuilder let chips: Chips
+    var body: some View { LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) { chips } }
+}
+
+/// One question as something to tap: filled for yes, crossed out for no, and open while nothing was said.
+struct HabitChip: View {
+    let habit: String, said: Bool?
+    let act: () -> Void
+    var body: some View {
+        Button(action: act) {
+            HStack(spacing: 8) {
+                Image(systemName: said == true ? "checkmark" : said == false ? "xmark" : Habits.icon(habit)).font(.footnote.weight(said == nil ? .medium : .bold)).frame(width: 20).contentTransition(.symbolEffect(.replace))
+                Text(verbatim: Habits.name(habit)).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.65)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(said == true ? AnyShapeStyle(Color(.systemBackground)) : said == false ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+            .padding(.horizontal, 12).frame(height: 42).background(Color.primary.opacity(said == true ? 1 : said == false ? 0.04 : 0.08), in: .rect(cornerRadius: 14)).contentShape(.rect)
+        }
+        .buttonStyle(CardPress()).animation(.quick, value: said).accessibilityValue(said == nil ? "" : said == true ? tr("Yes") : tr("No"))
     }
 }
 

@@ -30,11 +30,14 @@ struct SettingsPage: View {
                     row("Import", "square.and.arrow.down.fill", .sleep, model.tuning.whoop.isEmpty ? nil : Text("\(model.tuning.whoop.count) days")) { HistoryPage() }
                     if AppleHealth.isPossible { row("Apple Health", "heart.fill", .heart, Text(model.appleHealth.isOn ? "On" : "Off")) { HealthLinkPage() } }
                 }
+                #if targetEnvironment(simulator)
+                // Only to try the app without a band. On an iPhone it isn't there.
+                SettingsSection { HStack(spacing: 14) { RowIcon("eye.fill", .steps); Toggle("Sample", isOn: Binding { model.showsSample } set: { on in Task { if on { await model.showSample() } else { await model.showOwn() } } }).switchTint() } }
+                #endif
                 SettingsSection {
-                    HStack(spacing: 14) { RowIcon("eye.fill", .steps); Toggle("Sample", isOn: Binding { model.showsSample } set: { on in Task { if on { await model.showSample() } else { await model.showOwn() } } }).switchTint() }
                     Button { Task { await model.showOwn() }; UserDefaults.standard.removeObject(forKey: OnboardingView.key); introduced = false } label: { HStack(spacing: 14) { RowIcon("hand.wave.fill", .stress); Text("Show the introduction") } }.choiceRow()
                     row("Credits", "info.circle.fill", nil) { CreditsPage() }
-                } footer: { Text("Made-up days and a made-up band, to look around with. Your own data stays as it is and goes on being recorded.") }
+                }
             }
         }
         .navigationDestination(isPresented: $opensBand) { BandPage() }
@@ -70,8 +73,8 @@ struct LookPage: View {
         SettingsForm(Text("Appearance")) {
             SettingsSection { ThemePicker() }
             SettingsSection("Background") { ScenePicker() }
+            HomeIconPicker()
             SettingsSection {
-                PageLink { CardsPage() } label: { Text("Cards on Home") }
                 Toggle("Colorful values", isOn: $colorful).switchTint()
                 Toggle("Haptics", isOn: $haptics).switchTint()
             }

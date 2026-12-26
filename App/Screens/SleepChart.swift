@@ -78,16 +78,23 @@ struct NightCard: View {
                     if let touched, picked != nil { RuleMark(x: .value("Time", touched)).foregroundStyle(Color.primary.opacity(0.5)).lineStyle(StrokeStyle(lineWidth: 1)) }
                 }
                 .chartXScale(domain: night.start.date...night.end.date).chartYScale(domain: 0...4)
-                .chartXAxis { AxisMarks(values: evenHours) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel(format: .inApp.hour()) } }
-                .chartYAxis {
-                    AxisMarks(position: .leading, values: NightCourse.Stage.allCases.map { $0.row + 0.5 }) { v in
-                        AxisValueLabel(centered: false) { if let y = v.as(Double.self), let s = NightCourse.Stage.allCases.first(where: { $0.row + 0.5 == y }) { Text(s.name).font(.footnote).foregroundStyle(Color(.secondaryLabel)).lineLimit(1).minimumScaleFactor(0.7).frame(width: 50, alignment: .leading) } }
-                    }
-                }
-                .chartXSelection(value: $touched)
-                .frame(height: 176).padding(.top, 4)
+                .chartXAxis { AxisMarks(values: evenHours) { _ in AxisValueLabel(format: .inApp.hour()) } }
+                .chartYAxis(.hidden)
+                .chartXSelection(value: $touched).keepsSwipes()
+                .frame(height: 116).padding(.top, 2).environment(\.layoutDirection, .leftToRight)
                 .accessibilityElement(children: .ignore).accessibilityLabel("Sleep")
                 .accessibilityValue(Text(verbatim: NightCourse.Stage.allCases.map { "\($0.word) \(night.minutes($0).hoursAndMinutes)" }.formatted(.list(type: .and).locale(AppLanguage.current.locale))))
+                // What the colors mean, with how long each lasted.
+                HStack(spacing: 4) {
+                    ForEach(NightCourse.Stage.allCases.sorted { $0.row > $1.row }, id: \.self) { s in
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 5) { Circle().fill(s.color(tones)).frame(width: 7, height: 7); Text(s.name).foregroundStyle(.secondary) }.font(.caption)
+                            Text(verbatim: night.minutes(s).hoursAndMinutes).font(.footnote.weight(.semibold)).monospacedDigit()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .lineLimit(1).minimumScaleFactor(0.65).accessibilityHidden(true)
             }
         }
     }

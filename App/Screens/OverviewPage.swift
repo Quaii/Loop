@@ -1,4 +1,3 @@
-import Charts
 import Engine
 import SwiftUI
 import Vault
@@ -83,15 +82,17 @@ struct OverviewPage: View {
             }
             .buttonStyle(.plain).glass(in: .capsule, interactive: true).fixedSize()
         } content: {
-            large
+            VStack(spacing: 10) {
+                large
+                QuickRow {
+                    QuickTile("Timeline", "calendar", .sleep) { TimelinePage() }
+                    QuickTile("Week", "doc.text.fill", .strain) { WeekPage() }
+                    QuickTile("Goals", "target", .health) { GoalsPage() }
+                    QuickTile("Compare", "circle.grid.cross.fill", .stress) { ComparePage() }
+                }
+            }
             SettingsSection { ForEach(Measure.allCases.filter { $0 != measure }) { row($0) } }
             best
-            SettingsSection {
-                PageRow("Timeline", "calendar") { TimelinePage() }
-                PageRow("Weekly report", "doc.text") { WeekPage() }
-                PageRow("Goals", "target") { GoalsPage() }
-                PageRow("Compare", "circle.grid.cross") { ComparePage() }
-            }
         }
         .haptic(.selection, trigger: measure).haptic(.selection, trigger: span)
     }
@@ -99,20 +100,20 @@ struct OverviewPage: View {
     // MARK: The large chart
 
     private var large: some View {
-        let points = points(measure), picked = touched.flatMap { t in points.first { Calendar.current.isDate($0.day, equalTo: t, toGranularity: unit) } }
+        let points = points(measure), picked = touched.flatMap { t in points.min { abs($0.day.timeIntervalSince(t)) < abs($1.day.timeIntervalSince(t)) } }
         let mean = points.isEmpty ? nil : points.map(\.value).reduce(0, +) / Double(points.count)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 6) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 7) { Image(systemName: measure.icon).foregroundStyle(.secondary).accessibilityHidden(true); Text(measure.name) }.font(.headline)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Figure((picked?.value ?? mean).map(measure.text) ?? "–", font: .system(size: 40), unit: .title3)
+                    Figure((picked?.value ?? mean).map(measure.text) ?? "–", font: .system(size: 34), unit: .title3)
                     Text(verbatim: picked.map { unit == .month ? $0.day.formatted(.inApp.month(.abbreviated).year()) : $0.day.formatted(.inApp.day().month(.abbreviated)) } ?? tr("on average")).font(.subheadline).foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                     if picked == nil, span != .all, let mean, let before = average(measure, from: ago(length * 2 - 1), to: ago(length - 1)) { change(mean, before) }
                 }
             }
             .lineLimit(1).minimumScaleFactor(0.7).accessibilityElement(children: .combine)
-            chart(points, picked: picked)
+            FlowChart(points: points.map { .init(at: $0.day, value: $0.value) }.calm(2), color: tones(measure.tone), height: 104, touched: $touched).animation(.fade, value: measure).animation(.fade, value: span)
         }
         .padding(16).cardSurface()
     }
@@ -126,54 +127,6 @@ struct OverviewPage: View {
         }
         .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         .accessibilityLabel(Text("Compared to before") + Text(verbatim: ", \(part.digits(0)) %"))
-    }
-
-    /// Where the values go, in the color of how good they are. The dots are the single days, the line follows them calmly.
-    private func chart(_ points: [Point], picked: Point?) -> some View {
-        let low = points.map(\.value).min() ?? 0, high = points.map(\.value).max() ?? 1, room = max((high - low) * 0.25, 0.2), color = tones(measure.tone), end = Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
-        let scale = measure == .recovery ? 0...104 : max(low - room, 0)...high + room, line = calm(points), last = picked ?? line.last
-        let shades: [Gradient.Stop] = measure == .recovery && tones.isOn ? [.init(color: Tones.bad, location: 0.2), .init(color: Tones.medium, location: 0.48), .init(color: Tones.good, location: 0.72)] : [.init(color: color.opacity(0.55), location: 0), .init(color: color, location: 0.8)]
-        func shade(_ v: Double) -> Color { measure == .recovery ? tones.recovery(v) : color }
-        return Chart {
-            ForEach(line) { p in
-                AreaMark(x: .value("Day", p.day, unit: unit), yStart: .value("Value", scale.lowerBound), yEnd: .value("Value", p.value)).interpolationMethod(.monotone)
-                    .foregroundStyle(LinearGradient(stops: shades.map { .init(color: $0.color.opacity(0.3 * $0.location), location: $0.location) }, startPoint: .bottom, endPoint: .top)).alignsMarkStylesWithPlotArea()
-            }
-            if points.count > 9 {
-                ForEach(points) { p in PointMark(x: .value("Day", p.day, unit: unit), y: .value("Value", p.value)).symbolSize(16).foregroundStyle(shade(p.value).opacity(0.4)) }
-            }
-            ForEach(line) { p in
-                LineMark(x: .value("Day", p.day, unit: unit), y: .value("Value", p.value)).interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
-                    .foregroundStyle(LinearGradient(stops: shades, startPoint: .bottom, endPoint: .top)).alignsMarkStylesWithPlotArea()
-            }
-            if let picked { RuleMark(x: .value("Day", picked.day, unit: unit)).foregroundStyle(Color.primary.opacity(0.18)).lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round)) }
-            if let last {
-                PointMark(x: .value("Day", last.day, unit: unit), y: .value("Value", last.value)).symbol {
-                    Circle().fill(shade(last.value)).frame(width: 15, height: 15).overlay { Circle().fill(.white).padding(4) }.shadow(color: shade(last.value).opacity(0.7), radius: 6)
-                }
-            }
-        }
-        .chartXScale(domain: (unit == .day ? ago(length - 1) : Calendar.current.dateInterval(of: unit, for: ago(length - 1))?.start ?? ago(length - 1))...end).chartYScale(domain: scale)
-        .chartXAxis {
-            switch span {
-            case .week: AxisMarks(values: .stride(by: .day)) { _ in AxisValueLabel(format: .inApp.weekday(.narrow), centered: true) }
-            case .month, .sixWeeks: AxisMarks(values: .stride(by: .day, count: span == .month ? 7 : 14)) { _ in AxisValueLabel(format: .inApp.day().month(.abbreviated)) }
-            case .half: AxisMarks(values: .stride(by: .month)) { _ in AxisValueLabel(format: .inApp.month(.abbreviated)) }
-            case .year: AxisMarks(values: .stride(by: .month, count: 2)) { _ in AxisValueLabel(format: .inApp.month(.abbreviated)) }
-            case .all: AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: length > 700 ? .inApp.year() : length > 120 ? .inApp.month(.abbreviated) : .inApp.day().month(.abbreviated)) }
-            }
-        }
-        .chartYAxis(.hidden).chartXSelection(value: $touched).keepsSwipes()
-        .frame(height: 190).animation(.fade, value: measure).animation(.fade, value: span)
-    }
-
-    /// Each point as the average of the two before and after it, so that the line shows where things go. A few points stay as they are.
-    private func calm(_ all: [Point]) -> [Point] {
-        guard all.count > 9 else { return all }
-        return all.indices.map { i in
-            let near = all[max(0, i - 2)...min(all.count - 1, i + 2)]
-            return Point(day: all[i].day, value: near.map(\.value).reduce(0, +) / Double(near.count))
-        }
     }
 
     // MARK: The others

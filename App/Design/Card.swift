@@ -42,11 +42,12 @@ struct BlendView: View {
             let w = s.size.width, h = s.size.height
             ZStack {
                 LinearGradient(colors: blend.colors, startPoint: .top, endPoint: .bottom)
-                Ellipse().fill(blend.glow.opacity(0.75)).frame(width: w * 0.8, height: h * 0.5).blur(radius: h * 0.17).position(x: w / 2, y: h * 1.04)
-                Image(uiImage: Self.grain).resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.3)
+                Ellipse().fill(blend.glow.opacity(0.55)).frame(width: w * 0.8, height: h * 0.5).blur(radius: h * 0.2).position(x: w / 2, y: h * 1.06)
+                Image(uiImage: Self.grain).resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.09)
             }
         }
-        .clipped().accessibilityHidden(true)
+        // The page shines through a little, so that the card isn't heavier than those around it.
+        .opacity(0.8).clipped().accessibilityHidden(true)
     }
 
     /// Made once. One pixel per speck, so that it is fine on every screen.
@@ -104,6 +105,8 @@ struct Tile<Content: View>: View {
 extension View {
     /// Lets a chart run to the edges of its card.
     func bleeds() -> some View { padding(.horizontal, -14).padding(.bottom, -14) }
+    /// The same only to the sides, for a chart with words below it.
+    func bleedsAside() -> some View { padding(.horizontal, -16) }
 }
 
 /// A value with large digits. Its units are small, as in 7 h 18 m or 54 ms. A word is large as a whole.

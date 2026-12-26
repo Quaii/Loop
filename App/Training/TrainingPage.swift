@@ -26,8 +26,19 @@ extension Model {
     }
 }
 
+extension Model {
+    /// Every day with a workout, and whether it belongs to the weeks in a row that still go on.
+    var flames: [Date: Bool] {
+        let weeks = trainedWeeks, start = Calendar.current.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
+        // The week that has just begun may still be empty, so one more counts back.
+        let first = weeks < 2 ? Date.distantFuture : Calendar.current.date(byAdding: .weekOfYear, value: -weeks, to: start) ?? start
+        return Dictionary(uniqueKeysWithValues: days.keys.filter { !workouts(on: $0).isEmpty }.map { ($0, $0 >= first) })
+    }
+}
+
 /// A small glowing flame in the corner of the calendar with what has gone on for longest. When it ends it just isn't there.
 struct Flame: View {
+    static let fire = LinearGradient(colors: [Color(dark: 0xFFC24A, light: 0xFFB02E), Color(dark: 0xFF6A2B, light: 0xFF5A1F)], startPoint: .top, endPoint: .bottom)
     @Environment(Model.self) private var model
     @Environment(\.accessibilityReduceMotion) private var isStill
     @Environment(\.isInFront) private var isInFront
@@ -42,7 +53,7 @@ struct Flame: View {
                         // Two waves that never meet at the same place look like fire and not like a pulse.
                         let s = t.date.timeIntervalSinceReferenceDate, wave = sin(s * 2.1) * 0.5 + sin(s * 3.7) * 0.3
                         Image(systemName: "flame.fill").font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(LinearGradient(colors: [Color(dark: 0xFFC24A, light: 0xFFB02E), Color(dark: 0xFF6A2B, light: 0xFF5A1F)], startPoint: .top, endPoint: .bottom))
+                            .foregroundStyle(Self.fire)
                             .scaleEffect(x: 1 - wave * 0.03, y: 1 + wave * 0.06, anchor: .bottom)
                             .shadow(color: Color(dark: 0xFF7A2F, light: 0xFF7A2F).opacity(0.5 + wave * 0.18), radius: 7 + wave * 2.5)
                     }
@@ -63,47 +74,83 @@ struct TrainingPage: View {
     @Environment(Model.self) private var model
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var shown = Date.now
+    @State private var isStarting = false
 
     var body: some View {
-        let workouts = model.workouts(on: day), load = model.load
+        let workouts = model.workouts(on: day), flames = model.flames
         SettingsForm(tr("Training"), small: shown.formatted(.inApp.month(.wide).year()), mood: .sea) { Flame() } content: {
-            HomeCalendar(used: Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty }), selection: $day, named: $shown).padding(.bottom, -18)
+            HomeCalendar(used: Set(flames.keys), selection: $day, named: $shown, flames: flames).padding(.bottom, -18)
             VStack(spacing: 10) {
                 if let r = model.days[day] { NavigationLink { ScorePage(score: .strain, day: day) } label: { PlanTile(day: day, record: r) }.buttonStyle(CardPress()) }
                 ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isPlain: true) }.buttonStyle(CardPress()) }
-                if workouts.isEmpty { Text("No workout on this day.").font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 6) }
-            }
-            SettingsSection {
-                if let load {
-                    LabeledContent("Training load") { Text(load.standing.name) }
-                    LabeledContent("Last 7 days") { Text(verbatim: load.week.digits(1)).monospacedDigit() }
-                    LabeledContent("Last 4 weeks") { Text(verbatim: load.month.digits(1)).monospacedDigit() }
+                if Calendar.current.isDateInToday(day) { start }
+                else if workouts.isEmpty { Text("No workout on this day.").font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 6) }
+                CardFlow {
+                    if let load = model.load { NavigationLink { FitnessPage() } label: { LoadTile(load: load) }.buttonStyle(CardPress()).isSmallCard() }
+                    WeekOfTraining(day: day).isSmallCard()
                 }
-                PageLink { FitnessPage() } label: { Text("Fitness") }
-                PageLink { GoalsPage() } label: { Text("Goals") }
+                QuickRow {
+                    QuickTile("Fitness", "figure.run", .health) { FitnessPage() }
+                    QuickTile("Goals", "target", .strain) { GoalsPage() }
+                    QuickTile("Zones", "heart.fill", .heart) { ZonesPage() }
+                }
             }
-            WeeksCard("Strain", top: 21, marks: [0, 10, 20], day: day, tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
+            WeeksCard("Strain", day: day, tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
+        }
+        .sheet(isPresented: $isStarting) { StartWorkoutPage().environment(model) }
+    }
+
+    private var start: some View {
+        let sport = model.training.session?.sport
+        return Button { if sport == nil { isStarting = true } else { model.training.isPresented = true } } label: {
+            HStack(spacing: 10) {
+                Image(systemName: sport.map(Sports.icon) ?? "play.fill").foregroundStyle(.secondary).accessibilityHidden(true)
+                Text(sport == nil ? "Start a workout" : "Back to the workout")
+                Spacer(minLength: 0)
+                CardChevron()
+            }
+            .font(.subheadline.weight(.semibold)).lineLimit(1).padding(.horizontal, 14).frame(height: 52).cardSurface()
+        }
+        .buttonStyle(CardPress())
+    }
+}
+
+/// How hard this week is against the last four.
+private struct LoadTile: View {
+    let load: TrainingLoad
+    @Environment(\.tones) private var tones
+    var body: some View {
+        let top = max(load.week, load.month, 1) * 1.15
+        Tile("Training load", "chart.bar.fill") {
+            Figure(load.standing.word, font: .title3)
+            Spacer(minLength: 0)
+            VStack(spacing: 9) { line(tr("7 days"), load.week, top, tones(.strain)); line(tr("4 weeks"), load.month, top, Color.primary.opacity(0.35)) }
+        }
+    }
+    private func line(_ name: String, _ v: Double, _ top: Double, _ color: Color) -> some View {
+        VStack(spacing: 4) {
+            HStack { Text(verbatim: name).foregroundStyle(.secondary); Spacer(minLength: 4); Text(verbatim: v.digits(1)).fontWeight(.semibold).monospacedDigit() }.font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+            Gauge(part: v / top, color: color)
         }
     }
 }
 
-/// All sports, with the ones used last on top.
-struct SportChoice: View {
-    @Binding var sport: String
+/// The time trained in the week of the picked day, one bar for each day.
+private struct WeekOfTraining: View {
+    let day: Date
     @Environment(Model.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    @State private var search = ""
-
+    @Environment(\.tones) private var tones
     var body: some View {
-        let used = model.entries.compactMap { e in if case .workout(let s) = e.content { s.sport } else { nil } }.reduce(into: [String]()) { if !$0.contains($1), $0.count < 4, Sports.isKnown($1) { $0.append($1) } }
-        let words = search.trimmingCharacters(in: .whitespaces), all = Sports.all.map(\.id).filter { words.isEmpty || Sports.name($0).localizedCaseInsensitiveContains(words) }
-        SettingsForm(Text("Sport"), mood: .sea) {
-            if words.isEmpty, !used.isEmpty { SettingsSection { ForEach(used, id: \.self, content: row) } }
-            if !all.isEmpty { SettingsSection { ForEach(all, id: \.self, content: row) } }
+        let start = Calendar.current.dateInterval(of: .weekOfYear, for: day)?.start ?? day, days = (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: start) }
+        let minutes = days.map { d in model.workouts(on: d).reduce(0.0) { $0 + Double($1.endTs - $1.startTs) / 60 } }, count = days.reduce(0) { $0 + model.workouts(on: $1).count }
+        Tile("Trained", "stopwatch.fill") {
+            Headline(value: count == 0 ? "–" : minutes.reduce(0, +).hoursAndMinutes, caption: tr("Workouts this week: \(count)"), font: .title3)
+            Spacer(minLength: 0)
+            VStack(spacing: 4) {
+                Bars(values: minutes, color: tones(.health), strong: nil).frame(height: 38)
+                HStack(spacing: 5) { ForEach(days, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).font(.caption2).foregroundStyle(.secondary).frame(maxWidth: .infinity) } }
+            }
+            .accessibilityHidden(true)
         }
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
-    }
-    private func row(_ id: String) -> some View {
-        ChoiceRow(isPicked: sport == id) { sport = id; dismiss() } label: { HStack(spacing: 12) { Image(systemName: Sports.icon(id)).foregroundStyle(.secondary).frame(width: 28); Text(verbatim: Sports.name(id)) }.lineLimit(1) }
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 import Vault
 
-/// The four parts of the app and a plus, with the coach in the middle. The page is a panel with round corners on a quiet frame that also holds the bar below it.
+/// The four parts of the app. The page is a panel with round corners on a quiet frame that also holds the bar below it.
 /// All of it slides aside together to uncover the sidebar, where the other pages are.
 struct Shell: View {
     private enum Part: CaseIterable {
@@ -32,6 +32,8 @@ struct Shell: View {
     /// The panel with everything that can be added, and how far a finger has pulled it from where it rests.
     @State private var isAdding = false
     @State private var lifted: CGFloat = 0
+    @AppStorage(QuickAdds.key) private var quickAdds = QuickAdds()
+    private var panelHeight: CGFloat { AddPanel.height(quickAdds.all.count) }
     private var added: CGFloat { min(max((isAdding ? 1 : 0) + lifted, 0), 1) }
 
     private var width: CGFloat { min(320, screen * 0.8) }
@@ -63,7 +65,7 @@ struct Shell: View {
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { edges = $0 }
         .haptic(.impact(weight: .light), trigger: isOpen).haptic(.impact(weight: .light), trigger: isAdding)
         #if DEBUG
-        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true }; if UserDefaults.standard.bool(forKey: "adding") { isAdding = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePages[part] = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "trends": go(.trends); case "coach": go(.coach); case "training": go(.training); default: break } } }
+        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true }; if UserDefaults.standard.bool(forKey: "adding") { isAdding = true }; if UserDefaults.standard.bool(forKey: "arranging") { HomeEditing.shared.isOn = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePages[part] = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "trends": go(.trends); case "coach": go(.coach); case "training": go(.training); default: break } } }
         #endif
         #if DEBUG
         .fullScreenCover(isPresented: .constant(UserDefaults.standard.string(forKey: "page") != nil && model.source == .sample)) { NavigationStack { Self.page(UserDefaults.standard.string(forKey: "page") ?? "") }.environment(model) }
@@ -83,44 +85,44 @@ struct Shell: View {
         // The page goes along a little while the frame below it opens.
         .offset(y: added * -36)
         .overlay { if added > 0 { Color.black.opacity(0.28 * added).ignoresSafeArea().onTapGesture { add(false) }.accessibilityLabel("Close").accessibilityAddTraits(.isButton) } }
-        .clipShape(PanelShape(up: edges.top, top: corner, cut: AddPanel.height * added))
+        .clipShape(PanelShape(up: edges.top, top: corner, cut: panelHeight * added))
         .overlay(alignment: .bottom) { AddPanel(part: added) { add(false) }.allowsHitTesting(isAdding).accessibilityHidden(!isAdding).opacity(added > 0 ? 1 : 0) }
     }
 
-    /// The bar in the frame below the page: five equal places, with the coach in the middle and everything that can be added at the end.
+    /// The bar in the frame below the page. A swipe up on it, or sideways, pulls up everything that can be added. The small handle says so.
     private var bar: some View {
-        HStack(spacing: 0) {
-            ForEach(Part.allCases, id: \.self) { p in
-                Button { go(p) } label: {
-                    VStack(spacing: 6) {
-                        Image(systemName: p.icon).symbolVariant(shown == p ? .fill : .none).font(.system(size: 20, weight: .medium)).frame(height: 24)
-                        ZStack { if shown == p { Capsule().fill(Color.primary).matchedGeometryEffect(id: "line", in: space) } }.frame(width: 18, height: 2.5)
+        VStack(spacing: 0) {
+            Button { add(!isAdding) } label: { Capsule().fill(Color.primary.opacity(0.2)).frame(width: 34, height: 4).frame(width: 110, height: 16).contentShape(.rect) }
+                .buttonStyle(.plain).accessibilityLabel(isAdding ? "Close" : "Add")
+            HStack(spacing: 0) {
+                ForEach(Part.allCases, id: \.self) { p in
+                    Button { go(p) } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: p.icon).symbolVariant(shown == p ? .fill : .none).font(.system(size: 20, weight: .medium)).frame(height: 24)
+                            ZStack { if shown == p { Capsule().fill(Color.primary).matchedGeometryEffect(id: "line", in: space) } }.frame(width: 18, height: 2.5)
+                        }
+                        .foregroundStyle(shown == p ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect)
                     }
-                    .foregroundStyle(shown == p ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)).frame(maxWidth: .infinity).frame(height: 50).contentShape(.rect)
+                    .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(shown == p ? .isSelected : [])
                 }
-                .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(shown == p ? .isSelected : [])
+                // Only while a workout goes on: the way back to it.
+                if let sport = model.training.session?.sport {
+                    Button { model.training.isPresented = true } label: { Image(systemName: Sports.icon(sport)).font(.system(size: 20, weight: .medium)).foregroundStyle(Tones.good).frame(height: 24).padding(.bottom, 8.5).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect) }
+                        .buttonStyle(CardPress()).accessibilityLabel("Back to the workout")
+                }
             }
-            plus
+            .padding(.horizontal, 16)
         }
-        .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.top, 2).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .contentShape(.rect)
-        // The bar can also be pulled up and down itself.
-        .highPriorityGesture(DragGesture(minimumDistance: 14, coordinateSpace: .global).onChanged { lift(-$0.translation.height) }.onEnded { drop(-$0.translation.height, speed: -$0.velocity.height) })
+        .highPriorityGesture(DragGesture(minimumDistance: 14, coordinateSpace: .global).onChanged { lift(way($0.translation)) }.onEnded { drop(way($0.translation), speed: way($0.velocity)) })
     }
-
-    /// The plus turns into a cross while its panel is open. During a workout it leads back to that.
-    private var plus: some View {
-        let sport = isAdding ? nil : model.training.session?.sport
-        return Button { if sport != nil { model.training.isPresented = true } else { add(!isAdding) } } label: {
-            Image(systemName: sport.map(Sports.icon) ?? "plus").font(.system(size: 20, weight: .medium)).rotationEffect(.degrees(sport == nil ? 45 * added : 0))
-                .foregroundStyle(added > 0.5 ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)).frame(height: 24).padding(.bottom, 8.5).frame(maxWidth: .infinity).frame(height: 50).contentShape(.rect)
-        }
-        .buttonStyle(CardPress()).accessibilityLabel(sport != nil ? "Back to the workout" : isAdding ? "Close" : "Add")
-    }
+    /// How far a finger on the bar pulls the panel. Closed it follows a swipe up and one to either side, open only up and down.
+    private func way(_ s: CGSize) -> CGFloat { isAdding || abs(s.height) > abs(s.width) ? -s.height : abs(s.width) }
 
     private func add(_ open: Bool) { withAnimation(.move) { isAdding = open; lifted = 0 } }
-    private func lift(_ distance: CGFloat) { lifted = distance / AddPanel.height }
-    private func drop(_ distance: CGFloat, speed: CGFloat) { add((isAdding ? 1 : 0) + (distance + speed * 0.15) / AddPanel.height > 0.5) }
+    private func lift(_ distance: CGFloat) { lifted = distance / panelHeight }
+    private func drop(_ distance: CGFloat, speed: CGFloat) { add((isAdding ? 1 : 0) + (distance + speed * 0.15) / panelHeight > 0.5) }
     /// The line at the bottom of phones without a home button leaves more room than the bar needs.
     private var hasIndicator: Bool { edges.bottom > 20 }
 
@@ -184,7 +186,7 @@ struct Shell: View {
         let today = Calendar.current.startOfDay(for: .now), day = Model.shared.days[today].map({ $0.isRunning() || $0.daily.recovery == nil }) ?? true ? Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today : today
         switch name {
         case "age": BodyAgePage(); case "fitness": FitnessPage(); case "hrv": VariabilityPage(); case "ecg": HeartTracePage(); case "journal": JournalPage(); case "cycle": CyclePage(); case "weight": WeightPage(); case "drinks": DrinksPage(); case "blood": BloodPage()
-        case "week": WeekPage(); case "goals": GoalsPage(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": LookPage(); case "city": CityPage(); case "notices": NoticesPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "health": HealthPage(day: day); case "settings": SettingsPage(); case "band": BandPage()
+        case "week": WeekPage(); case "goals": GoalsPage(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": LookPage(); case "city": CityPage(); case "notices": NoticesPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "vital": VitalPage(vital: .resting, day: day); case "health": HealthPage(day: day); case "settings": SettingsPage(); case "band": BandPage()
         case "training": TrainingPage(); case "sleep": ScorePage(score: .sleep, day: day); case "recovery": ScorePage(score: .recovery, day: day); case "strain": ScorePage(score: .strain, day: day); case "need": NeedPage(); case "clock": ClockPage(); case "trial": TrialPage(); case "pause": PausePage(); case "typed": TypedLog(); case "day": TimeOfDayPage(day: day); case "chat": CoachPage(); case "talk": CoachPage().onAppear { Model.shared.coach.open(.init(lines: [.init(isMine: true, text: "Why is my recovery low?"), .init(isMine: false, text: "Your HRV was 48 ms, a bit under your usual 54. You also slept 40 minutes less than you needed."), .init(isMine: false, text: "Here is how it went lately.", charts: [CoachChart(value: "hrv", days: 60)]), .init(isMine: true, text: "And today?"), .init(isMine: false, text: "")])) }; case "sports": SportChoice(sport: .constant("running"))
         case "route": Opened(back: 2); case "lift": Opened(back: 3)
         default: LiveOpened()

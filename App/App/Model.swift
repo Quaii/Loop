@@ -27,7 +27,15 @@ import WidgetKit
     private(set) var entries: [Entry] = []
     private(set) var alarm = WakeAlarm.saved ?? WakeAlarm()
     /// Whether the sample is on show, or about to be.
-    private(set) var showsSample = UserDefaults.standard.bool(forKey: Model.sampleKey)
+    private(set) var showsSample = Model.startsWithSample
+    /// The sample is only for the simulator. An iPhone that still has it from an earlier version goes back to its own days.
+    private static var startsWithSample: Bool {
+        #if targetEnvironment(simulator)
+        UserDefaults.standard.bool(forKey: sampleKey)
+        #else
+        false
+        #endif
+    }
     /// The band the screens are about. The person's own goes on by itself while the sample is on show.
     var strap: Strap { showsSample ? sampleStrap : ownStrap }
     private let ownStrap = Strap(), sampleStrap = SampleStrap()

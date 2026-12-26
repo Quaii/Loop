@@ -140,7 +140,8 @@ struct EnergyTile: View {
                 AreaMark(x: .value("Time", p.at.date), y: .value("%", p.level)).foregroundStyle(LinearGradient(colors: [color.opacity(0.3), color.opacity(0)], startPoint: .top, endPoint: .bottom))
                 LineMark(x: .value("Time", p.at.date), y: .value("%", p.level)).foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
             }
-            .chartXScale(domain: day...day.addingTimeInterval(86_400)).chartYScale(domain: 0...100).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 56).bleeds().accessibilityHidden(true)
+            // From getting up to now, over the whole card.
+            .chartXScale(domain: (energy.points.first?.at.date ?? day)...max(energy.points.last?.at.date ?? day, (energy.points.first?.at.date ?? day) + 1)).chartYScale(domain: 0...105).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 64).bleeds().accessibilityHidden(true)
         }
     }
 }
@@ -151,14 +152,20 @@ struct PaceTile: View {
     @Environment(\.tones) private var tones
     var body: some View {
         let isToday = Calendar.current.isDateInToday(day), c = Calendar.current.dateComponents([.hour, .minute], from: .now), minute = isToday ? (c.hour ?? 0) * 60 + (c.minute ?? 0) : 1_439
-        let now = Double(pace.today.last ?? 0), off = now - pace.usual(at: minute), color = tones(.steps)
+        let now = Double(pace.today.last ?? 0), off = now - pace.usual(at: minute), color = tones(.steps), top = max(Double(pace.usual.last ?? 0), now, 1), floor = -top * 0.25
         Tile("Steps against your usual day", "figure.walk") {
             Headline(value: now.digits(0), caption: abs(off) < 150 ? tr("as usual by now") : off > 0 ? tr("\(off.digits(0)) more than usual by now") : tr("\((-off).digits(0)) fewer than usual by now"), isWide: true, font: .title2)
             Chart {
-                ForEach(0..<25, id: \.self) { h in LineMark(x: .value("Hour", h), y: .value("Steps", h == 0 ? 0 : pace.usual[h - 1]), series: .value("Day", "usual")).foregroundStyle(Color.primary.opacity(0.3)).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [1, 5])) }
-                ForEach(0...pace.today.count, id: \.self) { h in LineMark(x: .value("Hour", h), y: .value("Steps", h == 0 ? 0 : pace.today[h - 1]), series: .value("Day", "today")).foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round)) }
+                ForEach(0..<25, id: \.self) { h in
+                    LineMark(x: .value("Hour", h), y: .value("Steps", h == 0 ? 0 : pace.usual[h - 1]), series: .value("Day", "usual")).interpolationMethod(.monotone).foregroundStyle(Color.primary.opacity(0.22)).lineStyle(StrokeStyle(lineWidth: 1.75, lineCap: .round))
+                }
+                ForEach(0...pace.today.count, id: \.self) { h in
+                    let steps = h == 0 ? 0 : pace.today[h - 1]
+                    AreaMark(x: .value("Hour", h), yStart: .value("None", floor), yEnd: .value("Steps", Double(steps)), series: .value("Day", "today")).interpolationMethod(.monotone).foregroundStyle(LinearGradient(colors: [color.opacity(0.3), color.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    LineMark(x: .value("Hour", h), y: .value("Steps", steps), series: .value("Day", "today")).interpolationMethod(.monotone).foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
+                }
             }
-            .chartXScale(domain: 0...24).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 64).padding(.top, 2).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            .chartXScale(domain: 0...24).chartYScale(domain: floor...top * 1.06).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 76).bleeds().environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
         }
     }
 }
@@ -204,9 +211,10 @@ struct LogTile: View {
     @State private var isTyping = false
     /// Counts the entries, so that the finger feels each.
     @State private var count = 0
+    @State private var last: Logged?
 
     var body: some View {
-        let today = Date.now, water = model.water(on: today), coffee = model.caffeineEaten(on: today)
+        let today = Date.now
         VStack(alignment: .leading, spacing: 12) {
             NavigationLink { JournalPage() } label: {
                 HStack(spacing: 6) {
@@ -220,27 +228,62 @@ struct LogTile: View {
             }
             .buttonStyle(.plain)
             HStack(alignment: .top, spacing: 8) {
-                LogChip(icon: "drop.fill", name: tr("Water"), amount: water > 0 ? "\(water) ml" : nil, tone: .strain) { count += 1; Task { await model.put(.water(ml: 250)) } }
-                    .contextMenu { if water > 0 { undo { if case .water = $0 { true } else { false } } } }
-                LogChip(icon: "cup.and.saucer.fill", name: tr("Coffee"), amount: coffee > 0 ? "\(coffee) mg" : nil, tone: .stress) { count += 1; Task { await model.put(.caffeine(mg: 95)) } }
-                    .contextMenu { if coffee > 0 { undo { if case .caffeine = $0 { true } else { false } } } }
+                LogChip(icon: "drop.fill", name: tr("Water"), amount: nil) { log(.water(ml: 250), "250 ml") }
+                LogChip(icon: "cup.and.saucer.fill", name: tr("Coffee"), amount: nil) { log(.caffeine(mg: 95), "95 mg") }
                 ForEach(model.wishes.habits.prefix(2), id: \.self) { h in
                     let isOn = model.hasHabit(h, on: today)
                     // An answer counts once a day. A second tap takes it back.
-                    LogChip(icon: Habits.icon(h), name: Habits.name(h), amount: isOn ? tr("Yes") : nil, tone: .sleep) { count += 1; Task { await model.answer(h, isOn ? nil : true, on: .now) } }
+                    LogChip(icon: Habits.icon(h), name: Habits.name(h), amount: isOn ? tr("Yes") : nil) { count += 1; Task { await model.answer(h, isOn ? nil : true, on: .now) } }
                 }
-                LogChip(icon: "text.cursor", name: tr("Text"), amount: nil, tone: .plain, answers: false) { isTyping = true }
+                LogChip(icon: "text.cursor", name: tr("Text"), amount: nil, answers: false) { isTyping = true }
             }
+            VStack(spacing: 4) { Divider().opacity(0.6); LogLine(last: $last) }.padding(.bottom, -8)
         }
         .lineLimit(1).minimumScaleFactor(0.7).padding(14).cardSurface()
         .sheet(isPresented: $isTyping) { TypedLog() }
         .haptic(.success, trigger: count)
     }
 
-    private func undo(_ isIt: @escaping (Entry.Content) -> Bool) -> some View {
-        Button("Take back the last one", systemImage: "arrow.uturn.backward") {
-            if let last = model.entries.filter({ Calendar.current.isDateInToday($0.date) && ($0.content.map(isIt) ?? false) }).max(by: { $0.at < $1.at }) { Task { await model.remove([last.id]) } }
+    private func log(_ what: Entry.Content, _ amount: String) {
+        let entry = Entry(what, at: Int(Date.now.timeIntervalSince1970))
+        count += 1; withAnimation(.quick) { last = Logged(id: entry.id, amount: amount) }
+        Task { await model.put([entry]) }
+    }
+}
+
+/// What was just entered, so that it can be taken back.
+struct Logged: Equatable { let id: UUID, amount: String }
+
+/// What was drunk today, on one line. A tap shows every drink. Right after an entry the line offers to take it back.
+struct LogLine: View {
+    @Binding var last: Logged?
+    @Environment(Model.self) private var model
+    @State private var isOpen = false
+
+    var body: some View {
+        let water = model.water(on: .now), coffee = model.caffeineEaten(on: .now)
+        HStack(spacing: 6) {
+            if let last {
+                Text(verbatim: "+ " + last.amount).monospacedDigit().foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                Button { Task { await model.remove([last.id]) }; withAnimation(.quick) { self.last = nil } } label: { Text("Undo").fontWeight(.semibold).frame(minWidth: 44, minHeight: 34, alignment: .trailing).contentShape(.rect) }
+            } else {
+                Button { isOpen = true } label: {
+                    HStack(spacing: 14) {
+                        if water + coffee == 0 { Text("Drinks today") }
+                        if water > 0 { HStack(spacing: 5) { Image(systemName: "drop.fill").imageScale(.small); Text(verbatim: "\(water) ml") } }
+                        if coffee > 0 { HStack(spacing: 5) { Image(systemName: "cup.and.saucer.fill").imageScale(.small); Text(verbatim: "\(coffee) mg") } }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.forward").font(.caption2.weight(.bold)).foregroundStyle(.tertiary)
+                    }
+                    .foregroundStyle(.secondary).monospacedDigit().frame(minHeight: 34).contentShape(.rect)
+                }
+                .accessibilityHint("Drinks")
+            }
         }
+        .font(.subheadline.weight(.medium)).lineLimit(1).buttonStyle(.plain)
+        .task(id: last) { guard last != nil else { return }; try? await Task.sleep(for: .seconds(5)); if !Task.isCancelled { withAnimation(.quick) { last = nil } } }
+        .sheet(isPresented: $isOpen) { NavigationStack { DrinksPage().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { isOpen = false } } } }.environment(model) }
     }
 }
 
@@ -249,18 +292,17 @@ extension Model {
     func hasHabit(_ h: String, on day: Date) -> Bool { entries.contains { e in Calendar.current.isDate(e.date, inSameDayAs: day) && { if case .habit(h, true) = e.content { true } else { false } }() } }
 }
 
-/// A round button that fills with its color once something was entered. Each tap shows a tick for a moment, and below stands what it comes to.
+/// A round button. Each tap shows a tick for a moment, and below stands what it comes to.
 struct LogChip: View {
-    let icon: String, name: String, amount: String?, tone: Tone
+    let icon: String, name: String, amount: String?
     /// Whether a tap enters something right away.
     var answers = true
     let act: () -> Void
-    @Environment(\.tones) private var tones
     @State private var isTicked = false
     @State private var taps = 0
 
     var body: some View {
-        let color = tones(tone), isOn = amount != nil
+        let isOn = amount != nil
         Button {
             act()
             guard answers else { return }
@@ -268,11 +310,10 @@ struct LogChip: View {
         } label: {
             VStack(spacing: 6) {
                 Image(systemName: isTicked ? "checkmark" : icon).font(.body.weight(isTicked ? .bold : .medium)).contentTransition(.symbolEffect(.replace))
-                    .foregroundStyle(isTicked ? AnyShapeStyle(Color(.systemBackground)) : isOn ? AnyShapeStyle(color) : AnyShapeStyle(.primary))
+                    .foregroundStyle(isTicked ? AnyShapeStyle(Color(.systemBackground)) : AnyShapeStyle(.primary))
                     .frame(width: 46, height: 46)
-                    .background { Circle().fill(isTicked ? color : Color.primary.opacity(0.08)) }
-                    .overlay { if isOn { Circle().strokeBorder(color, lineWidth: 2) } }
-                    .background { if taps > 0 { Ripple(color: color).id(taps) } }
+                    .background { Circle().fill(Color.primary.opacity(isTicked ? 1 : 0.08)) }
+                    .background { if taps > 0 { Ripple().id(taps) } }
                 Text(verbatim: amount ?? name).font(.caption2.weight(isOn ? .semibold : .medium)).foregroundStyle(isOn ? .primary : .secondary).monospacedDigit().contentTransition(.numericText())
             }
             .frame(maxWidth: .infinity).contentShape(.rect)
@@ -284,9 +325,8 @@ struct LogChip: View {
 
     /// A ring that leaves the button once.
     private struct Ripple: View {
-        let color: Color
         @State private var isOut = false
-        var body: some View { Circle().stroke(color, lineWidth: 2).scaleEffect(isOut ? 1.5 : 1).opacity(isOut ? 0 : 0.8).onAppear { withAnimation(.easeOut(duration: 0.55)) { isOut = true } } }
+        var body: some View { Circle().stroke(Color.primary, lineWidth: 1.5).scaleEffect(isOut ? 1.5 : 1).opacity(isOut ? 0 : 0.35).onAppear { withAnimation(.easeOut(duration: 0.55)) { isOut = true } } }
     }
 }
 

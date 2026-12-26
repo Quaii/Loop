@@ -76,7 +76,14 @@ struct Sidebar: View {
                         if case .running = strap.sync { Text("Syncing") }
                         else if strap.state == .refused { Text("Turned down") }
                         else if strap.state == .connecting { Text("Connecting") }
-                        else if let level = band.facts.battery { HStack(spacing: 6) { BatteryBar(level: Int(level.rounded()), height: 16); BatteryLevel(level: Int(level.rounded())) } }
+                        else {
+                            HStack(spacing: 14) {
+                                if let level = band.facts.battery { HStack(spacing: 6) { BatteryBar(level: Int(level.rounded()), height: 16); BatteryLevel(level: Int(level.rounded())) } }
+                                if strap.state == .connected, band.facts.hasPack() {
+                                    HStack(spacing: 5) { Image(systemName: "battery.100percent.bolt").font(.footnote); if let pack = band.facts.pack { BatteryLevel(level: Int(pack.rounded())) } }.accessibilityElement(children: .combine).accessibilityLabel("Battery pack")
+                                }
+                            }
+                        }
                     }
                     .font(.subheadline).foregroundStyle(.secondary)
                 } else {
@@ -243,6 +250,7 @@ struct SidebarSwipe: UIViewRepresentable {
         }
 
         func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard !HomeEditing.shared.isOn || gesture === closing else { return false }
             guard gesture !== closing, let window = gesture.view as? UIWindow else { return true }
             let point = touch.location(in: window)
             down = point
