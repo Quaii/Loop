@@ -90,8 +90,8 @@ struct OverviewPage: View {
                     QuickTile("Goals", "target", .health) { GoalsPage() }
                     QuickTile("Compare", "circle.grid.cross.fill", .stress) { ComparePage() }
                 }
+                SettingsSection { ForEach(Measure.allCases.filter { $0 != measure }) { row($0) } }
             }
-            SettingsSection { ForEach(Measure.allCases.filter { $0 != measure }) { row($0) } }
             best
         }
         .haptic(.selection, trigger: measure).haptic(.selection, trigger: span)

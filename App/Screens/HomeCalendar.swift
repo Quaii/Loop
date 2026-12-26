@@ -93,7 +93,7 @@ struct HomeCalendar: View {
     @Binding var selection: Date
     /// Where the page names the month itself. The calendar then has no line for it.
     var named: Binding<Date>?
-    /// Days with a small flame below their number. It burns while they belong to what is still going on, and is faint otherwise.
+    /// Days with a flame behind their number. It burns while they belong to what is still going on, and is faint otherwise.
     var flames: [Date: Bool] = [:]
 
     @AppStorage(WeekdayNames.key) private var names = WeekdayNames.letter
@@ -413,7 +413,7 @@ struct HomeCalendar: View {
                     ForEach(Array(zip(columns, month.days(row: row, columns: columns))), id: \.0) { column, day in
                         // Cutting something off only hides it, so what can't be seen must not take touches either.
                         let isThere = isWeek ? row == week && abs(column - middle) <= 3 : (0...6).contains(column) && (0..<count).contains(row)
-                        cell(day).allowsHitTesting(isThere).accessibilityHidden(!isThere)
+                        cell(day, isThere: isThere).allowsHitTesting(isThere).accessibilityHidden(!isThere)
                             .opacity(yearPart > 0 && !((0...6).contains(column) && (0..<count).contains(row)) ? 0 : 1)
                     }
                 }
@@ -425,14 +425,18 @@ struct HomeCalendar: View {
         .frame(height: rowHeight * CGFloat(count), alignment: .topLeading)
     }
 
-    private func cell(_ day: CalendarDay) -> some View {
+    private func cell(_ day: CalendarDay, isThere: Bool) -> some View {
         let hasResults = used.contains(day.id), isToday = day.id == today, isFuture = day.id > today
-        return Text(day.number).font(.subheadline.weight(isToday ? .bold : .medium)).monospacedDigit()
-            .foregroundStyle(isToday ? .primary : day.id == chosen || hasResults ? .primary : .secondary)
+        return Text(day.number).font(.subheadline.weight(isToday || flames[day.id] == true ? .bold : .medium)).monospacedDigit()
+            .foregroundStyle(flames[day.id] == true ? AnyShapeStyle(Color(.sRGB, red: 0.23, green: 0.07, blue: 0)) : isToday ? AnyShapeStyle(.primary) : day.id == chosen || hasResults ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
             .opacity(day.isInMonth ? (isFuture ? 0.55 : 1) : mix(isFuture ? 0.55 : 1, 0.35, monthPart))
             .frame(width: cellWidth, height: rowHeight)
-            .overlay(alignment: .bottom) {
-                if let burns = flames[day.id] { Image(systemName: "flame.fill").font(.system(size: 9)).foregroundStyle(burns ? AnyShapeStyle(Flame.fire) : AnyShapeStyle(Color.primary.opacity(0.22))).padding(.bottom, 1).accessibilityHidden(true) }
+            .background {
+                // Fire behind the number. Outside of the weeks that still go on it has burnt down and stands still.
+                if let burns = flames[day.id] {
+                    Fire(seed: Double(calendar.component(.day, from: day.id)), moves: burns && isThere && yearPart < 0.5).frame(width: min(cellWidth, rowHeight * 1.08), height: rowHeight * 1.04).offset(y: -rowHeight * 0.06)
+                        .opacity((burns ? 1 : 0.3) * (day.isInMonth ? 1 : mix(1, 0.35, monthPart)))
+                }
             }
             .contentShape(.rect)
             .onTapGesture { pick(day) }

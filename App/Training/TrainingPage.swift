@@ -38,10 +38,7 @@ extension Model {
 
 /// A small glowing flame in the corner of the calendar with what has gone on for longest. When it ends it just isn't there.
 struct Flame: View {
-    static let fire = LinearGradient(colors: [Color(dark: 0xFFC24A, light: 0xFFB02E), Color(dark: 0xFF6A2B, light: 0xFF5A1F)], startPoint: .top, endPoint: .bottom)
     @Environment(Model.self) private var model
-    @Environment(\.accessibilityReduceMotion) private var isStill
-    @Environment(\.isInFront) private var isInFront
     @State private var isOpen = false
 
     var body: some View {
@@ -49,14 +46,7 @@ struct Flame: View {
         if let first = all.first {
             Button { isOpen = true } label: {
                 HStack(spacing: 5) {
-                    TimelineView(.animation(minimumInterval: 1 / 20, paused: isStill || !isInFront)) { t in
-                        // Two waves that never meet at the same place look like fire and not like a pulse.
-                        let s = t.date.timeIntervalSinceReferenceDate, wave = sin(s * 2.1) * 0.5 + sin(s * 3.7) * 0.3
-                        Image(systemName: "flame.fill").font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(Self.fire)
-                            .scaleEffect(x: 1 - wave * 0.03, y: 1 + wave * 0.06, anchor: .bottom)
-                            .shadow(color: Color(dark: 0xFF7A2F, light: 0xFF7A2F).opacity(0.5 + wave * 0.18), radius: 7 + wave * 2.5)
-                    }
+                    Fire().frame(width: 32, height: 34)
                     Text(verbatim: "\(first.0)").font(.title3.weight(.bold)).monospacedDigit()
                 }
                 .padding(.horizontal, 8).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
@@ -122,14 +112,17 @@ private struct LoadTile: View {
     var body: some View {
         let top = max(load.week, load.month, 1) * 1.15
         Tile("Training load", "chart.bar.fill") {
-            Figure(load.standing.word, font: .title3)
+            Figure(load.standing.word, font: .title2).lineLimit(1).minimumScaleFactor(0.6)
+            // The two lines share the height that the card beside it gives.
             Spacer(minLength: 0)
-            VStack(spacing: 9) { line(tr("7 days"), load.week, top, tones(.strain)); line(tr("4 weeks"), load.month, top, Color.primary.opacity(0.35)) }
+            line(tr("7 days"), load.week, top, tones(.strain))
+            Spacer(minLength: 0)
+            line(tr("4 weeks"), load.month, top, Color.primary.opacity(0.35))
         }
     }
     private func line(_ name: String, _ v: Double, _ top: Double, _ color: Color) -> some View {
-        VStack(spacing: 4) {
-            HStack { Text(verbatim: name).foregroundStyle(.secondary); Spacer(minLength: 4); Text(verbatim: v.digits(1)).fontWeight(.semibold).monospacedDigit() }.font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+        VStack(spacing: 6) {
+            HStack(alignment: .firstTextBaseline) { Text(verbatim: name).font(.footnote).foregroundStyle(.secondary); Spacer(minLength: 4); Text(verbatim: v.digits(1)).font(.subheadline.weight(.semibold)).monospacedDigit() }.lineLimit(1).minimumScaleFactor(0.7)
             Gauge(part: v / top, color: color)
         }
     }
