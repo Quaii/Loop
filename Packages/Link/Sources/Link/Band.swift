@@ -380,8 +380,6 @@ extension Band: CBCentralManagerDelegate, CBPeripheralDelegate {
             channels = all.filter { $0.uuid != write?.uuid && $0.properties.contains(.notify) }
             channels.forEach { parts[$0.uuid] = Reassembler(family: family) }
             guard write != nil, session == nil else { return }
-            // The pack may have been taken off while the band was away. If it is still there the band says so soon.
-            paired?.facts.pack = nil
             session = Session(family: family, facts: paired?.facts ?? Facts(), alarm: alarm, rhythm: rhythm)
             if live { run { $0.setLive(true, now: $1) } }
             report("First message, \(family.rawValue)")

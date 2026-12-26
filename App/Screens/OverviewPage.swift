@@ -128,18 +128,32 @@ struct OverviewPage: View {
         .accessibilityLabel(Text("Compared to before") + Text(verbatim: ", \(part.digits(0)) %"))
     }
 
+    /// Where the values go, in the color of how good they are. The dots are the single days, the line follows them calmly.
     private func chart(_ points: [Point], picked: Point?) -> some View {
         let low = points.map(\.value).min() ?? 0, high = points.map(\.value).max() ?? 1, room = max((high - low) * 0.25, 0.2), color = tones(measure.tone), end = Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
-        return Chart(points) { p in
-            let full = measure == .recovery ? Score.color(p.value) : color, isQuiet = picked != nil && picked?.day != p.day
-            if measure.floats {
-                LineMark(x: .value("Day", p.day, unit: unit), y: .value("Value", p.value)).foregroundStyle(full).interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                if picked?.day == p.day || points.count < 9 { PointMark(x: .value("Day", p.day, unit: unit), y: .value("Value", p.value)).foregroundStyle(full).symbolSize(55) }
-            } else {
-                BarMark(x: .value("Day", p.day, unit: unit), y: .value("Value", p.value), width: .ratio(0.62)).cornerRadius(span == .week ? 6 : 3).foregroundStyle(full.opacity(isQuiet ? 0.35 : 1))
+        let scale = measure == .recovery ? 0...104 : max(low - room, 0)...high + room, line = calm(points), last = picked ?? line.last
+        let shades: [Gradient.Stop] = measure == .recovery && tones.isOn ? [.init(color: Tones.bad, location: 0.2), .init(color: Tones.medium, location: 0.48), .init(color: Tones.good, location: 0.72)] : [.init(color: color.opacity(0.55), location: 0), .init(color: color, location: 0.8)]
+        func shade(_ v: Double) -> Color { measure == .recovery ? tones.recovery(v) : color }
+        return Chart {
+            ForEach(line) { p in
+                AreaMark(x: .value("Day", p.day, unit: unit), yStart: .value("Value", scale.lowerBound), yEnd: .value("Value", p.value)).interpolationMethod(.monotone)
+                    .foregroundStyle(LinearGradient(stops: shades.map { .init(color: $0.color.opacity(0.3 * $0.location), location: $0.location) }, startPoint: .bottom, endPoint: .top)).alignsMarkStylesWithPlotArea()
+            }
+            if points.count > 9 {
+                ForEach(points) { p in PointMark(x: .value("Day", p.day, unit: unit), y: .value("Value", p.value)).symbolSize(16).foregroundStyle(shade(p.value).opacity(0.4)) }
+            }
+            ForEach(line) { p in
+                LineMark(x: .value("Day", p.day, unit: unit), y: .value("Value", p.value)).interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(LinearGradient(stops: shades, startPoint: .bottom, endPoint: .top)).alignsMarkStylesWithPlotArea()
+            }
+            if let picked { RuleMark(x: .value("Day", picked.day, unit: unit)).foregroundStyle(Color.primary.opacity(0.18)).lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round)) }
+            if let last {
+                PointMark(x: .value("Day", last.day, unit: unit), y: .value("Value", last.value)).symbol {
+                    Circle().fill(shade(last.value)).frame(width: 15, height: 15).overlay { Circle().fill(.white).padding(4) }.shadow(color: shade(last.value).opacity(0.7), radius: 6)
+                }
             }
         }
-        .chartXScale(domain: (unit == .day ? ago(length - 1) : Calendar.current.dateInterval(of: unit, for: ago(length - 1))?.start ?? ago(length - 1))...end).chartYScale(domain: measure.floats ? low - room...high + room : 0...(measure.top ?? high * 1.1))
+        .chartXScale(domain: (unit == .day ? ago(length - 1) : Calendar.current.dateInterval(of: unit, for: ago(length - 1))?.start ?? ago(length - 1))...end).chartYScale(domain: scale)
         .chartXAxis {
             switch span {
             case .week: AxisMarks(values: .stride(by: .day)) { _ in AxisValueLabel(format: .inApp.weekday(.narrow), centered: true) }
@@ -149,9 +163,17 @@ struct OverviewPage: View {
             case .all: AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: length > 700 ? .inApp.year() : length > 120 ? .inApp.month(.abbreviated) : .inApp.day().month(.abbreviated)) }
             }
         }
-        .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.1)); AxisValueLabel() } }
-        .chartXSelection(value: $touched).keepsSwipes()
-        .frame(height: 200).animation(.fade, value: measure).animation(.fade, value: span)
+        .chartYAxis(.hidden).chartXSelection(value: $touched).keepsSwipes()
+        .frame(height: 190).animation(.fade, value: measure).animation(.fade, value: span)
+    }
+
+    /// Each point as the average of the two before and after it, so that the line shows where things go. A few points stay as they are.
+    private func calm(_ all: [Point]) -> [Point] {
+        guard all.count > 9 else { return all }
+        return all.indices.map { i in
+            let near = all[max(0, i - 2)...min(all.count - 1, i + 2)]
+            return Point(day: all[i].day, value: near.map(\.value).reduce(0, +) / Double(near.count))
+        }
     }
 
     // MARK: The others

@@ -14,7 +14,7 @@ struct CoachPage: View {
 
     var body: some View {
         let coach = model.coach
-        if service == .none { CoachSettings() } else {
+        Group {
             ScrollViewReader { reader in
                 ScrollView {
                     VStack(spacing: 0) {
@@ -33,21 +33,23 @@ struct CoachPage: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scenicPage(scene.mood(.dusk)) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar)
-            .overlay { if coach.lines.isEmpty, !isTyping { hello } }
+            .overlay { if service == .none { setUp } else if coach.lines.isEmpty, !isTyping { hello } }
             .modifier(PageTitle(title: Text("Coach")))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button { page = .talks } label: { Image(systemName: "list.bullet") }.accessibilityLabel("Earlier talks") }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button("New talk", systemImage: "square.and.pencil") { coach.clear() }
-                        Button("What was sent", systemImage: "eye") { page = .sent }
+                        if service != .none {
+                            Button("New talk", systemImage: "square.and.pencil") { coach.clear() }
+                            Button("What was sent", systemImage: "eye") { page = .sent }
+                        }
                         Button("Settings", systemImage: "gearshape") { page = .settings }
                     } label: { Image(systemName: "ellipsis") }.accessibilityLabel("More")
                 }
             }
             .bottomBar {
                 VStack(spacing: 8) {
-                    if coach.lines.isEmpty { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(ideas, id: \.self) { q in Button { send(q) } label: { Text(verbatim: q).font(.subheadline).padding(.horizontal, 14).padding(.vertical, 9).background(Bubble.theirs, in: .capsule) }.buttonStyle(CardPress()) } }.padding(.horizontal, 14) }.keepsSwipes() }
+                    if coach.lines.isEmpty, service != .none { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(ideas, id: \.self) { q in Button { send(q) } label: { Text(verbatim: q).font(.subheadline).padding(.horizontal, 14).padding(.vertical, 9).background(Bubble.theirs, in: .capsule) }.buttonStyle(CardPress()) } }.padding(.horizontal, 14) }.keepsSwipes() }
                     HStack(alignment: .bottom, spacing: 6) {
                         TextField("Message", text: $typed, axis: .vertical).lineLimit(1...6).focused($isTyping).padding(.leading, 17).padding(.vertical, 13)
                         if coach.isAnswering || !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -60,10 +62,23 @@ struct CoachPage: View {
                     .frame(minHeight: 48).glass(in: .rect(cornerRadius: 24)).padding(.horizontal, 14)
                 }
                 .padding(.bottom, 14)
+                // Without anybody to answer, a tap leads to where that is set up.
+                .allowsHitTesting(service != .none).opacity(service == .none ? 0.5 : 1)
+                .overlay { if service == .none { Color.clear.contentShape(.rect).onTapGesture { page = .settings }.accessibilityHidden(true) } }
             }
             .haptic(.impact, trigger: coach.lines.count)
             .sheet(item: $page) { p in NavigationStack { switch p { case .talks: TalksPage(); case .sent: SentPage(); case .settings: CoachSettings() } } }
         }
+    }
+
+    private var setUp: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "sparkles").font(.system(size: 30)).foregroundStyle(.secondary).accessibilityHidden(true)
+            Text("Set up your coach").font(.title3.weight(.semibold))
+            Text("Ask about your sleep, training and recovery").font(.footnote).foregroundStyle(.secondary)
+            Button { page = .settings } label: { Text("Set up").font(.headline).onAccent().padding(.horizontal, 30).frame(height: 46).background(Color.plain, in: .capsule) }.buttonStyle(CardPress()).padding(.top, 14)
+        }
+        .lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 24)
     }
 
     private var hello: some View {

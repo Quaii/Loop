@@ -263,6 +263,7 @@ private struct Bars: View {
 /// The recovery of the last seven days, each with its weekday.
 private struct WeekTile: View {
     let day: Date
+    @Environment(\.tones) private var tones
     @Environment(Model.self) private var model
 
     var body: some View {
@@ -272,7 +273,7 @@ private struct WeekTile: View {
                 ForEach(days.indices, id: \.self) { i in
                     VStack(spacing: 5) {
                         Text(verbatim: values[i]?.digits(0) ?? "–").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(values[i] == nil ? .secondary : .primary)
-                        RoundedRectangle(cornerRadius: 4).fill(values[i].map(Score.color) ?? Color.primary.opacity(0.14)).frame(width: 22, height: max(3, 60 * (values[i] ?? 0) / 100))
+                        RoundedRectangle(cornerRadius: 4).fill(values[i].map(tones.recovery) ?? Color.primary.opacity(0.14)).frame(width: 22, height: max(3, 60 * (values[i] ?? 0) / 100))
                         Text(verbatim: days[i].formatted(.inApp.weekday(.narrow))).font(.caption).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
@@ -314,12 +315,15 @@ private struct PulseTile: View {
 
 struct WorkoutTile: View {
     let workout: WorkoutRow
+    /// On the page about training it is one of many and has no sky of its own.
+    var isPlain = false
+    @Environment(\.tones) private var tones
 
     var body: some View {
-        Tile(Text(verbatim: workout.name), "figure.run", detail: "\(workout.startTs.clockTime) – \(workout.endTs.clockTime)", blend: .water) {
+        Tile(Text(verbatim: workout.name), "figure.run", detail: "\(workout.startTs.clockTime) – \(workout.endTs.clockTime)", blend: isPlain ? nil : .water) {
             let strain = workout.strain.map(Scale.strain)
             Headline(value: (Double(workout.endTs - workout.startTs) / 60).hoursAndMinutes, caption: strain.map { tr("Strain \($0.digits(1))") } ?? "", isWide: true, font: .title2)
-            if let strain { Gauge(part: strain / 21, color: .white, height: 6) }
+            if let strain { Gauge(part: strain / 21, color: isPlain ? tones(.strain) : .white, height: 6) }
         }
     }
 }

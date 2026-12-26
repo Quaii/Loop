@@ -14,7 +14,7 @@ struct Ring: View {
     var body: some View {
         ZStack {
             Circle().stroke(Color.primary.opacity(0.1), lineWidth: width)
-            if let part, part > 0.002 { Circle().trim(from: 0, to: min(max(part, 0.01), 1)).stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round)).rotationEffect(.degrees(-90)).shadow(color: color.opacity(0.32), radius: size * 0.055) }
+            if let part, part > 0.002 { Circle().trim(from: 0, to: min(max(part, 0.01), 1)).stroke(AngularGradient(stops: [.init(color: color.opacity(0.55), location: 0), .init(color: color, location: min(max(part, 0.02), 1) * 0.9), .init(color: color, location: 0.97), .init(color: color.opacity(0.55), location: 0.985)], center: .center), style: StrokeStyle(lineWidth: width, lineCap: .round)).rotationEffect(.degrees(-90)).shadow(color: color.opacity(0.32), radius: size * 0.055) }
             HStack(alignment: .firstTextBaseline, spacing: 1) {
                 Text(value).font(.system(size: size * 0.29, weight: .bold)).monospacedDigit()
                 if !unit.isEmpty { Text(unit).font(.system(size: size * 0.15, weight: .semibold)).foregroundStyle(.secondary) }
@@ -37,14 +37,11 @@ enum Score: Identifiable {
         guard let value else { return Ring(part: nil, value: "–", color: .clear, size: size) }
         switch self {
         case .sleep: return Ring(part: value / 100, value: value.digits(0), color: tones(.sleep), unit: "%", size: size)
-        case .recovery: return Ring(part: value / 100, value: value.digits(0), color: Self.color(value), unit: "%", size: size)
+        case .recovery: return Ring(part: value / 100, value: value.digits(0), color: tones.recovery(value), unit: "%", size: size)
         case .strain: return Ring(part: value / 21, value: value.digits(1), color: tones(.strain), size: size)
         case .stress: return Ring(part: value / 3, value: value.digits(1), color: tones(.stress), size: size)
         }
     }
-
-    /// Green, yellow or red as WHOOP has it. A word always stands beside it.
-    static func color(_ recovery: Double) -> Color { switch Scale.recovery(recovery) { case .high: .green; case .medium: .yellow; case .low: .red } }
 
     /// What lies behind a page about this score.
     func mood(_ value: Double?) -> Mood {

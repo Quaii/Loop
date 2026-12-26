@@ -37,7 +37,7 @@ struct BandPage: View {
     @ViewBuilder private func known(_ band: Paired) -> some View {
         let strap = model.strap, facts = band.facts, isNear = strap.state == .connected
         VStack(spacing: 14) {
-            if strap.state != .refused { BandPicture(family: band.family, height: 170).frame(maxWidth: .infinity) }
+            if strap.state != .refused { BandPicture(hasPack: isNear && facts.hasPack(), family: band.family, height: 170).frame(maxWidth: .infinity) }
             VStack(spacing: 3) {
                 Text(verbatim: Self.kind(band)).font(.title2.weight(.bold))
                 HStack(spacing: 6) {
@@ -49,20 +49,16 @@ struct BandPage: View {
                 .font(.subheadline).foregroundStyle(.secondary)
             }
             .lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity)
+            let hasPack = isNear && facts.hasPack()
             HStack(spacing: 10) {
                 if let level = facts.battery {
-                    let n = Int(level.rounded())
-                    Tile("Battery", facts.charging == true ? "bolt.fill" : "battery.75percent") {
-                        Headline(value: "\(n) %", caption: facts.charging == true ? tr("Charging") : model.batteryEnds.map { tr("until \($0.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))") } ?? "", font: .title2)
-                        gauge(n).padding(.top, 4)
-                    }
+                    let caption = facts.charging == true ? tr("Charging") : model.batteryEnds.map { tr("until \($0.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))") } ?? ""
+                    charge("Battery", facts.charging == true ? "bolt.fill" : "battery.75percent", level, caption)
                 }
-                Tile("Heart rate", "heart.fill") {
-                    Headline(value: strap.beat.map { "\($0) bpm" } ?? "–", caption: facts.worn.map { $0 ? tr("On the wrist") : tr("Not worn") } ?? "", font: .title2).contentTransition(.numericText())
-                }
+                if hasPack { charge("Battery pack", "battery.100percent.bolt", facts.pack, tr("Attached")) } else { HeartTile(isWide: facts.battery == nil) }
             }
             .fixedSize(horizontal: false, vertical: true)
-            if let level = facts.pack, isNear { pack(Int(level.rounded())) }
+            if hasPack { HeartTile(isWide: true) }
             HStack(spacing: 10) {
                 if strap.state == .refused { action("Try again", "arrow.clockwise") { strap.retry() } }
                 else {
@@ -85,15 +81,12 @@ struct BandPage: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func pack(_ n: Int) -> some View {
-        Tile("Battery pack", "battery.100percent.bolt") { Headline(value: "\(n) %", caption: "", font: .title2); gauge(n).padding(.top, 4) }
-    }
-
-    private func gauge(_ n: Int) -> some View {
-        GeometryReader { s in
-            ZStack(alignment: .leading) { Capsule().fill(Color.primary.opacity(0.1)); Capsule().fill(n > 20 ? Color.green : .red).frame(width: max(6, s.size.width * CGFloat(n) / 100)) }
+    private func charge(_ name: LocalizedStringKey, _ icon: String, _ level: Double?, _ caption: String) -> some View {
+        let n = level.map { Int($0.rounded()) }
+        return Tile(name, icon) {
+            Headline(value: n.map { "\($0) %" } ?? "–", caption: caption.isEmpty ? " " : caption, font: .title2)
+            Gauge(part: Double(n ?? 0) / 100, color: (n ?? 100) > 20 ? Tones.good : Tones.bad, height: 6).padding(.top, 4)
         }
-        .frame(height: 6).accessibilityHidden(true)
     }
 
     private func action(_ name: LocalizedStringKey, _ icon: String, _ work: @escaping () -> Void) -> some View { Button(action: work) { BandAction(name: name, icon: icon) }.buttonStyle(CardPress()) }
@@ -102,6 +95,26 @@ struct BandPage: View {
         switch model.strap.state {
         case .connected: tr("Connected"); case .connecting: tr("Out of reach"); case .searching: tr("Searching"); case .refused: tr("Turned down"); case .off, .denied: tr("No Bluetooth"); case .none: tr("Not connected")
         }
+    }
+}
+
+/// The heart as it beats now, with a line of the last beats.
+private struct HeartTile: View {
+    /// Alone on its line, with the number at the left and the beats at the right.
+    let isWide: Bool
+    @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
+    @State private var last: [Double] = []
+
+    var body: some View {
+        let strap = model.strap, color = tones(.heart), caption = strap.paired?.facts.worn.map { $0 ? tr("On the wrist") : tr("Not worn") } ?? ""
+        Tile("Heart rate", "heart.fill", detail: isWide ? caption : "") {
+            let number = Figure(strap.beat.map { "\($0) bpm" } ?? "–", font: .title2).contentTransition(.numericText())
+            let line = WeekLine(values: last, color: color, end: color).opacity(last.count > 1 ? 1 : 0).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            if isWide { HStack(spacing: 18) { number.layoutPriority(1); line.frame(height: 30) } }
+            else { number; line.frame(height: 26).frame(maxHeight: .infinity, alignment: .bottom) }
+        }
+        .onChange(of: strap.beat, initial: true) { if let b = strap.beat { withAnimation(.fade) { last = (last + [Double(b)]).suffix(24) } } else { last = [] } }
     }
 }
 

@@ -177,7 +177,7 @@ final class SampleStrap: Strap {
         var p = Paired(peripheral: found.id, family: found.family.rawValue, name: tr("Sample band"), id: "sample", model: "5.0")
         p.facts.battery = 76; p.facts.charging = false; p.facts.worn = true; p.facts.firmware = "50.35.3.0"
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "pack") { p.facts.pack = 57; p.facts.charging = true }
+        if UserDefaults.standard.bool(forKey: "pack") { p.facts.pack = 57; p.facts.packSeen = .now; p.facts.charging = true }
         #endif
         return p
     }

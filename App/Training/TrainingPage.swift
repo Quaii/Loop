@@ -26,20 +26,34 @@ extension Model {
     }
 }
 
-/// A small flame with what has gone on for a while. Nothing is lost loudly when it ends: it just isn't there.
-struct Flames: View {
+/// A small glowing flame in the corner of the calendar with what has gone on for longest. When it ends it just isn't there.
+struct Flame: View {
     @Environment(Model.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var isStill
+    @Environment(\.isInFront) private var isInFront
+    @State private var isOpen = false
+
     var body: some View {
-        let all = [(model.trainedDays, 3, tr("Trained, days in a row")), (model.trainedWeeks, 2, tr("Trained, weeks in a row")), (model.goalStreak, 2, tr("All goals, days in a row"))].filter { $0.0 >= $0.1 }
-        if !all.isEmpty {
-            SettingsSection {
-                ForEach(all, id: \.2) { n, _, words in
-                    HStack(spacing: 12) {
-                        Image(systemName: "flame.fill").foregroundStyle(Color(dark: 0xE8A06A, light: 0xD9834A)).frame(width: 24).accessibilityHidden(true)
-                        Text(verbatim: words); Spacer(minLength: 6); Text(verbatim: "\(n)").font(.headline).monospacedDigit()
+        let all = [(model.trainedWeeks, 2, tr("Trained, weeks in a row")), (model.trainedDays, 3, tr("Trained, days in a row")), (model.goalStreak, 2, tr("All goals, days in a row"))].filter { $0.0 >= $0.1 }
+        if let first = all.first {
+            Button { isOpen = true } label: {
+                HStack(spacing: 5) {
+                    TimelineView(.animation(minimumInterval: 1 / 20, paused: isStill || !isInFront)) { t in
+                        // Two waves that never meet at the same place look like fire and not like a pulse.
+                        let s = t.date.timeIntervalSinceReferenceDate, wave = sin(s * 2.1) * 0.5 + sin(s * 3.7) * 0.3
+                        Image(systemName: "flame.fill").font(.system(size: 19, weight: .semibold))
+                            .foregroundStyle(LinearGradient(colors: [Color(dark: 0xFFC24A, light: 0xFFB02E), Color(dark: 0xFF6A2B, light: 0xFF5A1F)], startPoint: .top, endPoint: .bottom))
+                            .scaleEffect(x: 1 - wave * 0.03, y: 1 + wave * 0.06, anchor: .bottom)
+                            .shadow(color: Color(dark: 0xFF7A2F, light: 0xFF7A2F).opacity(0.5 + wave * 0.18), radius: 7 + wave * 2.5)
                     }
-                    .lineLimit(1).minimumScaleFactor(0.7).accessibilityElement(children: .combine)
+                    Text(verbatim: "\(first.0)").font(.title3.weight(.bold)).monospacedDigit()
                 }
+                .padding(.horizontal, 8).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+            }
+            .buttonStyle(CardPress()).accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: first.2)).accessibilityValue(Text(verbatim: "\(first.0)")).accessibilityAddTraits(.isButton)
+            .popover(isPresented: $isOpen) {
+                VStack(spacing: 10) { ForEach(all, id: \.2) { n, _, words in HStack(spacing: 18) { Text(verbatim: words); Spacer(minLength: 0); Text(verbatim: "\(n)").fontWeight(.bold).monospacedDigit() } } }
+                    .font(.subheadline).lineLimit(1).fixedSize().padding(16).presentationCompactAdaptation(.popover)
             }
         }
     }
@@ -52,14 +66,13 @@ struct TrainingPage: View {
 
     var body: some View {
         let workouts = model.workouts(on: day), load = model.load
-        SettingsForm(tr("Training"), small: shown.formatted(.inApp.month(.wide).year()), mood: .sea) {
+        SettingsForm(tr("Training"), small: shown.formatted(.inApp.month(.wide).year()), mood: .sea) { Flame() } content: {
             HomeCalendar(used: Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty }), selection: $day, named: $shown).padding(.bottom, -18)
             VStack(spacing: 10) {
                 if let r = model.days[day] { NavigationLink { ScorePage(score: .strain, day: day) } label: { PlanTile(day: day, record: r) }.buttonStyle(CardPress()) }
-                ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w) }.buttonStyle(CardPress()) }
+                ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isPlain: true) }.buttonStyle(CardPress()) }
                 if workouts.isEmpty { Text("No workout on this day.").font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 6) }
             }
-            Flames()
             SettingsSection {
                 if let load {
                     LabeledContent("Training load") { Text(load.standing.name) }

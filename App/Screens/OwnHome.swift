@@ -193,26 +193,17 @@ enum OwnName {
     static func tidy(_ name: String) -> String { String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(24)) }
 }
 
-/// The name, and a hello by the time of day below it. A tap opens the sidebar. Without a name it asks for one.
+/// The name, and a hello by the time of day below it. Without a name the hello stands alone. A tap opens the sidebar.
 struct Greeting: View {
     let open: () -> Void
     @AppStorage(OwnName.key) private var name = ""
-    @State private var isAsking = false
-    @State private var typed = ""
 
     private var hello: String {
         switch Calendar.current.component(.hour, from: .now) { case 5..<12: tr("Good morning"); case 12..<18: tr("Good afternoon"); case 18..<23: tr("Good evening"); default: tr("Hello") }
     }
 
     var body: some View {
-        if name.isEmpty {
-            Button { typed = ""; isAsking = true } label: { HeaderWords(small: tr("Add your name"), large: hello, weather: true).contentShape(.rect) }.buttonStyle(.plain)
-                .alert("What's your name?", isPresented: $isAsking) {
-                    TextField("Name", text: $typed).textContentType(.givenName)
-                    Button("Done") { name = OwnName.tidy(typed) }
-                    Button("Cancel", role: .cancel) {}
-                }
-        } else { Button(action: open) { HeaderWords(small: hello, large: name, weather: true).contentShape(.rect) }.buttonStyle(.plain).accessibilityHint("Menu") }
+        Button(action: open) { HeaderWords(small: name.isEmpty ? "" : hello, large: name.isEmpty ? hello : name, weather: true).contentShape(.rect) }.buttonStyle(.plain).accessibilityHint("Menu")
     }
 }
 
@@ -226,9 +217,10 @@ struct HeaderWords: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(verbatim: large).font(.title.bold())
             HStack(spacing: 5) {
-                Text(verbatim: small)
+                if !small.isEmpty { Text(verbatim: small) }
                 if weather, scene == .weather, let now = Weather.shared.current {
-                    Text(verbatim: "·"); Image(systemName: Landscape.sky.icon).imageScale(.small); Text(verbatim: Units.warmth(now.celsius))
+                    if !small.isEmpty { Text(verbatim: "·") }
+                    Image(systemName: Landscape.sky.icon).imageScale(.small); Text(verbatim: Units.warmth(now.celsius))
                 }
             }
             .font(.subheadline.weight(.medium)).foregroundStyle(Color.primary.opacity(0.7))

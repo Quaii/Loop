@@ -3,7 +3,7 @@ import SwiftUI
 /// What a color stands for. Each kind of value has its own, on Home as well as on its page.
 enum Tone { case plain, sleep, strain, stress, heart, health, steps, awake, rem, light, deep }
 
-/// Gives each kind of value its color. Switched off, everything is black and white.
+/// Gives each kind of value its color. Switched off, the values are black or white. What lies behind the pages keeps its color.
 struct Tones {
     var isOn = true
 
@@ -12,11 +12,19 @@ struct Tones {
         return color
     }
 
+    /// Green, yellow or red as WHOOP has it. A word always stands beside it.
+    func recovery(_ value: Double) -> Color {
+        guard isOn else { return .toneless }
+        return value >= 67 ? Self.good : value >= 34 ? Self.medium : Self.bad
+    }
+    static let good = Color(dark: 0x30D158, light: 0x30D158), medium = Color(dark: 0xFFCC1F, light: 0xFFCC1F), bad = Color(dark: 0xFF4F45, light: 0xFF4F45)
+
+    /// The same in light and dark: they are what one knows the values by.
     private static let colors: [Tone: Color] = [
-        .sleep: Color(dark: 0x8F7BFF, light: 0x5D45E0), .strain: Color(dark: 0x3D9BFF, light: 0x1573E0), .stress: Color(dark: 0xFFA047, light: 0xD9731A),
-        .heart: Color(dark: 0xFF5C6C, light: 0xE0354A), .health: Color(dark: 0x35CDB4, light: 0x0E9C87), .steps: Color(dark: 0xA8D93A, light: 0x6B9A12),
+        .sleep: Color(dark: 0x8F7BFF, light: 0x8F7BFF), .strain: Color(dark: 0x3D9BFF, light: 0x3D9BFF), .stress: Color(dark: 0xFFA047, light: 0xFFA047),
+        .heart: Color(dark: 0xFF5C6C, light: 0xFF5C6C), .health: Color(dark: 0x35CDB4, light: 0x35CDB4), .steps: Color(dark: 0xA8D93A, light: 0xA8D93A),
         // Tested for color blindness. Each stage also has its own row and its name.
-        .awake: Color(dark: 0xE27E30, light: 0xDE7428), .rem: Color(dark: 0x14A2B2, light: 0x0A93A6), .light: Color(dark: 0xA680E8, light: 0xB094EE), .deep: Color(dark: 0x6E4AF2, light: 0x5530D0),
+        .awake: Color(dark: 0xE27E30, light: 0xE27E30), .rem: Color(dark: 0x14A2B2, light: 0x14A2B2), .light: Color(dark: 0xA680E8, light: 0xA680E8), .deep: Color(dark: 0x6E4AF2, light: 0x6E4AF2),
     ]
 }
 
@@ -76,12 +84,11 @@ struct Landscape: View {
     @State private var isShown = true
     @Environment(\.isInFront) private var isInFront
     @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
-    @Environment(\.isColorful) private var isColorful
 
     var body: some View {
         GeometryReader { space in
             if let mood {
-                let sky = scene == .weather ? Self.sky : nil, c = sky.map(SkyView.colors) ?? (isColorful ? mood : .grey).colors, size = space.size
+                let sky = scene == .weather ? Self.sky : nil, c = sky.map(SkyView.colors) ?? mood.colors, size = space.size
                 ZStack {
                     LinearGradient(stops: [.init(color: c.high, location: 0), .init(color: c.low, location: 0.42), .init(color: c.low, location: 1)], startPoint: .top, endPoint: .bottom)
                     if let sky { SkyView(sky: sky, moves: isShown && isInFront).opacity(isHome ? 1 : 0.6) }

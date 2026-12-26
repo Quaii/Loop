@@ -143,15 +143,19 @@ private struct SwipeMark: UIViewRepresentable {
 }
 
 /// Listens for the swipes of the whole app. From the edge of the screen, and on Home from anywhere, a swipe opens the sidebar, and one back closes it.
+/// The other way, from the opposite edge or past the last part, it pulls up the panel with everything that can be added.
 /// Any other sideways swipe goes to the part beside this one. On a page further in, the swipe belongs to iOS and goes back.
 /// A UIKit gesture is used because it wins over scrolling and over the swipes of the calendar. iOS's own edge gesture
 /// only hears swipes from the outermost few points, which is too little for the only way into the sidebar.
 struct SidebarSwipe: UIViewRepresentable {
-    let isOpen: Bool, isFirst: Bool, isLast: Bool, side: CGFloat
+    let isOpen: Bool, isFirst: Bool, isLast: Bool, isAdding: Bool, side: CGFloat
     let moved: (CGFloat) -> Void
     let ended: (_ distance: CGFloat, _ speed: CGFloat) -> Void
     let turned: (CGFloat) -> Void
     let landed: (_ distance: CGFloat, _ speed: CGFloat) -> Void
+    /// The same for the panel of the plus. It goes further than the finger, because it is lower than the screen is wide.
+    let lifted: (CGFloat) -> Void
+    let dropped: (_ distance: CGFloat, _ speed: CGFloat) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -174,27 +178,36 @@ struct SidebarSwipe: UIViewRepresentable {
         var swipe: SidebarSwipe
         private static let strip: CGFloat = 28
         private var down = CGPoint.zero
-        private let opening = UIPanGestureRecognizer(), closing = UIPanGestureRecognizer(), turning = UIPanGestureRecognizer()
+        private let opening = UIPanGestureRecognizer(), closing = UIPanGestureRecognizer(), turning = UIPanGestureRecognizer(), lifting = UIPanGestureRecognizer()
 
         init(_ swipe: SidebarSwipe) {
             self.swipe = swipe
             super.init()
-            for gesture in [opening, closing, turning] { gesture.addTarget(self, action: #selector(pan)); gesture.delegate = self; gesture.maximumNumberOfTouches = 1 }
+            for gesture in [opening, closing, turning, lifting] { gesture.addTarget(self, action: #selector(pan)); gesture.delegate = self; gesture.maximumNumberOfTouches = 1 }
             update()
         }
 
         func listen(in window: UIWindow?) {
-            for gesture in [opening, closing, turning] { gesture.view?.removeGestureRecognizer(gesture); window?.addGestureRecognizer(gesture) }
+            for gesture in [opening, closing, turning, lifting] { gesture.view?.removeGestureRecognizer(gesture); window?.addGestureRecognizer(gesture) }
         }
 
         func update() {
             // Changing this during a swipe would cancel it, and the sidebar only changes when a swipe is over.
-            if opening.isEnabled != !swipe.isOpen { opening.isEnabled.toggle(); turning.isEnabled = opening.isEnabled }
+            if opening.isEnabled != !swipe.isOpen { opening.isEnabled.toggle(); turning.isEnabled = opening.isEnabled; lifting.isEnabled = opening.isEnabled }
             if closing.isEnabled != swipe.isOpen { closing.isEnabled.toggle() }
         }
 
         @objc private func pan(_ gesture: UIPanGestureRecognizer) {
             let distance = gesture.translation(in: gesture.view).x * swipe.side
+            if gesture === lifting {
+                switch gesture.state {
+                case .changed: swipe.lifted(distance * 1.3)
+                case .ended: swipe.dropped(distance * 1.3, gesture.velocity(in: gesture.view).x * swipe.side)
+                case .cancelled, .failed: swipe.dropped(0, 0)
+                default: break
+                }
+                return
+            }
             if gesture === turning {
                 switch gesture.state {
                 case .changed: swipe.turned(distance)
@@ -219,8 +232,12 @@ struct SidebarSwipe: UIViewRepresentable {
             guard abs(speed.x) > abs(speed.y), speed.x != 0 else { return false }
             let isBack = speed.x * swipe.side > 0
             if pan === closing { return !isBack }
+            if swipe.isAdding { return pan === lifting && isBack }
             let start = down
             guard isAtRoot(start, in: window) else { return false }
+            let lifts = !isBack && (isAtEnd(start, in: window) || swipe.isLast)
+            if pan === lifting { return lifts }
+            if lifts { return false }
             let opens = isBack && (isAtEdge(start, in: window) || swipe.isFirst)
             return pan === opening ? opens : !opens && (isBack ? !swipe.isFirst : !swipe.isLast)
         }
@@ -229,11 +246,15 @@ struct SidebarSwipe: UIViewRepresentable {
             guard gesture !== closing, let window = gesture.view as? UIWindow else { return true }
             let point = touch.location(in: window)
             down = point
+            if swipe.isAdding { return gesture === lifting }
             if isAtEdge(point, in: window) { return gesture === opening }
+            if isAtEnd(point, in: window) { return gesture === lifting }
             return !SwipeMark.covers(point, in: window)
         }
 
         private func isAtEdge(_ point: CGPoint, in window: UIWindow) -> Bool { (swipe.side > 0 ? point.x : window.bounds.width - point.x) <= Self.strip }
+
+        private func isAtEnd(_ point: CGPoint, in window: UIWindow) -> Bool { (swipe.side > 0 ? window.bounds.width - point.x : point.x) <= Self.strip }
 
         /// Whether the page under the finger is the first of its part.
         private func isAtRoot(_ point: CGPoint, in window: UIWindow) -> Bool {

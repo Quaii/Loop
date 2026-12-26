@@ -130,23 +130,79 @@ private struct BandCard: View {
             }
             .lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 0)
-            if let level = band?.facts.battery { HStack(spacing: 6) { BatteryBar(level: Int(level.rounded()), height: 14); BatteryLevel(level: Int(level.rounded())).font(.subheadline.weight(.medium)) } }
+            if let level = band?.facts.battery { BatteryRing(level: Int(level.rounded())) }
             CardChevron()
         }
         .padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
     }
 }
 
-/// What this app is built on. The licences ask for these lines in every copy.
+/// The people whose work the app is built on. A tap opens their project.
 private struct CreditsPage: View {
+    private struct Maker: Identifiable { let user: String, project: String, part: LocalizedStringKey; var id: String { user } }
+    private static let first = Maker(user: "ryanbr", project: "noop", part: "Where it all began")
+    private static let others = [
+        Maker(user: "DX23876", project: "noop_forge", part: "Protocol and calculations"), Maker(user: "b-nnett", project: "goose", part: "How the WHOOP 5.0 and MG speak"),
+        Maker(user: "johnmiddleton12", project: "my-whoop", part: "How the WHOOP 4.0 speaks"), Maker(user: "OpenStrap", project: "edge", part: "Reading the ECG"), Maker(user: "majcheradam", project: "whoop-formulas", part: "Formulas of the scores"),
+    ]
     private static let text = Bundle.main.url(forResource: "NOTICE", withExtension: nil).flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
 
     var body: some View {
         SettingsForm(Text("Credits")) {
-            SettingsSection {
-                Text("Loop is not made by WHOOP and has no connection to it. It is not a medical device.")
+            VStack(spacing: 14) {
+                link(Self.first) {
+                    VStack(spacing: 4) {
+                        Face(user: Self.first.user, size: 84).padding(.bottom, 8)
+                        Text(verbatim: "NOOP").font(.title2.weight(.bold))
+                        Text(verbatim: "@\(Self.first.user)").font(.subheadline).foregroundStyle(.secondary)
+                        Text(Self.first.part).font(.subheadline)
+                    }
+                    .padding(.vertical, 22).frame(maxWidth: .infinity).cardSurface()
+                }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
+                    ForEach(Self.others) { m in
+                        link(m) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                HStack(alignment: .top) { Face(user: m.user, size: 46); Spacer(); Image(systemName: "arrow.up.forward").font(.caption.weight(.bold)).foregroundStyle(.tertiary).accessibilityHidden(true) }.padding(.bottom, 8)
+                                Text(verbatim: m.project).font(.headline)
+                                Text(verbatim: "@\(m.user)").font(.footnote).foregroundStyle(.secondary)
+                                Text(m.part).font(.footnote).padding(.top, 3)
+                            }
+                            .padding(14).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
+                        }
+                    }
+                    Link(destination: URL(string: "https://open-meteo.com")!) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(alignment: .top) { Image(systemName: "cloud.sun.fill").font(.title3).foregroundStyle(.secondary).frame(width: 46, height: 46).background(Color.primary.opacity(0.08), in: .circle); Spacer(); Image(systemName: "arrow.up.forward").font(.caption.weight(.bold)).foregroundStyle(.tertiary) }.accessibilityHidden(true).padding(.bottom, 8)
+                            Text(verbatim: "Open-Meteo").font(.headline)
+                            Text(verbatim: "CC BY 4.0").font(.footnote).foregroundStyle(.secondary)
+                            Text("Weather").font(.footnote).padding(.top, 3)
+                        }
+                        .padding(14).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
+                    }
+                    .buttonStyle(CardPress())
+                }
             }
-            Text(verbatim: Self.text).font(.footnote.monospaced()).foregroundStyle(.secondary).textSelection(.enabled).environment(\.layoutDirection, .leftToRight)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            SettingsSection {
+                PageLink { SettingsForm(Text("Licenses")) { Text(verbatim: Self.text).font(.footnote.monospaced()).foregroundStyle(.secondary).textSelection(.enabled).environment(\.layoutDirection, .leftToRight) } } label: { Text("Licenses") }
+            } footer: { Text("Loop is not made by WHOOP and has no connection to it. It is not a medical device.") }
+        }
+    }
+
+    private func link(_ m: Maker, @ViewBuilder _ label: () -> some View) -> some View {
+        Link(destination: URL(string: "https://github.com/\(m.user)/\(m.project)")!, label: label).buttonStyle(CardPress()).accessibilityElement(children: .combine)
+    }
+
+    /// The picture from the person's GitHub profile. Without a connection it is the first letter.
+    private struct Face: View {
+        let user: String, size: CGFloat
+        var body: some View {
+            AsyncImage(url: URL(string: "https://github.com/\(user).png?size=\(Int(size * 3))"), transaction: Transaction(animation: .fade)) { phase in
+                if let image = phase.image { image.resizable().scaledToFill() }
+                else { Text(verbatim: user.prefix(1).uppercased()).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.primary.opacity(0.08)) }
+            }
+            .frame(width: size, height: size).clipShape(.circle).accessibilityHidden(true)
         }
     }
 }

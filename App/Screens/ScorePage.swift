@@ -98,7 +98,7 @@ struct ScorePage: View {
             .init("Breaths per minute", digits: 1) { $0.daily.respRateBpm },
             .init("Sleep score", "%") { Score.sleep.value($0) },
         ])
-        WeeksCard("Last five weeks", top: 100, day: day, color: { _, v in Score.color(v) }, value: { Score.recovery.value($0) }) { "\($0.digits(0)) %" }
+        WeeksCard("Last five weeks", top: 100, day: day, color: { tones, v in tones.recovery(v) }, value: { Score.recovery.value($0) }) { "\($0.digits(0)) %" }
         WeeksCard("Heart rate variability", day: day, tone: .health, value: { $0.daily.avgHrv }) { "\($0.digits(0)) ms" }
         WeeksCard("Resting heart rate", day: day, tone: .heart, value: { $0.daily.restingHr.map(Double.init) }) { "\($0.digits(0)) bpm" }
         Note("Recovery compares last night with what is usual for you. High heart rate variability, a low resting heart rate and good sleep raise it.")

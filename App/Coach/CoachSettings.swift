@@ -10,9 +10,8 @@ struct CoachSettings: View {
 
     var body: some View {
         SettingsForm(Text("Coach"), mood: .dusk) {
-            SettingsSection {
-                if CoachService.hasApple { ChoiceRow(isPicked: service == .apple) { service = .apple } label: { words("Apple Intelligence", tr("Free and private")) { SolidIcon(name: "sparkles", size: 38) } } }
-                ChoiceRow(isPicked: service == .none) { service = .none } label: { words(tr("Off"), tr("No coach")) { SolidIcon(name: "moon.zzz.fill", size: 38) } }
+            if CoachService.hasApple {
+                SettingsSection { Toggle(isOn: Binding { service == .apple } set: { service = $0 ? .apple : .none }) { words("Apple Intelligence", tr("Free and private")) { SolidIcon(name: "sparkles", size: 38) } }.switchTint() }
             }
             SettingsSection("With your account") { ForEach(CoachService.allCases.filter(\.hasSignIn)) { row($0) } }
             SettingsSection("With an API key") { ForEach(CoachService.allCases.filter { $0.isRemote && !$0.hasSignIn }) { row($0) } }

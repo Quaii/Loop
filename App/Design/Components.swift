@@ -59,6 +59,21 @@ struct BatteryBar: View {
     }
 }
 
+/// The charge as a ring with its number, the way the scores are shown.
+struct BatteryRing: View {
+    let level: Int
+    var size: CGFloat = 44
+    var body: some View {
+        let part = CGFloat(min(max(level, 0), 100)) / 100, color = level > 20 ? Tones.good : Tones.bad
+        ZStack {
+            Circle().stroke(Color.primary.opacity(0.12), lineWidth: size * 0.09)
+            Circle().trim(from: 0, to: max(part, 0.02)).stroke(color, style: StrokeStyle(lineWidth: size * 0.09, lineCap: .round)).rotationEffect(.degrees(-90))
+            Text(verbatim: "\(level)").font(.system(size: size * 0.35, weight: .bold)).monospacedDigit().minimumScaleFactor(0.7).lineLimit(1).padding(size * 0.14)
+        }
+        .frame(width: size, height: size).accessibilityElement(children: .ignore).accessibilityLabel("Battery").accessibilityValue(Text(verbatim: "\(level) %"))
+    }
+}
+
 /// The charge in words, in the same color as its bar.
 struct BatteryLevel: View {
     let level: Int

@@ -36,7 +36,6 @@ enum Blend {
 /// A soft sky with a glow from below and a fine grain over all of it, like film.
 struct BlendView: View {
     let blend: Blend
-    @Environment(\.isColorful) private var isColorful
 
     var body: some View {
         GeometryReader { s in
@@ -47,7 +46,7 @@ struct BlendView: View {
                 Image(uiImage: Self.grain).resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.3)
             }
         }
-        .saturation(isColorful ? 1 : 0).clipped().accessibilityHidden(true)
+        .clipped().accessibilityHidden(true)
     }
 
     /// Made once. One pixel per speck, so that it is fine on every screen.

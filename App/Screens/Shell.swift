@@ -29,6 +29,10 @@ struct Shell: View {
     /// The part a swipe is going to end on. The bar shows it right away.
     @State private var landing: Part?
     @State private var turnID = UUID()
+    /// The panel with everything that can be added, and how far a finger has pulled it from where it rests.
+    @State private var isAdding = false
+    @State private var lifted: CGFloat = 0
+    private var added: CGFloat { min(max((isAdding ? 1 : 0) + lifted, 0), 1) }
 
     private var width: CGFloat { min(320, screen * 0.8) }
     private var shift: CGFloat { min(max((isOpen ? width : 0) + pulled, 0), width) }
@@ -51,15 +55,15 @@ struct Shell: View {
         // Pages with a text field make room for the keyboard themselves.
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .background {
-            SidebarSwipe(isOpen: isOpen, isFirst: part == .today, isLast: part == Part.allCases.last, side: side) { pulled = $0 } ended: { distance, speed in
+            SidebarSwipe(isOpen: isOpen, isFirst: part == .today, isLast: part == Part.allCases.last, isAdding: isAdding, side: side) { pulled = $0 } ended: { distance, speed in
                 move(open: (isOpen ? width : 0) + distance + speed * 0.15 > width / 2)
-            } turned: { turn($0) } landed: { land($0, speed: $1) }
+            } turned: { turn($0) } landed: { land($0, speed: $1) } lifted: { lift(-$0) } dropped: { drop(-$0, speed: -$1) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screen = $0 }
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { edges = $0 }
-        .haptic(.impact(weight: .light), trigger: isOpen)
+        .haptic(.impact(weight: .light), trigger: isOpen).haptic(.impact(weight: .light), trigger: isAdding)
         #if DEBUG
-        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePages[part] = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "trends": go(.trends); case "coach": go(.coach); case "training": go(.training); default: break } } }
+        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true }; if UserDefaults.standard.bool(forKey: "adding") { isAdding = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePages[part] = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "trends": go(.trends); case "coach": go(.coach); case "training": go(.training); default: break } } }
         #endif
         #if DEBUG
         .fullScreenCover(isPresented: .constant(UserDefaults.standard.string(forKey: "page") != nil && model.source == .sample)) { NavigationStack { Self.page(UserDefaults.standard.string(forKey: "page") ?? "") }.environment(model) }
@@ -76,7 +80,11 @@ struct Shell: View {
             held(.coach) { NavigationStack { CoachPage().navigationDestination(item: side(.coach)) { $0.page } } }
             held(.training) { NavigationStack { TrainingPage().navigationDestination(item: side(.training)) { $0.page } } }
         }
-        .clipShape(PanelShape(up: edges.top, top: corner))
+        // The page goes along a little while the frame below it opens.
+        .offset(y: added * -36)
+        .overlay { if added > 0 { Color.black.opacity(0.28 * added).ignoresSafeArea().onTapGesture { add(false) }.accessibilityLabel("Close").accessibilityAddTraits(.isButton) } }
+        .clipShape(PanelShape(up: edges.top, top: corner, cut: AddPanel.height * added))
+        .overlay(alignment: .bottom) { AddPanel(part: added) { add(false) }.allowsHitTesting(isAdding).accessibilityHidden(!isAdding).opacity(added > 0 ? 1 : 0) }
     }
 
     /// The bar in the frame below the page: five equal places, with the coach in the middle and everything that can be added at the end.
@@ -92,10 +100,27 @@ struct Shell: View {
                 }
                 .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(shown == p ? .isSelected : [])
             }
-            PlusMenu().frame(maxWidth: .infinity)
+            plus
         }
         .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .contentShape(.rect)
+        // The bar can also be pulled up and down itself.
+        .highPriorityGesture(DragGesture(minimumDistance: 14, coordinateSpace: .global).onChanged { lift(-$0.translation.height) }.onEnded { drop(-$0.translation.height, speed: -$0.velocity.height) })
     }
+
+    /// The plus turns into a cross while its panel is open. During a workout it leads back to that.
+    private var plus: some View {
+        let sport = isAdding ? nil : model.training.session?.sport
+        return Button { if sport != nil { model.training.isPresented = true } else { add(!isAdding) } } label: {
+            Image(systemName: sport.map(Sports.icon) ?? "plus").font(.system(size: 20, weight: .medium)).rotationEffect(.degrees(sport == nil ? 45 * added : 0))
+                .foregroundStyle(added > 0.5 ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)).frame(height: 24).padding(.bottom, 8.5).frame(maxWidth: .infinity).frame(height: 50).contentShape(.rect)
+        }
+        .buttonStyle(CardPress()).accessibilityLabel(sport != nil ? "Back to the workout" : isAdding ? "Close" : "Add")
+    }
+
+    private func add(_ open: Bool) { withAnimation(.move) { isAdding = open; lifted = 0 } }
+    private func lift(_ distance: CGFloat) { lifted = distance / AddPanel.height }
+    private func drop(_ distance: CGFloat, speed: CGFloat) { add((isAdding ? 1 : 0) + (distance + speed * 0.15) / AddPanel.height > 0.5) }
     /// The line at the bottom of phones without a home button leaves more room than the bar needs.
     private var hasIndicator: Bool { edges.bottom > 20 }
 
@@ -142,6 +167,7 @@ struct Shell: View {
 
     private func go(_ p: Part) {
         settle()
+        if isAdding { add(false) }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         seen.insert(p)
         withAnimation(.quick) { part = p }
@@ -174,10 +200,12 @@ private struct PanelShape: Shape {
     /// The status bar, which the panel lies behind.
     var up: CGFloat = 0
     var top: CGFloat
-    var animatableData: CGFloat { get { top } set { top = newValue } }
+    /// How much of it the frame covers from below.
+    var cut: CGFloat = 0
+    var animatableData: AnimatablePair<CGFloat, CGFloat> { get { .init(top, cut) } set { top = newValue.first; cut = newValue.second } }
     func path(in rect: CGRect) -> Path {
         UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: 38, bottomTrailingRadius: 38, topTrailingRadius: top, style: .continuous)
-            .path(in: CGRect(x: rect.minX, y: rect.minY - up, width: rect.width, height: rect.height + up))
+            .path(in: CGRect(x: rect.minX, y: rect.minY - up, width: rect.width, height: rect.height + up - cut))
     }
 }
 

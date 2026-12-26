@@ -30,9 +30,13 @@ struct ThemePicker: View {
             ForEach(Theme.allCases) { t in
                 Button { theme = t } label: {
                     VStack(spacing: 9) {
-                        Group { if t == .system { ZStack { Small().environment(\.colorScheme, .light); Small().environment(\.colorScheme, .dark).mask { Half() } } } else { Small().environment(\.colorScheme, t == .dark ? .dark : .light) } }
-                            .frame(height: 128).clipShape(.rect(cornerRadius: 18))
-                            .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(theme == t ? Color.primary : Color.primary.opacity(0.12), lineWidth: theme == t ? 2.5 : 1) }
+                        Group {
+                            if t == .system { HStack(spacing: 0) { Small(half: .leading).environment(\.colorScheme, .light); Small(half: .trailing).environment(\.colorScheme, .dark) } }
+                            else { Small().environment(\.colorScheme, t == .dark ? .dark : .light) }
+                        }
+                        .aspectRatio(0.62, contentMode: .fit).clipShape(.rect(cornerRadius: 20))
+                        .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(Color.primary.opacity(0.12)) }
+                        .padding(4).overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(theme == t ? Color.primary : .clear, lineWidth: 2) }
                         Text(t.name).font(.subheadline.weight(theme == t ? .semibold : .regular)).foregroundStyle(theme == t ? .primary : .secondary).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .frame(maxWidth: .infinity).contentShape(.rect)
@@ -43,22 +47,49 @@ struct ThemePicker: View {
         .padding(.vertical, 6).haptic(.selection, trigger: theme)
     }
 
-    private struct Half: Shape { func path(in r: CGRect) -> Path { Path { $0.move(to: CGPoint(x: r.maxX, y: r.minY)); $0.addLine(to: CGPoint(x: r.maxX, y: r.maxY)); $0.addLine(to: CGPoint(x: r.minX, y: r.maxY)); $0.closeSubpath() } } }
-
+    /// Home as it is, only small. Half of it is enough where light and dark stand side by side.
     private struct Small: View {
+        var half: HorizontalAlignment?
         @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
         @Environment(\.lastMood) private var lastMood
+        @Environment(\.tones) private var tones
+        private static let width: CGFloat = 250
+
         var body: some View {
-            let c = scene.mood(lastMood)?.colors
-            VStack(spacing: 7) {
-                HStack(spacing: 6) { ForEach([Tone.sleep, .health, .strain], id: \.self) { t in Circle().stroke(Tones()(t), lineWidth: 2.5).frame(width: 17, height: 17) } }.padding(.top, 20).padding(.bottom, 3)
-                RoundedRectangle(cornerRadius: 6).fill(LinearGradient(colors: Blend.dawn.colors, startPoint: .top, endPoint: .bottom)).frame(height: 24)
-                RoundedRectangle(cornerRadius: 6).fill(Color.homeCard).frame(height: 18)
-                RoundedRectangle(cornerRadius: 6).fill(Color.homeCard).frame(height: 18)
-                Spacer(minLength: 0)
+            GeometryReader { s in
+                let whole = half == nil ? s.size.width : s.size.width * 2, scale = whole / Self.width
+                home.frame(width: Self.width, height: s.size.height / scale, alignment: .top).background { Landscape(mood: scene.mood(lastMood)) }.clipped()
+                    .scaleEffect(scale, anchor: .topLeading).frame(width: whole, height: s.size.height, alignment: .topLeading)
+                    .offset(x: half == .trailing ? -s.size.width : 0)
             }
-            .padding(.horizontal, 10).frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background { if let c { LinearGradient(stops: [.init(color: c.high, location: 0), .init(color: c.low, location: 0.45), .init(color: c.hill, location: 0.8)], startPoint: .top, endPoint: .bottom) } else { Color.homePage } }
+            .clipped().environment(\.isInFront, false).environment(\.layoutDirection, .leftToRight).allowsHitTesting(false).accessibilityHidden(true)
+        }
+
+        private var home: some View {
+            VStack(spacing: 13) {
+                HStack { Capsule().fill(Color.primary.opacity(0.85)).frame(width: 78, height: 13); Spacer(); Circle().fill(Color.homeCard).frame(width: 26, height: 26) }.padding(.top, 26)
+                HStack(spacing: 14) { ring(.sleep, 0.86); ring(nil, 0.74); ring(.strain, 0.5) }.padding(.vertical, 6)
+                RoundedRectangle(cornerRadius: 18).fill(LinearGradient(colors: Blend.dawn.colors, startPoint: .top, endPoint: .bottom)).frame(height: 66)
+                    .overlay(alignment: .bottom) { Capsule().fill(.white.opacity(0.25)).frame(height: 7).overlay(alignment: .leading) { Capsule().fill(.white).frame(width: 92) }.padding(14) }
+                HStack(spacing: 12) { card([3, 5, 4, 6, 5, 7], .health); card([6, 5, 6, 4, 4, 3], .heart) }
+                card([2, 4, 3, 6, 4, 5, 7], .sleep)
+            }
+            .padding(.horizontal, 16)
+        }
+        private func ring(_ tone: Tone?, _ part: CGFloat) -> some View {
+            let color = tone.map { tones($0) } ?? tones.recovery(74)
+            return ZStack {
+                Circle().stroke(Color.primary.opacity(0.12), lineWidth: 7)
+                Circle().trim(from: 0, to: part).stroke(color, style: StrokeStyle(lineWidth: 7, lineCap: .round)).rotationEffect(.degrees(-90))
+            }
+            .frame(width: 56, height: 56)
+        }
+        private func card(_ values: [Double], _ tone: Tone) -> some View {
+            VStack(alignment: .leading, spacing: 9) {
+                Capsule().fill(Color.primary.opacity(0.3)).frame(width: 42, height: 8)
+                WeekLine(values: values, color: tones(tone), end: tones(tone)).frame(height: 30)
+            }
+            .padding(12).background(Color.homeCard, in: .rect(cornerRadius: 18))
         }
     }
 }

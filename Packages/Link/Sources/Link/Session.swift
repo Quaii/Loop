@@ -7,6 +7,9 @@ public struct Facts: Equatable, Codable, Sendable {
     public var firmware: String?, serial: String?
     /// The charge of the battery pack on a WHOOP 5.0 or MG, in percent. Nil while none is attached. A WHOOP 4.0 doesn't tell.
     public var pack: Double?
+    /// When the band last said that a pack is on it. It repeats that every few minutes, so an old time means nothing.
+    public var packSeen: Date?
+    public func hasPack(at now: Date = .now) -> Bool { packSeen.map { now.timeIntervalSince($0) < 900 } ?? false }
     /// The band says that it holds back its data from other apps (firmware 50.43 and later).
     public var locked = false
     /// The band lost the time and could not be set. It records nothing until that works.
@@ -461,9 +464,12 @@ public struct Session {
             if name.hasPrefix("CHARGING_ON") { $0.charging = true } else if name.hasPrefix("CHARGING_OFF") { $0.charging = false }
             // The band says every few minutes by itself how full the pack on it is.
             if isFive, f.count > 10, Int(f[10]) == BatteryPackInfo.packInfoEvent, let i = BatteryPackInfo.decodeEventFrame(f) {
-                if i.displayable { $0.pack = i.socPct } else if !i.present { $0.pack = nil }
+                if i.displayable { $0.pack = i.socPct }
+                $0.packSeen = i.present ? Date(timeIntervalSince1970: now) : nil
             }
-            if name.hasPrefix("BATTERY_PACK_REMOVED") { $0.pack = nil }
+            if isFive, name.hasPrefix("BATTERY_PACK_CONNECTED") { $0.packSeen = Date(timeIntervalSince1970: now) }
+            if name.hasPrefix("BATTERY_PACK_REMOVED") { $0.packSeen = nil }
+            if $0.packSeen == nil { $0.pack = nil }
         }
     }
 }

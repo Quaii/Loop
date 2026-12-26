@@ -198,39 +198,95 @@ struct TimeOfDayPage: View {
 
 // MARK: Logging
 
-/// One tap each for what is entered most.
+/// One tap each for what is entered most. What was entered today stays visible right there, and the journal is one tap away.
 struct LogTile: View {
     @Environment(Model.self) private var model
     @State private var isTyping = false
-    @State private var done: String?
+    /// Counts the entries, so that the finger feels each.
+    @State private var count = 0
 
     var body: some View {
-        Tile("Write down", "square.and.pencil", detail: done ?? "") {
-            HStack(spacing: 8) {
-                chip("drop.fill", "Glass of water") { .water(ml: 250) }
-                chip("cup.and.saucer.fill", "Coffee") { .caffeine(mg: 95) }
-                ForEach(model.wishes.habits.prefix(2), id: \.self) { h in chip(Habits.icon(h), LocalizedStringKey(Habits.name(h))) { .habit(h, true) } }
-                button("text.cursor", "Write it down") { isTyping = true }
+        let today = Date.now, water = model.water(on: today), coffee = model.caffeineEaten(on: today)
+        VStack(alignment: .leading, spacing: 12) {
+            NavigationLink { JournalPage() } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "square.and.pencil").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Text("Write down")
+                    Spacer(minLength: 8)
+                    Text("Journal").fontWeight(.regular).foregroundStyle(.secondary)
+                    Image(systemName: "chevron.forward").font(.caption2.weight(.bold)).foregroundStyle(.tertiary).accessibilityHidden(true)
+                }
+                .font(.subheadline.weight(.semibold)).contentShape(.rect)
             }
-            .padding(.top, 3)
+            .buttonStyle(.plain)
+            HStack(alignment: .top, spacing: 8) {
+                LogChip(icon: "drop.fill", name: tr("Water"), amount: water > 0 ? "\(water) ml" : nil, tone: .strain) { count += 1; Task { await model.put(.water(ml: 250)) } }
+                    .contextMenu { if water > 0 { undo { if case .water = $0 { true } else { false } } } }
+                LogChip(icon: "cup.and.saucer.fill", name: tr("Coffee"), amount: coffee > 0 ? "\(coffee) mg" : nil, tone: .stress) { count += 1; Task { await model.put(.caffeine(mg: 95)) } }
+                    .contextMenu { if coffee > 0 { undo { if case .caffeine = $0 { true } else { false } } } }
+                ForEach(model.wishes.habits.prefix(2), id: \.self) { h in
+                    let isOn = model.hasHabit(h, on: today)
+                    // An answer counts once a day. A second tap takes it back.
+                    LogChip(icon: Habits.icon(h), name: Habits.name(h), amount: isOn ? tr("Yes") : nil, tone: .sleep) { count += 1; Task { await model.answer(h, isOn ? nil : true, on: .now) } }
+                }
+                LogChip(icon: "text.cursor", name: tr("Text"), amount: nil, tone: .plain, answers: false) { isTyping = true }
+            }
         }
+        .lineLimit(1).minimumScaleFactor(0.7).padding(14).cardSurface()
         .sheet(isPresented: $isTyping) { TypedLog() }
-        .haptic(.success, trigger: done)
+        .haptic(.success, trigger: count)
     }
 
-    private func chip(_ icon: String, _ name: LocalizedStringKey, _ what: @escaping () -> Entry.Content) -> some View {
-        button(icon, name) {
-            let c = what()
-            Task {
-                // An answer counts once a day, a drink each time.
-                if case .habit(let h, _) = c { await model.answer(h, true, on: .now) } else { await model.put(c) }
-                withAnimation(.fade) { done = Said.name(c) }
-                try? await Task.sleep(for: .seconds(2)); withAnimation(.fade) { done = nil }
-            }
+    private func undo(_ isIt: @escaping (Entry.Content) -> Bool) -> some View {
+        Button("Take back the last one", systemImage: "arrow.uturn.backward") {
+            if let last = model.entries.filter({ Calendar.current.isDateInToday($0.date) && ($0.content.map(isIt) ?? false) }).max(by: { $0.at < $1.at }) { Task { await model.remove([last.id]) } }
         }
     }
-    private func button(_ icon: String, _ name: LocalizedStringKey, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) { Image(systemName: icon).font(.body.weight(.medium)).frame(maxWidth: .infinity).frame(height: 42).background(Color.primary.opacity(0.08), in: .capsule).contentShape(.capsule) }.buttonStyle(CardPress()).accessibilityLabel(name)
+}
+
+extension Model {
+    func caffeineEaten(on day: Date) -> Int { entries.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }.reduce(0) { if case .caffeine(let mg) = $1.content { $0 + Int(mg) } else { $0 } } }
+    func hasHabit(_ h: String, on day: Date) -> Bool { entries.contains { e in Calendar.current.isDate(e.date, inSameDayAs: day) && { if case .habit(h, true) = e.content { true } else { false } }() } }
+}
+
+/// A round button that fills with its color once something was entered. Each tap shows a tick for a moment, and below stands what it comes to.
+struct LogChip: View {
+    let icon: String, name: String, amount: String?, tone: Tone
+    /// Whether a tap enters something right away.
+    var answers = true
+    let act: () -> Void
+    @Environment(\.tones) private var tones
+    @State private var isTicked = false
+    @State private var taps = 0
+
+    var body: some View {
+        let color = tones(tone), isOn = amount != nil
+        Button {
+            act()
+            guard answers else { return }
+            taps += 1; withAnimation(.quick) { isTicked = true }
+        } label: {
+            VStack(spacing: 6) {
+                Image(systemName: isTicked ? "checkmark" : icon).font(.body.weight(isTicked ? .bold : .medium)).contentTransition(.symbolEffect(.replace))
+                    .foregroundStyle(isTicked ? AnyShapeStyle(Color(.systemBackground)) : isOn ? AnyShapeStyle(color) : AnyShapeStyle(.primary))
+                    .frame(width: 46, height: 46)
+                    .background { Circle().fill(isTicked ? color : Color.primary.opacity(0.08)) }
+                    .overlay { if isOn { Circle().strokeBorder(color, lineWidth: 2) } }
+                    .background { if taps > 0 { Ripple(color: color).id(taps) } }
+                Text(verbatim: amount ?? name).font(.caption2.weight(isOn ? .semibold : .medium)).foregroundStyle(isOn ? .primary : .secondary).monospacedDigit().contentTransition(.numericText())
+            }
+            .frame(maxWidth: .infinity).contentShape(.rect)
+        }
+        .buttonStyle(CardPress()).animation(.quick, value: amount)
+        .accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: name)).accessibilityValue(Text(verbatim: amount ?? "")).accessibilityAddTraits(.isButton)
+        .task(id: taps) { guard taps > 0 else { return }; try? await Task.sleep(for: .seconds(0.9)); if !Task.isCancelled { withAnimation(.quick) { isTicked = false } } }
+    }
+
+    /// A ring that leaves the button once.
+    private struct Ripple: View {
+        let color: Color
+        @State private var isOut = false
+        var body: some View { Circle().stroke(color, lineWidth: 2).scaleEffect(isOut ? 1.5 : 1).opacity(isOut ? 0 : 0.8).onAppear { withAnimation(.easeOut(duration: 0.55)) { isOut = true } } }
     }
 }
 
