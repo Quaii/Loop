@@ -104,10 +104,10 @@ struct OverviewPage: View {
         let mean = points.isEmpty ? nil : points.map(\.value).reduce(0, +) / Double(points.count)
         return VStack(alignment: .leading, spacing: 6) {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 7) { Image(systemName: measure.icon).foregroundStyle(.secondary).accessibilityHidden(true); Text(measure.name) }.font(.headline)
+                HStack(spacing: 7) { Image(systemName: measure.icon).foregroundStyle(Color.soft).accessibilityHidden(true); Text(measure.name) }.font(.headline)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Figure((picked?.value ?? mean).map(measure.text) ?? "–", font: .system(size: 34), unit: .title3)
-                    Text(verbatim: picked.map { unit == .month ? $0.day.formatted(.inApp.month(.abbreviated).year()) : $0.day.formatted(.inApp.day().month(.abbreviated)) } ?? tr("on average")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(verbatim: picked.map { unit == .month ? $0.day.formatted(.inApp.month(.abbreviated).year()) : $0.day.formatted(.inApp.day().month(.abbreviated)) } ?? tr("on average")).font(.subheadline).foregroundStyle(Color.soft)
                     Spacer(minLength: 0)
                     if picked == nil, span != .all, let mean, let before = average(measure, from: ago(length * 2 - 1), to: ago(length - 1)) { change(mean, before) }
                 }
@@ -125,7 +125,7 @@ struct OverviewPage: View {
             Image(systemName: abs(part) < 0.5 ? "equal" : part > 0 ? "arrow.up" : "arrow.down").font(.caption.weight(.bold))
             Text(verbatim: "\(abs(part).digits(0)) %").monospacedDigit()
         }
-        .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.soft)
         .accessibilityLabel(Text("Compared to before") + Text(verbatim: ", \(part.digits(0)) %"))
     }
 
@@ -141,7 +141,7 @@ struct OverviewPage: View {
         let points = points(m), mean = points.isEmpty ? nil : points.map(\.value).reduce(0, +) / Double(points.count)
         return Button { touched = nil; withAnimation(.fade) { measure = m } } label: {
             HStack(spacing: 12) {
-                Image(systemName: m.icon).foregroundStyle(.secondary).frame(width: 24).accessibilityHidden(true)
+                Image(systemName: m.icon).foregroundStyle(Color.soft).frame(width: 24).accessibilityHidden(true)
                 Text(m.name)
                 Spacer(minLength: 8)
                 WeekLine(values: Self.calm(points.map(\.value)), color: tones(m.tone), end: tones(m.tone)).frame(width: 64, height: 22).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
@@ -164,7 +164,7 @@ struct OverviewPage: View {
                         HStack(spacing: 8) {
                             Text(f.name)
                             Spacer(minLength: 6)
-                            Text(verbatim: f.day.formatted(.inApp.day().month(.abbreviated))).font(.footnote).foregroundStyle(.secondary)
+                            Text(verbatim: f.day.formatted(.inApp.day().month(.abbreviated))).font(.footnote).foregroundStyle(Color.soft)
                             Text(verbatim: f.measure.text(f.value)).fontWeight(.semibold).monospacedDigit()
                         }
                         .lineLimit(1).minimumScaleFactor(0.75)

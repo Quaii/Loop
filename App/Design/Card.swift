@@ -89,10 +89,10 @@ struct Tile<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 6) {
-                Image(systemName: icon).foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(systemName: icon).foregroundStyle(Color.soft).accessibilityHidden(true)
                 title
                 Spacer(minLength: 0)
-                if !detail.isEmpty { Text(verbatim: detail).font(.footnote).fontWeight(.regular).foregroundStyle(.secondary).monospacedDigit() }
+                if !detail.isEmpty { Text(verbatim: detail).font(.footnote).fontWeight(.regular).foregroundStyle(Color.soft).monospacedDigit() }
             }
             .font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
             content
@@ -127,7 +127,7 @@ struct Figure: View {
             let what = c.isWhitespace && i + 1 < all.count ? all[i + 1] : c, isLarge = what.isNumber || ".,:–-−٫٬".contains(what)
             if parts.last?.isLarge == isLarge { parts[parts.count - 1].text.append(c) } else { parts.append((isLarge, String(c))) }
         }
-        return parts.reduce(Text(verbatim: "")) { $0 + ($1.isLarge ? Text(verbatim: $1.text).font(large) : Text(verbatim: $1.text).font(unit.weight(.medium)).foregroundStyle(.secondary)) }
+        return parts.reduce(Text(verbatim: "")) { $0 + ($1.isLarge ? Text(verbatim: $1.text).font(large) : Text(verbatim: $1.text).font(unit.weight(.medium)).foregroundStyle(Color.soft)) }
     }
 }
 
@@ -137,7 +137,7 @@ struct Headline: View {
     var isWide = false, font = Font.title
 
     var body: some View {
-        let words = Text(verbatim: caption).font(.footnote).foregroundStyle(.secondary).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+        let words = Text(verbatim: caption).font(.footnote).foregroundStyle(Color.soft).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
         if isWide { HStack(alignment: .firstTextBaseline, spacing: 8) { Figure(value, font: font); words; Spacer(minLength: 0) } }
         else { VStack(alignment: .leading, spacing: 1) { Figure(value, font: font); words } }
     }

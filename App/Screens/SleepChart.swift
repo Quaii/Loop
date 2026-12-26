@@ -88,13 +88,13 @@ struct NightCard: View {
                 HStack(spacing: 4) {
                     ForEach(NightCourse.Stage.allCases.sorted { $0.row > $1.row }, id: \.self) { s in
                         VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 5) { Circle().fill(s.color(tones)).frame(width: 7, height: 7); Text(s.name).foregroundStyle(.secondary) }.font(.caption)
+                            HStack(spacing: 5) { Circle().fill(s.color(tones)).frame(width: 7, height: 7); Text(s.name).foregroundStyle(Color.soft) }.font(.footnote)
                             Text(verbatim: night.minutes(s).hoursAndMinutes).font(.footnote.weight(.semibold)).monospacedDigit()
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .lineLimit(1).minimumScaleFactor(0.65).accessibilityHidden(true)
+                .lineLimit(1).minimumScaleFactor(0.85).accessibilityHidden(true)
             }
         }
     }

@@ -41,6 +41,8 @@ extension EnvironmentValues {
 
 extension Color {
     static let colorfulKey = "colorful"
+    /// The second color of text. The system's own grey is too faint on cards that let a landscape through.
+    static let soft = Color(UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 1 : 0, alpha: $0.userInterfaceStyle == .dark ? 0.84 : 0.66) })
 
     init(dark: Int, light: Int) {
         func parts(_ hex: Int) -> (CGFloat, CGFloat, CGFloat) { (CGFloat(hex >> 16 & 255) / 255, CGFloat(hex >> 8 & 255) / 255, CGFloat(hex & 255) / 255) }
@@ -95,6 +97,8 @@ struct Landscape: View {
                     // A far hill still in the haze, and a near one in the shade.
                     Hill(left: 0.34, middle: 0.4, right: 0.27).fill(c.high.mixed(with: c.hill, 0.45)).padding(-60).blur(radius: 34)
                     Hill(left: 0.4, middle: 0.5, right: 0.62).fill(LinearGradient(colors: [c.high.mixed(with: c.hill, 0.6), c.hill, c.hill], startPoint: .top, endPoint: .bottom)).padding(-60).blur(radius: 26)
+                    // The other pages are for reading, so the light behind them is a little lower in the dark.
+                    if !isHome { Color(UIColor { UIColor(white: 0, alpha: $0.userInterfaceStyle == .dark ? 0.22 : 0) }) }
                 }
                 .frame(width: size.width, height: size.height).clipped()
             }
@@ -141,6 +145,14 @@ private extension Color {
     }
 }
 
+extension [Gradient.Stop] {
+    /// From full to nothing along a curve that begins and ends flat, so that the eye finds no edge anywhere on the way.
+    static let eased: [Gradient.Stop] = (0...24).map { i in
+        let x = Double(i) / 24, gone = x * x * x * (x * (x * 6 - 15) + 10)
+        return .init(color: .black.opacity(1 - gone), location: x)
+    }
+}
+
 extension View {
     /// Like `pinnedHeader`, for a page that isn't one plain color: what scrolls away fades out itself, so nothing has to be painted over it.
     func scenicPage<Header: View>(_ mood: Mood?, isHome: Bool = false, @ViewBuilder header: () -> Header) -> some View {
@@ -153,7 +165,7 @@ extension View {
                         LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: .black.opacity(0.16), location: 0.66), .init(color: .black.opacity(0.65), location: 0.88), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom).frame(height: space.safeAreaInsets.top)
                         Color.black
                         // Cards also fade out softly before the bar below the page.
-                        LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.75), location: 0.35), .init(color: .black.opacity(0.2), location: 0.75), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom).frame(height: 44)
+                        LinearGradient(stops: .eased, startPoint: .top, endPoint: .bottom).frame(height: 76)
                     }
                     .ignoresSafeArea()
                 }

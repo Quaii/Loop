@@ -33,12 +33,12 @@ struct Sidebar: View {
                 HStack(spacing: 12) {
                     Group {
                         if let image = photo.image { Image(uiImage: image).resizable().scaledToFill() }
-                        else { Image(systemName: "person.fill").font(.system(size: 19)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.primary.opacity(0.08)) }
+                        else { Image(systemName: "person.fill").font(.system(size: 19)).foregroundStyle(Color.soft).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.primary.opacity(0.08)) }
                     }
                     .frame(width: 44, height: 44).clipShape(.circle)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: name.isEmpty ? tr("Profile") : name).font(.title3.weight(.semibold))
-                        if !name.isEmpty { Text("Profile").font(.footnote).foregroundStyle(.secondary) }
+                        if !name.isEmpty { Text("Profile").font(.footnote).foregroundStyle(Color.soft) }
                     }
                     Spacer(minLength: 0)
                 }
@@ -85,7 +85,7 @@ struct Sidebar: View {
                             }
                         }
                     }
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(Color.soft)
                 } else {
                     Image(systemName: "sensor.tag.radiowaves.forward").font(.title3).frame(width: 28).accessibilityHidden(true)
                     Text(isRed ? "Bluetooth is off" : "Connect a band").contentTransition(.opacity)
@@ -99,7 +99,7 @@ struct Sidebar: View {
     private func row(_ name: LocalizedStringKey, _ icon: String, _ page: SidePage, _ tone: Tone?) -> some View {
         Button { go(page) } label: {
             HStack(spacing: 14) {
-                Image(systemName: icon).font(.system(size: 18)).foregroundStyle(tone.map { AnyShapeStyle(tones($0)) } ?? AnyShapeStyle(.secondary)).frame(width: 28).accessibilityHidden(true)
+                Image(systemName: icon).font(.system(size: 18)).foregroundStyle(tone.map { AnyShapeStyle(tones($0)) } ?? AnyShapeStyle(Color.soft)).frame(width: 28).accessibilityHidden(true)
                 Text(name).fontWeight(.medium)
                 Spacer(minLength: 8)
                 SideDetail(page: page)
@@ -114,7 +114,7 @@ private struct SideDetail: View {
     let page: SidePage
     @Environment(Model.self) private var model
 
-    var body: some View { if let words { Text(verbatim: words).font(.subheadline).monospacedDigit().foregroundStyle(.secondary) } }
+    var body: some View { if let words { Text(verbatim: words).font(.subheadline).monospacedDigit().foregroundStyle(Color.soft) } }
 
     private var words: String? {
         switch page {
@@ -155,7 +155,7 @@ private struct SwipeMark: UIViewRepresentable {
 /// A UIKit gesture is used because it wins over scrolling and over the swipes of the calendar. iOS's own edge gesture
 /// only hears swipes from the outermost few points, which is too little for the only way into the sidebar.
 struct SidebarSwipe: UIViewRepresentable {
-    let isOpen: Bool, isFirst: Bool, isLast: Bool, isAdding: Bool, side: CGFloat
+    let isOpen: Bool, isFirst: Bool, isLast: Bool, isAdding: Bool, isTouring: Bool, side: CGFloat
     let moved: (CGFloat) -> Void
     let ended: (_ distance: CGFloat, _ speed: CGFloat) -> Void
     let turned: (CGFloat) -> Void
@@ -250,7 +250,7 @@ struct SidebarSwipe: UIViewRepresentable {
         }
 
         func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-            guard !HomeEditing.shared.isOn || gesture === closing else { return false }
+            guard !swipe.isTouring, !HomeEditing.shared.isOn || gesture === closing else { return false }
             guard gesture !== closing, let window = gesture.view as? UIWindow else { return true }
             let point = touch.location(in: window)
             down = point

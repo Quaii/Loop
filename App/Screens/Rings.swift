@@ -17,7 +17,7 @@ struct Ring: View {
             if let part, part > 0.002 { Circle().trim(from: 0, to: min(max(part, 0.01), 1)).stroke(AngularGradient(stops: [.init(color: color.opacity(0.55), location: 0), .init(color: color, location: min(max(part, 0.02), 1) * 0.9), .init(color: color, location: 0.97), .init(color: color.opacity(0.55), location: 0.985)], center: .center), style: StrokeStyle(lineWidth: width, lineCap: .round)).rotationEffect(.degrees(-90)).shadow(color: color.opacity(0.32), radius: size * 0.055) }
             HStack(alignment: .firstTextBaseline, spacing: 1) {
                 Text(value).font(.system(size: size * 0.29, weight: .bold)).monospacedDigit()
-                if !unit.isEmpty { Text(unit).font(.system(size: size * 0.15, weight: .semibold)).foregroundStyle(.secondary) }
+                if !unit.isEmpty { Text(unit).font(.system(size: size * 0.15, weight: .semibold)).foregroundStyle(Color.soft) }
             }
             .lineLimit(1).minimumScaleFactor(0.6).padding(size * 0.13)
         }
@@ -98,7 +98,7 @@ struct BigRing: View {
             }
             VStack(spacing: 0) {
                 Figure(score.text(value), font: .system(size: size * 0.29), unit: .system(size: size * 0.13))
-                if let name { name.font(.subheadline.weight(.medium)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
+                if let name { name.font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.7) }
             }
             .padding(.horizontal, size * 0.14)
         }

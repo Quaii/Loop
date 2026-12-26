@@ -59,7 +59,7 @@ struct AddPanel: View {
             }
             HStack(spacing: 18) {
                 LogLine(last: $last)
-                Button { isEditing = true } label: { Text("Edit").font(.subheadline.weight(.medium)).foregroundStyle(.secondary).frame(minWidth: 44, minHeight: 34).contentShape(.rect) }.buttonStyle(.plain)
+                Button { isEditing = true } label: { Text("Edit").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).frame(minWidth: 44, minHeight: 34).contentShape(.rect) }.buttonStyle(.plain)
             }
             .padding(.horizontal, 8).opacity(part)
         }

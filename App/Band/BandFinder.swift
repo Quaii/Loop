@@ -23,7 +23,7 @@ struct BandFinder: View {
             .frame(maxWidth: .infinity).frame(height: height * 1.35)
             VStack(alignment: .leading, spacing: 10) {
                 Text(title).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
-                Text(text).foregroundStyle(Color.primary.opacity(0.68))
+                Text(text).foregroundStyle(Color.soft)
             }
             .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4).id(title).transition(.opacity)
             details

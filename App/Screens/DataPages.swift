@@ -14,7 +14,7 @@ struct HistoryPage: View {
             NoopImport()
             if !model.tuning.whoop.isEmpty {
                 SettingsSection {
-                    LabeledContent("Days from WHOOP") { Text(model.tuning.whoop.count, format: .number.locale(AppLanguage.current.locale)) }
+                    LabeledContent("Days imported from WHOOP") { Text(model.tuning.whoop.count, format: .number.locale(AppLanguage.current.locale)) }
                     if let c = report.recovery { row("Recovery", c) { tr("\(Self.number($0)) points") } }
                     if let c = report.performance { row("Sleep score", c) { tr("\(Self.number($0)) points") } }
                     if let c = report.need { row("Sleep need", c) { $0.hoursAndMinutes } }
@@ -100,6 +100,9 @@ struct BackupPage: View {
         SettingsForm(Text("Backup")) {
             SettingsSection {
                 LabeledContent("Last backup", value: files.last?.formatted(.relative(presentation: .named).locale(AppLanguage.current.locale)) ?? tr("Never"))
+                Toggle("Lock with a password", isOn: Binding { files.password != nil } set: { on in if on { word = ""; isLocking = true } else { files.set(password: nil) } }).switchTint()
+            } footer: { Text(files.password == nil ? "Without a password anyone who has the file can read it. This counts for saved files and the daily copies, not for the Mac." : "New files can only be opened with your password. If you forget it, nobody can open them again.") }
+            SettingsSection {
                 if files.isWorking { HStack(spacing: 10) { ProgressView(); Text("One moment") } }
                 else {
                     Button("Save a file") { Task { words = nil; file = await model.makeFile(); isSaving = file != nil } }
@@ -107,9 +110,6 @@ struct BackupPage: View {
                 }
                 if let words = words ?? files.trouble { Text(words) }
             } footer: { Text("One file with everything: recordings, results, entries and settings. Restoring adds to what is here and deletes nothing.") }
-            SettingsSection {
-                Toggle("Lock with a password", isOn: Binding { files.password != nil } set: { on in if on { word = ""; isLocking = true } else { files.set(password: nil) } }).switchTint()
-            } footer: { Text(files.password == nil ? "Without a password anyone who has the file can read it. This counts for saved files and the daily copies, not for the Mac." : "New files can only be opened with your password. If you forget it, nobody can open them again.") }
             SettingsSection {
                 if let folder = files.folder {
                     LabeledContent("Folder") { Text(verbatim: folder) }

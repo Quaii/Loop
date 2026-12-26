@@ -32,7 +32,7 @@ struct Flame: View {
     @State private var isOpen = false
 
     var body: some View {
-        let all = [(model.trainedWeeks, 2, tr("Trained, weeks in a row")), (model.trainedDays, 3, tr("Trained, days in a row")), (model.goalStreak, 2, tr("All goals, days in a row"))].filter { $0.0 >= $0.1 }
+        let all = [(model.trainedWeeks, 2, tr("Weeks in a row with training")), (model.trainedDays, 3, tr("Training days in a row")), (model.goalStreak, 2, tr("Days in a row with all goals met"))].filter { $0.0 >= $0.1 }
         if let first = all.first {
             Button { isOpen = true } label: {
                 HStack(spacing: 5) {
@@ -62,9 +62,9 @@ struct TrainingPage: View {
             HomeCalendar(used: trained, selection: $day, named: $shown).padding(.bottom, -18)
             VStack(spacing: 10) {
                 if let r = model.days[day] { NavigationLink { ScorePage(score: .strain, day: day) } label: { PlanTile(day: day, record: r) }.buttonStyle(CardPress()) }
-                ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isPlain: true) }.buttonStyle(CardPress()) }
                 if Calendar.current.isDateInToday(day) { start }
-                else if workouts.isEmpty { Text("No workout on this day.").font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 6) }
+                ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isPlain: true) }.buttonStyle(CardPress()) }
+                if workouts.isEmpty, !Calendar.current.isDateInToday(day) { Text("No workout on this day.").font(.subheadline).foregroundStyle(Color.soft).frame(maxWidth: .infinity).padding(.vertical, 6) }
                 CardFlow {
                     if let load = model.load { NavigationLink { FitnessPage() } label: { LoadTile(load: load) }.buttonStyle(CardPress()).isSmallCard() }
                     WeekOfTraining(day: day).isSmallCard()
@@ -82,16 +82,7 @@ struct TrainingPage: View {
 
     private var start: some View {
         let sport = model.training.session?.sport
-        return Button { if sport == nil { isStarting = true } else { model.training.isPresented = true } } label: {
-            HStack(spacing: 10) {
-                Image(systemName: sport.map(Sports.icon) ?? "play.fill").foregroundStyle(.secondary).accessibilityHidden(true)
-                Text(sport == nil ? "Start a workout" : "Back to the workout")
-                Spacer(minLength: 0)
-                CardChevron()
-            }
-            .font(.subheadline.weight(.semibold)).lineLimit(1).padding(.horizontal, 14).frame(height: 52).cardSurface()
-        }
-        .buttonStyle(CardPress())
+        return MainButton(sport == nil ? "Start a workout" : "Back to the workout", sport.map(Sports.icon) ?? "play.fill") { if sport == nil { isStarting = true } else { model.training.isPresented = true } }
     }
 }
 
@@ -125,7 +116,7 @@ private struct WeekOfTraining: View {
             Spacer(minLength: 0)
             VStack(spacing: 4) {
                 Bars(values: minutes, color: tones(.health), strong: nil).frame(height: 38)
-                HStack(spacing: 5) { ForEach(days, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).font(.caption2).foregroundStyle(.secondary).frame(maxWidth: .infinity) } }
+                HStack(spacing: 5) { ForEach(days, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).font(.caption2).foregroundStyle(Color.soft).frame(maxWidth: .infinity) } }
             }
             .accessibilityHidden(true)
         }

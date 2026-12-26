@@ -52,7 +52,7 @@ enum RestTimer {
     static let key = "restAfterSet", zoneKey = "buzzOnZone"
     static let off = 0, byPulse = -1
     static var wish: Int { UserDefaults.standard.object(forKey: key) as? Int ?? 90 }
-    static func name(_ s: Int) -> String { s == off ? tr("Off") : s == byPulse ? tr("Until your pulse is down") : LiveWorkoutPage.clock(s) }
+    static func name(_ s: Int) -> String { s == off ? tr("Off") : s == byPulse ? tr("Until your heart rate drops") : LiveWorkoutPage.clock(s) }
 }
 
 /// The workout that is going on.

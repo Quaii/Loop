@@ -13,6 +13,8 @@ public enum Sample {
         let health = try Health(folder: folder), today = Vault.day(now + offset)
         var g = Simulated.Random(11), days: [DayRecord] = []
         for d in today - 45..<today - 1 { days.append(result(d, last: today, offset: offset, &g)) }
+        // A day is at least as hard as the workout in it, which the notes below tell of.
+        for (back, least) in [(2, 67.0), (3, 46), (10, 44)] { if let i = days.firstIndex(where: { $0.day == Vault.key(today - back) }) { days[i].daily = days[i].daily.with(avgHrv: days[i].daily.avgHrv, recovery: days[i].daily.recovery, strain: max(days[i].daily.strain ?? 0, least)) } }
         _ = try await health.results.save(days)
         for d in today - 2...today {
             var s = Simulated.day(d, sleep: 82_800 + 300 * (d % 4)..<110_400 + 420 * (d % 5), resting: 52 + Double(d % 3), workout: d % 3 == 1 ? nil : 61_200..<64_200, extras: false, ahead: offset)
@@ -46,7 +48,7 @@ public enum Sample {
         let recovery = Dictionary(days.compactMap { r in r.daily.recovery.map { (r.day, $0) } }, uniquingKeysWith: { $1 })
         for back in 0..<42 {
             let d = today - back, next = recovery[Vault.key(d + 1)] ?? 62, off = Double(back)
-            if back % 3 == 0 { add(.weight(kg: 75.2 - (42 - off) * 0.03 + g.normal() * 0.25, fat: back % 6 == 0 ? 19.4 - (42 - off) * 0.02 : nil), d, 7.2) }
+            if back % 3 == 0 { add(.weight(kg: 76.26 - (42 - off) * 0.03 + (back == 0 ? 0 : g.normal() * 0.25), fat: back % 6 == 0 ? 19.4 - (42 - off) * 0.02 : nil), d, 7.2) }
             add(.mood(min(max(Int((next / 24 + 0.4 + g.normal() * 0.5).rounded()), 1), 5)), d, 21)
             add(.habit("alcohol", next < 52 && g.unit() < 0.75), d, 21); add(.habit("lateMeal", g.unit() < 0.35), d, 21)
             add(.habit("lateCaffeine", next < 60 && g.unit() < 0.5), d, 21); add(.habit("stress", g.unit() < 0.3), d, 21)
@@ -102,8 +104,8 @@ public enum Sample {
 
     /// Five cycles, with most deep sleep early and most dreams late, as nights go. No two are alike.
     private static func cycles(from start: Int, light: Double, deep: Double, rem: Double, awake: Double, _ g: inout Simulated.Random) -> (String?, Int) {
-        var stages: [[String: Any]] = [], t = start
-        func put(_ stage: String, _ minutes: Double) { let end = t + Int(minutes) * 60; if end > t { stages.append(["start": t, "end": end, "stage": stage]) }; t = end }
+        var stages: [[String: Any]] = [], t = start, exact = Double(start)
+        func put(_ stage: String, _ minutes: Double) { exact += minutes * 60; let end = Int(exact.rounded()); if end > t { stages.append(["start": t, "end": end, "stage": stage]) }; t = end }
         /// Shares that add up to one, each a bit off from the usual.
         func shares(_ usual: [Double]) -> [Double] { let x = usual.map { $0 * (0.55 + g.unit() * 0.9) }, all = x.reduce(0, +); return x.map { $0 / all } }
         let lights = shares([0.24, 0.17, 0.2, 0.17, 0.22]), deeps = shares([0.38, 0.3, 0.2, 0.12, 0]), rems = shares([0.08, 0.17, 0.22, 0.25, 0.28])

@@ -78,7 +78,7 @@ enum Notices {
             return
         }
         guard let at, at.addingTimeInterval(-lead) > now else { return }
-        tell("bed", wish.lead == 0 ? tr("Time for bed") : tr("Time for bed soon"), tr("Asleep by \(at.formatted(.inApp.hour().minute())), you get the sleep you need."), at: at.addingTimeInterval(-lead))
+        tell("bed", wish.lead == 0 ? tr("Time for bed") : tr("Time for bed soon"), tr("Fall asleep by \(at.formatted(.inApp.hour().minute())) to get the sleep you need."), at: at.addingTimeInterval(-lead))
     }
 
     static func morning(_ r: DayRecord, now: Date = .now) async {

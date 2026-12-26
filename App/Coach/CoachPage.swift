@@ -20,7 +20,7 @@ struct CoachPage: View {
                     VStack(spacing: 0) {
                         ForEach(Array(coach.lines.enumerated()), id: \.element.id) { i, l in
                             let before = i > 0 ? coach.lines[i - 1] : nil, after = i + 1 < coach.lines.count ? coach.lines[i + 1] : nil
-                            if before.map({ l.at.timeIntervalSince($0.at) > 3_600 }) ?? true { Text(verbatim: stamp(l.at)).font(.caption2.weight(.medium)).foregroundStyle(.secondary).padding(.vertical, 12) }
+                            if before.map({ l.at.timeIntervalSince($0.at) > 3_600 }) ?? true { Text(verbatim: stamp(l.at)).font(.caption2.weight(.medium)).foregroundStyle(Color.soft).padding(.vertical, 12) }
                             Said(line: l, hasTail: after?.isMine != l.isMine, isLookingUp: coach.isLookingUp && after == nil).padding(.top, before?.isMine == l.isMine ? 2 : 9).id(l.id)
                         }
                         if let t = coach.trouble { Label { Text(verbatim: t) } icon: { Image(systemName: "exclamationmark.circle.fill") }.font(.footnote).foregroundStyle(.red).padding(.top, 10).frame(maxWidth: .infinity, alignment: .leading) }
@@ -51,7 +51,7 @@ struct CoachPage: View {
                 VStack(spacing: 8) {
                     if coach.lines.isEmpty, service != .none { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(ideas, id: \.self) { q in Button { send(q) } label: { Text(verbatim: q).font(.subheadline).padding(.horizontal, 14).padding(.vertical, 9).background(Bubble.theirs, in: .capsule) }.buttonStyle(CardPress()) } }.padding(.horizontal, 14) }.keepsSwipes() }
                     HStack(alignment: .bottom, spacing: 6) {
-                        TextField("Message", text: $typed, axis: .vertical).lineLimit(1...6).focused($isTyping).padding(.leading, 17).padding(.vertical, 13)
+                        TextField("Message", text: $typed, prompt: Text("Message").foregroundStyle(Color.soft), axis: .vertical).lineLimit(1...6).focused($isTyping).padding(.leading, 17).padding(.vertical, 13)
                         if coach.isAnswering || !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             Button { if coach.isAnswering { coach.stop() } else { send(typed); typed = "" } } label: {
                                 Image(systemName: coach.isAnswering ? "stop.fill" : "arrow.up").font(.system(size: coach.isAnswering ? 11 : 15, weight: .bold)).foregroundStyle(.white).frame(width: 34, height: 34).background(coach.isAnswering ? Color(.systemGray) : Bubble.mine, in: .circle)
@@ -73,19 +73,21 @@ struct CoachPage: View {
 
     private var setUp: some View {
         VStack(spacing: 6) {
-            Image(systemName: "sparkles").font(.system(size: 30)).foregroundStyle(.secondary).accessibilityHidden(true)
+            Image(systemName: "sparkles").font(.system(size: 30)).foregroundStyle(Color.soft).accessibilityHidden(true)
             Text("Set up your coach").font(.title3.weight(.semibold))
-            Text("Ask about your sleep, training and recovery").font(.footnote).foregroundStyle(.secondary)
+            Text("Ask about your sleep, training and recovery").font(.footnote).foregroundStyle(Color.soft)
             Button { page = .settings } label: { Text("Set up").font(.headline).onAccent().padding(.horizontal, 30).frame(height: 46).background(Color.plain, in: .capsule) }.buttonStyle(CardPress()).padding(.top, 14)
+            // What one could ask, so that it is clear what this is good for.
+            VStack(spacing: 9) { ForEach(ideas.prefix(3), id: \.self) { q in Text(verbatim: "“\(q)”").font(.subheadline).foregroundStyle(Color.soft) } }.padding(.top, 30)
         }
         .lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 24)
     }
 
     private var hello: some View {
         VStack(spacing: 6) {
-            Image(systemName: "sparkles").font(.system(size: 30)).foregroundStyle(.secondary).accessibilityHidden(true)
+            Image(systemName: "sparkles").font(.system(size: 30)).foregroundStyle(Color.soft).accessibilityHidden(true)
             Text("Ask about your days").font(.title3.weight(.semibold))
-            Text(verbatim: service == .apple ? tr("Stays on this iPhone") : tr("Answers come from \(service.name)")).font(.footnote).foregroundStyle(.secondary)
+            Text(verbatim: service == .apple ? tr("Stays on this iPhone") : tr("Answers come from \(service.name)")).font(.footnote).foregroundStyle(Color.soft)
         }
         .lineLimit(1).allowsHitTesting(false)
     }
@@ -95,7 +97,7 @@ struct CoachPage: View {
         let today = Calendar.current.startOfDay(for: .now), r = model.days[today], hour = Calendar.current.component(.hour, from: .now)
         var out: [String] = []
         if let v = r.flatMap(Score.recovery.value) { out.append(v < 50 ? tr("Why is my recovery low?") : tr("What can I do with today?")) }
-        if let w = model.workouts(on: today).last { out.append(tr("How was my \(w.name) today?")) } else if hour < 17 { out.append(tr("Should I train today?")) }
+        if let w = model.workouts(on: today).last { out.append(tr("How was my \(AppLanguage.current.locale.language.languageCode?.identifier == "en" ? w.name.lowercased() : w.name) today?")) } else if hour < 17 { out.append(tr("Should I train today?")) }
         if let v = r.flatMap(Score.sleep.value), v < 70 { out.append(tr("Why did I sleep badly?")) }
         if hour >= 17 { out.append(tr("When should I go to bed?")) }
         out.append(tr("How was my week?"))
@@ -110,7 +112,7 @@ struct CoachPage: View {
         var body: some View {
             VStack(alignment: line.isMine ? .trailing : .leading, spacing: 3) {
                 if !line.text.isEmpty || line.charts.isEmpty {
-                    Group { if line.text.isEmpty { HStack(spacing: 8) { Dots(); if isLookingUp { Text("Looking it up").font(.footnote).foregroundStyle(.secondary) } } } else { Text(LocalizedStringKey(stringLiteral: line.text)).textSelection(.enabled) } }
+                    Group { if line.text.isEmpty { HStack(spacing: 8) { Dots(); if isLookingUp { Text("Looking it up").font(.footnote).foregroundStyle(Color.soft) } } } else { Text(LocalizedStringKey(stringLiteral: line.text)).textSelection(.enabled) } }
                         .foregroundStyle(line.isMine ? AnyShapeStyle(.white) : AnyShapeStyle(.primary)).tint(line.isMine ? .white : .blue)
                         .padding(.horizontal, 13).padding(.vertical, 8)
                         .background { Bubble(isMine: line.isMine, hasTail: hasTail && line.charts.isEmpty).fill(line.isMine ? Bubble.mine : Bubble.theirs) }
@@ -163,8 +165,8 @@ private struct TalksPage: View {
             ForEach(model.coach.talks) { t in
                 Button { model.coach.open(t); dismiss() } label: {
                     VStack(alignment: .leading, spacing: 3) {
-                        HStack { Text(verbatim: t.title).font(.headline); Spacer(minLength: 8); Text(verbatim: t.at.formatted(.inApp.day().month(.abbreviated))).font(.subheadline).foregroundStyle(.secondary) }
-                        Text(verbatim: t.lines.last { !$0.isMine }?.text ?? "").font(.subheadline).foregroundStyle(.secondary)
+                        HStack { Text(verbatim: t.title).font(.headline); Spacer(minLength: 8); Text(verbatim: t.at.formatted(.inApp.day().month(.abbreviated))).font(.subheadline).foregroundStyle(Color.soft) }
+                        Text(verbatim: t.lines.last { !$0.isMine }?.text ?? "").font(.subheadline).foregroundStyle(Color.soft)
                     }
                     .lineLimit(1).contentShape(.rect)
                 }
@@ -187,7 +189,7 @@ private struct SentPage: View {
         SettingsForm(Text("What was sent"), mood: .dusk) {
             if sent.isEmpty { Empty(icon: "eye", title: "Nothing was sent", text: "Since the app was opened. Answers made on this iPhone never show up here.") }
             ForEach(sent, id: \.offset) { _, s in
-                SettingsSection { Text(verbatim: s.text).font(.caption2.monospaced()).foregroundStyle(.secondary).textSelection(.enabled).environment(\.layoutDirection, .leftToRight) } header: { Text(verbatim: "\(s.to), \(s.at.formatted(.inApp.hour().minute()))") }
+                SettingsSection { Text(verbatim: s.text).font(.caption2.monospaced()).foregroundStyle(Color.soft).textSelection(.enabled).environment(\.layoutDirection, .leftToRight) } header: { Text(verbatim: "\(s.to), \(s.at.formatted(.inApp.hour().minute()))") }
             }
         }
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
@@ -200,7 +202,7 @@ struct CoachLine: View {
     @Environment(Model.self) private var model
     var body: some View {
         if let t = model.coach.line(for: Model.key(day)) {
-            HStack(alignment: .firstTextBaseline, spacing: 9) { Image(systemName: "sparkles").foregroundStyle(.secondary).accessibilityHidden(true); Text(verbatim: t) }
+            HStack(alignment: .firstTextBaseline, spacing: 9) { Image(systemName: "sparkles").foregroundStyle(Color.soft).accessibilityHidden(true); Text(verbatim: t) }
                 .font(.subheadline).padding(14).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
         }
     }

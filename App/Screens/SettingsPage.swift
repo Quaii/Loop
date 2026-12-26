@@ -35,7 +35,7 @@ struct SettingsPage: View {
                 SettingsSection { HStack(spacing: 14) { RowIcon("eye.fill", .steps); Toggle("Sample", isOn: Binding { model.showsSample } set: { on in Task { if on { await model.showSample() } else { await model.showOwn() } } }).switchTint() } }
                 #endif
                 SettingsSection {
-                    Button { Task { await model.showOwn() }; UserDefaults.standard.removeObject(forKey: OnboardingView.key); introduced = false } label: { HStack(spacing: 14) { RowIcon("hand.wave.fill", .stress); Text("Show the introduction") } }.choiceRow()
+                    Button { Task { await model.showOwn() }; UserDefaults.standard.removeObject(forKey: OnboardingView.key); UserDefaults.standard.removeObject(forKey: TourView.key); introduced = false } label: { HStack(spacing: 14) { RowIcon("hand.wave.fill", .stress); Text("Show the introduction") } }.choiceRow()
                     row("Credits", "info.circle.fill", nil) { CreditsPage() }
                 }
             }
@@ -49,7 +49,7 @@ struct SettingsPage: View {
                 RowIcon(icon, tone)
                 Text(name).layoutPriority(1)
                 Spacer(minLength: 8)
-                value.foregroundStyle(.secondary)
+                value.foregroundStyle(Color.soft)
             }
             .lineLimit(1).minimumScaleFactor(0.75)
         }
@@ -61,7 +61,7 @@ struct RowIcon: View {
     let name: String, tone: Tone?
     @Environment(\.tones) private var tones
     init(_ name: String, _ tone: Tone? = nil) { self.name = name; self.tone = tone }
-    var body: some View { Image(systemName: name).font(.system(size: 18)).foregroundStyle(tone.map { AnyShapeStyle(tones($0)) } ?? AnyShapeStyle(.secondary)).frame(width: 26).accessibilityHidden(true) }
+    var body: some View { Image(systemName: name).font(.system(size: 18)).foregroundStyle(tone.map { AnyShapeStyle(tones($0)) } ?? AnyShapeStyle(Color.soft)).frame(width: 26).accessibilityHidden(true) }
 }
 
 /// How the app looks: light or dark, what lies behind the pages, and the cards of Home.
@@ -126,9 +126,9 @@ private struct BandCard: View {
             BandPicture(family: band?.family ?? BandPicture.families[1], height: 58).frame(width: 60)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: isRed ? tr("Bluetooth is off") : band?.name ?? tr("Connect a band")).font(.headline).foregroundStyle(isRed ? AnyShapeStyle(Color.softRed) : AnyShapeStyle(.primary)).contentTransition(.opacity)
-                if band == nil { Text(verbatim: "WHOOP 4.0, 5.0, MG").font(.subheadline).foregroundStyle(.secondary) }
+                if band == nil { Text(verbatim: "WHOOP 4.0, 5.0, MG").font(.subheadline).foregroundStyle(Color.soft) }
                 else {
-                    SyncLine(isShort: true).font(.subheadline).foregroundStyle(.secondary)
+                    SyncLine(isShort: true).font(.subheadline).foregroundStyle(Color.soft)
                 }
             }
             .lineLimit(1).minimumScaleFactor(0.75)
@@ -157,7 +157,7 @@ private struct CreditsPage: View {
                     VStack(spacing: 4) {
                         Face(user: Self.first.user, size: 84).padding(.bottom, 8)
                         Text(verbatim: "NOOP").font(.title2.weight(.bold))
-                        Text(verbatim: "@\(Self.first.user)").font(.subheadline).foregroundStyle(.secondary)
+                        Text(verbatim: "@\(Self.first.user)").font(.subheadline).foregroundStyle(Color.soft)
                         Text(Self.first.part).font(.subheadline)
                     }
                     .padding(.vertical, 22).frame(maxWidth: .infinity).cardSurface()
@@ -168,7 +168,7 @@ private struct CreditsPage: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 HStack(alignment: .top) { Face(user: m.user, size: 46); Spacer(); Image(systemName: "arrow.up.forward").font(.caption.weight(.bold)).foregroundStyle(.tertiary).accessibilityHidden(true) }.padding(.bottom, 8)
                                 Text(verbatim: m.project).font(.headline)
-                                Text(verbatim: "@\(m.user)").font(.footnote).foregroundStyle(.secondary)
+                                Text(verbatim: "@\(m.user)").font(.footnote).foregroundStyle(Color.soft)
                                 Text(m.part).font(.footnote).padding(.top, 3)
                             }
                             .padding(14).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
@@ -176,9 +176,9 @@ private struct CreditsPage: View {
                     }
                     Link(destination: URL(string: "https://open-meteo.com")!) {
                         VStack(alignment: .leading, spacing: 3) {
-                            HStack(alignment: .top) { Image(systemName: "cloud.sun.fill").font(.title3).foregroundStyle(.secondary).frame(width: 46, height: 46).background(Color.primary.opacity(0.08), in: .circle); Spacer(); Image(systemName: "arrow.up.forward").font(.caption.weight(.bold)).foregroundStyle(.tertiary) }.accessibilityHidden(true).padding(.bottom, 8)
+                            HStack(alignment: .top) { Image(systemName: "cloud.sun.fill").font(.title3).foregroundStyle(Color.soft).frame(width: 46, height: 46).background(Color.primary.opacity(0.08), in: .circle); Spacer(); Image(systemName: "arrow.up.forward").font(.caption.weight(.bold)).foregroundStyle(.tertiary) }.accessibilityHidden(true).padding(.bottom, 8)
                             Text(verbatim: "Open-Meteo").font(.headline)
-                            Text(verbatim: "CC BY 4.0").font(.footnote).foregroundStyle(.secondary)
+                            Text(verbatim: "CC BY 4.0").font(.footnote).foregroundStyle(Color.soft)
                             Text("Weather").font(.footnote).padding(.top, 3)
                         }
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
@@ -188,7 +188,7 @@ private struct CreditsPage: View {
             }
             .lineLimit(1).minimumScaleFactor(0.7)
             SettingsSection {
-                PageLink { SettingsForm(Text("Licenses")) { Text(verbatim: Self.text).font(.footnote.monospaced()).foregroundStyle(.secondary).textSelection(.enabled).environment(\.layoutDirection, .leftToRight) } } label: { Text("Licenses") }
+                PageLink { SettingsForm(Text("Licenses")) { Text(verbatim: Self.text).font(.footnote.monospaced()).foregroundStyle(Color.soft).textSelection(.enabled).environment(\.layoutDirection, .leftToRight) } } label: { Text("Licenses") }
             } footer: { Text("Loop is not made by WHOOP and has no connection to it. It is not a medical device.") }
         }
     }
@@ -203,7 +203,7 @@ private struct CreditsPage: View {
         var body: some View {
             AsyncImage(url: URL(string: "https://github.com/\(user).png?size=\(Int(size * 3))"), transaction: Transaction(animation: .fade)) { phase in
                 if let image = phase.image { image.resizable().scaledToFill() }
-                else { Text(verbatim: user.prefix(1).uppercased()).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.primary.opacity(0.08)) }
+                else { Text(verbatim: user.prefix(1).uppercased()).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(Color.soft).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.primary.opacity(0.08)) }
             }
             .frame(width: size, height: size).clipShape(.circle).accessibilityHidden(true)
         }
@@ -222,7 +222,7 @@ struct AlarmPage: View {
             SettingsSection {
                 Toggle("Wake me with the band", isOn: bind(\.isOn)).switchTint()
                 if model.alarm.isOn {
-                    Toggle("Message on the iPhone too", isOn: bind(\.alsoPhone)).switchTint()
+                    Toggle("Notify me on the iPhone too", isOn: bind(\.alsoPhone)).switchTint()
                         .onChange(of: model.alarm.alsoPhone, initial: true) { if model.alarm.alsoPhone { Task { _ = await Notices.ask() } } }
                 }
             } footer: {

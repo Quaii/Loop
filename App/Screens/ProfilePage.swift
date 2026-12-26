@@ -45,15 +45,15 @@ struct PhotoButton: View {
             PhotosPicker(selection: $picked, matching: .images) {
                 Group {
                     if let image = photo.image { Image(uiImage: image).resizable().scaledToFill() }
-                    else { Image(systemName: "person.fill").font(.system(size: size * 0.42)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.homeCard) }
+                    else { Image(systemName: "person.fill").font(.system(size: size * 0.42)).foregroundStyle(Color.soft).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.homeCard) }
                 }
                 .frame(width: size, height: size).clipShape(.circle).contentShape(.circle)
             }
             .buttonStyle(.plain).accessibilityLabel(photo.image == nil ? "Choose a photo" : "Change the photo")
             .contextMenu { if photo.image != nil { Button("Remove the photo", systemImage: "trash", role: .destructive) { withAnimation(.fade) { photo.remove() } } } }
             if isAlone { EmptyView() }
-            else if photo.image == nil { Text("Choose a photo").font(.subheadline).foregroundStyle(.secondary) }
-            else { Button("Remove the photo") { withAnimation(.fade) { photo.remove() } }.buttonStyle(.plain).font(.subheadline).foregroundStyle(.secondary) }
+            else if photo.image == nil { Text("Choose a photo").font(.subheadline).foregroundStyle(Color.soft) }
+            else { Button("Remove the photo") { withAnimation(.fade) { photo.remove() } }.buttonStyle(.plain).font(.subheadline).foregroundStyle(Color.soft) }
         }
         .frame(maxWidth: .infinity)
         .onChange(of: picked) { if let picked { Task { await photo.take(picked); self.picked = nil } } }
@@ -72,7 +72,7 @@ struct ProfilePage: View {
                 PhotoButton(size: 72, isAlone: true).fixedSize()
                 VStack(alignment: .leading, spacing: 2) {
                     LargeName()
-                    Text("\(Int(p.age())) years old").font(.subheadline).foregroundStyle(.secondary)
+                    Text("\(Int(p.age())) years old").font(.subheadline).foregroundStyle(Color.soft)
                 }
                 Spacer(minLength: 0)
             }
@@ -102,7 +102,7 @@ struct ProfilePage: View {
 private struct LargeName: View {
     @AppStorage(OwnName.key) private var name = ""
     var body: some View {
-        TextField("Name", text: $name, prompt: Text("Your name")).font(.title2.weight(.bold)).textContentType(.givenName).submitLabel(.done).onSubmit { name = OwnName.tidy(name) }
+        TextField("Name", text: $name, prompt: Text("Your name").foregroundStyle(Color.soft)).font(.title2.weight(.bold)).textContentType(.givenName).submitLabel(.done).onSubmit { name = OwnName.tidy(name) }
     }
 }
 
@@ -158,35 +158,24 @@ private struct SexRow: View {
     var body: some View { RowPicker("Sex", selection: model.bind(\.sex)) { Text("No answer").tag("nonbinary"); Text("Female").tag("female"); Text("Male").tag("male") } }
 }
 
-/// The first of the two pages about the person in the introduction.
+/// The page about the person in the introduction begins with this.
 struct AboutFields: View {
-    var body: some View { PhotoButton(size: 116); PersonFields() }
+    var body: some View { PhotoButton(size: 76); PersonFields() }
 }
 
-/// The second one: height and weight on large wheels, so that nobody goes past them without a look.
-struct BodyWheels: View {
+/// And goes on with this: the numbers of the body, on the same page.
+struct BodyFields: View {
     @Environment(Model.self) private var model
     @AppStorage(Units.body) private var units = Units.automatic
 
     var body: some View {
         let isImperial = Units.isImperial(Units.body)
-        Picker("Units", selection: Binding { isImperial ? Units.imperial : .metric } set: { units = $0 }) { Text(verbatim: "kg, cm").tag(Units.metric); Text(verbatim: "lb, ft").tag(Units.imperial) }.pickerStyle(.segmented)
-        HStack(spacing: 10) {
-            wheel("Height", model.bind(\.heightCm, .height, isImperial), .height, 120...230, isImperial)
-            wheel("Weight", model.bind(\.weightKg, .weight, isImperial), .weight, 30...220, isImperial)
-        }
-        .id(isImperial)
         SettingsSection {
+            Picker("Units", selection: Binding { isImperial ? Units.imperial : .metric } set: { units = $0 }) { Text(verbatim: "kg, cm").tag(Units.metric); Text(verbatim: "lb, ft").tag(Units.imperial) }.pickerStyle(.segmented)
+            RowPicker("Height", selection: model.bind(\.heightCm, .height, isImperial)) { rows(.height, 120...230, isImperial) }
+            RowPicker("Weight", selection: model.bind(\.weightKg, .weight, isImperial)) { rows(.weight, 30...220, isImperial) }
             RowPicker("Waist", selection: model.bind(\.waistCm, isImperial)) { Text("No answer").tag(0); rows(.length, 50...180, isImperial) }
         }
-    }
-
-    private func wheel(_ name: LocalizedStringKey, _ value: Binding<Int>, _ scale: Units.Scale, _ range: ClosedRange<Double>, _ isImperial: Bool) -> some View {
-        VStack(spacing: 0) {
-            Text(name).font(.headline).padding(.top, 14)
-            Picker(name, selection: value) { rows(scale, range, isImperial) }.pickerStyle(.wheel).labelsHidden().frame(height: 170)
-        }
-        .frame(maxWidth: .infinity).cardSurface()
     }
 }
 
@@ -209,7 +198,7 @@ struct ZonesPage: View {
                     else {
                         // A zone always begins above the one before it.
                         Stepper(value: Binding { starts[z - 1] } set: { v in model.change { $0.zoneStarts?[z - 1] = v } }, in: (z == 1 ? 60 : starts[z - 2] + 1)...max(z == 5 ? 225 : starts[z] - 1, z == 1 ? 60 : starts[z - 2] + 1)) {
-                            HStack { Text("Zone \(z)"); Spacer(minLength: 4); Text("from \(starts[z - 1]) bpm").foregroundStyle(.secondary).monospacedDigit() }.lineLimit(1).minimumScaleFactor(0.7)
+                            HStack { Text("Zone \(z)"); Spacer(minLength: 4); Text("from \(starts[z - 1]) bpm").foregroundStyle(Color.soft).monospacedDigit() }.lineLimit(1).minimumScaleFactor(0.7)
                         }
                     }
                 }
@@ -239,7 +228,7 @@ struct StepsPage: View {
             }
             SettingsSection {
                 Stepper(value: Binding { scale } set: { v in model.change { $0.stepScale = v == 100 ? nil : Double(v) / 100 } }, in: 10...300, step: 5) {
-                    HStack { Text("Adjust"); Spacer(minLength: 4); Text(verbatim: "\(scale) %").foregroundStyle(.secondary).monospacedDigit() }
+                    HStack { Text("Adjust"); Spacer(minLength: 4); Text(verbatim: "\(scale) %").foregroundStyle(Color.soft).monospacedDigit() }
                 }
             } footer: { Text("If the steps are always too many or too few: walk 1,000 steps and see how many are added. With 1,250, set 80 %.") }
         }

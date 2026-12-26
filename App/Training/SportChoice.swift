@@ -33,10 +33,10 @@ struct SportTile: View {
         Button(action: act) {
             VStack(spacing: 7) {
                 Image(systemName: icon).font(.system(size: 21, weight: .medium)).frame(height: 26).accessibilityHidden(true)
-                Text(verbatim: name).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(verbatim: name).font(.caption.weight(.medium)).lineLimit(1).allowsTightening(true).minimumScaleFactor(0.62)
             }
             .foregroundStyle(isPicked ? AnyShapeStyle(Color(.systemBackground)) : AnyShapeStyle(.primary))
-            .padding(.horizontal, 6).frame(maxWidth: .infinity).frame(height: 78)
+            .padding(.horizontal, 3).frame(maxWidth: .infinity).frame(height: 78)
             .background(isPicked ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.homeCard), in: .rect(cornerRadius: 20)).contentShape(.rect(cornerRadius: 20))
         }
         .buttonStyle(CardPress()).accessibilityAddTraits(isPicked ? .isSelected : [])

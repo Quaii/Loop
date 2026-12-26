@@ -40,7 +40,7 @@ struct CoachSettings: View {
     private func words(_ title: String, _ detail: String?, @ViewBuilder icon: () -> some View) -> some View {
         HStack(spacing: 13) {
             icon()
-            VStack(alignment: .leading, spacing: 2) { Text(verbatim: title).fontWeight(.medium); if let detail { Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary) } }.lineLimit(1).minimumScaleFactor(0.75)
+            VStack(alignment: .leading, spacing: 2) { Text(verbatim: title).fontWeight(.medium); if let detail { Text(verbatim: detail).font(.footnote).foregroundStyle(Color.soft) } }.lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 0)
         }
     }
@@ -135,7 +135,7 @@ private struct CoachAccountPage: View {
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 signIn(tr("Sign in with \(service.name)")) { try await GrokPlan.shared.signIn(); grok = GrokPlan.session; try await begin() }
-                Text("Uses your SuperGrok or X Premium plan. xAI's page may call the app Grok Build.").font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
+                Text("Uses your SuperGrok or X Premium plan. xAI's page may call the app Grok Build.").font(.footnote).foregroundStyle(Color.soft).padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -200,7 +200,7 @@ private struct SentWithEach: View {
     @Environment(Model.self) private var model
     var body: some View {
         SettingsForm(Text("What is sent"), mood: .dusk) {
-            SettingsSection { Text(verbatim: Coach.summary(model)).font(.caption2.monospaced()).foregroundStyle(.secondary).environment(\.layoutDirection, .leftToRight) } footer: { Text("This goes to \(service.name) with each question and the talk so far. If the coach looks things up, older days follow.") }
+            SettingsSection { Text(verbatim: Coach.summary(model)).font(.caption2.monospaced()).foregroundStyle(Color.soft).environment(\.layoutDirection, .leftToRight) } footer: { Text("This goes to \(service.name) with each question and the talk so far. If the coach looks things up, older days follow.") }
         }
     }
 }
@@ -224,8 +224,8 @@ private struct CoachModels: View {
             if found.count > 12 { SettingsSection { TextField("Search models", text: $query).submitLabel(.done) } }
             SettingsSection {
                 ForEach(matching.prefix(Self.most)) { m in ChoiceRow(isPicked: m.id == name) { name = m.id; dismiss() } label: { Text(verbatim: m.title ?? m.id).lineLimit(1).truncationMode(.middle) } }
-                if isLoading { HStack(spacing: 12) { ProgressView().controlSize(.small); Text("Loading the models").foregroundStyle(.secondary) } }
-                if !found.isEmpty, matching.isEmpty { Text("No models match").foregroundStyle(.secondary) }
+                if isLoading { HStack(spacing: 12) { ProgressView().controlSize(.small); Text("Loading the models").foregroundStyle(Color.soft) } }
+                if !found.isEmpty, matching.isEmpty { Text("No models match").foregroundStyle(Color.soft) }
             } footer: { if let problem { Text(verbatim: problem).foregroundStyle(.red) } }
             if service == .custom || problem != nil {
                 SettingsSection { TextField("Name of the model", text: $own).submitLabel(.done).onSubmit(useOwn); Button("Use this model", action: useOwn).disabled(own.isEmpty) }

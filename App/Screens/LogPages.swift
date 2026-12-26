@@ -51,11 +51,11 @@ struct EntryRow: View {
     @Environment(Model.self) private var model
     var body: some View {
         HStack(spacing: 10) {
-            if let icon { Image(systemName: icon).foregroundStyle(.secondary).frame(width: 24).accessibilityHidden(true) }
+            if let icon { Image(systemName: icon).foregroundStyle(Color.soft).frame(width: 24).accessibilityHidden(true) }
             name
             Spacer(minLength: 6)
-            Text(verbatim: detail).foregroundStyle(.secondary).monospacedDigit()
-            Button { Task { await model.remove([id]) } } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(.secondary).accessibilityLabel("Delete")
+            Text(verbatim: detail).foregroundStyle(Color.soft).monospacedDigit()
+            Button { Task { await model.remove([id]) } } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(Color.soft).accessibilityLabel("Delete")
         }
         .lineLimit(1).minimumScaleFactor(0.75)
     }
@@ -69,7 +69,7 @@ struct NumberRow: View {
         HStack(spacing: 8) {
             Text(name)
             TextField(name, value: $value, format: .number, prompt: Text(verbatim: "–")).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-            if !unit.isEmpty { Text(verbatim: unit).foregroundStyle(.secondary) }
+            if !unit.isEmpty { Text(verbatim: unit).foregroundStyle(Color.soft) }
         }
         .lineLimit(1)
     }
@@ -90,7 +90,8 @@ struct WeightPage: View {
                 NumberRow(name: "Weight", unit: Mass.unit, value: $weight)
                 NumberRow(name: "Body fat", unit: "%", value: $fat)
                 DatePicker("Time", selection: $at, in: ...Date.now)
-                Button("Add") {
+            }
+            MainButton("Add", "plus") {
                     guard let weight else { return }
                     let kg = Mass.kept(weight), isNewest = all.allSatisfy { $0.at < at }
                     Task {
@@ -101,7 +102,6 @@ struct WeightPage: View {
                     }
                 }
                 .disabled(!(weight.map { (25...350).contains(Mass.kept($0)) } ?? false) || !(fat.map { (2...70).contains($0) } ?? true))
-            }
             EntryLine(title: "Weight", points: all.map { ($0.at, Mass.shown($0.kg)) }, tone: .strain) { "\($0.digits(1)) \(Mass.unit)" }
             EntryLine(title: "Body fat", points: all.compactMap { e in e.fat.map { (e.at, $0) } }, tone: .stress) { "\($0.digits(1)) %" }
             if !all.isEmpty { SettingsSection("Entries") { ForEach(all.prefix(20), id: \.id) { e in EntryRow(id: e.id, name: Text(verbatim: Mass.text(e.kg)), detail: e.at.formatted(.inApp.day().month(.abbreviated))) } } }
@@ -151,25 +151,27 @@ struct DrinksPage: View {
                 }
             }
             if !rows.isEmpty { SettingsSection("Today") { ForEach(rows, id: \.id) { r in EntryRow(id: r.id, name: Text(verbatim: r.name), detail: "\(r.amount) · \(r.at)", icon: r.icon) } } }
-            Note("Half of the caffeine is gone after about five hours. That differs a lot between people.")
+            Note("About half of the caffeine is gone after five hours, but that varies a lot from person to person.")
         }
         .haptic(.success, trigger: count)
     }
 
     private func quick(_ name: String, _ what: @escaping () -> Entry.Content) -> some View {
-        Button { count += 1; Task { await model.put(what()) } } label: { HStack(spacing: 5) { Image(systemName: "plus").font(.caption2.weight(.bold)).foregroundStyle(.secondary); Text(verbatim: name) }.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity).frame(height: 40).background(Color.primary.opacity(0.08), in: .capsule) }.buttonStyle(CardPress())
+        Button { count += 1; Task { await model.put(what()) } } label: { HStack(spacing: 5) { Image(systemName: "plus").font(.caption2.weight(.bold)).foregroundStyle(Color.soft); Text(verbatim: name) }.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity).frame(height: 40).background(Color.primary.opacity(0.08), in: .capsule) }.buttonStyle(CardPress())
     }
 }
 
 // MARK: Journal
 
 enum Habits {
+    /// Nobody should be sent to do these on purpose, or can't.
+    static let notToTry: Set<String> = ["alcohol", "lateMeal", "lateCaffeine", "ill", "travel", "stress"]
     static let all: [(id: String, icon: String)] = [("alcohol", "wineglass"), ("lateMeal", "fork.knife"), ("lateCaffeine", "cup.and.saucer"), ("stress", "bolt"), ("screen", "iphone"), ("reading", "book"), ("stretching", "figure.flexibility"), ("meditation", "leaf"), ("magnesium", "pills"), ("sauna", "flame"), ("coldShower", "snowflake"), ("travel", "airplane"), ("ill", "thermometer.medium"), ("ownBed", "bed.double")]
     static func icon(_ id: String) -> String { all.first { $0.id == id }?.icon ?? "circle.dashed" }
     static func name(_ id: String) -> String {
         switch id {
         case "alcohol": tr("Alcohol"); case "lateMeal": tr("Late meal"); case "lateCaffeine": tr("Late caffeine"); case "stress": tr("Stressful day"); case "screen": tr("Screen in bed"); case "reading": tr("Reading in bed"); case "stretching": tr("Stretching")
-        case "meditation": tr("Meditation"); case "magnesium": tr("Magnesium"); case "sauna": tr("Sauna"); case "coldShower": tr("Cold shower"); case "travel": tr("Travel"); case "ill": tr("Feeling ill"); case "ownBed": tr("Slept in own bed")
+        case "meditation": tr("Meditation"); case "magnesium": tr("Magnesium"); case "sauna": tr("Sauna"); case "coldShower": tr("Cold shower"); case "travel": tr("Travel"); case "ill": tr("Feeling ill"); case "ownBed": tr("Slept in my own bed")
         default: id
         }
     }
@@ -202,18 +204,18 @@ struct JournalPage: View {
                     }
                     .padding(.vertical, 6)
                 }
-                Tile("What was there?", "checklist", detail: "\(habits.count - open.count) / \(habits.count)") {
+                Tile("What happened?", "checklist", detail: "\(habits.count - open.count) / \(habits.count)") {
                     HabitGrid { ForEach(habits, id: \.self) { h in HabitChip(habit: h, said: answer(h)) { let now = answer(h); say(h, now == nil ? true : now == true ? false : nil) } } }.padding(.top, 5)
                     HStack {
-                        if !open.isEmpty { Button { Task { for h in open { await model.answer(h, false, on: day) } } } label: { Text(open.count == habits.count ? "None of it" : "The rest: no").frame(minHeight: 40).contentShape(.rect) } }
+                        if !open.isEmpty { Button { Task { for h in open { await model.answer(h, false, on: day) } } } label: { Text(open.count == habits.count ? "None of these" : "No to the rest").frame(minHeight: 40).contentShape(.rect) } }
                         Spacer(minLength: 8)
-                        NavigationLink { HabitChoice() } label: { Text("Edit").foregroundStyle(.secondary).frame(minWidth: 44, minHeight: 40, alignment: .trailing).contentShape(.rect) }
+                        NavigationLink { HabitChoice() } label: { Text("Edit").foregroundStyle(Color.soft).frame(minWidth: 44, minHeight: 40, alignment: .trailing).contentShape(.rect) }
                     }
                     .font(.subheadline.weight(.semibold)).buttonStyle(.plain).padding(.bottom, -8)
                 }
                 Tile("Note", "text.alignleft") {
                     HStack(alignment: .bottom, spacing: 10) {
-                        TextField("Note", text: $note, prompt: Text("Anything else about this day"), axis: .vertical).lineLimit(1...6).padding(.vertical, 8)
+                        TextField("Note", text: $note, prompt: Text("Anything else to note?").foregroundStyle(Color.soft), axis: .vertical).lineLimit(1...6).padding(.vertical, 8)
                         let words = note.trimmingCharacters(in: .whitespacesAndNewlines)
                         if !words.isEmpty {
                             Button { note = ""; Task { await model.put(.note(words), at: time) } } label: { Image(systemName: "arrow.up").font(.subheadline.weight(.bold)).foregroundStyle(Color(.systemBackground)).frame(width: 34, height: 34).background(Color.primary, in: .circle) }.buttonStyle(CardPress()).accessibilityLabel("Save the note")
@@ -229,14 +231,14 @@ struct JournalPage: View {
                 default: nil
                 }
             }
-            if !rows.isEmpty { SettingsSection("Entered") { ForEach(rows, id: \.id) { r in EntryRow(id: r.id, name: Text(verbatim: r.name), detail: r.detail, icon: r.icon) } } }
+            if !rows.isEmpty { SettingsSection("Entries") { ForEach(rows, id: \.id) { r in EntryRow(id: r.id, name: Text(verbatim: r.name), detail: r.detail, icon: r.icon) } } }
             let influences = model.influences()
             if !influences.isEmpty {
                 SettingsSection {
                     ForEach(influences) { i in
                         PageLink { HabitPage(habit: i.habit) } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: Habits.icon(i.habit)).foregroundStyle(.secondary).frame(width: 26).accessibilityHidden(true)
+                                Image(systemName: Habits.icon(i.habit)).foregroundStyle(Color.soft).frame(width: 26).accessibilityHidden(true)
                                 Text(verbatim: Habits.name(i.habit)); Spacer(minLength: 6)
                                 Text(verbatim: (i.points > 0 ? "+" : "−") + abs(i.points).digits(0) + " %").fontWeight(i.isClear ? .semibold : .regular).monospacedDigit()
                             }
@@ -290,7 +292,7 @@ struct HabitChip: View {
                 Text(verbatim: Habits.name(habit)).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.65)
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(said == true ? AnyShapeStyle(Color(.systemBackground)) : said == false ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+            .foregroundStyle(said == true ? AnyShapeStyle(Color(.systemBackground)) : said == false ? AnyShapeStyle(Color.soft) : AnyShapeStyle(.primary))
             .padding(.horizontal, 12).frame(height: 42).background(Color.primary.opacity(said == true ? 1 : said == false ? 0.04 : 0.08), in: .rect(cornerRadius: 14)).contentShape(.rect)
         }
         .buttonStyle(CardPress()).animation(.quick, value: said).accessibilityValue(said == nil ? "" : said == true ? tr("Yes") : tr("No"))
@@ -306,11 +308,11 @@ private struct HabitChoice: View {
         SettingsForm(Text("Questions"), mood: .dusk) {
             SettingsSection {
                 ForEach(Habits.all.map(\.id) + picked.filter { h in !Habits.all.contains { $0.id == h } }, id: \.self) { h in
-                    ChoiceRow(isPicked: picked.contains(h)) { change { if picked.contains(h) { $0.habits.removeAll { $0 == h } } else { $0.habits.append(h) } } } label: { HStack(spacing: 12) { Image(systemName: Habits.icon(h)).foregroundStyle(.secondary).frame(width: 26); Text(verbatim: Habits.name(h)) }.lineLimit(1) }
+                    ChoiceRow(isPicked: picked.contains(h)) { change { if picked.contains(h) { $0.habits.removeAll { $0 == h } } else { $0.habits.append(h) } } } label: { HStack(spacing: 12) { Image(systemName: Habits.icon(h)).foregroundStyle(Color.soft).frame(width: 26); Text(verbatim: Habits.name(h)) }.lineLimit(1) }
                 }
             }
             SettingsSection {
-                TextField("Your own", text: $own)
+                TextField("Your own", text: $own, prompt: Text("Your own").foregroundStyle(Color.soft))
                 Button("Add") { let n = own.trimmingCharacters(in: .whitespaces); own = ""; change { if !$0.habits.contains(n) { $0.habits.append(n) } } }.disabled(own.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
@@ -339,7 +341,7 @@ struct CyclePage: View {
             if let c, let n = c.day(today) {
                 VStack(alignment: .leading, spacing: 4) {
                     Figure(tr("Day \(n)"), font: .system(size: 44), unit: .title)
-                    Text(phase(c.phase(today))).font(.subheadline.weight(.medium)).foregroundStyle(Color.primary.opacity(0.7))
+                    Text(phase(c.phase(today))).font(.subheadline.weight(.medium)).foregroundStyle(Color.soft)
                 }
                 .padding(.horizontal, 6).padding(.bottom, -8)
                 SettingsSection {
@@ -390,7 +392,7 @@ struct BloodPage: View {
         let all = model.entries.compactMap { e -> (entry: Entry, value: BloodValue)? in if case .blood(let v) = e.content { (e, v) } else { nil } }
         let groups = Dictionary(grouping: all, by: \.value.marker).sorted { Blood.name($0.key) < Blood.name($1.key) }
         SettingsForm(Text("Blood tests"), mood: .clay) {
-            if groups.isEmpty { Empty(icon: "testtube.2", title: "No values yet", text: "Enter them from the sheet of your lab, with the range it gives.") }
+            if groups.isEmpty { Empty(icon: "testtube.2", title: "No values yet", text: "Enter them from your lab report, with the range it gives.") }
             else {
                 SettingsSection {
                     ForEach(groups, id: \.key) { marker, values in
@@ -406,7 +408,7 @@ struct BloodPage: View {
                     }
                 } footer: { Text("The ranges are the ones you entered from your lab. Talk about the results with your doctor.") }
             }
-            SettingsSection { Button("Add a value") { isAdding = true } }
+            MainButton("Add a value", "plus") { isAdding = true }
         }
         .sheet(isPresented: $isAdding) { AddBlood() }
     }

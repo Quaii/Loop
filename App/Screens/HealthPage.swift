@@ -51,7 +51,7 @@ struct HealthPage: View {
         SettingsForm(Text("Health")) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: words(summary)).font(.title.bold()).minimumScaleFactor(0.6)
-                if r != nil { Text(verbatim: day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline.weight(.medium)).foregroundStyle(Color.primary.opacity(0.7)) }
+                if r != nil { Text(verbatim: day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline.weight(.medium)).foregroundStyle(Color.soft) }
             }
             .lineLimit(1).padding(.horizontal, 6).padding(.top, 4).padding(.bottom, -8).accessibilityElement(children: .combine)
             SettingsSection {
@@ -92,7 +92,7 @@ struct HealthPage: View {
 struct PageRow<Page: View>: View {
     let name: LocalizedStringKey, icon: String, page: () -> Page
     init(_ name: LocalizedStringKey, _ icon: String, @ViewBuilder page: @escaping () -> Page) { self.name = name; self.icon = icon; self.page = page }
-    var body: some View { PageLink(destination: page) { HStack(spacing: 12) { Image(systemName: icon).foregroundStyle(.secondary).frame(width: 26).accessibilityHidden(true); Text(name) }.lineLimit(1) } }
+    var body: some View { PageLink(destination: page) { HStack(spacing: 12) { Image(systemName: icon).foregroundStyle(Color.soft).frame(width: 26).accessibilityHidden(true); Text(name) }.lineLimit(1) } }
 }
 
 /// One value of the night: how it is, how it was in the last weeks, and what goes together with it.
@@ -106,7 +106,7 @@ struct VitalPage: View {
         SettingsForm(Text(vital.name), mood: .sage) {
             VStack(alignment: .leading, spacing: 4) {
                 Figure(now.map { vital.text($0) } ?? "–", font: .system(size: 44), unit: .title3)
-                Text(verbatim: day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline.weight(.medium)).foregroundStyle(Color.primary.opacity(0.7))
+                Text(verbatim: day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline.weight(.medium)).foregroundStyle(Color.soft)
             }
             .padding(.horizontal, 6).padding(.bottom, -14).accessibilityElement(children: .combine)
             VStack(spacing: 10) {
@@ -121,16 +121,16 @@ struct VitalPage: View {
                     ForEach(Array(goes)) { i in
                         PageLink { HabitPage(habit: i.habit) } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: Habits.icon(i.habit)).foregroundStyle(.secondary).frame(width: 26).accessibilityHidden(true)
+                                Image(systemName: Habits.icon(i.habit)).foregroundStyle(Color.soft).frame(width: 26).accessibilityHidden(true)
                                 Text(verbatim: Habits.name(i.habit)); Spacer(minLength: 6)
                                 Text(verbatim: (i.points > 0 ? "+" : "−") + abs(i.points).digits(1)).fontWeight(.semibold).monospacedDigit()
                             }
                             .lineLimit(1).minimumScaleFactor(0.75)
                         }
                     }
-                } header: { Text("What goes together with it") } footer: { Text("From your journal: how this value differs the night after. It shows what goes together, not what causes it.") }
+                } header: { Text("Linked habits") } footer: { Text("From your journal: how this value differs the night after. It shows what goes together, not what causes it.") }
             }
-            SettingsSection("What it says") { Text(vital.meaning).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            SettingsSection("What it says") { Text(vital.meaning).font(.subheadline).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true) }
         }
         .task(id: day) { if [.resting, .variability].contains(vital), let n = model.days[day].flatMap(NightCourse.init) { pulse = await model.pulse(in: n.start.date...n.end.date) } }
     }
@@ -163,7 +163,7 @@ private struct VitalRow: View {
         VStack(alignment: .leading, spacing: 9) {
             if !isAlone {
                 HStack(alignment: .firstTextBaseline) {
-                    Image(systemName: vital.icon).foregroundStyle(.secondary).frame(width: 24, alignment: .leading).accessibilityHidden(true)
+                    Image(systemName: vital.icon).foregroundStyle(Color.soft).frame(width: 24, alignment: .leading).accessibilityHidden(true)
                     Text(vital.name)
                     Spacer(minLength: 6)
                     Text(verbatim: now.map { vital.text($0) } ?? "–").fontWeight(.semibold).monospacedDigit()
@@ -177,7 +177,7 @@ private struct VitalRow: View {
                 Spacer(minLength: 6)
                 if let range { Text(verbatim: "\(vital.text(range.lowerBound, unit: false)) – \(vital.text(range.upperBound, unit: false))").monospacedDigit() }
             }
-            .font(.footnote).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
+            .font(.footnote).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.75)
         }
         .padding(.vertical, 3).accessibilityElement(children: .combine)
     }

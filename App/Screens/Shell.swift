@@ -32,6 +32,12 @@ struct Shell: View {
     /// The panel with everything that can be added, and how far a finger has pulled it from where it rests.
     @State private var isAdding = false
     @State private var lifted: CGFloat = 0
+    /// What the app is showing about itself right now, and where the finger is that shows it.
+    @AppStorage(TourView.key) private var toured = false
+    @State private var tour: TourStep?
+    @State private var finger: CGFloat = 0
+    @State private var isTouching = false
+    @Environment(\.accessibilityReduceMotion) private var isStill
     @AppStorage(QuickAdds.key) private var quickAdds = QuickAdds()
     private var panelHeight: CGFloat { AddPanel.height(quickAdds.all.count) }
     private var added: CGFloat { min(max((isAdding ? 1 : 0) + lifted, 0), 1) }
@@ -57,10 +63,13 @@ struct Shell: View {
         // Pages with a text field make room for the keyboard themselves.
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .background {
-            SidebarSwipe(isOpen: isOpen, isFirst: part == .today, isLast: part == Part.allCases.last, isAdding: isAdding, side: side) { pulled = $0 } ended: { distance, speed in
+            SidebarSwipe(isOpen: isOpen, isFirst: part == .today, isLast: part == Part.allCases.last, isAdding: isAdding, isTouring: tour != nil, side: side) { pulled = $0 } ended: { distance, speed in
                 move(open: (isOpen ? width : 0) + distance + speed * 0.15 > width / 2)
             } turned: { turn($0) } landed: { land($0, speed: $1) } lifted: { lift(-$0) } dropped: { drop(-$0, speed: -$1) }
         }
+        .overlay { if let tour { TourView(step: tour, finger: finger, isTouching: isTouching) { tourOn(to: tour.next) } skip: { tourOn(to: nil) }.transition(.opacity) } }
+        .task { await beginTour() }
+        .task(id: tour) { if let tour { await show(tour) } }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screen = $0 }
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { edges = $0 }
         .haptic(.impact(weight: .light), trigger: isOpen).haptic(.impact(weight: .light), trigger: isAdding)
@@ -101,7 +110,7 @@ struct Shell: View {
                             Image(systemName: p.icon).symbolVariant(shown == p ? .fill : .none).font(.system(size: 20, weight: .medium)).frame(height: 24)
                             ZStack { if shown == p { Capsule().fill(Color.primary).matchedGeometryEffect(id: "line", in: space) } }.frame(width: 18, height: 2.5)
                         }
-                        .foregroundStyle(shown == p ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect)
+                        .foregroundStyle(shown == p ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft)).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect)
                     }
                     .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(shown == p ? .isSelected : [])
                 }
@@ -132,6 +141,58 @@ struct Shell: View {
     }
     private var shown: Part { landing ?? part }
     private func side(_ p: Part) -> Binding<SidePage?> { Binding { sidePages[p] } set: { sidePages[p] = $0 } }
+
+    // MARK: The tour
+
+    private func wait(_ seconds: Double) async -> Bool { (try? await Task.sleep(for: .seconds(seconds))) != nil }
+
+    private func beginTour() async {
+        guard !toured, await wait(0.9) else { return }
+        while model.source == .opening { guard await wait(0.3) else { return } }
+        guard !model.training.isPresented, model.keeper.offered == nil else { return }
+        move(open: false); go(.today); sidePages[.today] = nil
+        var first = TourStep.menu
+        #if DEBUG
+        first = TourStep(rawValue: UserDefaults.standard.integer(forKey: "tourStep")) ?? .menu
+        #endif
+        withAnimation(.move) { tour = first }
+    }
+
+    private func tourOn(to next: TourStep?) {
+        if let tour { withAnimation(.move) { pose(tour, false) } }
+        withAnimation(.move) { isTouching = false; tour = next }
+        if next == nil { toured = true }
+    }
+
+    /// Does over and over what the words say, until the next step.
+    private func show(_ step: TourStep) async {
+        finger = 0
+        // The part that comes in has to be there before it can slide.
+        if step == .parts { settle(); seen.insert(.trends); coming = .trends }
+        guard await wait(0.7) else { return }
+        if isStill { pose(step, true); return }
+        while !Task.isCancelled {
+            withAnimation(.easeOut(duration: 0.25)) { isTouching = true }
+            guard await wait(step == .cards ? 0.9 : 0.4) else { return }
+            withAnimation(.smooth(duration: 0.95)) { finger = 1; pose(step, true) }
+            guard await wait(1) else { return }
+            withAnimation(.easeOut(duration: 0.3)) { isTouching = false }
+            guard await wait(1.7) else { return }
+            withAnimation(.smooth(duration: 0.7)) { pose(step, false) }
+            guard await wait(1) else { return }
+            finger = 0
+        }
+    }
+
+    /// Moves the real app, not a picture of it.
+    private func pose(_ step: TourStep, _ isShown: Bool) {
+        switch step {
+        case .menu: pulled = isShown ? width : 0
+        case .parts: landing = isShown ? .trends : .today; turned = isShown ? -screen : 0
+        case .add: lifted = isShown ? 1 : 0
+        case .cards: HomeEditing.shared.isOn = isShown
+        }
+    }
 
     // MARK: Swiping between the parts
 

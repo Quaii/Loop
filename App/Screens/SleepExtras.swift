@@ -69,7 +69,7 @@ struct NightNote: View {
         let lines = lines
         if !lines.isEmpty {
             SettingsSection("What stood out") {
-                ForEach(lines) { l in HStack(spacing: 12) { Image(systemName: l.icon).foregroundStyle(.secondary).frame(width: 24).accessibilityHidden(true); Text(verbatim: l.text) }.lineLimit(1).minimumScaleFactor(0.65) }
+                ForEach(lines) { l in HStack(spacing: 12) { Image(systemName: l.icon).foregroundStyle(Color.soft).frame(width: 24).accessibilityHidden(true); Text(verbatim: l.text) }.lineLimit(1).minimumScaleFactor(0.65) }
             }
         }
     }
@@ -113,7 +113,7 @@ struct Shares: View {
                 ForEach(shares) { s in
                     HStack { Text(name(s.kind)); Spacer(minLength: 6); Text(verbatim: s.kind == .start ? s.points.digits(0) : abs(s.points) < 0.5 ? "0" : (s.points > 0 ? "+" : "−") + abs(s.points).digits(0)).fontWeight(.semibold).monospacedDigit() }.lineLimit(1).minimumScaleFactor(0.7).accessibilityElement(children: .combine)
                 }
-            } header: { Text("How it adds up") } footer: { score == .recovery ? Text("It starts with what a night gives on which everything is as usual for you. Then each line adds or takes points.") : Text("It starts with the best a night can reach. Then each line takes points away.") }
+            } header: { Text("How it adds up") } footer: { score == .recovery ? Text("It starts with what a usual night gives. Then each line adds or takes points. Heart rate variability is compared with your last week and your last month.") : Text("It starts with the best a night can reach. Then each line takes points away.") }
         }
     }
     private func name(_ k: Formulas.Share.Kind) -> LocalizedStringKey {
@@ -132,23 +132,23 @@ struct NeedPage: View {
         let strain = f.need(strain: r?.daily.strain.map(Scale.strain), debt: 0, naps: 0) - f.need(strain: nil, debt: 0, naps: 0)
         SettingsForm(Text("Sleep need"), mood: .dusk) {
             if let tonight {
-                VStack(alignment: .leading, spacing: 2) { Figure((tonight.needHours * 60).hoursAndMinutes, font: .system(size: 44), unit: .title); Text("needed tonight").font(.subheadline.weight(.medium)).foregroundStyle(Color.primary.opacity(0.7)) }.padding(.horizontal, 6).padding(.bottom, -8)
+                VStack(alignment: .leading, spacing: 2) { Figure((tonight.needHours * 60).hoursAndMinutes, font: .system(size: 44), unit: .title); Text("needed tonight").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft) }.padding(.horizontal, 6).padding(.bottom, -8)
             }
             SettingsSection {
                 LabeledContent("Your usual need") { Text(verbatim: f.need(strain: nil, debt: 0, naps: 0).hoursAndMinutes).monospacedDigit() }
                 if strain >= 1 { LabeledContent("For today's strain") { Text(verbatim: "+" + strain.hoursAndMinutes).monospacedDigit() } }
                 if let debt, debt.carried >= 1 { LabeledContent("For missing sleep") { Text(verbatim: "+" + debt.carried.hoursAndMinutes).monospacedDigit() } }
                 if let tonight { LabeledContent("In bed by") { Text(verbatim: tonight.bed.formatted(.inApp.hour().minute())).monospacedDigit() } }
-            } footer: { if let debt, debt.carried >= 15 { Text("If you get up at your usual time after going to bed by then, nothing is missing any more. With only your usual need it takes \(debt.nightsToGo) nights.") } }
+            } footer: { if let debt, debt.carried >= 15 { if debt.nightsToGo > 1 { Text("Go to bed by then and get up at your usual time, and you have caught up. With only your usual sleep it takes about \(debt.nightsToGo) nights.") } else { Text("Go to bed by then and get up at your usual time, and you have caught up.") } } }
             if let debt, debt.nights.count > 2 {
-                Part("Where missing sleep comes from") {
+                Part("Why you're short on sleep") {
                     Card {
                         Chart(debt.nights) { n in
                             BarMark(x: .value("Day", n.day), y: .value("Hours", -n.missing / 60), width: .ratio(0.6)).cornerRadius(3).foregroundStyle(n.missing > 0 ? tones(.sleep) : Color.quiet)
                         }
                         .chartXAxis(.hidden).chartYAxis { AxisMarks { v in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel { if let h = v.as(Double.self) { Text(verbatim: "\(h > 0 ? "+" : "")\(h.digits(0)) h") } } } }
                         .frame(height: 140)
-                        Text("Below the line you slept less than you needed.").font(.footnote).foregroundStyle(.secondary)
+                        Text("Below the line you slept less than you needed.").font(.footnote).foregroundStyle(Color.soft)
                     }
                 }
             }
@@ -182,8 +182,8 @@ private struct ClockDial: View {
     }
     private func row(_ name: LocalizedStringKey, _ icon: String, _ minutes: Int) -> some View {
         VStack(spacing: 1) {
-            HStack(spacing: 6) { Image(systemName: icon).font(.footnote).foregroundStyle(.secondary).accessibilityHidden(true); Text(verbatim: clockText(minutes)).font(.title2.weight(.semibold)).monospacedDigit() }
-            Text(name).font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 6) { Image(systemName: icon).font(.footnote).foregroundStyle(Color.soft).accessibilityHidden(true); Text(verbatim: clockText(minutes)).font(.title2.weight(.semibold)).monospacedDigit() }
+            Text(name).font(.caption).foregroundStyle(Color.soft)
         }
         .lineLimit(1).minimumScaleFactor(0.6).frame(width: 136).accessibilityElement(children: .combine)
     }
@@ -209,7 +209,7 @@ private struct LastNights: View {
                 }
             }
             .frame(height: 132).padding(.top, 6).accessibilityHidden(true)
-            HStack(spacing: 0) { ForEach(dates, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).frame(maxWidth: .infinity) } }.font(.caption2).foregroundStyle(.secondary).accessibilityHidden(true)
+            HStack(spacing: 0) { ForEach(dates, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).frame(maxWidth: .infinity) } }.font(.caption2).foregroundStyle(Color.soft).accessibilityHidden(true)
         }
         .environment(\.layoutDirection, .leftToRight)
     }
@@ -231,10 +231,10 @@ struct ClockPage: View {
                         ValueTile(name: "Middle of your night", icon: "moon.fill", value: clockText(clock.middle), caption: tr("on average"))
                         if let s = clock.shift { ValueTile(name: "Weekends", icon: "calendar", value: abs(s) < 15 ? tr("As usual") : Double(abs(s)).hoursAndMinutes, caption: abs(s) < 15 ? "" : s > 0 ? tr("later") : tr("earlier")) }
                     }
-                    if let s = clock.shift, s >= 60 { Note("Your weekends lie more than an hour later. For the body that is like a small flight each week.") } else { Note("From your nights of the last four weeks.") }
+                    if let s = clock.shift, s >= 60 { Note("Your weekends run more than an hour later. To your body that feels like a small flight every week.") } else { Note("From your nights of the last four weeks.") }
                 }
                 SettingsSection {
-                    RowPicker("Clocks there", selection: $hours) { ForEach(-12...12, id: \.self) { h in Text(verbatim: h == 0 ? tr("As here") : "\(h > 0 ? "+" : "−")\(abs(h)) h").tag(h) } }
+                    RowPicker("Time difference", selection: $hours) { ForEach(-12...12, id: \.self) { h in Text(verbatim: h == 0 ? tr("Same time") : "\(h > 0 ? "+" : "−")\(abs(h)) h").tag(h) } }
                     if hours != 0 { DatePicker("Flight", selection: $flight, displayedComponents: .date) }
                 } header: { Text("Time difference") } footer: { if hours == 0 { Text("Before a long flight, pick how far the clocks there are ahead. You get a plan that moves your nights bit by bit.") } }
                 if hours != 0 {
@@ -242,13 +242,13 @@ struct ClockPage: View {
                         ForEach(clock.plan(hours: Double(hours))) { s in
                             HStack(spacing: 10) {
                                 Text(verbatim: (Calendar.current.date(byAdding: .day, value: s.day, to: flight) ?? flight).formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))
-                                if s.isThere { Image(systemName: "airplane.arrival").font(.footnote).foregroundStyle(.secondary).accessibilityLabel("There") }
+                                if s.isThere { Image(systemName: "airplane.arrival").font(.footnote).foregroundStyle(Color.soft).accessibilityLabel("There") }
                                 Spacer(minLength: 6)
-                                Text(verbatim: "\(clockText(s.asleep)) – \(clockText(s.up))").monospacedDigit().foregroundStyle(.secondary)
+                                Text(verbatim: "\(clockText(s.asleep)) – \(clockText(s.up))").monospacedDigit().foregroundStyle(Color.soft)
                             }
                             .lineLimit(1).minimumScaleFactor(0.7)
                         }
-                    } header: { Text("Sleep times") } footer: { Text(hours > 0 ? "After the flight in the time of the place. Seek light in the late morning there and avoid it early in the morning." : "After the flight in the time of the place. Seek light in the evening there.") }
+                    } header: { Text("Sleep times") } footer: { Text(hours > 0 ? "Times after the flight are local. Get light in the late morning there and avoid it early in the morning." : "Times after the flight are local. Get light in the evening there.") }
                 }
             } else { Empty(icon: "clock", title: "Not enough nights yet", text: "It takes five nights with the band on.") }
         }
@@ -286,7 +286,7 @@ struct HabitPage: View {
                 row("Resting heart rate", model.influences { $0.daily.restingHr.map(Double.init) }.first { $0.habit == habit }) { $0.digits(1) + " bpm" }
                 if let deep = model.influences({ $0.daily.deepMin }).first(where: { $0.habit == habit }) { row("Deep sleep", deep) { $0.hoursAndMinutes } }
             } footer: { if let r = recovery { Text("The night after \(r.withIt) days with it, against \(r.without) days without. Faint values may be chance.") } }
-            SettingsSection { PageLink { TrialPage(habit: habit) } label: { Text("Try it out for 16 days") } } footer: { Text("Taking turns on purpose shows more than what happens by itself.") }
+            if !Habits.notToTry.contains(habit) { SettingsSection { PageLink { TrialPage(habit: habit) } label: { Text("Try it out for 16 days") } } footer: { Text("Switching on purpose tells you more than chance does.") } }
         }
     }
     @ViewBuilder private func row(_ name: LocalizedStringKey, _ i: Influence?, _ text: @escaping (Double) -> String) -> some View {
@@ -317,17 +317,17 @@ struct TrialPage: View {
                 if let r = t.result(said, values: model.byDay { $0.daily.recovery }) {
                     SettingsSection {
                         LabeledContent("Recovery") { Text(verbatim: "\(r.points > 0 ? "+" : "−")\(abs(r.points).digits(0)) %").fontWeight(.semibold).monospacedDigit() }
-                        LabeledContent("Could be chance by") { Text(verbatim: "± \(r.range.digits(0)) %").monospacedDigit() }
-                    } header: { Text("Result") } footer: { Text(r.isClear ? "That is more than chance easily does." : "That can still be chance.") }
+                        LabeledContent("Margin of error") { Text(verbatim: "± \(r.range.digits(0)) %").monospacedDigit() }
+                    } header: { Text("Result") } footer: { Text(r.isClear ? "This is unlikely to be chance." : "This could still be chance.") }
                 } else { Note("A result shows up after four days with it and four without.") }
                 SettingsSection { Button(t.isWith(today) == nil ? "New trial" : "End the trial", role: t.isWith(today) == nil ? nil : .destructive) { model.change { $0.trial = nil } } }
             } else {
                 SettingsSection {
-                    ForEach(Habits.all.map(\.id).filter { !["ill", "travel", "stress"].contains($0) } + model.wishes.habits.filter { h in !Habits.all.contains { $0.id == h } }, id: \.self) { h in
-                        ChoiceRow(isPicked: picked == h) { picked = h } label: { HStack(spacing: 12) { Image(systemName: Habits.icon(h)).foregroundStyle(.secondary).frame(width: 26); Text(verbatim: Habits.name(h)) }.lineLimit(1) }
+                    ForEach(Habits.all.map(\.id).filter { !Habits.notToTry.contains($0) } + model.wishes.habits.filter { h in !Habits.all.contains { $0.id == h } }, id: \.self) { h in
+                        ChoiceRow(isPicked: picked == h) { picked = h } label: { HStack(spacing: 12) { Image(systemName: Habits.icon(h)).foregroundStyle(Color.soft).frame(width: 26); Text(verbatim: Habits.name(h)) }.lineLimit(1) }
                     }
                 } footer: { Text("Two days with it, two without, for 16 days. That way a good week or bad weather doesn't decide the result.") }
-                SettingsSection { Button("Start today") { let h = picked; model.change { $0.trial = Trial(habit: h, first: today); if !$0.habits.contains(h) { $0.habits.append(h) } } }.disabled(picked.isEmpty) }
+                MainButton("Start today", "play.fill") { let h = picked; model.change { $0.trial = Trial(habit: h, first: today); if !$0.habits.contains(h) { $0.habits.append(h) } } }.disabled(picked.isEmpty)
             }
         }
         .onAppear { if picked.isEmpty, let habit { picked = habit } }

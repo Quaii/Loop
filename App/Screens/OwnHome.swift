@@ -12,7 +12,7 @@ enum HomeCard: String, CaseIterable, Identifiable {
         switch self {
         case .sleep: "Sleep"; case .variability: "HRV"; case .resting: "Resting pulse"; case .breathing: "Breathing rate"; case .warmth: "Skin temperature"; case .oxygen: "Blood oxygen"
         case .regularity: "Regularity"; case .missing: "Missing sleep"; case .heart: "Heart rate"; case .stress: "Stress"; case .steps: "Steps"; case .energy: "Energy"
-        case .plan: "Strain goal"; case .coach: "A line from the coach"; case .log: "Write down"; case .battery: "Energy left"; case .pace: "Steps against your usual day"; case .timeline: "The day so far"
+        case .plan: "Strain goal"; case .coach: "A line from the coach"; case .log: "Quick log"; case .battery: "Energy left"; case .pace: "Steps compared to usual"; case .timeline: "The day so far"
         case .zones: "Heart rate zones"; case .week: "Recovery this week"; case .workouts: "Workouts"; case .tonight: "Tonight"
         }
     }
@@ -90,7 +90,7 @@ struct ScenePicker: View {
                 }
             }
             HStack {
-                Text(name(scene)).foregroundStyle(.secondary)
+                Text(name(scene)).foregroundStyle(Color.soft)
                 Spacer(minLength: 8)
                 if scene == .weather { Button { isPicking = true } label: { Text(verbatim: weather.city?.name ?? tr("Pick your city")).fontWeight(.medium).lineLimit(1) }.buttonStyle(.plain) }
             }
@@ -141,12 +141,12 @@ struct CityPage: View {
         NavigationStack {
             SettingsForm(Text("Your city")) {
                 SettingsSection {
-                    TextField("City", text: $typed, prompt: Text("City")).focused($isTyping).autocorrectionDisabled().submitLabel(.search)
+                    TextField("City", text: $typed, prompt: Text("City").foregroundStyle(Color.soft)).focused($isTyping).autocorrectionDisabled().submitLabel(.search)
                 } footer: { Text(hasFailed ? "The weather service can't be reached right now." : "The weather comes from Open-Meteo.com. It only learns roughly where this city is, and nothing about you or your body.") }
                 SettingsSection {
                     ForEach(found) { c in
                         Button { Weather.shared.pick(c); dismiss() } label: {
-                            HStack(spacing: 8) { Text(verbatim: c.name); Spacer(minLength: 6); Text(verbatim: c.place).foregroundStyle(.secondary) }.lineLimit(1).minimumScaleFactor(0.75)
+                            HStack(spacing: 8) { Text(verbatim: c.name); Spacer(minLength: 6); Text(verbatim: c.place).foregroundStyle(Color.soft) }.lineLimit(1).minimumScaleFactor(0.75)
                         }
                         .choiceRow()
                     }
@@ -202,7 +202,7 @@ struct HeaderWords: View {
                     Image(systemName: Landscape.sky.icon).imageScale(.small); Text(verbatim: Units.warmth(now.celsius))
                 }
             }
-            .font(.subheadline.weight(.medium)).foregroundStyle(Color.primary.opacity(0.7))
+            .font(.subheadline.weight(.medium)).foregroundStyle(Color.soft)
         }
         .lineLimit(1).minimumScaleFactor(0.6).accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
     }
@@ -214,7 +214,7 @@ struct NameField: View {
     var body: some View {
         HStack(spacing: 12) {
             Text("Name")
-            TextField("Name", text: $name, prompt: Text("No answer")).multilineTextAlignment(.trailing).textContentType(.givenName).submitLabel(.done)
+            TextField("Name", text: $name, prompt: Text("No answer").foregroundStyle(Color.soft)).multilineTextAlignment(.trailing).textContentType(.givenName).submitLabel(.done)
                 .onSubmit { name = OwnName.tidy(name) }
         }
     }

@@ -31,7 +31,7 @@ struct ComparePage: View {
                     pickers
                     Card {
                         Text(verbatim: words(k)).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                        Text("\(k.days) days").font(.footnote).foregroundStyle(.secondary)
+                        Text("\(k.days) days").font(.footnote).foregroundStyle(Color.soft)
                         Thirds(dots: dots.map { ($0.x, $0.y) }, one: one, two: two).padding(.top, 8)
                     }
                     line(one, dots.map { .init(at: $0.id, value: $0.x) })
@@ -46,7 +46,7 @@ struct ComparePage: View {
         SettingsSection {
             RowPicker("First", selection: $one) { ForEach(Measure.allCases) { Text($0.name).tag($0) } }
             RowPicker("Second", selection: $two) { ForEach(Measure.allCases) { Text($0.name).tag($0) } }
-            Toggle("Second from the next day", isOn: $isNext).switchTint()
+            Toggle("Compare with the next day", isOn: $isNext).switchTint()
         }
     }
 
@@ -113,7 +113,7 @@ struct GoalsPage: View {
                         let now = model.reached(g.kind, on: today)
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(spacing: 10) {
-                                Image(systemName: g.kind.icon).foregroundStyle(.secondary).frame(width: 24).accessibilityHidden(true)
+                                Image(systemName: g.kind.icon).foregroundStyle(Color.soft).frame(width: 24).accessibilityHidden(true)
                                 Text(g.kind.name)
                                 Spacer(minLength: 6)
                                 Text(verbatim: now.map(g.kind.text) ?? "–").fontWeight(.semibold).monospacedDigit()
@@ -121,10 +121,10 @@ struct GoalsPage: View {
                             // A weight is reached from either side, so a bar would say nothing.
                             if g.kind != .weight { ProgressView(value: min((now ?? 0) / g.target, 1)).tint(tones(g.kind.tone)) }
                             HStack(spacing: 10) {
-                                Text("Goal: \(g.kind.text(g.target))").font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+                                Text("Goal: \(g.kind.text(g.target))").font(.footnote).foregroundStyle(Color.soft).monospacedDigit()
                                 Spacer(minLength: 0)
                                 Stepper(value: Binding { g.target } set: { v in change { w in if let i = w.goals.firstIndex(where: { $0.kind == g.kind }) { w.goals[i].target = v } } }, in: g.kind.range, step: g.kind.step) { Text(g.kind.name) }.labelsHidden()
-                                Button { change { $0.goals.removeAll { $0.kind == g.kind } } } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(.secondary).accessibilityLabel("Delete")
+                                Button { change { $0.goals.removeAll { $0.kind == g.kind } } } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(Color.soft).accessibilityLabel("Delete")
                             }
                         }
                         .lineLimit(1).minimumScaleFactor(0.75).padding(.vertical, 3)
@@ -133,7 +133,7 @@ struct GoalsPage: View {
             }
             if !open.isEmpty {
                 SettingsSection("Add a goal") {
-                    ForEach(open, id: \.self) { k in Button { change { $0.goals.append(.init(k, k == .weight ? (model.person.weightKg * 2).rounded() / 2 : k.usual)) } } label: { HStack(spacing: 12) { Image(systemName: k.icon).foregroundStyle(.secondary).frame(width: 26); Text(k.name) } }.choiceRow() }
+                    ForEach(open, id: \.self) { k in Button { change { $0.goals.append(.init(k, k == .weight ? (model.person.weightKg * 2).rounded() / 2 : k.usual)) } } label: { HStack(spacing: 12) { Image(systemName: k.icon).foregroundStyle(Color.soft).frame(width: 26); Text(k.name) } }.choiceRow() }
                 }
             }
         }
@@ -157,12 +157,12 @@ private struct Thirds: View {
                     VStack(spacing: 7) {
                         Text(verbatim: two.text(means[i])).font(.headline).monospacedDigit()
                         RoundedRectangle(cornerRadius: 10).fill(tones(two.tone).opacity(0.45 + 0.275 * Double(i))).frame(height: max(8, 84 * (means[i] - floor) / max(top - floor, 0.01)))
-                        Text(verbatim: names[i]).font(.caption).foregroundStyle(.secondary).monospacedDigit().environment(\.layoutDirection, .leftToRight)
+                        Text(verbatim: names[i]).font(.caption).foregroundStyle(Color.soft).monospacedDigit().environment(\.layoutDirection, .leftToRight)
                     }
                     .lineLimit(1).minimumScaleFactor(0.55).frame(maxWidth: .infinity).accessibilityElement(children: .combine)
                 }
             }
-            HStack(spacing: 6) { Image(systemName: two.icon); Text(two.name); Spacer(minLength: 8); Image(systemName: one.icon); Text(one.name) }.font(.caption.weight(.medium)).foregroundStyle(.secondary).lineLimit(1).accessibilityHidden(true)
+            HStack(spacing: 6) { Image(systemName: two.icon); Text(two.name); Spacer(minLength: 8); Image(systemName: one.icon); Text(one.name) }.font(.caption.weight(.medium)).foregroundStyle(Color.soft).lineLimit(1).accessibilityHidden(true)
         }
     }
 }
@@ -219,10 +219,10 @@ struct WeekPage: View {
     /// One A4 page.
     private static func print(_ r: WeekReport, _ end: Date) -> URL? {
         let page = VStack(alignment: .leading, spacing: 26) {
-            VStack(alignment: .leading, spacing: 4) { Text("Weekly report").font(.system(size: 30, weight: .bold)); Text(verbatim: span(end)).font(.title3).foregroundStyle(.secondary) }
+            VStack(alignment: .leading, spacing: 4) { Text("Weekly report").font(.system(size: 30, weight: .bold)); Text(verbatim: span(end)).font(.title3).foregroundStyle(Color.soft) }
             VStack(spacing: 14) { WeekLines(report: r, isPrinted: true) }
             Spacer(minLength: 0)
-            Text("Made with Loop. These are estimates and not medical results.").font(.footnote).foregroundStyle(.secondary)
+            Text("Made with Loop. These are estimates and not medical results.").font(.footnote).foregroundStyle(Color.soft)
         }
         .padding(48).frame(width: 595, height: 842, alignment: .topLeading).background(.white).environment(\.colorScheme, .light)
         .environment(\.locale, AppLanguage.current.locale).environment(\.layoutDirection, AppLanguage.current.layoutDirection)
@@ -295,7 +295,7 @@ private struct WeekLines: View {
             HStack(spacing: 10) {
                 Text(name)
                 Spacer(minLength: 6)
-                if let c = l.change, let now = l.now { Text(verbatim: text(now) == text(now - c) ? "=" : (c > 0 ? "+" : "−") + text(abs(c))).font(.footnote).foregroundStyle(.secondary) }
+                if let c = l.change, let now = l.now { Text(verbatim: text(now) == text(now - c) ? "=" : (c > 0 ? "+" : "−") + text(abs(c))).font(.footnote).foregroundStyle(Color.soft) }
                 Text(verbatim: l.now.map(text) ?? "–").fontWeight(.semibold).frame(minWidth: 84, alignment: .trailing)
             }
             .lineLimit(1).minimumScaleFactor(0.75).monospacedDigit().accessibilityElement(children: .combine)

@@ -327,7 +327,7 @@ struct HomeCalendar: View {
                 Text(names.name(of: day.id)).lineLimit(1).minimumScaleFactor(0.6).frame(width: cellWidth)
             }
         }
-        .font(.caption.weight(.medium)).foregroundStyle(.secondary).frame(height: weekdayHeight)
+        .font(.caption.weight(.medium)).foregroundStyle(Color.soft).frame(height: weekdayHeight)
         .environment(\.layoutDirection, direction)
         .offset(x: rowStart + shift)
         .frame(width: width, alignment: .topLeading).environment(\.layoutDirection, .leftToRight)
@@ -426,7 +426,7 @@ struct HomeCalendar: View {
     private func cell(_ day: CalendarDay) -> some View {
         let hasResults = used.contains(day.id), isToday = day.id == today, isFuture = day.id > today
         return Text(day.number).font(.subheadline.weight(isToday ? .bold : .medium)).monospacedDigit()
-            .foregroundStyle(isToday ? AnyShapeStyle(.primary) : day.id == chosen || hasResults ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            .foregroundStyle(isToday ? AnyShapeStyle(.primary) : day.id == chosen || hasResults ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft))
             .opacity(day.isInMonth ? (isFuture ? 0.55 : 1) : mix(isFuture ? 0.55 : 1, 0.35, monthPart))
             .frame(width: cellWidth, height: rowHeight)
             .contentShape(.rect)

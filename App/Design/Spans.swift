@@ -39,7 +39,7 @@ struct CompareLine: View {
     let name: String, value: Double, top: Double, color: Color
     var body: some View {
         VStack(spacing: 6) {
-            HStack(alignment: .firstTextBaseline) { Text(verbatim: name).font(.footnote).foregroundStyle(.secondary); Spacer(minLength: 4); Text(verbatim: value.digits(1)).font(.subheadline.weight(.semibold)).monospacedDigit() }.lineLimit(1).minimumScaleFactor(0.7)
+            HStack(alignment: .firstTextBaseline) { Text(verbatim: name).font(.footnote).foregroundStyle(Color.soft); Spacer(minLength: 4); Text(verbatim: value.digits(1)).font(.subheadline.weight(.semibold)).monospacedDigit() }.lineLimit(1).minimumScaleFactor(0.7)
             Gauge(part: value / max(top, 0.1), color: color)
         }
     }

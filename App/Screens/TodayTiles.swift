@@ -83,11 +83,6 @@ struct PlanTile: View {
                     Headline(value: strain.digits(1), caption: tr("of \("\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))") recommended"), isWide: true, font: .title2)
                     TargetBar(strain: strain, target: plan.target).padding(.top, 5).padding(.bottom, 3)
                 }
-                if isToday, Calendar.current.component(.hour, from: .now) >= 17, let tonight = model.tonight(day) {
-                    let left = model.caffeine(at: tonight.bed)
-                    Text(verbatim: left >= 25 ? tr("In bed by \(tonight.bed.formatted(.inApp.hour().minute())), with \(left.digits(0)) mg of caffeine left") : tr("In bed by \(tonight.bed.formatted(.inApp.hour().minute()))"))
-                        .font(.footnote).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
-                }
             }
         }
     }
@@ -153,7 +148,7 @@ struct PaceTile: View {
     var body: some View {
         let isToday = Calendar.current.isDateInToday(day), c = Calendar.current.dateComponents([.hour, .minute], from: .now), minute = isToday ? (c.hour ?? 0) * 60 + (c.minute ?? 0) : 1_439
         let now = Double(pace.today.last ?? 0), off = now - pace.usual(at: minute), color = tones(.steps), top = max(Double(pace.usual.last ?? 0), now, 1), floor = -top * 0.25
-        Tile("Steps against your usual day", "figure.walk") {
+        Tile("Steps compared to usual", "figure.walk") {
             Headline(value: now.digits(0), caption: abs(off) < 150 ? tr("as usual by now") : off > 0 ? tr("\(off.digits(0)) more than usual by now") : tr("\((-off).digits(0)) fewer than usual by now"), isWide: true, font: .title2)
             Chart {
                 ForEach(0..<25, id: \.self) { h in
@@ -179,11 +174,11 @@ struct MarkRow: View {
     let mark: Mark
     var body: some View {
         HStack(spacing: 10) {
-            Text(verbatim: mark.at.formatted(.inApp.hour().minute())).foregroundStyle(.secondary).monospacedDigit().frame(width: 62, alignment: .leading)
-            Image(systemName: mark.icon).foregroundStyle(.secondary).frame(width: 22).accessibilityHidden(true)
+            Text(verbatim: mark.at.formatted(.inApp.hour().minute())).foregroundStyle(Color.soft).monospacedDigit().frame(width: 62, alignment: .leading)
+            Image(systemName: mark.icon).foregroundStyle(Color.soft).frame(width: 22).accessibilityHidden(true)
             Text(verbatim: mark.name)
             Spacer(minLength: 6)
-            Text(verbatim: mark.detail).foregroundStyle(.secondary).monospacedDigit()
+            Text(verbatim: mark.detail).foregroundStyle(Color.soft).monospacedDigit()
         }
         .font(.subheadline).lineLimit(1).minimumScaleFactor(0.75).accessibilityElement(children: .combine)
     }
@@ -218,10 +213,10 @@ struct LogTile: View {
         VStack(alignment: .leading, spacing: 12) {
             NavigationLink { JournalPage() } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "square.and.pencil").foregroundStyle(.secondary).accessibilityHidden(true)
-                    Text("Write down")
+                    Image(systemName: "square.and.pencil").foregroundStyle(Color.soft).accessibilityHidden(true)
+                    Text("Quick log")
                     Spacer(minLength: 8)
-                    Text("Journal").fontWeight(.regular).foregroundStyle(.secondary)
+                    Text("Journal").fontWeight(.regular).foregroundStyle(Color.soft)
                     Image(systemName: "chevron.forward").font(.caption2.weight(.bold)).foregroundStyle(.tertiary).accessibilityHidden(true)
                 }
                 .font(.subheadline.weight(.semibold)).contentShape(.rect)
@@ -264,7 +259,7 @@ struct LogLine: View {
         let water = model.water(on: .now), coffee = model.caffeineEaten(on: .now)
         HStack(spacing: 6) {
             if let last {
-                Text(verbatim: "+ " + last.amount).monospacedDigit().foregroundStyle(.secondary)
+                Text(verbatim: "+ " + last.amount).monospacedDigit().foregroundStyle(Color.soft)
                 Spacer(minLength: 8)
                 Button { Task { await model.remove([last.id]) }; withAnimation(.quick) { self.last = nil } } label: { Text("Undo").fontWeight(.semibold).frame(minWidth: 44, minHeight: 34, alignment: .trailing).contentShape(.rect) }
             } else {
@@ -276,7 +271,7 @@ struct LogLine: View {
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.forward").font(.caption2.weight(.bold)).foregroundStyle(.tertiary)
                     }
-                    .foregroundStyle(.secondary).monospacedDigit().frame(minHeight: 34).contentShape(.rect)
+                    .foregroundStyle(Color.soft).monospacedDigit().frame(minHeight: 34).contentShape(.rect)
                 }
                 .accessibilityHint("Drinks")
             }
@@ -314,7 +309,7 @@ struct LogChip: View {
                     .frame(width: 46, height: 46)
                     .background { Circle().fill(Color.primary.opacity(isTicked ? 1 : 0.08)) }
                     .background { if taps > 0 { Ripple().id(taps) } }
-                Text(verbatim: amount ?? name).font(.caption2.weight(isOn ? .semibold : .medium)).foregroundStyle(isOn ? .primary : .secondary).monospacedDigit().contentTransition(.numericText())
+                Text(verbatim: amount ?? name).font(.caption2.weight(isOn ? .semibold : .medium)).foregroundStyle(isOn ? Color.primary : Color.soft).monospacedDigit().contentTransition(.numericText())
             }
             .frame(maxWidth: .infinity).contentShape(.rect)
         }
@@ -410,7 +405,7 @@ struct TypedLog: View {
             SettingsForm(Text("Write it down"), mood: .dusk) {
                 SettingsSection { TextField("2 coffees, 500 ml water, sauna", text: $typed, axis: .vertical).lineLimit(1...4).focused($isTyping) } footer: { Text("Drinks, weight, mood and the habits of your journal are recognized. Everything else becomes a note.") }
                 if !found.isEmpty {
-                    SettingsSection("Understood") { ForEach(found.indices, id: \.self) { i in HStack { Text(verbatim: Said.name(found[i])); Spacer(minLength: 6); if case .note = found[i] { Text("Note").foregroundStyle(.secondary) } }.lineLimit(1) } }
+                    SettingsSection("Understood") { ForEach(found.indices, id: \.self) { i in HStack { Text(verbatim: Said.name(found[i])); Spacer(minLength: 6); if case .note = found[i] { Text("Note").foregroundStyle(Color.soft) } }.lineLimit(1) } }
                 }
             }
             .toolbar {

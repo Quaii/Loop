@@ -29,7 +29,7 @@ struct ScorePage: View {
                     BigRing(score: score, value: nil, size: 172)
                     VStack(spacing: 4) {
                         Text("No results for this day.").font(.title3.weight(.semibold))
-                        Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(.secondary)
+                        Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)
                     }
                 }
                 .lineLimit(1).frame(maxWidth: .infinity).padding(.top, 8)
@@ -53,8 +53,8 @@ struct ScorePage: View {
             BigRing(score: score, value: value, size: 172)
             VStack(spacing: 4) {
                 Text(Score.word(score, value, isRunning: score != .stress && r.isRunning())).font(.title3.weight(.semibold))
-                Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(.secondary)
-                if let why = model.reason(score, on: day) { Text(verbatim: why).font(.footnote).foregroundStyle(.secondary).lineLimit(3).multilineTextAlignment(.center).padding(.top, 4) }
+                Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)
+                if let why = model.reason(score, on: day) { Text(verbatim: why).font(.footnote).foregroundStyle(Color.soft).lineLimit(3).multilineTextAlignment(.center).padding(.top, 4) }
             }
         }
         .lineLimit(1).frame(maxWidth: .infinity).padding(.top, 8).accessibilityElement(children: .combine)
@@ -175,7 +175,7 @@ private struct NapRows: View {
 struct Note: View {
     let text: LocalizedStringKey
     init(_ text: LocalizedStringKey) { self.text = text }
-    var body: some View { Text(text).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 6).padding(.top, 4) }
+    var body: some View { Text(text).font(.footnote).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 6).padding(.top, 4) }
 }
 
 /// One workout: its numbers, its heart rate and its zones.
@@ -189,13 +189,20 @@ struct WorkoutPage: View {
             if let strain = workout.strain {
                 VStack(spacing: 16) {
                     BigRing(score: .strain, value: Scale.strain(strain), size: 172, name: Text("Strain"))
-                    Text(verbatim: "\(workout.span.lowerBound.formatted(.inApp.weekday(.wide).day().month(.wide))), \(workout.startTs.clockTime) – \(workout.endTs.clockTime)").font(.subheadline).foregroundStyle(.secondary).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                    Text(verbatim: "\(workout.span.lowerBound.formatted(.inApp.weekday(.wide).day().month(.wide))), \(workout.startTs.clockTime) – \(workout.endTs.clockTime)").font(.subheadline).foregroundStyle(Color.soft).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity).padding(.top, 8).accessibilityElement(children: .combine)
             }
-            if let session = model.session(of: workout) { SessionParts(session: session) }
+            let session = model.session(of: workout), route = session?.route.flatMap(Route.init(packed:)).flatMap { $0.points.count > 1 ? $0 : nil }
+            if let session, let route {
+                HStack(spacing: 10) {
+                    figure("Distance", Model.distance(route.meters)); figure("Duration", LiveWorkoutPage.clock(session.seconds)); figure("Pace", Model.pace(session.seconds, route.meters))
+                }
+            }
+            if let session { SessionParts(session: session) }
             SettingsSection {
-                row("Duration", (Double(workout.endTs - workout.startTs) / 60).hoursAndMinutes)
+                if route == nil { row("Duration", (Double(workout.endTs - workout.startTs) / 60).hoursAndMinutes) }
+                row("Climb", route.map { "\($0.climb.digits(0)) m" })
                 row("Average heart rate", workout.avgHr.map { "\($0) bpm" })
                 row("Highest heart rate", workout.maxHr.map { "\($0) bpm" })
                 row("Energy", workout.energyKcal.map { "\($0.digits(0)) kcal" })
@@ -204,6 +211,13 @@ struct WorkoutPage: View {
             if zones.contains(where: { $0 > 0 }) { ShareRows(title: "Heart rate zones", tone: .heart, rows: ShareRows.zones(zones)) }
         }
         .task { pulse = await model.pulse(in: workout.span) }
+    }
+
+    @ViewBuilder private func figure(_ name: LocalizedStringKey, _ value: String?) -> some View {
+        if let value {
+            VStack(spacing: 3) { Text(verbatim: value).font(.title3.weight(.semibold)).monospacedDigit(); Text(name).font(.footnote).foregroundStyle(Color.soft) }
+                .lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 8).padding(.vertical, 13).frame(maxWidth: .infinity).cardSurface().accessibilityElement(children: .combine)
+        }
     }
 
     /// Minutes in each zone.

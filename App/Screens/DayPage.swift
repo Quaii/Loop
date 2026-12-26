@@ -42,7 +42,7 @@ struct DayPage: View {
             }
             .haptic(.impact(weight: .medium), trigger: editing.isOn)
             Button { if editing.isOn { editing.isAdding = true } else { editing.begin() } } label: {
-                Text(editing.isOn ? "Add cards" : "Edit Home").font(.subheadline.weight(.medium)).foregroundStyle(.secondary).padding(.horizontal, 16).frame(height: 44).contentShape(.capsule)
+                Text(editing.isOn ? "Add cards" : "Edit Home").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).padding(.horizontal, 16).frame(height: 44).contentShape(.capsule)
             }
             .buttonStyle(.plain).padding(.top, 4)
         }
@@ -97,7 +97,7 @@ struct CardFace: View {
             case .timeline: TimelineTile(marks: model.marks(on: day))
             case .week: WeekTile(day: day)
             case .workouts: VStack(spacing: 10) { ForEach(model.workouts(on: day), id: \.startTs) { WorkoutTile(workout: $0) } }
-            case .tonight: if let tonight = model.tonight(day) { TonightTile(tonight: tonight, wake: record.night.map { $0.upperBound.date } ?? day) }
+            case .tonight: if let tonight = model.tonight(day) { TonightTile(tonight: tonight, wake: record.night.map { $0.upperBound.date } ?? day, caffeine: Calendar.current.component(.hour, from: .now) >= 17 ? model.caffeine(at: tonight.bed) : 0) }
             default: SmallCard(card: card, day: day, record: record)
             }
         }
@@ -139,7 +139,7 @@ private struct Words: View {
                     Text(verbatim: sentence.replacingOccurrences(of: ". ", with: ".\n")).font(.headline).lineLimit(2).minimumScaleFactor(0.7)
                 }
             }
-            if let detail { Text(verbatim: detail).font(.subheadline).foregroundStyle(Color.primary.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.7) }
+            if let detail { Text(verbatim: detail).font(.subheadline).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.7) }
         }
         .multilineTextAlignment(.center).padding(.horizontal, 2).frame(maxWidth: .infinity).accessibilityElement(children: .combine)
     }
@@ -292,7 +292,7 @@ private struct WeekTile: View {
                     VStack(spacing: 5) {
                         Text(verbatim: values[i]?.digits(0) ?? "–").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(values[i] == nil ? .secondary : .primary)
                         RoundedRectangle(cornerRadius: 4).fill(values[i].map(tones.recovery) ?? Color.primary.opacity(0.14)).frame(width: 22, height: max(3, 60 * (values[i] ?? 0) / 100))
-                        Text(verbatim: days[i].formatted(.inApp.weekday(.narrow))).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: days[i].formatted(.inApp.weekday(.narrow))).font(.caption).foregroundStyle(Color.soft)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -336,7 +336,7 @@ private struct PulseTile: View {
                     }
                     ForEach(signs(span), id: \.mark.id) { s in
                         PointMark(x: .value("Time", s.mark.at), y: .value("bpm", s.bpm)).symbolSize(0)
-                            .annotation(position: .top, spacing: 5, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { Image(systemName: s.mark.icon).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary) }
+                            .annotation(position: .top, spacing: 5, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { Image(systemName: s.mark.icon).font(.system(size: 11, weight: .medium)).foregroundStyle(Color.soft) }
                     }
                 }
                 .chartXScale(domain: first...last).chartYScale(domain: floor...high + room * 0.3)
@@ -363,7 +363,7 @@ struct WorkoutTile: View {
 
 /// The way of the day from getting up to going to bed. The part still ahead is colored.
 private struct TonightTile: View {
-    let tonight: Tonight, wake: Date
+    let tonight: Tonight, wake: Date, caffeine: Double
 
     var body: some View {
         Tile("Tonight", "bed.double.fill", detail: "\(tr("Sleep")) \((tonight.needHours * 60).hoursAndMinutes)", blend: .night) {
@@ -383,6 +383,7 @@ private struct TonightTile: View {
                 .frame(height: 26)
             }
             .padding(.top, 6).padding(.bottom, 2).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            if caffeine >= 25 { Text("About \(caffeine.digits(0)) mg of caffeine left by then").font(.footnote).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.75) }
         }
     }
 
@@ -434,7 +435,7 @@ struct ValueRows: View {
                 if let stage = r.stage { Circle().fill(stage.color(tones)).frame(width: 8, height: 8).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 2 }.accessibilityHidden(true) }
                 Text(r.name)
                 Spacer(minLength: 6)
-                if let usual = model.usual(before: day, r.value) { Text("usually \(r.text(usual))").font(.footnote).foregroundStyle(.secondary) }
+                if let usual = model.usual(before: day, r.value) { Text("usually \(r.text(usual))").font(.footnote).foregroundStyle(Color.soft) }
                 Text(verbatim: r.unit.isEmpty ? r.text(now) : "\(r.text(now)) \(r.unit)").fontWeight(.semibold).layoutPriority(1)
             }
             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75).accessibilityElement(children: .combine)
@@ -467,7 +468,7 @@ struct PulseCard: View {
                         .foregroundStyle(tones(.heart)).lineStyle(StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
                 }
                 ForEach(marks.filter { $0.isInChart && span.contains($0.at) }) { m in
-                    PointMark(x: .value("Time", m.at), y: .value("bpm", max(0, low - 10) + 5)).symbol { Image(systemName: m.icon).font(.system(size: 12)).foregroundStyle(.secondary) }.accessibilityLabel(m.name)
+                    PointMark(x: .value("Time", m.at), y: .value("bpm", max(0, low - 10) + 5)).symbol { Image(systemName: m.icon).font(.system(size: 12)).foregroundStyle(Color.soft) }.accessibilityLabel(m.name)
                 }
                 if let picked {
                     RuleMark(x: .value("Time", picked.start.date)).foregroundStyle(Color.primary.opacity(0.25)).lineStyle(StrokeStyle(lineWidth: 1))
@@ -493,7 +494,7 @@ struct WorkoutRows: View {
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: workout.name)
-                            Text(verbatim: "\(workout.startTs.clockTime) – \(workout.endTs.clockTime)").font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+                            Text(verbatim: "\(workout.startTs.clockTime) – \(workout.endTs.clockTime)").font(.footnote).foregroundStyle(Color.soft).monospacedDigit()
                         }
                         Spacer(minLength: 6)
                         if let strain = workout.strain { Text(verbatim: Scale.strain(strain).digits(1)).fontWeight(.semibold).monospacedDigit().accessibilityLabel("Strain \(Scale.strain(strain).digits(1))") }

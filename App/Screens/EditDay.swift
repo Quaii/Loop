@@ -39,7 +39,7 @@ struct EditDay: View {
                         HStack(spacing: 10) {
                             Text(verbatim: "\(nap.time.lowerBound.clockTime) – \(nap.time.upperBound.clockTime)").monospacedDigit()
                             Spacer(minLength: 0)
-                            Text(verbatim: nap.asleep.hoursAndMinutes).foregroundStyle(.secondary).monospacedDigit()
+                            Text(verbatim: nap.asleep.hoursAndMinutes).foregroundStyle(Color.soft).monospacedDigit()
                             Button { correct { c in c.naps?.removeAll { $0.overlaps(nap.time) }; c.removedNaps = (c.removedNaps ?? []) + [nap.time] } } label: { Image(systemName: "trash") }
                                 .buttonStyle(.borderless).foregroundStyle(.red).accessibilityLabel("Remove nap")
                         }
@@ -100,7 +100,7 @@ private struct WorkoutEditor: View {
         HStack(spacing: 10) {
             TextField("Workout", text: $name).focused($isTyping).submitLabel(.done).onAppear { name = workout.sport.isEmpty ? "" : workout.name }
                 .onChange(of: isTyping) { if !isTyping, name != workout.name { let n = name.trimmingCharacters(in: .whitespaces); correct { c in c.names.removeAll { $0.time.overlaps(time) }; c.names.append(.init(time: time, name: n)) } } }
-            Text(verbatim: workout.startTs.clockTime).foregroundStyle(.secondary).monospacedDigit()
+            Text(verbatim: workout.startTs.clockTime).foregroundStyle(Color.soft).monospacedDigit()
             if canRemove {
                 Button { correct { c in c.added.removeAll { $0.time.overlaps(time) }; c.names.removeAll { $0.time.overlaps(time) }; c.removed.append(time) } } label: { Image(systemName: "trash") }
                     .buttonStyle(.borderless).foregroundStyle(.red).accessibilityLabel("Remove workout")

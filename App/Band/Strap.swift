@@ -58,7 +58,7 @@ import WhoopProtocol
         case .off: return tr("Bluetooth is off. Turn it on in Control Center.")
         case .denied: return tr("The app may not use Bluetooth. Allow it in the Settings app, under Loop.")
         case .refused where isStale: return tr("This iPhone still has an old pairing with the band. Open the Settings app, Bluetooth, tap the i next to the band and choose Forget. Then tap the band until it blinks blue.")
-        case .refused: return tr("The band turned the connection down. Close the WHOOP app, remove the band from the Bluetooth settings of this iPhone, and tap the band until its light blinks blue. Then try again.")
+        case .refused: return tr("The band refused the connection. Close the WHOOP app, remove the band from the Bluetooth settings of this iPhone, and tap the band until its light blinks blue. Then try again.")
         default: break
         }
         if facts?.locked == true { return tr("The band's firmware keeps its recordings from other apps. The live heart rate may still work, the history doesn't.") }

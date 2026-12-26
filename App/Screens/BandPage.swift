@@ -46,7 +46,7 @@ struct BandPage: View {
                     Text(verbatim: "·").accessibilityHidden(true)
                     SyncLine(isShort: true)
                 }
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(Color.soft)
             }
             .lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity)
             let hasPack = isNear && facts.hasPack()
@@ -73,7 +73,7 @@ struct BandPage: View {
         VStack(spacing: 10) {
             Button("Disconnect this band") { leaving = true }.buttonStyle(.plain).font(.subheadline.weight(.medium)).foregroundStyle(.red)
                 .confirmationDialog("Disconnect this band?", isPresented: $leaving, titleVisibility: .visible) { Button("Disconnect", role: .destructive) { strap.unpair() } } message: { Text("Everything it has recorded so far stays in the app.") }
-            Text(verbatim: [model.showsSample ? tr("Made-up band") : nil, facts.firmware.map { tr("Firmware") + " " + $0 }].compactMap { $0 }.joined(separator: " · ")).font(.footnote).foregroundStyle(.secondary)
+            Text(verbatim: [model.showsSample ? tr("Made-up band") : nil, facts.firmware.map { tr("Firmware") + " " + $0 }].compactMap { $0 }.joined(separator: " · ")).font(.footnote).foregroundStyle(Color.soft)
         }
         .frame(maxWidth: .infinity)
     }
@@ -116,7 +116,7 @@ private struct BandAction: View {
     let name: LocalizedStringKey, icon: String
     @Environment(\.isEnabled) private var isEnabled
     var body: some View {
-        HStack(spacing: 8) { Image(systemName: icon).foregroundStyle(.secondary).accessibilityHidden(true); Text(name) }
+        HStack(spacing: 8) { Image(systemName: icon).foregroundStyle(Color.soft).accessibilityHidden(true); Text(name) }
             .font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 10).frame(maxWidth: .infinity).frame(height: 48).cardSurface().opacity(isEnabled ? 1 : 0.45)
     }
 }
@@ -137,7 +137,7 @@ struct SyncLine: View {
     private var isBusy: Bool { if case .running = model.strap.sync { true } else { model.isCalculating } }
     private var text: String {
         switch model.strap.sync {
-        case .running(let at?): return tr("Received up to \(at.formatted(.inApp.day().month(.abbreviated).hour().minute()))")
+        case .running(let at?): return tr("Synced up to \(at.formatted(.inApp.day().month(.abbreviated).hour().minute()))")
         case .running: return tr("Receiving")
         case .failed(.silent): return tr("The band didn't answer. It is asked again later.")
         case .failed(.notSaved): return tr("The data couldn't be saved. Is this iPhone full?")
@@ -159,7 +159,7 @@ struct FoundRow: View {
                 BandPicture(family: band.family.rawValue, height: 44)
                 Text(verbatim: band.name)
                 Spacer(minLength: 6)
-                Text(verbatim: band.model.map { "WHOOP \($0)" } ?? BandPage.kind(band.family.rawValue)).foregroundStyle(.secondary)
+                Text(verbatim: band.model.map { "WHOOP \($0)" } ?? BandPage.kind(band.family.rawValue)).foregroundStyle(Color.soft)
             }
             .lineLimit(1).minimumScaleFactor(0.8)
         }

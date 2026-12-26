@@ -34,7 +34,7 @@ struct CardWords: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             title.font(.headline).lineLimit(1).minimumScaleFactor(0.7)
-            detail.font(.subheadline).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
+            detail.font(.subheadline).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.75)
         }
     }
 }

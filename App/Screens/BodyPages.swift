@@ -33,7 +33,7 @@ struct AgeOrb: View {
             .frame(width: size * 0.78, height: size * 0.78)
             VStack(spacing: 0) {
                 Text(verbatim: age.digits(1)).font(.system(size: size * 0.24, weight: .semibold, design: .rounded)).monospacedDigit()
-                Text("Body age").font(.subheadline.weight(.medium)).opacity(0.7)
+                Text("Body age").font(.subheadline.weight(.medium)).opacity(0.85)
             }
             .foregroundStyle(Color(white: 0.1)).lineLimit(1)
         }
@@ -83,7 +83,7 @@ struct BodyAgePage: View {
                 SettingsSection {
                     ForEach(f.parts) { p in
                         HStack(spacing: 12) {
-                            Image(systemName: p.kind.icon).foregroundStyle(.secondary).frame(width: 24).accessibilityHidden(true)
+                            Image(systemName: p.kind.icon).foregroundStyle(Color.soft).frame(width: 24).accessibilityHidden(true)
                             Text(p.kind.name)
                             Spacer(minLength: 6)
                             Text(verbatim: signed(p.years)).fontWeight(.semibold).monospacedDigit()
@@ -96,7 +96,7 @@ struct BodyAgePage: View {
     }
 
     private func signed(_ y: Double) -> String { abs(y) < 0.05 ? "0" : (y > 0 ? "+" : "−") + abs(y).digits(1) }
-    private func words(_ d: Double) -> String { abs(d) < 0.5 ? tr("As old as you are") : d < 0 ? tr("\(abs(d).digits(1)) years younger") : tr("\(d.digits(1)) years older") }
+    private func words(_ d: Double) -> String { abs(d) < 0.5 ? tr("Same as your age") : d < 0 ? tr("\(abs(d).digits(1)) years younger") : tr("\(d.digits(1)) years older") }
 }
 
 extension Fitness.Part.Kind {
@@ -109,9 +109,9 @@ struct Empty: View {
     let icon: String, title: LocalizedStringKey, text: LocalizedStringKey
     var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: icon).font(.system(size: 34)).foregroundStyle(.secondary).accessibilityHidden(true)
+            Image(systemName: icon).font(.system(size: 34)).foregroundStyle(Color.soft).accessibilityHidden(true)
             Text(title).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
-            Text(text).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(text).font(.subheadline).foregroundStyle(Color.soft).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).padding(.top, 60).padding(.horizontal, 20).accessibilityElement(children: .combine)
     }
@@ -212,9 +212,9 @@ struct VariabilityPage: View {
                     Circle().stroke(Color.primary.opacity(0.12), lineWidth: 14)
                     Circle().trim(from: 0, to: result != nil ? 1 : gone / Self.length).stroke(Color.primary.opacity(0.8), style: StrokeStyle(lineWidth: 14, lineCap: .round)).rotationEffect(.degrees(-90)).animation(.linear(duration: 0.5), value: gone)
                     VStack(spacing: 2) {
-                        if let result { Figure("\(result.ms.digits(0)) ms", font: .system(size: 46), unit: .title3); Text(verbatim: "\(result.bpm.digits(0)) bpm").foregroundStyle(.secondary) }
-                        else if began != nil { Figure(Int(Self.length - gone).formatted(), font: .system(size: 46)); Text(verbatim: strap.beat.map { "\($0) bpm" } ?? "–").foregroundStyle(.secondary) }
-                        else { Image(systemName: "waveform.path.ecg").font(.system(size: 44)).foregroundStyle(.secondary) }
+                        if let result { Figure("\(result.ms.digits(0)) ms", font: .system(size: 46), unit: .title3); Text(verbatim: "\(result.bpm.digits(0)) bpm").foregroundStyle(Color.soft) }
+                        else if began != nil { Figure(Int(Self.length - gone).formatted(), font: .system(size: 46)); Text(verbatim: strap.beat.map { "\($0) bpm" } ?? "–").foregroundStyle(Color.soft) }
+                        else { Image(systemName: "waveform.path.ecg").font(.system(size: 44)).foregroundStyle(Color.soft) }
                     }
                     .monospacedDigit()
                 }
@@ -222,13 +222,12 @@ struct VariabilityPage: View {
                 .onChange(of: gone >= Self.length) { if gone >= Self.length { finish() } }
             }
             .frame(maxWidth: .infinity).padding(.top, 16)
-            SettingsSection {
-                if began != nil { Button("Stop") { stop() } }
-                else { Button(result == nil ? "Start" : "Measure again") { start() }.disabled(strap.state != .connected) }
-            } footer: {
-                if hasFailed { Text("Too few clean beats. Keep your arm still and wear the band a little tighter.") }
-                else if strap.state != .connected { Text("The band has to be connected for this.") }
-                else { Text("Sit still and breathe calmly for one minute. It is best at the same time each day.") }
+            VStack(spacing: 12) {
+                if began != nil { MainButton("Stop", "stop.fill") { stop() } }
+                else { MainButton(result == nil ? "Start" : "Measure again", "play.fill") { start() }.disabled(strap.state != .connected) }
+                if hasFailed { Note("Too few clean beats. Keep your arm still and wear the band a little tighter.") }
+                else if strap.state != .connected { Note("The band has to be connected for this.") }
+                else { Note("Sit still and breathe calmly for one minute. It is best at the same time each day.") }
             }
             EntryLine(title: "Earlier", points: earlier.map { ($0.at, $0.ms) }, tone: .health) { "\($0.digits(0)) ms" }
         }
@@ -266,20 +265,17 @@ struct HeartTracePage: View {
                 switch trace {
                 case .preparing: SettingsSection { HStack(spacing: 10) { ProgressView(); Text("One moment") } }
                 case .waiting: SettingsSection { HStack(spacing: 10) { ProgressView(); Text("Hold the clasp with two fingers") } }
-                case .running(let percent, let pulse, let samples): VStack(spacing: 14) { TraceLine(samples: Array(samples.suffix(400)), height: 150); ProgressView(value: Double(percent), total: 100); Text(verbatim: "\(pulse) bpm").foregroundStyle(.secondary).monospacedDigit() }
+                case .running(let percent, let pulse, let samples): VStack(spacing: 14) { TraceLine(samples: Array(samples.suffix(400)), height: 150); ProgressView(value: Double(percent), total: 100); Text(verbatim: "\(pulse) bpm").foregroundStyle(Color.soft).monospacedDigit() }
                 case .done(let result, let pulse, let samples): TraceCard(trace: HeartTrace(result: result, pulse: pulse, samples: samples), at: .now)
                 case .failed(let why): SettingsSection { Text(words(why)) }
                 }
             }
-            SettingsSection {
-                if isBusy { Button("Stop") { strap.stopTrace() } }
-                else {
-                    RowPicker("Band on", selection: $isLeft) { Text("Left wrist").tag(true); Text("Right wrist").tag(false) }
-                    Button("Record") { strap.startTrace(leftWrist: isLeft) }.disabled(!canRecord)
-                }
-            } footer: {
-                if canRecord || isBusy { Text("Experimental. The result is what the band itself says. This is not a medical device: with chest pain or if you feel unwell, call for help.") }
-                else { Text("Only the WHOOP MG can record an ECG, and it has to be connected.") }
+            if !isBusy { SettingsSection { RowPicker("Band on", selection: $isLeft) { Text("Left wrist").tag(true); Text("Right wrist").tag(false) } } }
+            VStack(spacing: 12) {
+                if isBusy { MainButton("Stop", "stop.fill") { strap.stopTrace() } }
+                else { MainButton("Record", "waveform.path.ecg") { strap.startTrace(leftWrist: isLeft) }.disabled(!canRecord) }
+                if canRecord || isBusy { Note("Experimental. The result is what the band itself says. This is not a medical device: with chest pain or if you feel unwell, call for help.") }
+                else { Note("Only the WHOOP MG can record an ECG, and it has to be connected.") }
             }
             if !earlier.isEmpty {
                 SettingsSection("Earlier") {
@@ -297,7 +293,7 @@ struct HeartTracePage: View {
 
     private func words(_ f: Trace.Failure) -> LocalizedStringKey {
         switch f {
-        case .refused: "The band turned the recording down."; case .noTouch: "No finger was on the clasp."; case .letGo: "The finger left the clasp too early."
+        case .refused: "The band refused the recording."; case .noTouch: "No finger was on the clasp."; case .letGo: "The finger left the clasp too early."
         case .unreadable: "The recording can't be read. Try again and keep still."; case .lost: "The connection was lost."; case .stopped: "Stopped"
         }
     }
@@ -314,7 +310,7 @@ private struct TraceCard: View {
     var body: some View {
         Card {
             Text(Self.name(trace.result)).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
-            Text(verbatim: "\(trace.pulse) bpm, \(at.formatted(.inApp.day().month(.abbreviated).hour().minute()))").font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+            Text(verbatim: "\(trace.pulse) bpm, \(at.formatted(.inApp.day().month(.abbreviated).hour().minute()))").font(.footnote).foregroundStyle(Color.soft).monospacedDigit()
             // The whole recording in rows of ten seconds, as on paper.
             ForEach(Array(stride(from: 0, to: trace.samples.count, by: trace.rate * 10)), id: \.self) { i in TraceLine(samples: Array(trace.samples[i..<min(i + trace.rate * 10, trace.samples.count)]), full: trace.rate * 10, height: 84) }
         }

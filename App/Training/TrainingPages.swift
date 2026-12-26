@@ -30,7 +30,7 @@ struct StartWorkoutPage: View {
                     if intervals.isOn {
                         Stepper(value: $intervals.work, in: 5...1_800, step: 5) { row("Work", intervals.work) }
                         Stepper(value: $intervals.rest, in: 0...1_800, step: 5) { row("Rest", intervals.rest) }
-                        Stepper(value: $intervals.rounds, in: 1...99) { HStack { Text("Rounds"); Spacer(); Text(verbatim: "\(intervals.rounds)").foregroundStyle(.secondary).monospacedDigit() } }
+                        Stepper(value: $intervals.rounds, in: 1...99) { HStack { Text("Rounds"); Spacer(); Text(verbatim: "\(intervals.rounds)").foregroundStyle(Color.soft).monospacedDigit() } }
                     }
                 } footer: { if intervals.isOn { Text("The band vibrates twice for work and once for rest.") } }
                 SettingsSection {
@@ -49,7 +49,7 @@ struct StartWorkoutPage: View {
             }
         }
     }
-    private func row(_ name: LocalizedStringKey, _ s: Int) -> some View { HStack { Text(name); Spacer(); Text(verbatim: String(format: "%d:%02d", s / 60, s % 60)).foregroundStyle(.secondary).monospacedDigit() } }
+    private func row(_ name: LocalizedStringKey, _ s: Int) -> some View { HStack { Text(name); Spacer(); Text(verbatim: String(format: "%d:%02d", s / 60, s % 60)).foregroundStyle(Color.soft).monospacedDigit() } }
 }
 
 struct LiveWorkoutPage: View {
@@ -65,7 +65,7 @@ struct LiveWorkoutPage: View {
                 VStack(spacing: 22) {
                     VStack(spacing: 2) {
                         Text(verbatim: Self.clock(t.seconds)).font(.system(size: 62, weight: .semibold, design: .rounded)).monospacedDigit().contentTransition(.numericText()).opacity(t.pausedAt == nil ? 1 : 0.45)
-                        Text(verbatim: t.pausedAt == nil ? Sports.name(sport) : tr("Paused")).font(.headline).foregroundStyle(.secondary)
+                        Text(verbatim: t.pausedAt == nil ? Sports.name(sport) : tr("Paused")).font(.headline).foregroundStyle(Color.soft)
                     }
                     .padding(.top, 10)
                     if t.intervals.isOn { intervals(t.intervals.phase(t.seconds)) }
@@ -76,7 +76,7 @@ struct LiveWorkoutPage: View {
                             Figure(live?.pulse.map { "\($0) bpm" } ?? "–", font: .system(size: 48), unit: .title3)
                         }
                         HStack(spacing: 5) { ForEach(1...5, id: \.self) { z in Capsule().fill(z <= zone ? tones(.heart) : Color.primary.opacity(0.12)).frame(height: 9) } }.environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
-                        Text(zone == 0 ? tr("Below the zones") : tr("Zone \(zone)")).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                        Text(zone == 0 ? tr("Below the zones") : tr("Zone \(zone)")).font(.subheadline.weight(.medium)).foregroundStyle(Color.soft)
                     }
                     .padding(18).cardSurface()
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
@@ -108,7 +108,7 @@ struct LiveWorkoutPage: View {
 
     static func clock(_ s: Int) -> String { s >= 3_600 ? String(format: "%d:%02d:%02d", s / 3_600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60) }
     private func round(_ icon: String, _ name: LocalizedStringKey, _ size: CGFloat = 60, _ act: @escaping () -> Void) -> some View { Button(action: act) { Image(systemName: icon).font(.title2).frame(width: size, height: size).contentShape(.circle) }.buttonStyle(.plain).glass(in: .circle, interactive: true).accessibilityLabel(name) }
-    private func tile(_ name: LocalizedStringKey, _ value: String?) -> some View { VStack(alignment: .leading, spacing: 4) { Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary); Figure(value ?? "–") }.padding(14).frame(maxWidth: .infinity, alignment: .leading).cardSurface().accessibilityElement(children: .combine) }
+    private func tile(_ name: LocalizedStringKey, _ value: String?) -> some View { VStack(alignment: .leading, spacing: 4) { Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(Color.soft); Figure(value ?? "–") }.padding(14).frame(maxWidth: .infinity, alignment: .leading).cardSurface().accessibilityElement(children: .combine) }
 
     @ViewBuilder private func intervals(_ p: Intervals.Phase) -> some View {
         let words: (LocalizedStringKey, String) = switch p { case .work(let n, let left): ("Work", "\(Self.clock(left)) · \(n)"); case .rest(let n, let left): ("Rest", "\(Self.clock(left)) · \(n)"); case .over: ("Intervals done", "") }
@@ -118,7 +118,7 @@ struct LiveWorkoutPage: View {
     private func rest(_ t: Training, _ end: Date) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Rest").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Rest").font(.subheadline.weight(.semibold)).foregroundStyle(Color.soft)
                 if let p = t.restPulse { Figure("\(tr("until")) \(p) bpm", font: .title2, unit: .subheadline) } else { Text(timerInterval: min(.now, end)...end, countsDown: true).font(.title2.weight(.semibold)).monospacedDigit() }
             }
             Spacer(minLength: 0)
@@ -128,13 +128,13 @@ struct LiveWorkoutPage: View {
         .padding(16).cardSurface()
     }
 
-    private func strength(_ t: Training) -> some View {
+    @ViewBuilder private func strength(_ t: Training) -> some View {
         SettingsSection {
             ForEach(Array(t.sets.enumerated()), id: \.offset) { i, s in
-                HStack(spacing: 10) { Text(verbatim: Lifts.name(s.exercise)); Spacer(minLength: 6); Text(verbatim: "\(s.reps) × \(Mass.short(s.kg))").foregroundStyle(.secondary).monospacedDigit(); Button { t.removeSet(i) } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(.secondary).accessibilityLabel("Delete") }.minimumScaleFactor(0.75)
+                HStack(spacing: 10) { Text(verbatim: Lifts.name(s.exercise)); Spacer(minLength: 6); Text(verbatim: "\(s.reps) × \(Mass.short(s.kg))").foregroundStyle(Color.soft).monospacedDigit(); Button { t.removeSet(i) } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(Color.soft).accessibilityLabel("Delete") }.minimumScaleFactor(0.75)
             }
-            Button("Add a set") { isAddingSet = true }
         }
+        MainButton("Add a set", "plus") { isAddingSet = true }
     }
 }
 
@@ -161,7 +161,7 @@ private struct AddSet: View {
                 SettingsSection {
                     RowPicker("Exercise", selection: $exercise) { ForEach(names, id: \.self) { Text(verbatim: Lifts.name($0)).tag($0) }; Text("Your own").tag("") }
                     if exercise.isEmpty { TextField("Name", text: $own) }
-                    Stepper(value: $reps, in: 1...200) { HStack { Text("Repetitions"); Spacer(); Text(verbatim: "\(reps)").foregroundStyle(.secondary).monospacedDigit() } }
+                    Stepper(value: $reps, in: 1...200) { HStack { Text("Repetitions"); Spacer(); Text(verbatim: "\(reps)").foregroundStyle(Color.soft).monospacedDigit() } }
                     NumberRow(name: "Weight", unit: Mass.unit, value: $weight)
                 }
                 if !before.isEmpty {
@@ -191,21 +191,23 @@ struct SessionParts: View {
     var body: some View {
         if let r = session.route.flatMap(Route.init(packed:)), r.points.count > 1 {
             RouteMap(route: r)
-            SettingsSection {
-                LabeledContent("Distance") { Text(verbatim: Model.distance(r.meters)).monospacedDigit() }
-                if let p = Model.pace(session.seconds, r.meters) { LabeledContent("Pace") { Text(verbatim: p).monospacedDigit() } }
-                LabeledContent("Climb") { Text(verbatim: "\(r.climb.digits(0)) m").monospacedDigit() }
-            }
             let splits = r.splits(every: Units.isImperial(Units.distance) ? 1_609.344 : 1_000)
             if !splits.isEmpty { SettingsSection("Splits") { ForEach(Array(splits.enumerated()), id: \.offset) { i, s in LabeledContent { Text(verbatim: LiveWorkoutPage.clock(s)).monospacedDigit() } label: { Text(verbatim: "\(i + 1)").monospacedDigit() } } } }
         }
         if !session.sets.isEmpty {
             SettingsSection {
-                ForEach(Array(session.sets.enumerated()), id: \.offset) { _, s in LabeledContent { Text(verbatim: "\(s.reps) × \(Mass.short(s.kg))").monospacedDigit() } label: { Text(verbatim: Lifts.name(s.exercise)) }.lineLimit(1) }
-                LabeledContent("Moved in total") { Text(verbatim: Mass.text(session.volume, 0)).monospacedDigit() }
+                // The sets of one exercise belong together, in the order they were done.
+                ForEach(session.sets.map(\.exercise).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }, id: \.self) { e in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: Lifts.name(e)).fontWeight(.medium).lineLimit(1)
+                        Text(verbatim: session.sets.filter { $0.exercise == e }.map { "\($0.reps) × \(Mass.short($0.kg))" }.joined(separator: "  ·  ")).font(.subheadline).foregroundStyle(Color.soft).monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                LabeledContent("Total weight lifted") { Text(verbatim: Mass.text(session.volume, 0)).monospacedDigit() }
             } header: { Text("Sets") }
             let best = Dictionary(grouping: session.sets.filter { $0.kg > 0 }, by: \.exercise).compactMapValues { $0.map(\.best).max() }.sorted { $0.key < $1.key }
-            if !best.isEmpty { SettingsSection { ForEach(best, id: \.key) { b in LabeledContent { Text(verbatim: Mass.text(b.value, 0)).monospacedDigit() } label: { Text(verbatim: Lifts.name(b.key)) }.lineLimit(1) } } header: { Text("Most for one repetition") } footer: { Text("Estimated from your sets.") } }
+            if !best.isEmpty { SettingsSection { ForEach(best, id: \.key) { b in LabeledContent { Text(verbatim: Mass.text(b.value, 0)).monospacedDigit() } label: { Text(verbatim: Lifts.name(b.key)) }.lineLimit(1) } } header: { Text("One-rep max") } footer: { Text("Estimated from your sets.") } }
         }
         if !session.laps.isEmpty { SettingsSection("Laps") { ForEach(Array(session.laps.enumerated()), id: \.offset) { i, at in LabeledContent { Text(verbatim: LiveWorkoutPage.clock(at - (i > 0 ? session.laps[i - 1] : 0))).monospacedDigit() } label: { Text(verbatim: "\(i + 1)").monospacedDigit() } } } }
     }

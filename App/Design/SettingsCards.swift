@@ -81,7 +81,7 @@ struct SettingsSection<Header: View, Content: View, Footer: View>: View {
         VStack(alignment: .leading, spacing: 9) {
             SectionTitle { header }.padding(.bottom, 2)
             _VariadicView.Tree(CardRows()) { content }
-            footer.font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
+            footer.font(.footnote).foregroundStyle(Color.soft).padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         #else
@@ -127,6 +127,22 @@ private struct CardRows: _VariadicView_UnaryViewRoot {
     }
 }
 
+/// The one thing to do on a page. It is filled, so that nobody takes it for a row.
+struct MainButton: View {
+    let title: LocalizedStringKey, icon: String?, act: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
+    init(_ title: LocalizedStringKey, _ icon: String? = nil, act: @escaping () -> Void) { self.title = title; self.icon = icon; self.act = act }
+
+    var body: some View {
+        Button(action: act) {
+            HStack(spacing: 9) { if let icon { Image(systemName: icon).accessibilityHidden(true) }; Text(title) }
+                .font(.headline).lineLimit(1).minimumScaleFactor(0.75).onAccent().padding(.horizontal, 20).frame(maxWidth: .infinity).frame(height: 54)
+                .background(Color.plain, in: .capsule).contentShape(.capsule).opacity(isEnabled ? 1 : 0.35)
+        }
+        .buttonStyle(CardPress())
+    }
+}
+
 /// Makes the whole row react, also its margins.
 struct RowButtonStyle: ButtonStyle {
     enum Kind { case action, choice, page }
@@ -152,7 +168,7 @@ private struct RowContentStyle: LabeledContentStyle {
         HStack(spacing: 12) {
             configuration.label
             Spacer(minLength: 0)
-            configuration.content.foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+            configuration.content.foregroundStyle(Color.soft).multilineTextAlignment(.trailing)
         }
     }
 }
@@ -224,7 +240,7 @@ struct RowPicker<Value: Hashable, Options: View>: View {
         HStack(spacing: 4) {
             name.accessibilityHidden(true)
             Spacer(minLength: 0)
-            Picker(title, selection: $selection) { options }.pickerStyle(.menu).labelsHidden().tint(.secondary).buttonStyle(.borderless).fixedSize(horizontal: isWhole, vertical: false).padding(.vertical, -4).padding(.trailing, -12)
+            Picker(title, selection: $selection) { options }.pickerStyle(.menu).labelsHidden().tint(Color.soft).buttonStyle(.borderless).fixedSize(horizontal: isWhole, vertical: false).padding(.vertical, -4).padding(.trailing, -12)
         }
     }
     #endif
