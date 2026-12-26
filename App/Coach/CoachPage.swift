@@ -6,6 +6,7 @@ import Vault
 struct CoachPage: View {
     @Environment(Model.self) private var model
     @AppStorage(CoachService.key) private var service = CoachService.none
+    @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
     @State private var typed = ""
     @State private var page: Page?
     @FocusState private var isTyping: Bool
@@ -30,7 +31,8 @@ struct CoachPage: View {
                 .defaultScrollAnchor(.bottom)
                 .onChange(of: coach.lines) { reader.scrollTo("end", anchor: .bottom) }
             }
-            .scrollDismissesKeyboard(.interactively).background(Color(.systemBackground).ignoresSafeArea())
+            .scrollDismissesKeyboard(.interactively)
+            .scenicPage(scene.mood(.dusk)) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar)
             .overlay { if coach.lines.isEmpty, !isTyping { hello } }
             .modifier(PageTitle(title: Text("Coach")))
             .toolbar {
@@ -45,7 +47,7 @@ struct CoachPage: View {
             }
             .bottomBar {
                 VStack(spacing: 8) {
-                    if coach.lines.isEmpty { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(ideas, id: \.self) { q in Button { send(q) } label: { Text(verbatim: q).font(.subheadline).padding(.horizontal, 14).padding(.vertical, 9).background(Color(.secondarySystemBackground), in: .capsule) }.buttonStyle(CardPress()) } }.padding(.horizontal, 14) } }
+                    if coach.lines.isEmpty { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(ideas, id: \.self) { q in Button { send(q) } label: { Text(verbatim: q).font(.subheadline).padding(.horizontal, 14).padding(.vertical, 9).background(Bubble.theirs, in: .capsule) }.buttonStyle(CardPress()) } }.padding(.horizontal, 14) } }
                     HStack(alignment: .bottom, spacing: 6) {
                         TextField("Message", text: $typed, axis: .vertical).lineLimit(1...6).focused($isTyping).padding(.leading, 14).padding(.vertical, 9)
                         if coach.isAnswering || !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -57,7 +59,7 @@ struct CoachPage: View {
                     }
                     .frame(minHeight: 38).glass(in: .rect(cornerRadius: 20)).padding(.horizontal, 14)
                 }
-                .padding(.bottom, 8)
+                .padding(.bottom, 14)
             }
             .haptic(.impact, trigger: coach.lines.count)
             .sheet(item: $page) { p in NavigationStack { switch p { case .talks: TalksPage(); case .sent: SentPage(); case .settings: CoachSettings() } } }
@@ -109,7 +111,7 @@ struct CoachPage: View {
 /// The bubble of a message. The last of a group has a tail.
 struct Bubble: Shape {
     let isMine: Bool, hasTail: Bool
-    static let mine = Color(dark: 0x0A84FF, light: 0x007AFF), theirs = Color(dark: 0x26262A, light: 0xE9E9EB)
+    static let mine = Color(dark: 0x0A84FF, light: 0x007AFF), theirs = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.17) : UIColor(white: 1, alpha: 0.8) })
 
     func path(in r: CGRect) -> Path {
         var p = Path(roundedRect: r, cornerRadius: min(18, r.height / 2), style: .continuous)
@@ -151,11 +153,11 @@ private struct TalksPage: View {
                     }
                     .lineLimit(1).contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plain).listRowBackground(Color.clear)
             }
             .onDelete { for i in $0.map({ model.coach.talks[$0] }) { model.coach.remove(i) } }
         }
-        .listStyle(.plain).overlay { if model.coach.talks.isEmpty { Empty(icon: "bubble.left", title: "No talks yet", text: "They stay on this iPhone and in your backups.") } }
+        .listStyle(.plain).scrollContentBackground(.hidden).background { Landscape(mood: .dusk) }.toolbarBackground(.hidden, for: .navigationBar).overlay { if model.coach.talks.isEmpty { Empty(icon: "bubble.left", title: "No talks yet", text: "They stay on this iPhone and in your backups.") } }
         .modifier(PageTitle(title: Text("Earlier talks")))
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
     }

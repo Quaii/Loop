@@ -1,64 +1,111 @@
 import Engine
 import SwiftUI
 
+/// Everything that can be set, one line each with what is set now. The details are one tap away.
 struct SettingsPage: View {
     @Environment(Model.self) private var model
     @AppStorage(AppLanguage.key) private var language = AppLanguage.system
-    @AppStorage(Haptics.key) private var haptics = true
-    @AppStorage(Color.colorfulKey) private var colorful = true
-    @AppStorage(Notices.key) private var notices = false
-    @AppStorage(Notices.unusualKey) private var unusual = false
-    @AppStorage(Notices.batteryKey) private var battery = false
-    @AppStorage(Notices.bedKey) private var bed = false
+    @AppStorage(Theme.key) private var theme = Theme.system
+    @AppStorage(CoachService.key) private var service = CoachService.none
     @AppStorage("introduced") private var introduced = false
     @AppStorage(OwnName.key) private var name = ""
 
     var body: some View {
         SettingsForm(Text("Settings")) {
-            VStack(spacing: 10) {
-                NavigationLink { BandPage() } label: { BandCard() }
-                TilePair {
-                    NavigationLink { AlarmPage() } label: { SettingsTile("Alarm", "alarm", Text(model.alarm.next()?.formatted(.inApp.weekday(.abbreviated).hour().minute()) ?? tr("Off"))) }
-                } other: {
-                    NavigationLink { ProfilePage() } label: { SettingsTile("Profile", "person", name.isEmpty ? Text("For the calculations") : Text(verbatim: name)) }
-                }
-                TilePair {
-                    NavigationLink { BackupPage() } label: { SettingsTile("Backup", "externaldrive", Text(model.files.folder ?? model.keeper.mac?.name ?? tr("Off"))) }
-                } other: {
-                    NavigationLink { HistoryPage() } label: { SettingsTile("Import", "square.and.arrow.down", model.tuning.whoop.isEmpty ? Text("WHOOP or NOOP") : Text("\(model.tuning.whoop.count) days")) }
-                }
-            }
-            .buttonStyle(CardPress())
-            SettingsSection {
-                Toggle("Morning message", isOn: $notices).switchTint()
-                    .onChange(of: notices) { ask($notices) }
-                Toggle("Unusual values", isOn: $unusual).switchTint().onChange(of: unusual) { ask($unusual) }
-                Toggle("Time for bed", isOn: $bed).switchTint().onChange(of: bed) { ask($bed) }
-                Toggle("Band battery low", isOn: $battery).switchTint().onChange(of: battery) { ask($battery) }
-            } header: { Text("Notifications") } footer: { Text("Unusual values come up when several point the way they often do before an illness. This is not a medical check.") }
-            if AppleHealth.isPossible {
+            VStack(spacing: 14) {
+                NavigationLink { BandPage() } label: { BandCard() }.buttonStyle(CardPress())
                 SettingsSection {
-                    Toggle("Apple Health", isOn: Binding { model.appleHealth.isOn } set: { on in if on { Task { await model.connectAppleHealth() } } else { model.appleHealth.turnOff() } }).switchTint()
-                    if let t = model.appleHealth.trouble { Text(verbatim: t) }
-                } footer: { Text("Writes heart rate, sleep, workouts and weight, and reads your weight, your cycle and workouts from other apps.") }
-            }
-            SettingsSection("Appearance") {
-                PageLink { OwnHomePage() } label: { Text("Your Home") }
-                Toggle("Colorful values", isOn: $colorful).switchTint()
-                RowPicker("App language", selection: Binding { language } set: { AppLanguage.choose($0) }) { ForEach(AppLanguage.allCases) { Text($0.name).tag($0) } }
-                Toggle("Haptics", isOn: $haptics).switchTint()
-            }
-            SettingsSection {
-                Toggle("Sample", isOn: Binding { model.showsSample } set: { on in Task { if on { await model.showSample() } else { await model.showOwn() } } }).switchTint()
-            } footer: { Text("Made-up days and a made-up band, to look around with. Your own data stays as it is and goes on being recorded.") }
-            SettingsSection {
-                Button("Show the introduction") { Task { await model.showOwn() }; UserDefaults.standard.removeObject(forKey: OnboardingView.key); introduced = false }.choiceRow()
-                PageLink { CreditsPage() } label: { Text("Credits") }
+                    row("Profile", "person", name.isEmpty ? nil : Text(verbatim: name)) { ProfilePage() }
+                    row("Alarm", "alarm", Text(verbatim: model.alarm.next()?.formatted(.inApp.weekday(.abbreviated).hour().minute()) ?? tr("Off"))) { AlarmPage() }
+                    row("Notifications", "bell") { NoticesPage() }
+                    row("Coach", "sparkles", Text(verbatim: service.name)) { CoachSettings() }
+                }
+                SettingsSection {
+                    row("Appearance", "circle.lefthalf.filled", Text(theme.name)) { LookPage() }
+                    HStack(spacing: 14) { RowIcon("globe"); RowPicker("Language", selection: Binding { language } set: { AppLanguage.choose($0) }) { ForEach(AppLanguage.allCases) { Text($0.name).tag($0) } } }
+                }
+                SettingsSection {
+                    row("Backup", "externaldrive", Text(verbatim: model.files.folder ?? model.keeper.mac?.name ?? tr("Off"))) { BackupPage() }
+                    row("Import", "square.and.arrow.down", model.tuning.whoop.isEmpty ? nil : Text("\(model.tuning.whoop.count) days")) { HistoryPage() }
+                    if AppleHealth.isPossible { row("Apple Health", "heart", Text(model.appleHealth.isOn ? "On" : "Off")) { HealthLinkPage() } }
+                }
+                SettingsSection {
+                    HStack(spacing: 14) { RowIcon("eye"); Toggle("Sample", isOn: Binding { model.showsSample } set: { on in Task { if on { await model.showSample() } else { await model.showOwn() } } }).switchTint() }
+                    Button { Task { await model.showOwn() }; UserDefaults.standard.removeObject(forKey: OnboardingView.key); introduced = false } label: { HStack(spacing: 14) { RowIcon("hand.wave"); Text("Show the introduction") } }.choiceRow()
+                    row("Credits", "info.circle") { CreditsPage() }
+                } footer: { Text("Made-up days and a made-up band, to look around with. Your own data stays as it is and goes on being recorded.") }
             }
         }
     }
 
+    private func row(_ name: LocalizedStringKey, _ icon: String, _ value: Text? = nil, @ViewBuilder page: () -> some View) -> some View {
+        PageLink(destination: page) {
+            HStack(spacing: 14) {
+                RowIcon(icon)
+                Text(name).layoutPriority(1)
+                Spacer(minLength: 8)
+                value.foregroundStyle(.secondary)
+            }
+            .lineLimit(1).minimumScaleFactor(0.75)
+        }
+    }
+}
+
+private struct RowIcon: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+    var body: some View { Image(systemName: name).font(.system(size: 18)).frame(width: 26).accessibilityHidden(true) }
+}
+
+/// How the app looks: light or dark, what lies behind the pages, and the cards of Home.
+struct LookPage: View {
+    @AppStorage(Haptics.key) private var haptics = true
+    @AppStorage(Color.colorfulKey) private var colorful = true
+
+    var body: some View {
+        SettingsForm(Text("Appearance")) {
+            SettingsSection { ThemePicker() }
+            SettingsSection("Background") { ScenePicker() }
+            SettingsSection {
+                PageLink { CardsPage() } label: { Text("Cards on Home") }
+                Toggle("Colorful values", isOn: $colorful).switchTint()
+                Toggle("Haptics", isOn: $haptics).switchTint()
+            }
+        }
+    }
+}
+
+struct NoticesPage: View {
+    @Environment(Model.self) private var model
+    @AppStorage(Notices.key) private var notices = false
+    @AppStorage(Notices.unusualKey) private var unusual = false
+    @AppStorage(Notices.batteryKey) private var battery = false
+    @AppStorage(Notices.bedKey) private var bed = false
+
+    var body: some View {
+        SettingsForm(Text("Notifications")) {
+            SettingsSection {
+                Toggle("Morning message", isOn: $notices).switchTint().onChange(of: notices) { ask($notices) }
+                Toggle("Time for bed", isOn: $bed).switchTint().onChange(of: bed) { ask($bed) }
+                Toggle("Band battery low", isOn: $battery).switchTint().onChange(of: battery) { ask($battery) }
+                Toggle("Unusual values", isOn: $unusual).switchTint().onChange(of: unusual) { ask($unusual) }
+            } footer: { Text("Unusual values come up when several point the way they often do before an illness. This is not a medical check.") }
+        }
+    }
+
     private func ask(_ wish: Binding<Bool>) { Task { if wish.wrappedValue { wish.wrappedValue = await Notices.ask() }; model.planMessages() } }
+}
+
+private struct HealthLinkPage: View {
+    @Environment(Model.self) private var model
+    var body: some View {
+        SettingsForm(Text("Apple Health")) {
+            SettingsSection {
+                Toggle("Apple Health", isOn: Binding { model.appleHealth.isOn } set: { on in if on { Task { await model.connectAppleHealth() } } else { model.appleHealth.turnOff() } }).switchTint()
+                if let t = model.appleHealth.trouble { Text(verbatim: t) }
+            } footer: { Text("Writes heart rate, sleep, workouts and weight, and reads your weight, your cycle and workouts from other apps.") }
+        }
+    }
 }
 
 /// The band with its picture, on top of the settings.

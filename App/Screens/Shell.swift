@@ -1,21 +1,56 @@
 import SwiftUI
 import Vault
 
-/// The five parts of the app, with the coach in the middle, in Apple's own bar at the bottom. From iOS 26 on it is Liquid Glass.
+/// The four parts of the app and a plus, with the coach in the middle. The page is a panel with round corners on a quiet frame that also holds the bar below it.
+/// All of it slides aside together to uncover the sidebar, where the other pages are.
 struct Shell: View {
-    private enum Part { case today, trends, coach, training, health }
+    private enum Part: CaseIterable {
+        case today, trends, coach, training
+        var name: LocalizedStringKey { switch self { case .today: "Today"; case .trends: "Overview"; case .coach: "Coach"; case .training: "Training" } }
+        var icon: String { switch self { case .today: "house"; case .trends: "chart.bar"; case .coach: "sparkles"; case .training: "figure.run" } }
+    }
 
     @Environment(Model.self) private var model
+    @Environment(\.layoutDirection) private var direction
     @State private var part = Part.today
+    @State private var seen: Set<Part> = [.today]
+    @Namespace private var space
+    @State private var isOpen = false
+    @State private var isAtHome = true
+    /// How far a finger has pulled the panel from where it rests.
+    @State private var pulled: CGFloat = 0
+    @State private var screen: CGFloat = 390
+    @State private var sidePage: SidePage?
+
+    private var width: CGFloat { min(320, screen * 0.8) }
+    private var shift: CGFloat { min(max((isOpen ? width : 0) + pulled, 0), width) }
+    private var opened: CGFloat { shift / width }
+    private var corner: CGFloat { 48 * min(opened * 4, 1) }
+    private var side: CGFloat { direction == .rightToLeft ? -1 : 1 }
 
     var body: some View {
-        TabView(selection: $part) {
-            HomeView().tabItem { Label("Today", systemImage: "house") }.tag(Part.today)
-            NavigationStack { OverviewPage() }.tabItem { Label("Overview", systemImage: "chart.bar") }.tag(Part.trends)
-            NavigationStack { CoachPage() }.tabItem { Label("Coach", systemImage: "sparkles") }.tag(Part.coach)
-            NavigationStack { TrainingPage() }.tabItem { Label("Training", systemImage: "figure.run") }.tag(Part.training)
-            NavigationStack { HealthPage(day: lastNight) }.tabItem { Label("Health", systemImage: "heart") }.tag(Part.health)
+        ZStack(alignment: .leading) {
+            Color.sidebar.ignoresSafeArea()
+            Sidebar { sidePage = $0; move(open: false) }.frame(width: width).offset(x: (opened - 1) * 60).accessibilityHidden(!isOpen)
+            VStack(spacing: 0) {
+                panel
+                bar
+            }
+            .background(Color.frame.ignoresSafeArea())
+            .overlay { if opened > 0 { PageShape(radius: corner).fill(Color.primary.opacity(0.04 * opened)).overlay { PageShape(radius: corner).stroke(Color.primary.opacity(0.1), lineWidth: 1) }.contentShape(.rect).onTapGesture { move(open: false) } } }
+            .clipShape(PageShape(radius: corner))
+            .offset(x: shift).accessibilityHidden(isOpen)
         }
+        // Pages with a text field make room for the keyboard themselves.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .background { SidebarSwipe(isOpen: isOpen, isEnabled: part == .today && isAtHome, side: side) { pulled = $0 } ended: { distance, speed in
+            move(open: (isOpen ? width : 0) + distance + speed * 0.15 > width / 2)
+        } }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screen = $0 }
+        .haptic(.impact(weight: .light), trigger: isOpen)
+        #if DEBUG
+        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePage = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "trends": go(.trends); case "coach": go(.coach); case "training": go(.training); default: break } } }
+        #endif
         #if DEBUG
         .fullScreenCover(isPresented: .constant(UserDefaults.standard.string(forKey: "page") != nil && model.source == .sample)) { NavigationStack { Self.page(UserDefaults.standard.string(forKey: "page") ?? "") }.environment(model) }
         #endif
@@ -23,6 +58,49 @@ struct Shell: View {
         .haptic(.selection, trigger: part)
         .environment(\.lastMood, Score.recovery.mood(model.days[lastNight].flatMap(Score.recovery.value)))
     }
+
+    private var panel: some View {
+        ZStack {
+            held(.today) { HomeView(sidePage: $sidePage, isAtRoot: $isAtHome) { move(open: true) } }
+            held(.trends) { NavigationStack { OverviewPage() } }
+            held(.coach) { NavigationStack { CoachPage() } }
+            held(.training) { NavigationStack { TrainingPage() } }
+        }
+        .clipShape(PanelShape())
+        .overlay { PanelShape().stroke(Color.primary.opacity(0.06), lineWidth: 1).allowsHitTesting(false) }
+    }
+
+    /// The bar in the frame below the page: five equal places, with the coach in the middle and everything that can be added at the end.
+    private var bar: some View {
+        HStack(spacing: 0) {
+            ForEach(Part.allCases, id: \.self) { p in
+                Button { go(p) } label: {
+                    VStack(spacing: 6) {
+                        Image(systemName: p.icon).symbolVariant(part == p ? .fill : .none).font(.system(size: 20, weight: .medium)).frame(height: 24)
+                        ZStack { if part == p { Capsule().fill(Color.primary).matchedGeometryEffect(id: "line", in: space) } }.frame(width: 18, height: 2.5)
+                    }
+                    .foregroundStyle(part == p ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)).frame(maxWidth: .infinity).frame(height: 50).contentShape(.rect)
+                }
+                .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(part == p ? .isSelected : [])
+            }
+            PlusMenu().padding(.bottom, 8.5).frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+    /// The line at the bottom of phones without a home button leaves more room than the bar needs.
+    private var hasIndicator: Bool { Screen.edges.bottom > 20 }
+
+    /// Each part is made when it is first needed and then stays as it was left.
+    @ViewBuilder private func held(_ p: Part, @ViewBuilder _ page: () -> some View) -> some View {
+        if seen.contains(p) || part == p { page().environment(\.isInFront, part == p).opacity(part == p ? 1 : 0).allowsHitTesting(part == p).accessibilityHidden(part != p) }
+    }
+    private func go(_ p: Part) {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        seen.insert(p)
+        withAnimation(.quick) { part = p }
+    }
+
+    private func move(open: Bool) { withAnimation(.move) { isOpen = open; pulled = 0 } }
 
     /// The latest day with values of a night that is over.
     private var lastNight: Date { model.days.filter { !$0.value.isRunning() && $0.value.daily.restingHr != nil }.keys.max() ?? Calendar.current.startOfDay(for: .now) }
@@ -33,7 +111,7 @@ struct Shell: View {
         let today = Calendar.current.startOfDay(for: .now), day = Model.shared.days[today].map({ $0.isRunning() || $0.daily.recovery == nil }) ?? true ? Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today : today
         switch name {
         case "age": BodyAgePage(); case "fitness": FitnessPage(); case "hrv": VariabilityPage(); case "ecg": HeartTracePage(); case "journal": JournalPage(); case "cycle": CyclePage(); case "weight": WeightPage(); case "drinks": DrinksPage(); case "blood": BloodPage()
-        case "week": WeekPage(); case "goals": GoalsPage(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": OwnHomePage(); case "city": CityPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "health": HealthPage(day: day); case "settings": SettingsPage(); case "band": BandPage()
+        case "week": WeekPage(); case "goals": GoalsPage(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": LookPage(); case "city": CityPage(); case "notices": NoticesPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "health": HealthPage(day: day); case "settings": SettingsPage(); case "band": BandPage()
         case "training": TrainingPage(); case "sleep": ScorePage(score: .sleep, day: day); case "recovery": ScorePage(score: .recovery, day: day); case "strain": ScorePage(score: .strain, day: day); case "need": NeedPage(); case "clock": ClockPage(); case "trial": TrialPage(); case "pause": PausePage(); case "typed": TypedLog(); case "day": TimeOfDayPage(day: day); case "chat": CoachPage(); case "talk": CoachPage().onAppear { Model.shared.coach.open(.init(lines: [.init(isMine: true, text: "Why is my recovery low?"), .init(isMine: false, text: "Your HRV was 48 ms, a bit under your usual 54. You also slept 40 minutes less than you needed."), .init(isMine: false, text: "Here is how it went lately.", charts: [CoachChart(value: "hrv", days: 60)]), .init(isMine: true, text: "And today?"), .init(isMine: false, text: "")])) }; case "sports": SportChoice(sport: .constant("running"))
         case "route": Opened(back: 2); case "lift": Opened(back: 3)
         default: LiveOpened()
@@ -42,4 +120,26 @@ struct Shell: View {
     private struct Opened: View { let back: Int; @Environment(Model.self) private var model; var body: some View { if let w = model.workouts(on: Calendar.current.date(byAdding: .day, value: -back, to: Calendar.current.startOfDay(for: .now)) ?? .now).first(where: { model.session(of: $0) != nil }) { WorkoutPage(workout: w) } else { Text(verbatim: "none") } } }
     private struct LiveOpened: View { @Environment(Model.self) private var model; var body: some View { LiveWorkoutPage().onAppear { model.startWorkout("strength", intervals: Intervals(isOn: true)) } } }
     #endif
+}
+
+/// The page with its round corners at the bottom. It reaches up behind the clock, past the view's own frame.
+private struct PanelShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let up = Screen.edges.top
+        return UnevenRoundedRectangle(bottomLeadingRadius: 38, bottomTrailingRadius: 38, style: .continuous).path(in: CGRect(x: rect.minX, y: rect.minY - up, width: rect.width, height: rect.height + up))
+    }
+}
+
+/// The whole screen with round corners.
+private struct PageShape: Shape {
+    var radius: CGFloat
+    var animatableData: CGFloat { get { radius } set { radius = newValue } }
+    func path(in rect: CGRect) -> Path {
+        let e = Screen.edges
+        return Path(roundedRect: CGRect(x: rect.minX, y: rect.minY - e.top, width: rect.width, height: rect.height + e.top + e.bottom), cornerRadius: radius, style: .continuous)
+    }
+}
+
+private enum Screen {
+    static var edges: UIEdgeInsets { (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.keyWindow?.safeAreaInsets ?? .zero }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The sky of the picked city in the place where the pages otherwise have a plain one: calm, out of focus, and slowly moving on Home.
+/// The sky of the picked city in the place where the pages otherwise have a plain one: calm, out of focus, and slowly moving.
 struct SkyView: View {
     let sky: Sky, moves: Bool
     @Environment(\.accessibilityReduceMotion) private var isStill
@@ -11,15 +11,15 @@ struct SkyView: View {
     static func colors(_ s: Sky) -> (high: Color, low: Color, hill: Color) {
         let grey = s.fall != .none || s.clouds > 0.75 || s.isFoggy
         switch (s.light, grey) {
-        case (.night, false): return (Color(dark: 0x131A36, light: 0xB3BBDA), Color(dark: 0x323B63, light: 0xDCDFEF), Color(dark: 0x0B0E1B, light: 0xF1F2F7))
+        case (.night, false): return (Color(dark: 0x131A36, light: 0x98A3D3), Color(dark: 0x323B63, light: 0xD0D5EC), Color(dark: 0x0B0E1B, light: 0xE9EBF3))
         case (.night, true): return (Color(dark: 0x1D222F, light: 0xBCC1CF), Color(dark: 0x363D4D, light: 0xDDE0E8), Color(dark: 0x0E1016, light: 0xF1F2F5))
-        case (.low, false): return (Color(dark: 0x454468, light: 0xC5C3E2), Color(dark: 0xA2705D, light: 0xF8DAC4), Color(dark: 0x1B1416, light: 0xF8F2EE))
+        case (.low, false): return (Color(dark: 0x454468, light: 0xABA8DB), Color(dark: 0xA2705D, light: 0xF9CDAE), Color(dark: 0x1B1416, light: 0xF2EBE6))
         case (.low, true): return (Color(dark: 0x40434F, light: 0xC4C6D2), Color(dark: 0x786460, light: 0xEBDDD7), Color(dark: 0x161416, light: 0xF5F2F1))
-        case (.day, false): return (Color(dark: 0x2C5779, light: 0xA5CBE8), Color(dark: 0x5F8AA3, light: 0xDDEDF5), Color(dark: 0x0D171F, light: 0xF1F6F8))
+        case (.day, false): return (Color(dark: 0x2C5779, light: 0x86BCE4), Color(dark: 0x5F8AA3, light: 0xCCE4F2), Color(dark: 0x0D171F, light: 0xE8F0F4))
         case (.day, true): return s.fall == .snow ? (Color(dark: 0x54616F, light: 0xCBD7E2), Color(dark: 0x7D8B98, light: 0xEDF2F6), Color(dark: 0x14191E, light: 0xF6F8FA))
             : s.isFoggy ? (Color(dark: 0x55595D, light: 0xD1D5D8), Color(dark: 0x767B7F, light: 0xEAECED), Color(dark: 0x151718, light: 0xF5F6F6))
             : s.fall == .none ? (Color(dark: 0x4A5966, light: 0xC0CCD6), Color(dark: 0x6C7B87, light: 0xE3E9ED), Color(dark: 0x12171B, light: 0xF3F5F7))
-            : (Color(dark: 0x37444F, light: 0xB0BDC8), Color(dark: 0x576673, light: 0xD8E0E6), Color(dark: 0x0F1418, light: 0xF1F4F6))
+            : (Color(dark: 0x37444F, light: 0x9DB0C0), Color(dark: 0x576673, light: 0xCBD7E0), Color(dark: 0x0F1418, light: 0xE8EDF0))
         }
     }
 

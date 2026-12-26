@@ -58,6 +58,8 @@ struct CardOrder: RawRepresentable {
 struct CardsPage: View {
     @AppStorage(HiddenCards.key) private var hidden = HiddenCards()
     @AppStorage(CardOrder.key) private var order = CardOrder()
+    @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
+    @Environment(\.lastMood) private var lastMood
 
     var body: some View {
         List {
@@ -74,7 +76,7 @@ struct CardsPage: View {
                 .onMove { order.move($0, $1) }
             } footer: { Text("Hidden cards are still measured. You find them on the other pages.") }
         }
-        .environment(\.editMode, .constant(.active)).scrollContentBackground(.hidden).background { Landscape(mood: nil, moves: false) }
+        .environment(\.editMode, .constant(.active)).scrollContentBackground(.hidden).background { Landscape(mood: scene.mood(lastMood)) }
         .toolbarBackground(.hidden, for: .navigationBar).modifier(PageTitle(title: Text("Cards")))
         .toolbar { if !order.rawValue.isEmpty { ToolbarItem(placement: .topBarTrailing) { Button("Reset") { withAnimation { order = CardOrder() } } } } }
     }
@@ -92,17 +94,6 @@ enum HomeScene: RawRepresentable, Hashable {
     /// - Parameter own: what the page takes while the background follows the scores.
     func mood(_ own: Mood) -> Mood? { switch self { case .plain: nil; case .always(let mood): mood; case .recovery, .weather: own } }
     var rawValue: String { switch self { case .recovery: "recovery"; case .weather: "weather"; case .plain: "plain"; case .always(let mood): mood.rawValue } }
-}
-
-struct OwnHomePage: View {
-    var body: some View {
-        SettingsForm(Text("Your Home")) {
-            SettingsSection {
-                ScenePicker()
-            }
-            SettingsSection { PageLink { CardsPage() } label: { Text("Cards") } } footer: { Text("Choose which cards stand on Home, and in what order.") }
-        }
-    }
 }
 
 /// What lies behind the pages.
@@ -202,8 +193,9 @@ enum OwnName {
     static func tidy(_ name: String) -> String { String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(24)) }
 }
 
-/// The name, and a hello by the time of day below it. Without a name a tap asks for it.
+/// The name, and a hello by the time of day below it. A tap opens the sidebar. Without a name it asks for one.
 struct Greeting: View {
+    let open: () -> Void
     @AppStorage(OwnName.key) private var name = ""
     @State private var isAsking = false
     @State private var typed = ""
@@ -220,7 +212,7 @@ struct Greeting: View {
                     Button("Done") { name = OwnName.tidy(typed) }
                     Button("Cancel", role: .cancel) {}
                 }
-        } else { HeaderWords(small: hello, large: name, weather: true) }
+        } else { Button(action: open) { HeaderWords(small: hello, large: name, weather: true).contentShape(.rect) }.buttonStyle(.plain).accessibilityHint("Menu") }
     }
 }
 

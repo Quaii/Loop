@@ -25,6 +25,8 @@ extension EnvironmentValues {
     #if os(iOS)
     /// The color of the last recovery, for the pages that aren't about a day.
     @Entry var lastMood: Mood = .dusk
+    /// False on the parts of the app that are kept behind the one being looked at.
+    @Entry var isInFront = true
     #endif
     var tones: Tones { Tones(isOn: isColorful) }
 }
@@ -57,20 +59,22 @@ enum Mood: String, CaseIterable {
     /// The sky at the top, the sky at the horizon, and the hill in front of it.
     var colors: (high: Color, low: Color, hill: Color) {
         switch self {
-        case .sage: (Color(dark: 0x47605A, light: 0xBFD3CB), Color(dark: 0x5F736A, light: 0xE3EBE2), Color(dark: 0x101B18, light: 0xF1F3EC))
-        case .sand: (Color(dark: 0x5E4E43, light: 0xE0CDBB), Color(dark: 0x7A6451, light: 0xF1E6DA), Color(dark: 0x1D1510, light: 0xF7F2EB))
-        case .clay: (Color(dark: 0x5F413D, light: 0xE3C3BB), Color(dark: 0x7A5047, light: 0xF2DFD7), Color(dark: 0x1E110F, light: 0xF8F0EC))
-        case .dusk: (Color(dark: 0x41435F, light: 0xC6C8E0), Color(dark: 0x625D74, light: 0xE6E3EE), Color(dark: 0x12121D, light: 0xF3F2F6))
-        case .sea: (Color(dark: 0x3A4F62, light: 0xBED0DF), Color(dark: 0x556A7A, light: 0xE1E9EE), Color(dark: 0x0E161D, light: 0xF1F4F5))
-        case .grey: (Color(dark: 0x48484A, light: 0xD2D2D3), Color(dark: 0x626264, light: 0xE9E9E9), Color(dark: 0x141415, light: 0xF4F4F4))
+        case .sage: (Color(dark: 0x47605A, light: 0x93C2B1), Color(dark: 0x5F736A, light: 0xCFE4D8), Color(dark: 0x101B18, light: 0xE9EEE8))
+        case .sand: (Color(dark: 0x5E4E43, light: 0xE2B78E), Color(dark: 0x7A6451, light: 0xF3DDC4), Color(dark: 0x1D1510, light: 0xF1EBE3))
+        case .clay: (Color(dark: 0x5F413D, light: 0xE5A493), Color(dark: 0x7A5047, light: 0xF4D3C6), Color(dark: 0x1E110F, light: 0xF2EAE6))
+        case .dusk: (Color(dark: 0x41435F, light: 0xA3A9DC), Color(dark: 0x625D74, light: 0xDAD7EF), Color(dark: 0x12121D, light: 0xECEBF2))
+        case .sea: (Color(dark: 0x3A4F62, light: 0x8DBADB), Color(dark: 0x556A7A, light: 0xCDE2EF), Color(dark: 0x0E161D, light: 0xE8EEF1))
+        case .grey: (Color(dark: 0x48484A, light: 0xC4C4C6), Color(dark: 0x626264, light: 0xDEDEE0), Color(dark: 0x141415, light: 0xECECED))
         }
     }
 }
 
 struct Landscape: View {
     let mood: Mood?
-    /// Only Home has a moving sky.
-    var moves = false
+    /// On the other pages the weather is quieter than on Home, because they are for reading.
+    var isHome = false
+    @State private var isShown = true
+    @Environment(\.isInFront) private var isInFront
     @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
     @Environment(\.isColorful) private var isColorful
 
@@ -80,7 +84,7 @@ struct Landscape: View {
                 let sky = scene == .weather ? Self.sky : nil, c = sky.map(SkyView.colors) ?? (isColorful ? mood : .grey).colors, size = space.size
                 ZStack {
                     LinearGradient(stops: [.init(color: c.high, location: 0), .init(color: c.low, location: 0.42), .init(color: c.low, location: 1)], startPoint: .top, endPoint: .bottom)
-                    if let sky { SkyView(sky: sky, moves: moves) }
+                    if let sky { SkyView(sky: sky, moves: isShown && isInFront).opacity(isHome ? 1 : 0.6) }
                     // A far hill still in the haze, and a near one in the shade.
                     Hill(left: 0.34, middle: 0.4, right: 0.27).fill(c.high.mixed(with: c.hill, 0.45)).padding(-60).blur(radius: 34)
                     Hill(left: 0.4, middle: 0.5, right: 0.62).fill(LinearGradient(colors: [c.high.mixed(with: c.hill, 0.6), c.hill, c.hill], startPoint: .top, endPoint: .bottom)).padding(-60).blur(radius: 26)
@@ -90,6 +94,7 @@ struct Landscape: View {
         }
         .background(Color.homePage)
         .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true).animation(.smooth(duration: 0.6), value: mood)
+        .onAppear { isShown = true }.onDisappear { isShown = false }
     }
 
     static var sky: Sky {
@@ -131,7 +136,7 @@ private extension Color {
 
 extension View {
     /// Like `pinnedHeader`, for a page that isn't one plain color: what scrolls away fades out itself, so nothing has to be painted over it.
-    func scenicPage<Header: View>(_ mood: Mood?, moves: Bool = false, @ViewBuilder header: () -> Header) -> some View {
+    func scenicPage<Header: View>(_ mood: Mood?, isHome: Bool = false, @ViewBuilder header: () -> Header) -> some View {
         let header = header()
         return withoutTopEdgeEffect()
             .mask {
@@ -139,7 +144,7 @@ extension View {
                     .ignoresSafeArea(edges: [.bottom, .horizontal])
             }
             .safeAreaInset(edge: .top, spacing: 0) { header.frame(maxWidth: .infinity) }
-            .background { Landscape(mood: mood, moves: moves) }
+            .background { Landscape(mood: mood, isHome: isHome) }
     }
 }
 #endif

@@ -77,9 +77,9 @@ struct PlanTile: View {
     var body: some View {
         if let plan = model.plan(on: day) {
             let hour = Calendar.current.component(.hour, from: .now), isToday = Calendar.current.isDateInToday(day), strain = Score.strain.value(record) ?? 0
-            Tile(isToday ? "Plan for today" : "Plan of the day", "target", detail: plan.kind.name) {
-                Text(verbatim: words(plan, strain, hour, isToday)).font(.headline).lineLimit(1).minimumScaleFactor(0.65)
-                TargetBar(strain: strain, target: plan.target).padding(.top, 4)
+            Tile(isToday ? "Plan for today" : "Plan of the day", "target", detail: plan.kind.name, blend: .dawn) {
+                Text(verbatim: words(plan, strain, hour, isToday)).font(.title2.weight(.semibold)).padding(.top, 6).lineLimit(1).minimumScaleFactor(0.65)
+                TargetBar(strain: strain, target: plan.target, color: .white).padding(.top, 14).padding(.bottom, 2)
                 if isToday, hour >= 17, let tonight = model.tonight(day) {
                     let left = model.caffeine(at: tonight.bed)
                     Text(verbatim: left >= 25 ? tr("In bed by \(tonight.bed.formatted(.inApp.hour().minute())), with \(left.digits(0)) mg of caffeine left") : tr("In bed by \(tonight.bed.formatted(.inApp.hour().minute()))"))
@@ -104,6 +104,7 @@ extension DayPlan.Kind { var name: String { switch self { case .rest: tr("Rest")
 /// The strain so far on its scale, with the part that fits the day marked.
 struct TargetBar: View {
     let strain: Double, target: ClosedRange<Double>
+    var color: Color?
     @Environment(\.tones) private var tones
     var body: some View {
         GeometryReader { s in
@@ -111,7 +112,7 @@ struct TargetBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.primary.opacity(0.1)).frame(height: 8)
                 Capsule().fill(Color.primary.opacity(0.2)).frame(width: w * (target.upperBound - target.lowerBound) / 21, height: 8).offset(x: w * target.lowerBound / 21)
-                Capsule().fill(tones(.strain)).frame(width: strain > 0 ? max(8, w * min(strain / 21, 1)) : 0, height: 8)
+                Capsule().fill(color ?? tones(.strain)).frame(width: strain > 0 ? max(8, w * min(strain / 21, 1)) : 0, height: 8)
             }
             .frame(height: 8)
         }

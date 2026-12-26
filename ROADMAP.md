@@ -91,6 +91,8 @@ Done:
 Home has a bar for the day, a sentence, a plan, energy, steps against the usual day, a timeline, and cards that can be put in order. The calendar moved to Training and Sleep. Scores show what they add up from. Sleep has a learned need (switch), where missing sleep comes from, the body clock, a flight plan, a switch for illness and night shifts, and a 16-day trial of one habit. The alarm can come earlier, stay off when already up, and ring on the iPhone. Training has a rest timer, a buzz on zone change and last time's numbers. The coach looks like Messages, draws charts, looks up older days (switch), keeps talks and shows what was sent. Also a battery forecast, a buzz on calls, more widgets and controls, and an optional password for backups. Food is out, drinks stay.
 Not tried on a real band or iPhone yet: alarm, calls, rest and zone buzz, widgets and controls, the coach with a real key.
 
+**0.12 (26 December 2026).** A new frame. The page is a panel with round corners above a bar with five equal places: Today, Overview, Coach, Training and the plus. A sidebar holds Health, the entries, the alarm, the band and the settings; it opens by pulling the page aside or tapping the name. The header has a small day bar and a ring for the battery. Settings are one line each. The theme can be picked, light mode has stronger colors, the weather moves quietly on every page, the coach has a background, and three cards (plan, tonight, workouts) carry a soft glow with grain.
+
 Still to come:
 
 1. **Real bands.** Try all of it with a real WHOOP. The alarm on a 5.0 or MG is experimental.

@@ -48,7 +48,6 @@ struct Flames: View {
 struct TrainingPage: View {
     @Environment(Model.self) private var model
     @State private var day = Calendar.current.startOfDay(for: .now)
-    @State private var isStarting = false
 
     var body: some View {
         let workouts = model.workouts(on: day), load = model.load
@@ -71,8 +70,6 @@ struct TrainingPage: View {
             }
             WeeksCard("Strain", top: 21, marks: [0, 10, 20], day: day, tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
         }
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { if model.training.session == nil { isStarting = true } else { model.training.isPresented = true } } label: { Image(systemName: model.training.session == nil ? "plus" : "figure.run") }.accessibilityLabel("Start a workout") } }
-        .sheet(isPresented: $isStarting) { StartWorkoutPage() }
     }
 }
 

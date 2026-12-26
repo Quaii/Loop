@@ -18,8 +18,8 @@ struct DayBar: View {
         HStack(spacing: 0) {
             arrow("chevron.backward", "Previous day", -1).disabled(day <= first)
             Button { isPicking = true } label: {
-                Text(verbatim: name).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText())
-                    .frame(minWidth: 104).frame(height: 40).contentShape(.rect)
+                Text(verbatim: name).font(.footnote.weight(.semibold)).lineLimit(1).contentTransition(.numericText())
+                    .frame(minWidth: 62).frame(height: 34).contentShape(.rect)
             }
             .accessibilityHint("Pick a day")
             .popover(isPresented: $isPicking) {
@@ -34,26 +34,14 @@ struct DayBar: View {
             let way = g.translation.width * (direction == .rightToLeft ? -1 : 1)
             if abs(way) > 40 { go(way > 0 ? -1 : 1) }
         })
-        .frame(maxWidth: .infinity).haptic(.selection, trigger: day)
+        .fixedSize().haptic(.selection, trigger: day)
     }
 
     private func arrow(_ icon: String, _ name: LocalizedStringKey, _ by: Int) -> some View {
-        Button { go(by) } label: { Image(systemName: icon).font(.footnote.weight(.bold)).frame(width: 46, height: 40).contentShape(.rect) }.accessibilityLabel(name)
+        Button { go(by) } label: { Image(systemName: icon).font(.caption2.weight(.bold)).frame(width: 30, height: 34).contentShape(.rect) }.accessibilityLabel(name)
     }
     private func go(_ by: Int) {
         guard let next = Calendar.current.date(byAdding: .day, value: by, to: day).map(Calendar.current.startOfDay), first...today ~= next else { return }
         withAnimation(.quick) { day = next }
-    }
-}
-
-/// The person's picture in the corner of Home. It opens the settings.
-struct OwnFace: View {
-    private let photo = OwnPhoto.shared
-    var body: some View {
-        Group {
-            if let image = photo.image { Image(uiImage: image).resizable().scaledToFill() }
-            else { Image(systemName: "gearshape.fill").font(.system(size: 17)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.homeCard) }
-        }
-        .frame(width: 42, height: 42).clipShape(.circle).contentShape(.circle)
     }
 }

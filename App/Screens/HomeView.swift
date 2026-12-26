@@ -4,6 +4,10 @@ import Vault
 
 /// One day, and a bar on top to go to another.
 struct HomeView: View {
+    /// A page picked in the sidebar.
+    @Binding var sidePage: SidePage?
+    @Binding var isAtRoot: Bool
+    let openSidebar: () -> Void
     @Environment(Model.self) private var model
     @Environment(\.scenePhase) private var phase
     @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
@@ -17,7 +21,6 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    DayBar(day: $day, used: Set(model.days.keys))
                     content
                 }
                 .padding(.horizontal, 16).padding(.bottom, 24)
@@ -34,10 +37,10 @@ struct HomeView: View {
                 let today = Calendar.current.startOfDay(for: .now)
                 if phase == .active, today != openedOn { openedOn = today; day = today }
             }
-            .scenicPage(mood, moves: true) {
-                header { if model.source != .opening { PlusMenu(); BandPill() } }
-            }
+            .scenicPage(mood, isHome: true) { header }
             .withoutNavigationBar()
+            .onAppear { isAtRoot = true }.onDisappear { isAtRoot = false }
+            .navigationDestination(item: $sidePage) { $0.page }
             .task(id: phase) { if phase == .active, scene == .weather { await Weather.shared.refresh() } }
         }
         .alert("Connect this Mac?", isPresented: Binding { model.keeper.offered != nil } set: { if !$0 { model.keeper.offered = nil } }, presenting: model.keeper.offered) { mac in
@@ -47,14 +50,13 @@ struct HomeView: View {
         .alert(trouble ?? "", isPresented: Binding { trouble != nil } set: { if !$0 { trouble = nil } }) { Button("OK") {} }
     }
 
-    private func header(@ViewBuilder _ trailing: () -> some View) -> some View {
-        HStack(spacing: 10) {
-            NavigationLink { SettingsPage() } label: { OwnFace() }.buttonStyle(CardPress()).accessibilityLabel("Settings")
-            Greeting()
-            Spacer(minLength: 0)
-            trailing()
+    private var header: some View {
+        HStack(spacing: 8) {
+            Greeting(open: openSidebar)
+            Spacer(minLength: 8)
+            if model.source != .opening { DayBar(day: $day, used: Set(model.days.keys)); BandCircle() }
         }
-        .frame(minHeight: 56).padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 4)
+        .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.top, 4).padding(.bottom, 4)
     }
 
     @ViewBuilder private var content: some View {
@@ -64,60 +66,26 @@ struct HomeView: View {
     }
 }
 
-/// Everything that can be started or entered, in one of Apple's menus.
-private struct PlusMenu: View {
-    @Environment(Model.self) private var model
-    private enum Page: String, Identifiable { case workout, log, journal, weight; var id: Self { self } }
-    @State private var page: Page?
-
-    var body: some View {
-        if model.training.session != nil {
-            Button { model.training.isPresented = true } label: { Image(systemName: Sports.icon(model.training.session?.sport ?? "")).font(.body.weight(.semibold)).frame(width: 44, height: 44).contentShape(.circle) }.buttonStyle(.plain).glass(in: .circle, interactive: true).accessibilityLabel("Back to the workout")
-        } else {
-            Menu {
-                Button("Start a workout", systemImage: "figure.run") { page = .workout }
-                Section {
-                    Button("Glass of water", systemImage: "drop") { Task { await model.put(.water(ml: 250)) } }
-                    Button("Coffee", systemImage: "cup.and.saucer") { Task { await model.put(.caffeine(mg: 95)) } }
-                    Button("Write it down", systemImage: "text.cursor") { page = .log }
-                }
-                Section { Button("Journal", systemImage: "book.closed") { page = .journal }; Button("Weight", systemImage: "scalemass") { page = .weight } }
-            } label: { Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 44, height: 44).contentShape(.circle) }
-            .buttonStyle(.plain).glass(in: .circle, interactive: true).accessibilityLabel("Add")
-            .sheet(item: $page) { p in
-                switch p {
-                case .workout: StartWorkoutPage()
-                case .log: TypedLog()
-                case .journal: closable { JournalPage() }
-                case .weight: closable { WeightPage() }
-                }
-            }
-        }
-    }
-    private func closable(@ViewBuilder _ content: () -> some View) -> some View { NavigationStack { content().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { page = nil } } } } }
-}
-
-/// The band in the corner of Home: which one it is, how full it is and whether it is sending. Without a band it offers to connect one.
-private struct BandPill: View {
+/// The band in the corner of Home: a small ring that shows how full it is.
+private struct BandCircle: View {
     @Environment(Model.self) private var model
 
     var body: some View {
-        let strap = model.strap
+        let strap = model.strap, level = strap.paired?.facts.battery.map { min(max($0, 0), 100) }, isSyncing = if case .running = strap.sync { true } else { false }
         NavigationLink { BandPage() } label: {
-            HStack(spacing: 7) {
-                if let band = strap.paired {
-                    BandPicture(family: band.family, height: 28)
-                    if case .running = strap.sync { Text("Syncing").transition(.opacity) }
-                    else if strap.state == .refused { Text("Turned down").transition(.opacity) }
-                    else if let level = band.facts.battery { BatteryBar(level: Int(level.rounded())).transition(.opacity) }
-                    else if strap.state == .connecting { Text("Connecting").transition(.opacity) }
-                } else {
-                    Image(systemName: "sensor.tag.radiowaves.forward").accessibilityHidden(true); Text("Connect")
+            ZStack {
+                if strap.paired == nil { Image(systemName: "sensor.tag.radiowaves.forward").font(.footnote.weight(.semibold)) }
+                else {
+                    Circle().stroke(Color.primary.opacity(0.15), lineWidth: 2.5)
+                    if let level { Circle().trim(from: 0, to: level / 100).stroke(level > 20 ? Color.plain : .red, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).rotationEffect(.degrees(-90)) }
+                    if isSyncing { Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 10, weight: .bold)) }
+                    else if strap.state == .refused { Image(systemName: "exclamationmark").font(.system(size: 11, weight: .bold)) }
+                    else { Text(verbatim: level?.digits(0) ?? "–").font(.system(size: 10, weight: .semibold)).monospacedDigit().minimumScaleFactor(0.7).padding(2) }
                 }
             }
-            .font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize().padding(.horizontal, 12).frame(height: 44).contentShape(.capsule)
+            .frame(width: 25, height: 25).frame(width: 34, height: 34).contentShape(.circle)
         }
-        .buttonStyle(.plain).glass(in: .capsule, interactive: true).animation(.fade, value: strap.sync).animation(.fade, value: strap.state)
-        .accessibilityLabel(strap.paired == nil ? "Connect a band" : "Band")
+        .buttonStyle(.plain).glass(in: .circle, interactive: true).animation(.fade, value: isSyncing)
+        .accessibilityLabel(strap.paired == nil ? "Connect a band" : "Band").accessibilityValue(level.map { "\($0.digits(0)) %" } ?? "")
     }
 }

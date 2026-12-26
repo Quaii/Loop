@@ -314,13 +314,12 @@ private struct PulseTile: View {
 
 struct WorkoutTile: View {
     let workout: WorkoutRow
-    @Environment(\.tones) private var tones
 
     var body: some View {
-        Tile(Text(verbatim: workout.name), "figure.run", detail: "\(workout.startTs.clockTime) – \(workout.endTs.clockTime)") {
+        Tile(Text(verbatim: workout.name), "figure.run", detail: "\(workout.startTs.clockTime) – \(workout.endTs.clockTime)", blend: .water) {
             let strain = workout.strain.map(Scale.strain)
             Headline(value: (Double(workout.endTs - workout.startTs) / 60).hoursAndMinutes, caption: strain.map { tr("Strain \($0.digits(1))") } ?? "", isWide: true, font: .title2)
-            if let strain { Gauge(part: strain / 21, color: tones(.strain), height: 6) }
+            if let strain { Gauge(part: strain / 21, color: .white, height: 6) }
         }
     }
 }
@@ -328,19 +327,18 @@ struct WorkoutTile: View {
 /// The way of the day from getting up to going to bed. The part still ahead is colored.
 private struct TonightTile: View {
     let tonight: Tonight, wake: Date
-    @Environment(\.tones) private var tones
 
     var body: some View {
-        Tile("Tonight", "bed.double.fill", detail: "\(tr("Sleep")) \((tonight.needHours * 60).hoursAndMinutes)") {
+        Tile("Tonight", "bed.double.fill", detail: "\(tr("Sleep")) \((tonight.needHours * 60).hoursAndMinutes)", blend: .night) {
             Headline(value: tonight.bed.formatted(.inApp.hour().minute()), caption: tr("In bed by"), isWide: true, font: .title2)
             TimelineView(.everyMinute) { time in
                 let all = tonight.bed.timeIntervalSince(wake), part = all > 0 ? min(max(time.date.timeIntervalSince(wake) / all, 0), 1) : 1
                 GeometryReader { space in
-                    let line = Arc(bow: 16), color = tones(.sleep), style = StrokeStyle(lineWidth: 6, lineCap: .round)
+                    let line = Arc(bow: 16), style = StrokeStyle(lineWidth: 6, lineCap: .round)
                     ZStack {
                         line.stroke(Color.primary.opacity(0.13), style: style)
                         if part < 1 {
-                            line.trim(from: part, to: 1).stroke(LinearGradient(colors: [tones.isOn ? .blue : color, color], startPoint: .leading, endPoint: .trailing), style: style)
+                            line.trim(from: part, to: 1).stroke(Color.white.opacity(0.75), style: style)
                         }
                         Circle().fill(.white).frame(width: 14, height: 14).position(line.point(part, in: space.size))
                     }

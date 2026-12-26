@@ -38,28 +38,3 @@ struct CardWords: View {
         }
     }
 }
-
-/// Half as wide as the page: an icon, a name and what is set now.
-struct SettingsTile: View {
-    let title: Text, icon: String, value: Text
-    init(_ title: LocalizedStringKey, _ icon: String, _ value: Text) { self.title = Text(title); self.icon = icon; self.value = value }
-
-    var body: some View {
-        HStack(spacing: 10) {
-            CardIcon(icon, width: 28)
-            CardWords(title: title, detail: value)
-        }
-        .padding(.horizontal, 13).padding(.vertical, 12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .cardSurface()
-    }
-}
-
-/// Two tiles of the same height beside each other, or below each other with very large text.
-struct TilePair<One: View, Other: View>: View {
-    @ViewBuilder let one: One
-    @ViewBuilder let other: Other
-    @Environment(\.dynamicTypeSize) private var typeSize
-    var body: some View {
-        if typeSize.isAccessibilitySize { VStack(spacing: 10) { one; other } } else { HStack(spacing: 10) { one; other }.fixedSize(horizontal: false, vertical: true) }
-    }
-}

@@ -7,7 +7,67 @@ extension Color {
     static let quiet = Color(UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.42 : 0.72, alpha: 1) })
     static let middle = Color(UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.65 : 0.48, alpha: 1) })
     /// The grey of a card. It is the same as that of the picked day in the calendar: flat, without an edge.
-    static let homeCard = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.14) : UIColor(white: 1, alpha: 0.62) })
+    static let homeCard = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.14) : UIColor(white: 1, alpha: 0.82) })
+}
+
+extension Color {
+    /// What the pages and the bar below them lie on, and the sidebar behind them.
+    static let sidebar = Color(UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.075 : 0.945, alpha: 1) })
+    static let frame = Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
+}
+
+/// The few cards that carry a sky of their own. Their text is always light.
+enum Blend {
+    case dawn, night, water
+
+    /// From the top of the card to its bottom.
+    var colors: [Color] {
+        switch self {
+        case .dawn: [0x3F4867, 0x525677, 0x75698A, 0x9C7F8C, 0xBF9685].map { Color(dark: $0, light: $0) }
+        case .night: [0x1B2140, 0x272B53, 0x3A3868, 0x54497C, 0x6F5C8C].map { Color(dark: $0, light: $0) }
+        case .water: [0x1C3A47, 0x264B59, 0x3A636D, 0x577D80, 0x7B9A92].map { Color(dark: $0, light: $0) }
+        }
+    }
+    /// The light that comes up from behind the lower edge.
+    var glow: Color {
+        switch self { case .dawn: Color(dark: 0xF58A4B, light: 0xF58A4B); case .night: Color(dark: 0xB07BE0, light: 0xB07BE0); case .water: Color(dark: 0x9FE0C4, light: 0x9FE0C4) }
+    }
+}
+
+/// A soft sky with a glow from below and a fine grain over all of it, like film.
+struct BlendView: View {
+    let blend: Blend
+    @Environment(\.isColorful) private var isColorful
+
+    var body: some View {
+        GeometryReader { s in
+            let w = s.size.width, h = s.size.height
+            ZStack {
+                LinearGradient(colors: blend.colors, startPoint: .top, endPoint: .bottom)
+                Ellipse().fill(blend.glow.opacity(0.75)).frame(width: w * 0.8, height: h * 0.5).blur(radius: h * 0.17).position(x: w / 2, y: h * 1.04)
+                Image(uiImage: Self.grain).resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.3)
+            }
+        }
+        .saturation(isColorful ? 1 : 0).clipped().accessibilityHidden(true)
+    }
+
+    /// Made once. One pixel per speck, so that it is fine on every screen.
+    private static let grain: UIImage = {
+        let side = 256
+        var seed: UInt64 = 0x9E3779B97F4A7C15, bytes = [UInt8](repeating: 0, count: side * side)
+        for i in bytes.indices { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; bytes[i] = UInt8(64 + (seed >> 40) & 0x7F) }
+        guard let data = CGDataProvider(data: Data(bytes) as CFData), let image = CGImage(width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: side, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: [], provider: data, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return UIImage() }
+        return UIImage(cgImage: image, scale: 3, orientation: .up)
+    }()
+}
+
+/// Lays a sky or the plain surface behind a card.
+private struct Behind: ViewModifier {
+    let blend: Blend?
+    func body(content: Content) -> some View {
+        if let blend { content.environment(\.colorScheme, .dark).background { BlendView(blend: blend) }.clipShape(.rect(cornerRadius: 22)).contentShape(.rect(cornerRadius: 22)) }
+        else { content.cardSurface() }
+    }
 }
 
 struct Card<Content: View>: View {
@@ -21,11 +81,11 @@ struct Card<Content: View>: View {
 /// A card on Home: a small quiet icon, its name, and then what there is to know.
 struct Tile<Content: View>: View {
     let title: Text, icon: String
-    var detail: String = ""
+    var detail: String = "", blend: Blend?
     @ViewBuilder let content: Content
 
-    init(_ title: LocalizedStringKey, _ icon: String, detail: String = "", @ViewBuilder content: () -> Content) { self.init(Text(title), icon, detail: detail, content: content) }
-    init(_ title: Text, _ icon: String, detail: String = "", @ViewBuilder content: () -> Content) { self.title = title; self.icon = icon; self.detail = detail; self.content = content() }
+    init(_ title: LocalizedStringKey, _ icon: String, detail: String = "", blend: Blend? = nil, @ViewBuilder content: () -> Content) { self.init(Text(title), icon, detail: detail, blend: blend, content: content) }
+    init(_ title: Text, _ icon: String, detail: String = "", blend: Blend? = nil, @ViewBuilder content: () -> Content) { self.title = title; self.icon = icon; self.detail = detail; self.blend = blend; self.content = content() }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -39,7 +99,7 @@ struct Tile<Content: View>: View {
             content
         }
         .padding(14).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .cardSurface().accessibilityElement(children: .combine)
+        .modifier(Behind(blend: blend)).accessibilityElement(children: .combine)
     }
 }
 

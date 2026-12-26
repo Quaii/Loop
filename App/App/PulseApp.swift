@@ -6,6 +6,7 @@ import SwiftUI
     @AppStorage(Color.colorfulKey) private var colorful = true
     @AppStorage(AppLanguage.key) private var language = AppLanguage.system
 
+    @AppStorage(Theme.key) private var theme = Theme.system
     @AppStorage("introduced") private var introduced = false
     @Environment(\.scenePhase) private var phase
 
@@ -16,6 +17,7 @@ import SwiftUI
                 .environment(\.isColorful, colorful)
                 .environment(\.locale, language.locale).environment(\.layoutDirection, language.layoutDirection)
                 .tint(.plain)
+                .background { ThemeSetter(theme: theme) }
                 .task { await model.start() }
                 .onOpenURL { model.keeper.offered = Pairing(link: $0) }
                 .onChange(of: phase) {
