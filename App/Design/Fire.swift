@@ -23,15 +23,12 @@ struct FlameShape: Shape {
 
 /// A burning flame: the body, a brighter heart that moves by itself, and sparks that rise from it.
 struct Fire: View {
-    /// So that flames beside each other don't move alike.
-    var seed = 0.0
-    var moves = true
     @Environment(\.accessibilityReduceMotion) private var isStill
     @Environment(\.isInFront) private var isInFront
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 24, paused: isStill || !isInFront || !moves)) { t in
-            let time = isStill || !moves ? seed : t.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000) + seed * 1.7
+        TimelineView(.animation(minimumInterval: 1 / 24, paused: isStill || !isInFront)) { t in
+            let time = isStill ? 0 : t.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000)
             Canvas { c, size in
                 let all = CGRect(origin: .zero, size: size)
                 c.fill(Path(all), with: .radialGradient(Gradient(colors: [Color(rgb: 0xFF7A2F).opacity(0.3 + sin(time * 4.3) * 0.05), .clear]), center: CGPoint(x: size.width / 2, y: size.height * 0.5), startRadius: 0, endRadius: min(size.width, size.height) * 0.5))
@@ -39,9 +36,9 @@ struct Fire: View {
                 c.fill(FlameShape(time: time).path(in: body), with: .linearGradient(Gradient(colors: [Color(rgb: 0xFF4B1F), Color(rgb: 0xFF7A26), Color(rgb: 0xFFA02E)]), startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: size.height)))
                 let heart = CGRect(x: body.minX + body.width * 0.17, y: size.height * 0.36, width: body.width * 0.66, height: size.height * 0.62)
                 c.fill(FlameShape(time: time * 1.15 + 4).path(in: heart), with: .linearGradient(Gradient(colors: [Color(rgb: 0xFFB338), Color(rgb: 0xFFDD70)]), startPoint: CGPoint(x: 0, y: heart.minY), endPoint: CGPoint(x: 0, y: heart.maxY)))
-                guard moves, !isStill else { return }
+                guard !isStill else { return }
                 for n in 0..<2 {
-                    let part = (time * 0.55 + Double(n) * 0.5 + seed * 0.3).truncatingRemainder(dividingBy: 1), r = size.width * 0.035 * (1 - part * 0.5)
+                    let part = (time * 0.55 + Double(n) * 0.5).truncatingRemainder(dividingBy: 1), r = size.width * 0.035 * (1 - part * 0.5)
                     let x = size.width * ((n == 0 ? 0.3 : 0.74) + sin(time * 2 + Double(n) * 3) * 0.04), y = size.height * (0.42 - part * 0.4)
                     c.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(Color(rgb: 0xFFB338).opacity(sin(part * .pi))))
                 }

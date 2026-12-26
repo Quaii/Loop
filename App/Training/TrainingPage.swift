@@ -26,16 +26,6 @@ extension Model {
     }
 }
 
-extension Model {
-    /// Every day with a workout, and whether it belongs to the weeks in a row that still go on.
-    var flames: [Date: Bool] {
-        let weeks = trainedWeeks, start = Calendar.current.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
-        // The week that has just begun may still be empty, so one more counts back.
-        let first = weeks < 2 ? Date.distantFuture : Calendar.current.date(byAdding: .weekOfYear, value: -weeks, to: start) ?? start
-        return Dictionary(uniqueKeysWithValues: days.keys.filter { !workouts(on: $0).isEmpty }.map { ($0, $0 >= first) })
-    }
-}
-
 /// A small glowing flame in the corner of the calendar with what has gone on for longest. When it ends it just isn't there.
 struct Flame: View {
     @Environment(Model.self) private var model
@@ -46,7 +36,7 @@ struct Flame: View {
         if let first = all.first {
             Button { isOpen = true } label: {
                 HStack(spacing: 5) {
-                    Fire().frame(width: 32, height: 34)
+                    Fire().frame(width: 25, height: 27)
                     Text(verbatim: "\(first.0)").font(.title3.weight(.bold)).monospacedDigit()
                 }
                 .padding(.horizontal, 8).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
@@ -67,9 +57,9 @@ struct TrainingPage: View {
     @State private var isStarting = false
 
     var body: some View {
-        let workouts = model.workouts(on: day), flames = model.flames
+        let workouts = model.workouts(on: day), trained = Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty })
         SettingsForm(tr("Training"), small: shown.formatted(.inApp.month(.wide).year()), mood: .sea) { Flame() } content: {
-            HomeCalendar(used: Set(flames.keys), selection: $day, named: $shown, flames: flames).padding(.bottom, -18)
+            HomeCalendar(used: trained, selection: $day, named: $shown).padding(.bottom, -18)
             VStack(spacing: 10) {
                 if let r = model.days[day] { NavigationLink { ScorePage(score: .strain, day: day) } label: { PlanTile(day: day, record: r) }.buttonStyle(CardPress()) }
                 ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isPlain: true) }.buttonStyle(CardPress()) }
