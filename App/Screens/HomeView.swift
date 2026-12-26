@@ -6,7 +6,6 @@ import Vault
 struct HomeView: View {
     /// A page picked in the sidebar.
     @Binding var sidePage: SidePage?
-    @Binding var isAtRoot: Bool
     let openSidebar: () -> Void
     @Environment(Model.self) private var model
     @Environment(\.scenePhase) private var phase
@@ -39,7 +38,6 @@ struct HomeView: View {
             }
             .scenicPage(mood, isHome: true) { header }
             .withoutNavigationBar()
-            .onAppear { isAtRoot = true }.onDisappear { isAtRoot = false }
             .navigationDestination(item: $sidePage) { $0.page }
             .task(id: phase) { if phase == .active, scene == .weather { await Weather.shared.refresh() } }
         }

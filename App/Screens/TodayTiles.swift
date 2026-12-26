@@ -69,18 +69,21 @@ extension Model {
     }
 }
 
-/// What fits the day. In the morning it says how much, later how much is left, and in the evening when to sleep.
+/// The strain so far against what fits the recovery of the day.
 struct PlanTile: View {
     let day: Date, record: DayRecord
     @Environment(Model.self) private var model
 
     var body: some View {
         if let plan = model.plan(on: day) {
-            let hour = Calendar.current.component(.hour, from: .now), isToday = Calendar.current.isDateInToday(day), strain = Score.strain.value(record) ?? 0
-            Tile(isToday ? "Plan for today" : "Plan of the day", "target", detail: plan.kind.name, blend: .dawn) {
-                Text(verbatim: words(plan, strain, hour, isToday)).font(.title2.weight(.semibold)).padding(.top, 6).lineLimit(1).minimumScaleFactor(0.65)
-                TargetBar(strain: strain, target: plan.target, color: .white).padding(.top, 14).padding(.bottom, 2)
-                if isToday, hour >= 17, let tonight = model.tonight(day) {
+            let isToday = Calendar.current.isDateInToday(day), strain = Score.strain.value(record) ?? 0
+            Tile("Strain goal", "target", detail: standing(plan, strain, isToday)) {
+                if plan.kind == .rest { Text("Rest until you feel well again").font(.headline).lineLimit(1).minimumScaleFactor(0.65) }
+                else {
+                    Headline(value: strain.digits(1), caption: tr("of \("\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))") recommended"), isWide: true, font: .title2)
+                    TargetBar(strain: strain, target: plan.target).padding(.top, 5).padding(.bottom, 3)
+                }
+                if isToday, Calendar.current.component(.hour, from: .now) >= 17, let tonight = model.tonight(day) {
                     let left = model.caffeine(at: tonight.bed)
                     Text(verbatim: left >= 25 ? tr("In bed by \(tonight.bed.formatted(.inApp.hour().minute())), with \(left.digits(0)) mg of caffeine left") : tr("In bed by \(tonight.bed.formatted(.inApp.hour().minute()))"))
                         .font(.footnote).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
@@ -89,13 +92,11 @@ struct PlanTile: View {
         }
     }
 
-    private func words(_ p: DayPlan, _ strain: Double, _ hour: Int, _ isToday: Bool) -> String {
-        let range = "\(p.target.lowerBound.digits(0)) – \(p.target.upperBound.digits(0))"
-        if p.kind == .rest { return tr("Rest until you feel well again") }
-        if !isToday || hour < 11 { return tr("A strain of \(range) fits") }
-        if strain > p.target.upperBound { return tr("More than planned, take it slowly now") }
-        if strain >= p.target.lowerBound { return tr("You are where you should be") }
-        return hour >= 20 ? tr("A quiet day, that is fine too") : tr("\(p.left(strain).digits(1)) to go until \(p.target.lowerBound.digits(0))")
+    private func standing(_ p: DayPlan, _ strain: Double, _ isToday: Bool) -> String {
+        if p.kind == .rest { return "" }
+        if strain > p.target.upperBound { return tr("Above the goal") }
+        if strain >= p.target.lowerBound { return tr("Reached") }
+        return isToday ? tr("\(p.left(strain).digits(1)) to go") : tr("Below the goal")
     }
 }
 

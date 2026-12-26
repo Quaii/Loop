@@ -16,11 +16,17 @@ struct Shell: View {
     @State private var seen: Set<Part> = [.today]
     @Namespace private var space
     @State private var isOpen = false
-    @State private var isAtHome = true
     /// How far a finger has pulled the panel from where it rests.
     @State private var pulled: CGFloat = 0
     @State private var screen: CGFloat = 390
-    @State private var sidePage: SidePage?
+    /// A page picked in the sidebar opens on top of the part that is in front.
+    @State private var sidePages: [Part: SidePage] = [:]
+    /// How far the parts are pulled sideways, and the one that comes in.
+    @State private var turned: CGFloat = 0
+    @State private var coming: Part?
+    /// The part a swipe is going to end on. The bar shows it right away.
+    @State private var landing: Part?
+    @State private var turnID = UUID()
 
     private var width: CGFloat { min(320, screen * 0.8) }
     private var shift: CGFloat { min(max((isOpen ? width : 0) + pulled, 0), width) }
@@ -31,7 +37,7 @@ struct Shell: View {
     var body: some View {
         ZStack(alignment: .leading) {
             Color.frame.ignoresSafeArea()
-            Sidebar { sidePage = $0; move(open: false) }.frame(width: width).offset(x: (opened - 1) * 60).accessibilityHidden(!isOpen)
+            Sidebar { sidePages[part] = $0; move(open: false) }.frame(width: width).offset(x: (opened - 1) * 60).accessibilityHidden(!isOpen)
             VStack(spacing: 0) {
                 panel
                 bar
@@ -42,13 +48,15 @@ struct Shell: View {
         }
         // Pages with a text field make room for the keyboard themselves.
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .background { SidebarSwipe(isOpen: isOpen, isEnabled: part == .today && isAtHome, side: side) { pulled = $0 } ended: { distance, speed in
-            move(open: (isOpen ? width : 0) + distance + speed * 0.15 > width / 2)
-        } }
+        .background {
+            SidebarSwipe(isOpen: isOpen, isFirst: part == .today, isLast: part == Part.allCases.last, side: side) { pulled = $0 } ended: { distance, speed in
+                move(open: (isOpen ? width : 0) + distance + speed * 0.15 > width / 2)
+            } turned: { turn($0) } landed: { land($0, speed: $1) }
+        }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screen = $0 }
         .haptic(.impact(weight: .light), trigger: isOpen)
         #if DEBUG
-        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePage = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "trends": go(.trends); case "coach": go(.coach); case "training": go(.training); default: break } } }
+        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePages[part] = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "trends": go(.trends); case "coach": go(.coach); case "training": go(.training); default: break } } }
         #endif
         #if DEBUG
         .fullScreenCover(isPresented: .constant(UserDefaults.standard.string(forKey: "page") != nil && model.source == .sample)) { NavigationStack { Self.page(UserDefaults.standard.string(forKey: "page") ?? "") }.environment(model) }
@@ -60,10 +68,10 @@ struct Shell: View {
 
     private var panel: some View {
         ZStack {
-            held(.today) { HomeView(sidePage: $sidePage, isAtRoot: $isAtHome) { move(open: true) } }
-            held(.trends) { NavigationStack { OverviewPage() } }
-            held(.coach) { NavigationStack { CoachPage() } }
-            held(.training) { NavigationStack { TrainingPage() } }
+            held(.today) { HomeView(sidePage: side(.today)) { move(open: true) } }
+            held(.trends) { NavigationStack { OverviewPage().navigationDestination(item: side(.trends)) { $0.page } } }
+            held(.coach) { NavigationStack { CoachPage().navigationDestination(item: side(.coach)) { $0.page } } }
+            held(.training) { NavigationStack { TrainingPage().navigationDestination(item: side(.training)) { $0.page } } }
         }
         .clipShape(PanelShape(top: corner))
     }
@@ -74,12 +82,12 @@ struct Shell: View {
             ForEach(Part.allCases, id: \.self) { p in
                 Button { go(p) } label: {
                     VStack(spacing: 6) {
-                        Image(systemName: p.icon).symbolVariant(part == p ? .fill : .none).font(.system(size: 20, weight: .medium)).frame(height: 24)
-                        ZStack { if part == p { Capsule().fill(Color.primary).matchedGeometryEffect(id: "line", in: space) } }.frame(width: 18, height: 2.5)
+                        Image(systemName: p.icon).symbolVariant(shown == p ? .fill : .none).font(.system(size: 20, weight: .medium)).frame(height: 24)
+                        ZStack { if shown == p { Capsule().fill(Color.primary).matchedGeometryEffect(id: "line", in: space) } }.frame(width: 18, height: 2.5)
                     }
-                    .foregroundStyle(part == p ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)).frame(maxWidth: .infinity).frame(height: 50).contentShape(.rect)
+                    .foregroundStyle(shown == p ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)).frame(maxWidth: .infinity).frame(height: 50).contentShape(.rect)
                 }
-                .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(part == p ? .isSelected : [])
+                .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(shown == p ? .isSelected : [])
             }
             PlusMenu().padding(.bottom, 8.5).frame(maxWidth: .infinity)
         }
@@ -90,9 +98,47 @@ struct Shell: View {
 
     /// Each part is made when it is first needed and then stays as it was left.
     @ViewBuilder private func held(_ p: Part, @ViewBuilder _ page: () -> some View) -> some View {
-        if seen.contains(p) || part == p { page().environment(\.isInFront, part == p).opacity(part == p ? 1 : 0).allowsHitTesting(part == p).accessibilityHidden(part != p) }
+        if seen.contains(p) || part == p { page().environment(\.isInFront, part == p).opacity(part == p || coming == p ? 1 : 0).offset(x: place(of: p)).allowsHitTesting(part == p).accessibilityHidden(part != p) }
     }
+    private var shown: Part { landing ?? part }
+    private func side(_ p: Part) -> Binding<SidePage?> { Binding { sidePages[p] } set: { sidePages[p] = $0 } }
+
+    // MARK: Swiping between the parts
+
+    private func neighbour(_ by: Int) -> Part? {
+        guard let i = Part.allCases.firstIndex(of: part), Part.allCases.indices.contains(i + by) else { return nil }
+        return Part.allCases[i + by]
+    }
+    private func place(of p: Part) -> CGFloat {
+        guard let coming else { return 0 }
+        if p == part { return turned }
+        return p == coming ? turned + (coming == neighbour(1) ? screen : -screen) : 0
+    }
+    private func turn(_ distance: CGFloat) {
+        if landing != nil { settle() }
+        guard let next = neighbour(distance < 0 ? 1 : -1) else { turned = 0; return }
+        if coming == nil { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+        seen.insert(next); coming = next; turned = min(max(distance, -screen), screen)
+    }
+    private func land(_ distance: CGFloat, speed: CGFloat) {
+        guard let next = coming else { return }
+        let far = distance + speed * 0.2, goes = abs(far) > screen / 2.5 && far * turned > 0, id = UUID()
+        turnID = id
+        withAnimation(.move, completionCriteria: .logicallyComplete) {
+            landing = goes ? next : part
+            turned = goes ? (next == neighbour(1) ? -screen : screen) : 0
+        } completion: { if turnID == id { settle() } }
+    }
+    /// Makes the part that slid in the current one. Nothing on the screen changes by this.
+    private func settle() {
+        turnID = UUID()
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { if let landing { part = landing }; landing = nil; coming = nil; turned = 0 }
+    }
+
     private func go(_ p: Part) {
+        settle()
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         seen.insert(p)
         withAnimation(.quick) { part = p }

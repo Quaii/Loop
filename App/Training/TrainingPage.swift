@@ -48,11 +48,12 @@ struct Flames: View {
 struct TrainingPage: View {
     @Environment(Model.self) private var model
     @State private var day = Calendar.current.startOfDay(for: .now)
+    @State private var shown = Date.now
 
     var body: some View {
         let workouts = model.workouts(on: day), load = model.load
-        SettingsForm(Text("Training"), mood: .sea) {
-            HomeCalendar(used: Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty }), selection: $day).padding(.bottom, -18)
+        SettingsForm(tr("Training"), small: shown.formatted(.inApp.month(.wide).year()), mood: .sea) {
+            HomeCalendar(used: Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty }), selection: $day, named: $shown).padding(.bottom, -18)
             VStack(spacing: 10) {
                 if let r = model.days[day] { NavigationLink { ScorePage(score: .strain, day: day) } label: { PlanTile(day: day, record: r) }.buttonStyle(CardPress()) }
                 ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w) }.buttonStyle(CardPress()) }

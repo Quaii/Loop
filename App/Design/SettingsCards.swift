@@ -7,6 +7,8 @@ struct SettingsForm<Content: View>: View {
     var title: Text?
     /// What lies behind the page while the background follows the scores. Without one it is the same as on Home.
     let mood: Mood?
+    /// The first page of a part has a large header like Home, in place of the bar.
+    var header: AnyView?
     let content: Content
     #if os(iOS)
     @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
@@ -22,13 +24,13 @@ struct SettingsForm<Content: View>: View {
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 32)
+            .padding(.horizontal, 16).padding(.top, header == nil ? 12 : 8).padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
         // Rows fade into the page below the bar, as they do on Home.
-        .scenicPage(scene.mood(mood ?? lastMood)) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar)
+        .scenicPage(scene.mood(mood ?? lastMood)) { if let header { header } else { Color.clear.frame(height: 0) } }
         .cardRows()
-        .modifier(PageTitle(title: title))
+        .modifier(PageBar(title: title, isHidden: header != nil))
         #else
         Form { content }.formStyle(.grouped).navigationTitle(title ?? Text(verbatim: ""))
         #endif
@@ -36,6 +38,22 @@ struct SettingsForm<Content: View>: View {
 }
 
 #if os(iOS)
+extension SettingsForm {
+    /// With the large words at the top left and something small at the right, in the same places as on Home.
+    init(_ large: String, small: String, mood: Mood? = nil, @ViewBuilder end: () -> some View = { EmptyView() }, @ViewBuilder content: () -> Content) {
+        self.init(nil, mood: mood, content: content)
+        header = AnyView(HStack(spacing: 8) { HeaderWords(small: small, large: large).accessibilityAddTraits(.isHeader); Spacer(minLength: 8); end() }
+            .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.vertical, 4))
+    }
+}
+
+private struct PageBar: ViewModifier {
+    let title: Text?, isHidden: Bool
+    func body(content: Content) -> some View {
+        if isHidden { content.withoutNavigationBar() } else { content.toolbarBackground(.hidden, for: .navigationBar).modifier(PageTitle(title: title)) }
+    }
+}
+
 /// The title in the bar, on the same line as the back button.
 struct PageTitle: ViewModifier {
     let title: Text?

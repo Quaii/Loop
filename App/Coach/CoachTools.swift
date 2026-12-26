@@ -112,7 +112,7 @@ struct CoachChartView: View {
                 .chartXScale(domain: from...max(today, from + 86_400)).chartYScale(domain: max(0, low - room)...(high + room))
                 .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisValueLabel(format: .inApp.day().month(.abbreviated)) } }
                 .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel() } }
-                .chartXSelection(value: $touched).frame(height: 130)
+                .chartXSelection(value: $touched).keepsSwipes().frame(height: 130)
             }
             .lineLimit(1).padding(14).frame(maxWidth: 300).background(Bubble.theirs, in: .rect(cornerRadius: 20))
         }

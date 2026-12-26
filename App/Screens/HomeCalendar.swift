@@ -91,6 +91,8 @@ struct HomeCalendar: View {
     /// The start of each day with results.
     let used: Set<Date>
     @Binding var selection: Date
+    /// Where the page names the month itself. The calendar then has no line for it.
+    var named: Binding<Date>?
 
     @AppStorage(WeekdayNames.key) private var names = WeekdayNames.letter
     /// 0 shows the week, 1 the month and 2 the year. While a finger pulls it is anywhere between.
@@ -112,7 +114,9 @@ struct HomeCalendar: View {
     @Environment(\.layoutDirection) private var direction
     @ScaledMetric(relativeTo: .subheadline) private var weekdayHeight: CGFloat = 22
     @ScaledMetric(relativeTo: .subheadline) private var rowHeight: CGFloat = 38
-    @ScaledMetric(relativeTo: .headline) private var titleHeight: CGFloat = 38
+    @ScaledMetric(relativeTo: .headline) private var fullTitle: CGFloat = 38
+    /// The years always need their line.
+    private var titleHeight: CGFloat { named == nil ? fullTitle : fullTitle * yearPart }
 
     private var calendar: Calendar { .current }
     private var today: Date { calendar.startOfDay(for: .now) }
@@ -159,6 +163,7 @@ struct HomeCalendar: View {
             } began: { began($0, at: $1) } moved: { moved($0) } ended: { ended($0, speed: $1) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max($0, 1) }
+        .keepsSwipes().onChange(of: shownDay, initial: true) { named?.wrappedValue = shownDay }
         .haptic(.selection, trigger: selection)
         .haptic(.selection, trigger: Int(level.rounded()))
         .haptic(.selection, trigger: turns)
@@ -181,7 +186,7 @@ struct HomeCalendar: View {
 
     /// Where the lower edge is when the days are folded away and when the week, the month and the year are open.
     private var stops: [CGFloat] {
-        let week = titleHeight + weekdayHeight + rowHeight, month = week + monthHeight(anchor) - rowHeight
+        let titleHeight = named == nil ? fullTitle : 0, week = titleHeight + weekdayHeight + rowHeight, month = week + monthHeight(anchor) - rowHeight
         // The year is hardly taller than a month, so the finger moves further than the edge does.
         return [titleHeight, week, month, month + max(map.height - monthHeight(anchor) - weekdayHeight, 150)]
     }
@@ -299,7 +304,7 @@ struct HomeCalendar: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 4)
             }
-            .padding(.leading, 10).opacity(1 - yearPart * 2.5).allowsHitTesting(yearPart < 0.5).accessibilityHidden(yearPart > 0.5)
+            .padding(.leading, 10).opacity(named == nil ? 1 - yearPart * 2.5 : 0).allowsHitTesting(yearPart < 0.5).accessibilityHidden(named != nil || yearPart > 0.5)
             HStack(spacing: 26) {
                 ForEach([year - 1, year, year + 1], id: \.self) { number in
                     let date = calendar.date(byAdding: .year, value: number - calendar.component(.year, from: anchor), to: anchor) ?? anchor
@@ -313,7 +318,7 @@ struct HomeCalendar: View {
             .animation(.fade, value: year)
             .opacity(yearPart * 2.5 - 1.5).allowsHitTesting(yearPart > 0.5).accessibilityHidden(yearPart < 0.5)
         }
-        .buttonStyle(.plain).frame(height: titleHeight)
+        .buttonStyle(.plain).frame(height: titleHeight).clipped()
     }
 
     private var weekdays: some View {

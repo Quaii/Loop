@@ -47,7 +47,7 @@ struct CoachPage: View {
             }
             .bottomBar {
                 VStack(spacing: 8) {
-                    if coach.lines.isEmpty { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(ideas, id: \.self) { q in Button { send(q) } label: { Text(verbatim: q).font(.subheadline).padding(.horizontal, 14).padding(.vertical, 9).background(Bubble.theirs, in: .capsule) }.buttonStyle(CardPress()) } }.padding(.horizontal, 14) } }
+                    if coach.lines.isEmpty { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(ideas, id: \.self) { q in Button { send(q) } label: { Text(verbatim: q).font(.subheadline).padding(.horizontal, 14).padding(.vertical, 9).background(Bubble.theirs, in: .capsule) }.buttonStyle(CardPress()) } }.padding(.horizontal, 14) }.keepsSwipes() }
                     HStack(alignment: .bottom, spacing: 6) {
                         TextField("Message", text: $typed, axis: .vertical).lineLimit(1...6).focused($isTyping).padding(.leading, 14).padding(.vertical, 9)
                         if coach.isAnswering || !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {

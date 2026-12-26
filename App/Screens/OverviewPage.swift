@@ -44,9 +44,7 @@ enum Measure: String, CaseIterable, Identifiable {
 struct OverviewPage: View {
     private enum Span: Int, CaseIterable {
         case week = 7, month = 30, sixWeeks = 42, half = 182, year = 365, all = 0
-        /// Short, so that all of them fit beside each other.
-        var name: LocalizedStringKey { switch self { case .week: "1W"; case .month: "1M"; case .sixWeeks: "6W"; case .half: "6M"; case .year: "1Y"; case .all: "All" } }
-        var spoken: LocalizedStringKey { switch self { case .week: "Week"; case .month: "Month"; case .sixWeeks: "6 weeks"; case .half: "6 months"; case .year: "Year"; case .all: "All days" } }
+        var name: LocalizedStringKey { switch self { case .week: "Week"; case .month: "Month"; case .sixWeeks: "6 weeks"; case .half: "6 months"; case .year: "Year"; case .all: "All days" } }
     }
 
     private struct Point: Identifiable { let day: Date, value: Double; var id: Date { day } }
@@ -76,11 +74,16 @@ struct OverviewPage: View {
     }
 
     var body: some View {
-        SettingsForm(Text("Overview")) {
-            VStack(alignment: .leading, spacing: 18) {
-                Picker("Time", selection: $span) { ForEach(Span.allCases, id: \.self) { Text($0.name).accessibilityLabel(Text($0.spoken)).tag($0) } }.pickerStyle(.segmented)
-                large
+        SettingsForm(tr("Overview"), small: "\(ago(length - 1).formatted(.inApp.day().month(.abbreviated))) – \(today.formatted(.inApp.day().month(.abbreviated)))") {
+            Menu {
+                Picker("Time", selection: $span) { ForEach(Span.allCases, id: \.self) { Text($0.name).tag($0) } }
+            } label: {
+                HStack(spacing: 6) { Text(span.name); Image(systemName: "chevron.down").font(.caption2.weight(.bold)) }
+                    .font(.footnote.weight(.semibold)).lineLimit(1).padding(.horizontal, 14).frame(height: 34).contentShape(.capsule)
             }
+            .buttonStyle(.plain).glass(in: .capsule, interactive: true).fixedSize()
+        } content: {
+            large
             SettingsSection { ForEach(Measure.allCases.filter { $0 != measure }) { row($0) } }
             best
             SettingsSection {
@@ -108,9 +111,10 @@ struct OverviewPage: View {
                     if picked == nil, span != .all, let mean, let before = average(measure, from: ago(length * 2 - 1), to: ago(length - 1)) { change(mean, before) }
                 }
             }
-            .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6).accessibilityElement(children: .combine)
+            .lineLimit(1).minimumScaleFactor(0.7).accessibilityElement(children: .combine)
             chart(points, picked: picked)
         }
+        .padding(16).cardSurface()
     }
 
     /// Against the same time before. Whether more is better depends on the value, so it has no color.
@@ -120,7 +124,7 @@ struct OverviewPage: View {
             Image(systemName: abs(part) < 0.5 ? "equal" : part > 0 ? "arrow.up" : "arrow.down").font(.caption.weight(.bold))
             Text(verbatim: "\(abs(part).digits(0)) %").monospacedDigit()
         }
-        .font(.subheadline.weight(.semibold)).padding(.horizontal, 11).frame(height: 30).background(Color.homeCard, in: .capsule)
+        .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         .accessibilityLabel(Text("Compared to before") + Text(verbatim: ", \(part.digits(0)) %"))
     }
 
@@ -146,7 +150,7 @@ struct OverviewPage: View {
             }
         }
         .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.1)); AxisValueLabel() } }
-        .chartXSelection(value: $touched)
+        .chartXSelection(value: $touched).keepsSwipes()
         .frame(height: 200).animation(.fade, value: measure).animation(.fade, value: span)
     }
 

@@ -34,7 +34,7 @@ struct DayBar: View {
             let way = g.translation.width * (direction == .rightToLeft ? -1 : 1)
             if abs(way) > 40 { go(way > 0 ? -1 : 1) }
         })
-        .fixedSize().haptic(.selection, trigger: day)
+        .fixedSize().keepsSwipes().haptic(.selection, trigger: day)
     }
 
     private func arrow(_ icon: String, _ name: LocalizedStringKey, _ by: Int) -> some View {

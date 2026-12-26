@@ -48,7 +48,7 @@ struct WeeksCard: View {
                     .chartXScale(domain: first...end).chartYScale(domain: floats ? low - room...high + room : 0...(top ?? high * 1.1))
                     .chartXAxis { AxisMarks(values: .stride(by: .day, count: 7)) { _ in AxisValueLabel(format: .inApp.day().month(.abbreviated)) } }
                     .chartYAxis { if let marks { AxisMarks(values: marks) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel() } } else { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel() } } }
-                    .chartXSelection(value: $touched)
+                    .chartXSelection(value: $touched).keepsSwipes()
                     .frame(height: 120).padding(.top, 4)
                 }
             }

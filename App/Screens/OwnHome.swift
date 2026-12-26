@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What the person wants on Home, and what it looks like.
 enum HomeCard: String, CaseIterable, Identifiable {
-    case plan, coach, log, sleep, variability, resting, breathing, warmth, oxygen, regularity, missing, heart, battery, stress, steps, energy, zones, pace, timeline, week, workouts, tonight
+    case sleep, plan, coach, log, variability, resting, breathing, warmth, oxygen, regularity, missing, heart, battery, stress, steps, energy, zones, pace, timeline, week, workouts, tonight
     /// Half as wide as the page. Two that follow each other lie side by side.
     static let small: Set<HomeCard> = [.variability, .resting, .breathing, .warmth, .oxygen, .regularity, .missing, .stress, .steps, .energy, .zones]
     var id: Self { self }
@@ -12,7 +12,7 @@ enum HomeCard: String, CaseIterable, Identifiable {
         switch self {
         case .sleep: "Sleep"; case .variability: "HRV"; case .resting: "Resting pulse"; case .breathing: "Breathing rate"; case .warmth: "Skin temperature"; case .oxygen: "Blood oxygen"
         case .regularity: "Regularity"; case .missing: "Missing sleep"; case .heart: "Heart rate"; case .stress: "Stress"; case .steps: "Steps"; case .energy: "Energy"
-        case .plan: "Plan for today"; case .coach: "A line from the coach"; case .log: "Write down"; case .battery: "Energy left"; case .pace: "Steps against your usual day"; case .timeline: "The day so far"
+        case .plan: "Strain goal"; case .coach: "A line from the coach"; case .log: "Write down"; case .battery: "Energy left"; case .pace: "Steps against your usual day"; case .timeline: "The day so far"
         case .zones: "Heart rate zones"; case .week: "Recovery this week"; case .workouts: "Workouts"; case .tonight: "Tonight"
         }
     }
