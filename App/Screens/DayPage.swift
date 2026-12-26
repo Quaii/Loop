@@ -56,10 +56,7 @@ struct DayPage: View {
     let day: Date, record: DayRecord, isEmpty: Bool, pulse: [PulsePoint], model: Model
 
     var energy: EnergyDay? { EnergyDay(record, dayStart: Int(day.timeIntervalSince1970), now: min(Int(Date.now.timeIntervalSince1970), Int(day.timeIntervalSince1970) + 86_400)) }
-    var pace: StepsPace? {
-        guard let from = Calendar.current.date(byAdding: .day, value: -28, to: day) else { return nil }
-        return StepsPace(record, before: model.days.filter { from <= $0.key && $0.key < day }.sorted { $0.key < $1.key }.map(\.value), hour: Calendar.current.isDateInToday(day) ? Calendar.current.component(.hour, from: .now) : 23)
-    }
+    var pace: StepsPace? { model.stepsPace(on: day, record) }
 
     /// What was not measured is left out. The page without any values shows its cards all the same.
     func has(_ card: HomeCard) -> Bool {
@@ -505,5 +502,13 @@ struct WorkoutRows: View {
                 }
             }
         }
+    }
+}
+
+extension Model {
+    /// The steps through the day, against a usual one.
+    func stepsPace(on day: Date, _ record: DayRecord) -> StepsPace? {
+        guard let from = Calendar.current.date(byAdding: .day, value: -28, to: day) else { return nil }
+        return StepsPace(record, before: days.filter { from <= $0.key && $0.key < day }.sorted { $0.key < $1.key }.map(\.value), hour: Calendar.current.isDateInToday(day) ? Calendar.current.component(.hour, from: .now) : 23)
     }
 }

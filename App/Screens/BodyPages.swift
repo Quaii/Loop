@@ -119,26 +119,69 @@ struct Empty: View {
 
 struct FitnessPage: View {
     @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
+    /// The VO₂max at the end of each of the last weeks.
+    @State private var oxygen: [FlowChart.Point] = []
 
     var body: some View {
         let f = model.fitness, load = model.load
         SettingsForm(Text("Fitness"), mood: .sea) {
             if f == nil, load == nil { Empty(icon: "figure.run", title: "Not enough days yet", text: "Wear the band for about two weeks, also at night.") }
             if let load {
-                SettingsSection {
-                    LabeledContent("Right now") { Text(load.standing.name) }
-                    LabeledContent("Last 7 days") { Text(verbatim: load.week.digits(1)).monospacedDigit() }
-                    LabeledContent("Last 4 weeks") { Text(verbatim: load.month.digits(1)).monospacedDigit() }
-                } header: { Text("Training load") } footer: { Text("Your average daily strain this week against the last four weeks. Large jumps are what the body copes with least.") }
+                let top = max(load.week, load.month, 1) * 1.15
+                VStack(spacing: 10) {
+                    Tile("Training load", "chart.bar.fill") {
+                        Text(load.standing.name).font(.title.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                        RangeBar(place: (load.ratio - 0.4) / 1.4, usual: (0.8 - 0.4) / 1.4...(1.3 - 0.4) / 1.4, color: tones(.strain)).padding(.vertical, 4)
+                        HStack(spacing: 20) {
+                            CompareLine(name: tr("7 days"), value: load.week, top: top, color: tones(.strain))
+                            CompareLine(name: tr("4 weeks"), value: load.month, top: top, color: Color.primary.opacity(0.35))
+                        }
+                    }
+                    Note("Your average daily strain this week against the last four weeks. Large jumps are what the body copes with least.")
+                }
                 WeeksCard("Strain", tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
             }
             if let f {
-                SettingsSection {
-                    LabeledContent("Yours") { Text(verbatim: f.oxygen.digits(1)).monospacedDigit() }
-                    LabeledContent("Usual at your age") { Text(verbatim: f.usualOxygen.digits(1)).monospacedDigit() }
-                } header: { Text("VO₂max") } footer: { f.isMeasured ? Text("Estimated from your resting heart rate, activity, age and waist, in ml per kg and minute.") : Text("Estimated from your resting heart rate, activity and age, in ml per kg and minute. With your waist in the profile it gets better.") }
+                VStack(spacing: 10) {
+                    Tile("VO₂max", "lungs.fill") {
+                        Headline(value: f.oxygen.digits(1), caption: tr("usually \(f.usualOxygen.digits(1))") + " · " + tr("at your age"), isWide: true)
+                        if oxygen.count > 2 {
+                            FlowChart(points: oxygen, color: tones(.health), height: 96, ends: (oxygen[0].at.formatted(.inApp.day().month(.abbreviated)), oxygen[oxygen.count - 1].at.formatted(.inApp.day().month(.abbreviated))), margin: 14, least: 5)
+                        }
+                    }
+                    QuickRow {
+                        QuickTile("Body age", "hourglass", .stress) { BodyAgePage() }
+                        QuickTile("Zones", "heart.fill", .heart) { ZonesPage() }
+                        QuickTile("Goals", "target", .strain) { GoalsPage() }
+                    }
+                    if f.isMeasured { Note("Estimated from your resting heart rate, activity, age and waist, in ml per kg and minute.") } else { Note("Estimated from your resting heart rate, activity and age, in ml per kg and minute. With your waist in the profile it gets better.") }
+                }
             }
         }
+        .task {
+            let all = model.days.values.filter { !$0.isRunning() }.sorted { $0.day < $1.day }, today = Calendar.current.startOfDay(for: .now)
+            oxygen = (0..<12).reversed().compactMap { w in
+                guard let d = Calendar.current.date(byAdding: .day, value: -7 * w, to: today), let f = Fitness(all, on: Model.key(d), person: model.person) else { return nil }
+                return .init(at: d, value: f.oxygen)
+            }
+        }
+    }
+}
+
+/// A line with the usual part marked, and a dot where the value is now. All places go from 0 to 1.
+struct RangeBar: View {
+    let place: Double, usual: ClosedRange<Double>, color: Color
+    var body: some View {
+        GeometryReader { s in
+            let w = s.size.width
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.primary.opacity(0.08)).frame(height: 8)
+                Capsule().fill(color.opacity(0.35)).frame(width: w * (usual.upperBound - usual.lowerBound), height: 8).offset(x: w * usual.lowerBound)
+                Circle().fill(color).frame(width: 16, height: 16).offset(x: (w - 16) * min(max(place, 0), 1))
+            }
+        }
+        .frame(height: 16).accessibilityHidden(true)
     }
 }
 

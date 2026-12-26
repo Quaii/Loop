@@ -12,18 +12,33 @@ struct TimelinePage: View {
         SettingsForm(Text("Timeline")) {
             if years.isEmpty { Empty(icon: "calendar", title: "No days yet", text: "Your first day shows up here once the band has sent it.") }
             ForEach(years, id: \.key) { year, all in
-                SettingsSection {
-                    ForEach(all.sorted(by: >), id: \.self) { m in
-                        PageLink { MonthPage(month: m) } label: {
-                            HStack(spacing: 4) {
-                                Text(verbatim: m.formatted(.inApp.month(.wide))).frame(maxWidth: .infinity, alignment: .leading)
-                                ScoreTrio(days: (months[m] ?? []).compactMap { model.days[$0] })
-                            }
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                        }
+                Part {
+                    SectionTitle { Text(verbatim: String(year)) }
+                    LazyVStack(spacing: 10) {
+                        ForEach(all.sorted(by: >), id: \.self) { m in NavigationLink { MonthPage(month: m) } label: { MonthCard(month: m, days: months[m] ?? []) }.buttonStyle(CardPress()) }
                     }
-                } header: { Text(verbatim: String(year)) } footer: { if year == years.last?.key { Text("Averages of sleep, recovery and strain.") } }
+                }
             }
+            if !years.isEmpty { Note("Averages of sleep, recovery and strain. The line is your recovery.") }
+        }
+    }
+}
+
+/// A month at a glance: its three averages, and how recovery went from the first day to the last.
+private struct MonthCard: View {
+    let month: Date, days: [Date]
+    @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
+    var body: some View {
+        let points = days.sorted().compactMap { d in model.days[d].flatMap { Score.recovery.value($0) }.map { FlowChart.Point(at: d, value: $0) } }
+        Card {
+            HStack(spacing: 4) {
+                Text(verbatim: month.formatted(.inApp.month(.wide))).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                ScoreTrio(days: days.compactMap { model.days[$0] })
+                CardChevron()
+            }
+            .lineLimit(1).minimumScaleFactor(0.7)
+            if points.count > 3 { FlowChart(points: points.calm(1), color: tones(.health), height: 66) }
         }
     }
 }
@@ -59,7 +74,7 @@ struct MonthPage: View {
 }
 
 /// Sleep, recovery and strain as three numbers, each with a dot in its color.
-private struct ScoreTrio: View {
+struct ScoreTrio: View {
     let days: [DayRecord]
     @Environment(\.tones) private var tones
 

@@ -161,6 +161,60 @@ struct NeedPage: View {
 }
 
 /// When the person's body wants to sleep, and how to take it along on a flight.
+/// The whole day as a circle with midnight at the top. The usual night is the strong part of it.
+private struct ClockDial: View {
+    let clock: BodyClock
+    @Environment(\.tones) private var tones
+    var body: some View {
+        let start = Double(clock.asleep) / 1_440, length = Double(clock.up - clock.asleep) / 1_440
+        ZStack {
+            Circle().stroke(Color.primary.opacity(0.1), lineWidth: 18)
+            Circle().trim(from: 0, to: min(max(length, 0.01), 1)).stroke(tones(.sleep), style: StrokeStyle(lineWidth: 18, lineCap: .round)).rotationEffect(.degrees(start * 360 - 90))
+            ForEach(0..<24, id: \.self) { h in
+                Capsule().fill(Color.primary.opacity(h % 6 == 0 ? 0.5 : 0.18)).frame(width: 2, height: h % 6 == 0 ? 9 : 5).offset(y: -84).rotationEffect(.degrees(Double(h) * 15))
+            }
+            VStack(spacing: 10) {
+                row("Usually asleep", "moon.fill", clock.asleep)
+                row("Usually up", "sun.max.fill", clock.up)
+            }
+        }
+        .frame(width: 218, height: 218).padding(9).environment(\.layoutDirection, .leftToRight)
+    }
+    private func row(_ name: LocalizedStringKey, _ icon: String, _ minutes: Int) -> some View {
+        VStack(spacing: 1) {
+            HStack(spacing: 6) { Image(systemName: icon).font(.footnote).foregroundStyle(.secondary).accessibilityHidden(true); Text(verbatim: clockText(minutes)).font(.title2.weight(.semibold)).monospacedDigit() }
+            Text(name).font(.caption).foregroundStyle(.secondary)
+        }
+        .lineLimit(1).minimumScaleFactor(0.6).frame(width: 136).accessibilityElement(children: .combine)
+    }
+}
+
+/// Two weeks of nights, each as long and as late as it was. The field behind them is the usual night.
+private struct LastNights: View {
+    let clock: BodyClock
+    @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
+    var body: some View {
+        let today = Calendar.current.startOfDay(for: .now), dates = (0..<14).compactMap { Calendar.current.date(byAdding: .day, value: $0 - 13, to: today) }
+        let nights = dates.map { d in model.days[d]?.night.map { (from: model.clock($0.lowerBound, d), to: model.clock($0.upperBound, d)) } }
+        let low = min(nights.compactMap { $0?.from }.min() ?? clock.asleep, clock.asleep) - 20, high = max(nights.compactMap { $0?.to }.max() ?? clock.up, clock.up) + 20
+        Tile("Last two weeks", "bed.double.fill") {
+            GeometryReader { s in
+                let one = s.size.height / Double(max(high - low, 1)), wide = s.size.width / 14
+                ZStack(alignment: .topLeading) {
+                    Rectangle().fill(Color.primary.opacity(0.05)).frame(width: s.size.width + 28, height: Double(clock.up - clock.asleep) * one).offset(x: -14, y: Double(clock.asleep - low) * one)
+                    ForEach(nights.indices, id: \.self) { i in
+                        if let n = nights[i] { Capsule().fill(tones(.sleep)).frame(width: 9, height: max(9, Double(n.to - n.from) * one)).offset(x: (Double(i) + 0.5) * wide - 4.5, y: Double(n.from - low) * one) }
+                    }
+                }
+            }
+            .frame(height: 132).padding(.top, 6).accessibilityHidden(true)
+            HStack(spacing: 0) { ForEach(dates, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).frame(maxWidth: .infinity) } }.font(.caption2).foregroundStyle(.secondary).accessibilityHidden(true)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
 struct ClockPage: View {
     @Environment(Model.self) private var model
     @State private var hours = 0
@@ -170,12 +224,15 @@ struct ClockPage: View {
         let clock = model.bodyClock
         SettingsForm(Text("Body clock"), mood: .dusk) {
             if let clock {
-                SettingsSection {
-                    LabeledContent("Usually asleep") { Text(verbatim: clockText(clock.asleep)).monospacedDigit() }
-                    LabeledContent("Usually up") { Text(verbatim: clockText(clock.up)).monospacedDigit() }
-                    LabeledContent("Middle of your night") { Text(verbatim: clockText(clock.middle)).monospacedDigit() }
-                    if let s = clock.shift { LabeledContent("Weekends") { Text(verbatim: abs(s) < 15 ? tr("As usual") : s > 0 ? tr("\(Double(s).hoursAndMinutes) later") : tr("\(Double(-s).hoursAndMinutes) earlier")).monospacedDigit() } }
-                } footer: { if let s = clock.shift, s >= 60 { Text("Your weekends lie more than an hour later. For the body that is like a small flight each week.") } else { Text("From your nights of the last four weeks.") } }
+                ClockDial(clock: clock).frame(maxWidth: .infinity).padding(.top, 6)
+                VStack(spacing: 10) {
+                    LastNights(clock: clock)
+                    CardFlow {
+                        ValueTile(name: "Middle of your night", icon: "moon.fill", value: clockText(clock.middle), caption: tr("on average"))
+                        if let s = clock.shift { ValueTile(name: "Weekends", icon: "calendar", value: abs(s) < 15 ? tr("As usual") : Double(abs(s)).hoursAndMinutes, caption: abs(s) < 15 ? "" : s > 0 ? tr("later") : tr("earlier")) }
+                    }
+                    if let s = clock.shift, s >= 60 { Note("Your weekends lie more than an hour later. For the body that is like a small flight each week.") } else { Note("From your nights of the last four weeks.") }
+                }
                 SettingsSection {
                     RowPicker("Clocks there", selection: $hours) { ForEach(-12...12, id: \.self) { h in Text(verbatim: h == 0 ? tr("As here") : "\(h > 0 ? "+" : "−")\(abs(h)) h").tag(h) } }
                     if hours != 0 { DatePicker("Flight", selection: $flight, displayedComponents: .date) }

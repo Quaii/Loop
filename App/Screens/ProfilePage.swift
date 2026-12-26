@@ -224,7 +224,13 @@ struct StepsPage: View {
 
     var body: some View {
         let isFour = model.strap.paired?.family == "whoop4", scale = Int(((model.person.stepScale ?? 1) * 100).rounded())
+        let today = Calendar.current.startOfDay(for: .now)
         SettingsForm(Text("Steps")) {
+            VStack(spacing: 10) {
+                if let r = model.days[today], let pace = model.stepsPace(on: today, r) { PaceTile(pace: pace, day: today) }
+                WeeksCard(nil, tone: .steps, value: { r in r.day == Model.key(.now) ? nil : r.daily.steps.map(Double.init) }) { $0.digits(0) }
+                SpanTiles(growsToday: true, value: { $0.daily.steps.map(Double.init) }) { $0.digits(0) }
+            }
             if isFour {
                 SettingsSection {
                     Toggle("Learn from this iPhone", isOn: $usesPhone).switchTint().onChange(of: usesPhone) { if usesPhone { Task { await model.countSteps() } } }

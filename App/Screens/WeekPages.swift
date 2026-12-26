@@ -1,4 +1,3 @@
-import Charts
 import Engine
 import SwiftUI
 import Vault
@@ -26,28 +25,45 @@ struct ComparePage: View {
     var body: some View {
         let dots = dots, k = Kinship(dots.map { ($0.x, $0.y) })
         SettingsForm(Text("Compare"), mood: .dusk) {
-            SettingsSection {
-                RowPicker("First", selection: $one) { ForEach(Measure.allCases) { Text($0.name).tag($0) } }
-                RowPicker("Second", selection: $two) { ForEach(Measure.allCases) { Text($0.name).tag($0) } }
-                Toggle("Second from the next day", isOn: $isNext).switchTint()
-            }
-            if one == two, !isNext { Note("Pick two different values.") }
+            if one == two, !isNext { pickers; Note("Pick two different values.") }
             else if let k {
-                Card {
-                    Text(verbatim: words(k)).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                    Text("\(k.days) days").font(.footnote).foregroundStyle(.secondary)
-                    Chart(dots) { PointMark(x: .value("First", $0.x), y: .value("Second", $0.y)).foregroundStyle(tones(two.tone).opacity(0.65)).symbolSize(36) }
-                        .chartXScale(domain: .automatic(includesZero: false)).chartYScale(domain: .automatic(includesZero: false))
-                        .chartXAxisLabel { Text(one.name) }.chartYAxisLabel { Text(two.name) }.frame(height: 260).padding(.top, 6)
+                VStack(spacing: 10) {
+                    pickers
+                    Card {
+                        Text(verbatim: words(k)).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                        Text("\(k.days) days").font(.footnote).foregroundStyle(.secondary)
+                        Thirds(dots: dots.map { ($0.x, $0.y) }, one: one, two: two).padding(.top, 8)
+                    }
+                    line(one, dots.map { .init(at: $0.id, value: $0.x) })
+                    line(two, dots.map { .init(at: $0.id, value: $0.y) })
                 }
-                Note("Each dot is a day. That two values go together doesn't say that one causes the other.")
-            } else { Note("There are too few days with both values. At least ten are needed.") }
+                Note("Your days in three equal groups by the first value, and the average of the second in each. That two values go together doesn't say that one causes the other.")
+            } else { pickers; Note("There are too few days with both values. At least ten are needed.") }
+        }
+    }
+
+    private var pickers: some View {
+        SettingsSection {
+            RowPicker("First", selection: $one) { ForEach(Measure.allCases) { Text($0.name).tag($0) } }
+            RowPicker("Second", selection: $two) { ForEach(Measure.allCases) { Text($0.name).tag($0) } }
+            Toggle("Second from the next day", isOn: $isNext).switchTint()
+        }
+    }
+
+    /// The last five weeks of one value. Both stand below each other with the same days at the same places.
+    @ViewBuilder private func line(_ m: Measure, _ all: [FlowChart.Point]) -> some View {
+        let shown = Array(all.sorted { $0.at < $1.at }.suffix(35))
+        if shown.count > 1 {
+            Tile(Text(m.name), m.icon, detail: "\(shown[0].at.formatted(.inApp.day().month(.abbreviated))) – \(shown[shown.count - 1].at.formatted(.inApp.day().month(.abbreviated)))") {
+                Headline(value: m.text(shown.map(\.value).reduce(0, +) / Double(shown.count)), caption: tr("on average"), isWide: true, font: .title2)
+                FlowChart(points: shown.calm(1), color: tones(m.tone), height: 70, margin: 14)
+            }
         }
     }
 
     private func words(_ k: Kinship) -> String {
         switch k.strength {
-        case .none: tr("No connection to see")
+        case .none: tr("No clear connection")
         case .slight: k.r > 0 ? tr("They rise together a little") : tr("One falls a little as the other rises")
         case .clear: k.r > 0 ? tr("They clearly rise together") : tr("One clearly falls as the other rises")
         }
@@ -127,8 +143,33 @@ struct GoalsPage: View {
 
 // MARK: The week
 
+/// What the second value is on average when the first is low, in the middle or high.
+private struct Thirds: View {
+    let dots: [(Double, Double)], one: Measure, two: Measure
+    @Environment(\.tones) private var tones
+    var body: some View {
+        let sorted = dots.sorted { $0.0 < $1.0 }, n = sorted.count, a = n / 3, b = n * 2 / 3
+        let means = [sorted[..<a], sorted[a..<b], sorted[b...]].map { p in p.reduce(0) { $0 + $1.1 } / Double(max(p.count, 1)) }
+        let low = one.text(sorted[a].0), high = one.text(sorted[b].0), names = ["< \(low)", "\(low) – \(high)", "> \(high)"], top = means.max() ?? 1, floor = two.floats ? (means.min() ?? 0) * 0.8 : 0
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .bottom, spacing: 10) {
+                ForEach(0..<3, id: \.self) { i in
+                    VStack(spacing: 7) {
+                        Text(verbatim: two.text(means[i])).font(.headline).monospacedDigit()
+                        RoundedRectangle(cornerRadius: 10).fill(tones(two.tone).opacity(0.45 + 0.275 * Double(i))).frame(height: max(8, 84 * (means[i] - floor) / max(top - floor, 0.01)))
+                        Text(verbatim: names[i]).font(.caption).foregroundStyle(.secondary).monospacedDigit().environment(\.layoutDirection, .leftToRight)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.55).frame(maxWidth: .infinity).accessibilityElement(children: .combine)
+                }
+            }
+            HStack(spacing: 6) { Image(systemName: two.icon); Text(two.name); Spacer(minLength: 8); Image(systemName: one.icon); Text(one.name) }.font(.caption.weight(.medium)).foregroundStyle(.secondary).lineLimit(1).accessibilityHidden(true)
+        }
+    }
+}
+
 struct WeekPage: View {
     @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
     @State private var back = 0
     @State private var pdf: URL?
 
@@ -149,7 +190,23 @@ struct WeekPage: View {
                 Spacer(minLength: 0)
                 step("chevron.forward", "Later week") { back -= 1 }.disabled(back == 0)
             }
-            SettingsSection { WeekLines(report: r) } footer: { Text("Averages of seven days, and how they changed from the seven days before.") }
+            let dates = (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0 - 6, to: end) }, records = dates.compactMap { model.days[$0] }
+            HStack(spacing: 0) {
+                ForEach(Score.rings) { s in
+                    VStack(spacing: 7) { s.ring(ScoreTrio.mean(s, records), tones: tones, size: 88); Text(s.name).font(.subheadline.weight(.semibold)) }.lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                }
+            }
+            VStack(spacing: 10) {
+                CardFlow {
+                    WeekTile(measure: .sleep, line: r.sleep, scale: 60, dates: dates).isSmallCard()
+                    WeekTile(measure: .variability, line: r.variability, dates: dates).isSmallCard()
+                    WeekTile(measure: .resting, line: r.resting, dates: dates).isSmallCard()
+                    WeekTile(measure: .stress, line: r.stress, dates: dates).isSmallCard()
+                    WeekTile(measure: .steps, line: r.steps, dates: dates).isSmallCard()
+                    WorkoutsWeek(line: r.workouts, dates: dates).isSmallCard()
+                }
+                Note("Averages of seven days, and how they changed from the seven days before.")
+            }
             if let pdf { SettingsSection { ShareLink(item: pdf) { Text("Share as PDF") } } }
         }
         .task(id: back) { pdf = Self.print(r, end) }
@@ -180,6 +237,43 @@ struct WeekPage: View {
     }
 }
 
+/// One value of the week: its average, the change, and the seven days as a line.
+private struct WeekTile: View {
+    let measure: Measure, line: WeekReport.Line
+    /// How many of the report's units are one of the measure's.
+    var scale = 1.0
+    let dates: [Date]
+    @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
+    var body: some View {
+        let points = dates.compactMap { d in model.days[d].flatMap(measure.value).map { FlowChart.Point(at: d, value: $0) } }
+        Tile(Text(measure.name), measure.icon) {
+            Headline(value: line.now.map { measure.text($0 / scale) } ?? "–", caption: change, font: .title2)
+            Spacer(minLength: 0)
+            if points.count > 2 { FlowChart(points: points, color: tones(measure.tone), height: 50, margin: 14) }
+        }
+    }
+    private var change: String {
+        guard let now = line.now, let c = line.change else { return tr("on average") }
+        let text = { (v: Double) in measure.text(v / scale) }
+        return text(now) == text(now - c) ? tr("as the week before") : tr("\((c > 0 ? "+" : "−") + text(abs(c))) vs. week before")
+    }
+}
+private struct WorkoutsWeek: View {
+    let line: WeekReport.Line, dates: [Date]
+    @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
+    var body: some View {
+        let c = line.change ?? 0
+        Tile("Workouts", "figure.run") {
+            Headline(value: (line.now ?? 0).digits(0), caption: c == 0 ? tr("as the week before") : tr("\((c > 0 ? "+" : "−") + abs(c).digits(0)) vs. week before"), font: .title2)
+            Spacer(minLength: 0)
+            Bars(values: dates.map { d in model.workouts(on: d).reduce(0.0) { $0 + Double($1.endTs - $1.startTs) / 60 } }, color: tones(.strain), strong: nil).frame(height: 36).accessibilityHidden(true)
+        }
+    }
+}
+
+/// The printed list.
 private struct WeekLines: View {
     let report: WeekReport
     var isPrinted = false

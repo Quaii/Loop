@@ -13,11 +13,13 @@ struct FlowChart: View {
     /// How far the card's margins reach, which the chart covers.
     var margin: CGFloat = 16
     var touched: Binding<Date?>?
+    /// The least that the height stands for, so that tiny changes don't look large.
+    var least = 0.0
     @Environment(\.tones) private var tones
 
     var body: some View {
         let known = points.map(\.value) + (usual.map { [$0.lowerBound, $0.upperBound] } ?? [])
-        let low = known.min() ?? 0, high = known.max() ?? 1, width = max(high - low, abs(high) * 0.02, 0.1), floor = low - width * (ends == nil ? 0.45 : 0.85), top = high + width * 0.15
+        let low = known.min() ?? 0, high = known.max() ?? 1, width = max(high - low, abs(high) * 0.02, 0.1, least), spare = (width - (high - low)) / 2, floor = low - spare - width * (ends == nil ? 0.45 : 0.85), top = high + spare + width * 0.15
         let first = points.first?.at ?? .now, last = max(points.last?.at ?? .now, first.addingTimeInterval(1))
         let picked = touched?.wrappedValue.flatMap { t in points.min { abs($0.at.timeIntervalSince(t)) < abs($1.at.timeIntervalSince(t)) } }
         let chart = Chart {

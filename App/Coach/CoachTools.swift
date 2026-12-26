@@ -1,4 +1,3 @@
-import Charts
 import Engine
 import FoundationModels
 import SwiftUI
@@ -101,20 +100,15 @@ struct CoachChartView: View {
             let today = Calendar.current.startOfDay(for: .now), from = Calendar.current.date(byAdding: .day, value: 1 - chart.days, to: today) ?? today
             let points = model.days.filter { $0.key >= from }.compactMap { d, r in v.of(r).map { (day: d, value: $0) } }.sorted { $0.day < $1.day }
             let mean = points.reduce(0) { $0 + $1.value } / Double(max(points.count, 1)), picked = touched.flatMap { t in points.min { abs($0.day.timeIntervalSince(t)) < abs($1.day.timeIntervalSince(t)) } }
-            let low = points.map(\.value).min() ?? 0, high = points.map(\.value).max() ?? 1, room = max((high - low) * 0.2, 0.2)
             VStack(alignment: .leading, spacing: 8) {
                 Text(verbatim: v.title).font(.subheadline.weight(.semibold))
                 Headline(value: v.shown(picked?.value ?? mean), caption: picked.map { $0.day.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)) } ?? tr("on average"), isWide: true, font: .title2)
-                Chart(points, id: \.day) { p in
-                    LineMark(x: .value("Day", p.day), y: .value("Value", p.value)).foregroundStyle(tones(v.tone)).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    if picked?.day == p.day { PointMark(x: .value("Day", p.day), y: .value("Value", p.value)).foregroundStyle(tones(v.tone)).symbolSize(70) }
+                if points.count > 1 {
+                    FlowChart(points: points.map { .init(at: $0.day, value: $0.value) }.calm(1), color: tones(v.tone), height: 110,
+                              ends: (points[0].day.formatted(.inApp.day().month(.abbreviated)), points[points.count - 1].day.formatted(.inApp.day().month(.abbreviated))), margin: 14, touched: $touched)
                 }
-                .chartXScale(domain: from...max(today, from + 86_400)).chartYScale(domain: max(0, low - room)...(high + room))
-                .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisValueLabel(format: .inApp.day().month(.abbreviated)) } }
-                .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel() } }
-                .chartXSelection(value: $touched).keepsSwipes().frame(height: 130)
             }
-            .lineLimit(1).padding(14).frame(maxWidth: 300).background(Bubble.theirs, in: .rect(cornerRadius: 20))
+            .lineLimit(1).padding(14).frame(maxWidth: 300).background(Bubble.theirs).clipShape(.rect(cornerRadius: 20))
         }
     }
 }

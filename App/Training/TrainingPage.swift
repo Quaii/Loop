@@ -105,15 +105,9 @@ private struct LoadTile: View {
             Figure(load.standing.word, font: .title2).lineLimit(1).minimumScaleFactor(0.6)
             // The two lines share the height that the card beside it gives.
             Spacer(minLength: 0)
-            line(tr("7 days"), load.week, top, tones(.strain))
+            CompareLine(name: tr("7 days"), value: load.week, top: top, color: tones(.strain))
             Spacer(minLength: 0)
-            line(tr("4 weeks"), load.month, top, Color.primary.opacity(0.35))
-        }
-    }
-    private func line(_ name: String, _ v: Double, _ top: Double, _ color: Color) -> some View {
-        VStack(spacing: 6) {
-            HStack(alignment: .firstTextBaseline) { Text(verbatim: name).font(.footnote).foregroundStyle(.secondary); Spacer(minLength: 4); Text(verbatim: v.digits(1)).font(.subheadline.weight(.semibold)).monospacedDigit() }.lineLimit(1).minimumScaleFactor(0.7)
-            Gauge(part: v / top, color: color)
+            CompareLine(name: tr("4 weeks"), value: load.month, top: top, color: Color.primary.opacity(0.35))
         }
     }
 }
