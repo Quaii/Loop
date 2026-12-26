@@ -7,7 +7,7 @@ public enum BackupFile {
 
     public static func name(_ now: Date = Date()) -> String {
         let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day, .hour, .minute], from: now)
-        return String(format: "Pulse %04d-%02d-%02d %02d.%02d.zip", c.year ?? 0, c.month ?? 0, c.day ?? 0, c.hour ?? 0, c.minute ?? 0)
+        return String(format: "Loop %04d-%02d-%02d %02d.%02d.zip", c.year ?? 0, c.month ?? 0, c.day ?? 0, c.hour ?? 0, c.minute ?? 0)
     }
 
     /// Files are stored as they are: the recordings are packed already.

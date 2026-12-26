@@ -15,6 +15,10 @@ import WhoopProtocol
     fileprivate(set) var beat: Int?
     /// Several bands are near, so the person has to say which one is theirs.
     fileprivate(set) var mustChoose = false
+    /// This iPhone has an old pairing in its settings that the band no longer knows.
+    fileprivate(set) var isStale = false
+    /// The last steps of the connection, to find out why a band doesn't connect.
+    @ObservationIgnored private(set) var steps: [String] = []
     /// The only band around is still connected to the WHOOP app on this iPhone.
     var isHeld: Bool { paired == nil && !found.isEmpty && found.allSatisfy(\.isHeld) }
     var lastSync: Date? { UserDefaults.standard.object(forKey: Self.syncKey) as? Date }
@@ -52,7 +56,8 @@ import WhoopProtocol
         let facts = paired?.facts
         switch state {
         case .off: return tr("Bluetooth is off. Turn it on in Control Center.")
-        case .denied: return tr("The app may not use Bluetooth. Allow it in the Settings app, under Pulse.")
+        case .denied: return tr("The app may not use Bluetooth. Allow it in the Settings app, under Loop.")
+        case .refused where isStale: return tr("This iPhone still has an old pairing with the band. Open the Settings app, Bluetooth, tap the i next to the band and choose Forget. Then tap the band until it blinks blue.")
         case .refused: return tr("The band turned the connection down. Close the WHOOP app, remove the band from the Bluetooth settings of this iPhone, and tap the band until its light blinks blue. Then try again.")
         default: break
         }
@@ -74,8 +79,23 @@ import WhoopProtocol
         handlers.beats = { [weak self] b in Task { @MainActor in self?.beats(b) } }
         handlers.tapped = { [weak self] in Task { @MainActor in self?.tapped() } }
         handlers.trace = { [weak self] t in Task { @MainActor in self?.trace = t } }
+        handlers.stale = { [weak self] s in Task { @MainActor in self?.isStale = s } }
+        handlers.step = { [weak self] s in let at = Date.now; Task { @MainActor in self?.record(s, at) } }
         band = Band(paired: paired, alarm: alarm, handlers: handlers)
+        band?.setPatient(isPatient)
         setRhythm()
+    }
+
+    private func record(_ step: String, _ at: Date) { steps.append(at.formatted(.iso8601.time(includingFractionalSeconds: true)) + " " + step); steps = steps.suffix(300) }
+
+    /// On while the page that connects a band is open: then the app never gives up on it.
+    @ObservationIgnored private var isPatient = false
+    func setPatient(_ on: Bool) { isPatient = on; band?.setPatient(on) }
+
+    /// Everything about the connection that helps to find a fault. No name, no serial number and nothing about the body.
+    var report: String {
+        let f = paired?.facts
+        return (["Loop \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")", "iOS \(UIDevice.current.systemVersion)", "Band \(paired?.model ?? paired?.family ?? "-"), firmware \(f?.firmware ?? "-"), locked \(f?.locked ?? false)", "State \(state), old pairing \(isStale)", ""] + steps).joined(separator: "\n")
     }
 
     private func keep(_ p: Paired?) {
@@ -156,6 +176,9 @@ final class SampleStrap: Strap {
     private static var band: Paired {
         var p = Paired(peripheral: found.id, family: found.family.rawValue, name: tr("Sample band"), id: "sample", model: "5.0")
         p.facts.battery = 76; p.facts.charging = false; p.facts.worn = true; p.facts.firmware = "50.35.3.0"
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "pack") { p.facts.pack = 57; p.facts.charging = true }
+        #endif
         return p
     }
 

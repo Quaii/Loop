@@ -49,12 +49,12 @@ private struct ScoresView: View {
                 HStack(spacing: 0) {
                     ring("Sleep", number(s?.sleep), (s?.sleep ?? 0) / 100, Self.violet, 72); ring("Recovery", number(s?.recovery), (s?.recovery ?? 0) / 100, tint, 72); ring("Strain", number(s?.strain, 1), (s?.strain ?? 0) / 21, Self.blue, 72)
                 }
-                if s == nil { Text("Open Pulse once").font(.caption).foregroundStyle(.secondary) }
+                if s == nil { Text("Open Loop once").font(.caption).foregroundStyle(.secondary) }
             }
         default:
             VStack(spacing: 6) {
                 ring("Recovery", number(s?.recovery), (s?.recovery ?? 0) / 100, tint, 84)
-                if s == nil { Text("Open Pulse once").font(.caption2).foregroundStyle(.secondary) }
+                if s == nil { Text("Open Loop once").font(.caption2).foregroundStyle(.secondary) }
                 else { HStack(spacing: 10) { Label(number(s?.sleep), systemImage: "moon.fill"); Label(number(s?.strain, 1), systemImage: "figure.run") }.font(.caption.weight(.medium)).foregroundStyle(.secondary).labelStyle(Tight()) }
             }
             .lineLimit(1)

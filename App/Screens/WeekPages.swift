@@ -165,11 +165,11 @@ struct WeekPage: View {
             VStack(alignment: .leading, spacing: 4) { Text("Weekly report").font(.system(size: 30, weight: .bold)); Text(verbatim: span(end)).font(.title3).foregroundStyle(.secondary) }
             VStack(spacing: 14) { WeekLines(report: r, isPrinted: true) }
             Spacer(minLength: 0)
-            Text("Made with Pulse. These are estimates and not medical results.").font(.footnote).foregroundStyle(.secondary)
+            Text("Made with Loop. These are estimates and not medical results.").font(.footnote).foregroundStyle(.secondary)
         }
         .padding(48).frame(width: 595, height: 842, alignment: .topLeading).background(.white).environment(\.colorScheme, .light)
         .environment(\.locale, AppLanguage.current.locale).environment(\.layoutDirection, AppLanguage.current.layoutDirection)
-        let url = FileManager.default.temporaryDirectory.appending(path: "Pulse \(Model.key(end)).pdf")
+        let url = FileManager.default.temporaryDirectory.appending(path: "Loop \(Model.key(end)).pdf")
         var isDone = false
         ImageRenderer(content: page).render { size, draw in
             var box = CGRect(origin: .zero, size: size)

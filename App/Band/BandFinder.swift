@@ -33,7 +33,8 @@ struct BandFinder: View {
         .task(id: strap.state) { if strap.state == .none, strap.paired == nil { strap.search() } }
         .task { while !Task.isCancelled { try? await Task.sleep(for: .seconds(3.5)); if family == nil { turn = 1 - turn } } }
         .onChange(of: isConnected, initial: true) { strap.setLive(isConnected) }
-        .onDisappear { strap.setLive(false); strap.stopSearching() }
+        .onAppear { strap.setPatient(true) }
+        .onDisappear { strap.setPatient(false); strap.setLive(false); strap.stopSearching() }
     }
 
     @ViewBuilder private var details: some View {
@@ -52,13 +53,14 @@ struct BandFinder: View {
                 NumberedRow(number: 2, text: "Forget the band in Bluetooth")
                 NumberedRow(number: 3, text: "Tap it until it blinks blue")
             }
+            if strap.state == .refused { SettingsSection { ShareLink(item: strap.report) { Text("Share the connection log") }.choiceRow() } footer: { Text("Has no name, no serial number and nothing about your body.") } }
         }
     }
 
     private var title: String {
         switch strap.state {
         case .off, .denied: return tr("No Bluetooth")
-        case .refused: return tr("Tap it until it blinks blue")
+        case .refused: return strap.isStale ? tr("Forget the old pairing") : tr("Tap it until it blinks blue")
         default: break
         }
         if let band = strap.paired { return isConnected ? tr("\(BandPage.kind(band)) connected") : tr("\(BandPage.kind(band)) found") }
@@ -68,7 +70,7 @@ struct BandFinder: View {
     private var text: String {
         switch strap.state {
         case .off, .denied: return strap.trouble ?? ""
-        case .refused: return tr("The band is there but isn't in pairing mode yet. The app keeps trying.")
+        case .refused: return strap.isStale ? strap.trouble ?? "" : tr("The band is there but isn't in pairing mode yet. The app keeps trying.")
         default: break
         }
         if strap.paired != nil { return isConnected ? tr("From now on it sends everything by itself.") : tr("Keep it close. Tap Pair if your iPhone asks.") }

@@ -9,7 +9,7 @@ import SwiftUI
     @AppStorage(AppLanguage.key) private var language = AppLanguage.system
 
     var body: some Scene {
-        MenuBarExtra("Pulse", systemImage: desk.server.isBusy ? "arrow.triangle.2.circlepath" : "waveform.path.ecg") {
+        MenuBarExtra("Loop", systemImage: desk.server.isBusy ? "arrow.triangle.2.circlepath" : "waveform.path.ecg") {
             DeskView().id(language).environment(desk).environment(\.locale, language.locale).environment(\.layoutDirection, language.layoutDirection)
         }
         .menuBarExtraStyle(.window)
@@ -65,7 +65,7 @@ private struct DeskView: View {
             Toggle("Open at login", isOn: $starts).toggleStyle(.checkbox)
                 .onChange(of: starts) { do { if starts { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } } catch { starts = SMAppService.mainApp.status == .enabled } }
             Picker("Language", selection: Binding { language } set: { AppLanguage.choose($0) }) { ForEach(AppLanguage.allCases) { Text($0.name).tag($0) } }
-            Button("Quit Pulse") { NSApp.terminate(nil) }
+            Button("Quit Loop") { NSApp.terminate(nil) }
         }
         .buttonStyle(.plain).padding(16).frame(width: 280, alignment: .leading)
     }

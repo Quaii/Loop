@@ -71,7 +71,7 @@ struct OnboardingView: View {
                 heading(tr("Bring your history"), tr("With what you already have, recovery works from the first day. You can also do this later."))
                 HistoryImport()
                 NoopImport()
-                SettingsSection { PageLink { MacPage() } label: { Text("Restore from my Mac") } } footer: { Text("If you used Pulse on another iPhone before.") }
+                SettingsSection { PageLink { MacPage() } label: { Text("Restore from my Mac") } } footer: { Text("If you used Loop on another iPhone before.") }
                 Spacer(minLength: 0)
             }
         case .about:
@@ -213,11 +213,15 @@ struct OnboardingView: View {
     }
 
     /// A page that fills the screen and only scrolls when it doesn't fit, for example with large text.
+    /// It is always the same view: one that is swapped for another when the keyboard comes would close its sheets and stop the search for the band.
     private func fitting<Page: View>(@ViewBuilder _ page: () -> Page) -> some View {
         let page = page()
-        return ViewThatFits(in: .vertical) {
-            VStack(alignment: .leading, spacing: 20) { page }.padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 10).cardRows()
-            scrolling { page }
+        return GeometryReader { room in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) { page }.padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 10)
+                    .frame(minHeight: room.size.height, alignment: .top).cardRows()
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 

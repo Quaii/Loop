@@ -219,6 +219,19 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(Band.pulse([0x00, 61]), 61); XCTAssertEqual(Band.pulse([0x01, 0x2C, 0x00]), 44); XCTAssertNil(Band.pulse([0x00, 0])); XCTAssertNil(Band.pulse([]))
     }
 
+    /// The band tells by itself how full the pack is, and when it was taken off.
+    func testTheBatteryPack() {
+        var s = Session(family: .whoop5)
+        _ = s.start(now: 0); _ = s.written(ok: true, now: 1); _ = s.subscribed(now: 2)
+        let hex = Array("f5481c000100005e005301574242354150303030303030310000003902010c00")
+        let record = stride(from: 0, to: hex.count, by: 2).map { UInt8(String(hex[$0...$0 + 1]), radix: 16)! }, now = 1_790_000_000
+        func event(_ n: UInt8, at: Int, _ body: [UInt8]) -> [UInt8] { puffinCommandFrame(cmd: n, seq: 0, payload: [0] + (0..<4).map { UInt8(truncatingIfNeeded: at >> (8 * $0)) } + body, type: 48) }
+        func pack(_ f: [UInt8]) -> Double?? { s.received(f, now: Double(now)).compactMap { if case let .facts(x) = $0 { x.pack } else { nil } }.last }
+        XCTAssertNil(pack(event(109, at: now - 9_000, record)) ?? nil, "old news from the history")
+        XCTAssertEqual((pack(event(109, at: now, record)) ?? nil) ?? 0, 56.9, accuracy: 0.001)
+        XCTAssertEqual(pack(event(22, at: now, [0, 0, 0, 0])), .some(.none))
+    }
+
     /// Asking less often only moves the next round, and a shorter wish takes effect at once.
     func testRhythm() {
         var s = Session(family: .whoop5, rhythm: 3_600)

@@ -20,7 +20,12 @@ import Vault
     }
 
     private static let bookmark = "backupFolder"
-    private nonisolated static let prefix = "Pulse auto ", kept = 3, locked = "pulsebackup"
+    private nonisolated static let prefix = "Loop auto ", formerPrefix = "Pulse auto ", kept = 3, locked = "pulsebackup"
+    /// The date in the name of a copy this app made by itself, also under the name the app had before. Nil for any other file.
+    private nonisolated static func moment(_ file: URL) -> String? {
+        let name = file.deletingPathExtension().lastPathComponent
+        return [prefix, formerPrefix].first { name.hasPrefix($0) }.map { String(name.dropFirst($0.count)) }
+    }
 
     /// Makes a file ready to be saved somewhere.
     func make(_ health: Health) async -> URL? {
@@ -60,14 +65,14 @@ import Vault
             try await Task.detached(priority: .utility) {
                 let isOpen = target.startAccessingSecurityScopedResource()
                 defer { if isOpen { target.stopAccessingSecurityScopedResource() } }
-                let given = Self.prefix + BackupFile.name().dropFirst("Pulse ".count), file = try Self.write(source, name: given, password), name = file.lastPathComponent
+                let given = Self.prefix + BackupFile.name().dropFirst("Loop ".count), file = try Self.write(source, name: given, password), name = file.lastPathComponent
                 defer { try? FileManager.default.removeItem(at: file) }
                 let to = target.appending(path: name)
                 if FileManager.default.fileExists(atPath: to.path) { try FileManager.default.removeItem(at: to) }
                 try FileManager.default.copyItem(at: file, to: to)
                 // Only copies this app made by itself are ever deleted, and only once the new one is there.
-                let old = try FileManager.default.contentsOfDirectory(at: target, includingPropertiesForKeys: nil).filter { $0.lastPathComponent.hasPrefix(Self.prefix) && ["zip", Self.locked].contains($0.pathExtension) }
-                for u in old.sorted(by: { $0.lastPathComponent > $1.lastPathComponent }).dropFirst(Self.kept) { try? FileManager.default.removeItem(at: u) }
+                let old = try FileManager.default.contentsOfDirectory(at: target, includingPropertiesForKeys: nil).filter { Self.moment($0) != nil && ["zip", Self.locked].contains($0.pathExtension) }
+                for u in old.sorted(by: { Self.moment($0) ?? "" > Self.moment($1) ?? "" }).dropFirst(Self.kept) { try? FileManager.default.removeItem(at: u) }
             }.value
             if isOld { UserDefaults.standard.set(try? target.bookmarkData(), forKey: Self.bookmark) }
             saved()
@@ -90,7 +95,7 @@ import Vault
             }
             let r = try await health.restore(file: file)
             return r.failed.isEmpty ? tr("Everything is back.") : tr("Damaged files in the backup: \(r.failed.count). Everything else is back.")
-        } catch BackupLock.Trouble.wrongPassword { return tr("That isn't the right password.") } catch BackupLock.Trouble.damaged { return tr("The file is damaged. Download it again.") } catch BackupFile.Trouble.notABackup { return tr("This isn't a Pulse backup.") } catch { return error.localizedDescription }
+        } catch BackupLock.Trouble.wrongPassword { return tr("That isn't the right password.") } catch BackupLock.Trouble.damaged { return tr("The file is damaged. Download it again.") } catch BackupFile.Trouble.notABackup { return tr("This isn't a Loop backup.") } catch { return error.localizedDescription }
     }
 
     private nonisolated static func write(_ folder: URL, name: String, _ password: String?) throws -> URL {

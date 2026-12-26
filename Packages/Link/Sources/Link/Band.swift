@@ -58,6 +58,10 @@ public final class Band: NSObject, @unchecked Sendable {
         public var beats: @Sendable ([Double]) -> Void = { _ in }
         public var tapped: @Sendable () -> Void = {}
         public var trace: @Sendable (Trace) -> Void = { _ in }
+        /// The phone still has a pairing the band no longer knows. Only the person can remove it, in the Settings app.
+        public var stale: @Sendable (Bool) -> Void = { _ in }
+        /// A step of the connection, in words for whoever looks for a fault. Never has a name, a number of the band or a value of the body.
+        public var step: @Sendable (String) -> Void = { _ in }
         public init(save: @escaping @Sendable (Chunk, String) async throws -> Void, state: @escaping @Sendable (State) -> Void, found: @escaping @Sendable ([Found]) -> Void,
                     paired: @escaping @Sendable (Paired) -> Void, pulse: @escaping @Sendable (Int) -> Void, sync: @escaping @Sendable (Sync) -> Void) {
             self.save = save; self.state = state; self.found = found; self.paired = paired; self.pulse = pulse; self.sync = sync
@@ -68,6 +72,12 @@ public final class Band: NSObject, @unchecked Sendable {
                        about = CBUUID(string: "180A"), serial = CBUUID(string: "2A25"), modelNumber = CBUUID(string: "2A24"), hardware = CBUUID(string: "2A27")
     private static let families = Dictionary(uniqueKeysWithValues: DeviceFamily.allCases.map { (CBUUID(string: $0.serviceUUIDString), $0) })
     private static let mostRefusals = 5
+    /// Somebody is looking at the page that connects a band and may be about to tap it, so there is no giving up.
+    private var isPatient = false
+    /// The band refused once on this connection and is asked a second time.
+    private var hasRefused = false
+    /// What a band of the fifth generation only shows after it was paired. Asking earlier disturbs the pairing.
+    private var later: [CBCharacteristic] = []
 
     private let queue = DispatchQueue(label: "pulse.band"), log = Logger(subsystem: "Pulse", category: "band"), handlers: Handlers
     private var central: CBCentralManager!, peripheral: CBPeripheral?, session: Session?, paired: Paired?, connection = 0
@@ -111,6 +121,15 @@ public final class Band: NSObject, @unchecked Sendable {
     }
 
     public func paired(for f: Found) -> Paired { Paired(peripheral: f.id, family: f.family.rawValue, name: f.name, id: Self.id(f.name, f.id), model: f.model) }
+
+    /// While this is on, a band that turns the phone down is asked again and again, until it is in pairing mode.
+    public func setPatient(_ on: Bool) {
+        queue.async {
+            guard self.isPatient != on else { return }
+            self.isPatient = on
+            if on, self.state == .refused { self.refusals = 0; self.reconnect() }
+        }
+    }
 
     /// Forgets the band. Its recordings stay.
     public func unpair() { queue.async { self.letGo(); self.paired = nil; self.state = .none } }
@@ -209,7 +228,7 @@ public final class Band: NSObject, @unchecked Sendable {
         timer?.cancel(); timer = nil
         if case .running = session?.sync { handlers.sync(.idle) }
         if isTracing { isTracing = false; handlers.trace(.failed(.lost)) }
-        session = nil; write = nil; channels = []; open = []; parts = [:]; rateChannel = nil; unsent = []; told = [:]
+        session = nil; write = nil; channels = []; open = []; parts = [:]; rateChannel = nil; unsent = []; told = [:]; later = []; hasRefused = false
     }
 
     private func run(_ step: (inout Session, Double) -> [Act]) {
@@ -230,6 +249,9 @@ public final class Band: NSObject, @unchecked Sendable {
             guard let p = peripheral, let c = write else { return }
             if confirmed || !c.properties.contains(.writeWithoutResponse) { p.writeValue(Data(f), for: c, type: .withResponse) } else { unsent.append(f); flush() }
         case .subscribe:
+            report("Paired")
+            handlers.stale(false)
+            later.forEach(ask); later = []
             open = Set(channels.map(\.uuid))
             // After iOS restarted the app, channels say they are open but bring nothing until they are opened again.
             for c in channels { if c.isNotifying { peripheral?.setNotifyValue(false, for: c) }; peripheral?.setNotifyValue(true, for: c) }
@@ -263,11 +285,24 @@ public final class Band: NSObject, @unchecked Sendable {
     }
 
     private func turnedDown() {
-        refusals += 1
-        log.notice("The band refused, \(self.refusals) times")
+        // iOS may be pairing at this very moment, so the connection stays and the band is asked once more.
+        let link = connection
+        if !hasRefused {
+            hasRefused = true
+            queue.asyncAfter(deadline: .now() + 2) { if self.connection == link { self.run { $0.start(now: $1) } } }
+            return
+        }
+        // The rest happens in `gone`.
         if let p = peripheral { central.cancelPeripheralConnection(p) }
-        if refusals >= 2 { state = .refused }
     }
+
+    private func ask(_ c: CBCharacteristic) {
+        peripheral?.readValue(for: c)
+        if c.uuid == Self.level { peripheral?.setNotifyValue(true, for: c) }
+    }
+
+    private func report(_ step: String) { log.info("\(step)"); handlers.step(step) }
+    private static func words(_ e: Error?) -> String { e.map { let n = $0 as NSError; return "\(n.domain) \(n.code)" } ?? "no error" }
 
     private func setLevel(_ v: Double) {
         guard paired != nil, session?.family == .whoop5, 0...100 ~= v, paired?.facts.battery != v else { return }
@@ -299,7 +334,7 @@ extension Band: CBCentralManagerDelegate, CBPeripheralDelegate {
         note(p, advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? p.name ?? "WHOOP", family, rssi.intValue)
     }
 
-    public func centralManager(_ central: CBCentralManager, didConnect p: CBPeripheral) { begin(p) }
+    public func centralManager(_ central: CBCentralManager, didConnect p: CBPeripheral) { report("Connected"); begin(p) }
 
     private func begin(_ p: CBPeripheral) {
         p.discoverServices(nil)
@@ -313,9 +348,18 @@ extension Band: CBCentralManagerDelegate, CBPeripheralDelegate {
 
     private func gone(_ p: CBPeripheral, _ error: Error?) {
         guard p.identifier == peripheral?.identifier else { return }
-        // Dropped in the middle of pairing counts as a refusal too.
-        if session?.phase == .bonding { refusals += 1; if refusals >= 2 { state = .refused } }
+        let code = (error as? CBError)?.code, isStale = code == .peerRemovedPairingInformation
+        // A band that isn't in pairing mode often gives no answer at all and hangs up after three seconds.
+        let isRefusal = isStale || code == .encryptionTimedOut || hasRefused && session?.phase != .ready || session?.phase == .bonding
+        report("Ended: \(Self.words(error)), \(session.map { "\($0.phase)" } ?? "before the first message")")
+        if isRefusal { refusals += 1; if isPatient || refusals >= 2 { state = .refused } }
+        if isStale { handlers.stale(true) }
         ended()
+        if isPatient, paired != nil, refusals > 0 {
+            let link = connection
+            queue.asyncAfter(deadline: .now() + 1.5) { if self.connection == link, self.paired != nil, self.central.state == .poweredOn { self.central.connect(p, options: nil) } }
+            return
+        }
         guard refusals < Self.mostRefusals, paired != nil else { state = paired == nil ? .none : .refused; return }
         // Shorter than the ten seconds iOS lets the app run after a disconnection. A longer wait would only end when the person opens the app.
         let wait = min(Double(refusals) * 2, 6), link = connection
@@ -336,28 +380,33 @@ extension Band: CBCentralManagerDelegate, CBPeripheralDelegate {
             channels = all.filter { $0.uuid != write?.uuid && $0.properties.contains(.notify) }
             channels.forEach { parts[$0.uuid] = Reassembler(family: family) }
             guard write != nil, session == nil else { return }
+            // The pack may have been taken off while the band was away. If it is still there the band says so soon.
+            paired?.facts.pack = nil
             session = Session(family: family, facts: paired?.facts ?? Facts(), alarm: alarm, rhythm: rhythm)
             if live { run { $0.setLive(true, now: $1) } }
+            report("First message, \(family.rawValue)")
             run { $0.start(now: $1) }
         }
         for c in all {
             if c.uuid == Self.rate { rateChannel = c; if live, state == .connected { p.setNotifyValue(true, for: c) } }
-            if c.uuid == Self.level { p.readValue(for: c); p.setNotifyValue(true, for: c) }
-            if [Self.serial, Self.modelNumber, Self.hardware].contains(c.uuid) { p.readValue(for: c) }
+            if [Self.level, Self.serial, Self.modelNumber, Self.hardware].contains(c.uuid) {
+                if paired?.family == DeviceFamily.whoop5.rawValue, session.map({ [.new, .bonding].contains($0.phase) }) ?? true { later.append(c) } else { ask(c) }
+            }
         }
     }
 
     public func peripheral(_ p: CBPeripheral, didWriteValueFor c: CBCharacteristic, error: Error?) {
-        if let error { log.notice("Write failed: \(error)") }
+        if let error { report("Write failed: \(Self.words(error))") }
         run { $0.written(ok: error == nil, now: $1) }
     }
 
     public func peripheralIsReady(toSendWriteWithoutResponse p: CBPeripheral) { flush() }
 
     public func peripheral(_ p: CBPeripheral, didUpdateNotificationStateFor c: CBCharacteristic, error: Error?) {
-        if let error { log.notice("Channel not opened: \(error)") }
+        if let error { report("Channel not opened: \(Self.words(error))") }
         guard c.isNotifying || error != nil, open.remove(c.uuid) != nil, open.isEmpty else { return }
         state = .connected; refusals = 0
+        report("Ready")
         run { $0.subscribed(now: $1) }
     }
 

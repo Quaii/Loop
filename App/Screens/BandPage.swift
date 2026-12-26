@@ -18,13 +18,15 @@ struct BandPage: View {
             if let trouble = strap.trouble, strap.paired != nil { SettingsSection {
                 if strap.state == .refused, let band = strap.paired { BandPicture(isPairing: true, family: band.family, height: 170).frame(maxWidth: .infinity).padding(.vertical, 6) }
                 Text(trouble)
+                if strap.state == .refused { ShareLink(item: strap.report) { Text("Share the connection log") }.choiceRow() }
             } }
             if let band = strap.paired, !isFinding { known(band) } else { BandFinder() }
         }
         .onChange(of: phase, initial: true) { strap.setLive(phase == .active) }
         .onChange(of: strap.paired == nil, initial: true) { if strap.paired == nil { isFinding = true } }
         .onChange(of: strap.state) { if strap.state == .connected { Task { try? await Task.sleep(for: .seconds(1.5)); withAnimation(.fade) { isFinding = false }; strap.setLive(true) } } }
-        .onDisappear { strap.setLive(false); strap.stopSearching() }
+        .onAppear { strap.setPatient(true) }
+        .onDisappear { strap.setPatient(false); strap.setLive(false); strap.stopSearching() }
     }
 
     static func kind(_ family: String) -> String { family == DeviceFamily.whoop4.rawValue ? "WHOOP 4.0" : "WHOOP 5.0 / MG" }
@@ -52,10 +54,7 @@ struct BandPage: View {
                     let n = Int(level.rounded())
                     Tile("Battery", facts.charging == true ? "bolt.fill" : "battery.75percent") {
                         Headline(value: "\(n) %", caption: facts.charging == true ? tr("Charging") : model.batteryEnds.map { tr("until \($0.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))") } ?? "", font: .title2)
-                        GeometryReader { s in
-                            ZStack(alignment: .leading) { Capsule().fill(Color.primary.opacity(0.1)); Capsule().fill(n > 20 ? Color.green : .red).frame(width: max(6, s.size.width * CGFloat(n) / 100)) }
-                        }
-                        .frame(height: 6).padding(.top, 4).accessibilityHidden(true)
+                        gauge(n).padding(.top, 4)
                     }
                 }
                 Tile("Heart rate", "heart.fill") {
@@ -63,6 +62,7 @@ struct BandPage: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
+            if let level = facts.pack, isNear { pack(Int(level.rounded())) }
             HStack(spacing: 10) {
                 if strap.state == .refused { action("Try again", "arrow.clockwise") { strap.retry() } }
                 else {
@@ -83,6 +83,17 @@ struct BandPage: View {
             Text(verbatim: [model.showsSample ? tr("Made-up band") : nil, facts.firmware.map { tr("Firmware") + " " + $0 }].compactMap { $0 }.joined(separator: " · ")).font(.footnote).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func pack(_ n: Int) -> some View {
+        Tile("Battery pack", "battery.100percent.bolt") { Headline(value: "\(n) %", caption: "", font: .title2); gauge(n).padding(.top, 4) }
+    }
+
+    private func gauge(_ n: Int) -> some View {
+        GeometryReader { s in
+            ZStack(alignment: .leading) { Capsule().fill(Color.primary.opacity(0.1)); Capsule().fill(n > 20 ? Color.green : .red).frame(width: max(6, s.size.width * CGFloat(n) / 100)) }
+        }
+        .frame(height: 6).accessibilityHidden(true)
     }
 
     private func action(_ name: LocalizedStringKey, _ icon: String, _ work: @escaping () -> Void) -> some View { Button(action: work) { BandAction(name: name, icon: icon) }.buttonStyle(CardPress()) }

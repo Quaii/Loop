@@ -156,7 +156,7 @@ struct MacPage: View {
             TextField("Code from your Mac", text: $code).textInputAutocapitalization(.characters).autocorrectionDisabled().monospaced().submitLabel(.done).onSubmit(connect)
             if isPairing { HStack(spacing: 10) { ProgressView(); Text("Connecting") } } else { Button("Connect", action: connect).disabled(Pairing.clean(code) == nil) }
             if let words { Text(words).foregroundStyle(.red) }
-        } footer: { Text("Open Pulse on your Mac. It sits in the menu bar and shows a code. Scan it with the Camera app, or type it here. Both need to be on the same network. The way there is encrypted, and nothing goes over the internet.") }
+        } footer: { Text("Open Loop on your Mac. It sits in the menu bar and shows a code. Scan it with the Camera app, or type it here. Both need to be on the same network. The way there is encrypted, and nothing goes over the internet.") }
     }
 
     private func connect() {

@@ -67,7 +67,7 @@ import UIKit
         init(text: String) { self.text = text }
         init(_ error: Error) {
             text = switch error as? HandoffTrouble {
-            case .unreachable: tr("Your Mac can't be reached. Open Pulse on it and use the same network.")
+            case .unreachable: tr("Your Mac can't be reached. Open Loop on it and use the same network.")
             case .refused(let why): tr("Your Mac says: \(why)")
             case .confused: tr("The Mac gave an answer the app doesn't know. Use the same version on both.")
             case nil: error.localizedDescription

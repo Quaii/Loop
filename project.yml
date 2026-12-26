@@ -24,8 +24,8 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     # Scoring a day is far too slow in an unoptimised build.
     SWIFT_OPTIMIZATION_LEVEL: "-O"
-    MARKETING_VERSION: "0.12"
-    CURRENT_PROJECT_VERSION: "12"
+    MARKETING_VERSION: "0.13"
+    CURRENT_PROJECT_VERSION: "13"
 targets:
   Pulse:
     type: application
@@ -42,15 +42,14 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.pulse.app
         CODE_SIGN_ENTITLEMENTS: App/Pulse.entitlements
-        # There is no icon yet.
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: NO
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: Pulse
+        CFBundleDisplayName: Loop
         CFBundleLocalizations: [en, de, fr, es, pt-BR, pl, ru, ar, zh-Hans, ja, ko]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -84,7 +83,7 @@ targets:
     info:
       path: Widgets/Info.plist
       properties:
-        CFBundleDisplayName: Pulse
+        CFBundleDisplayName: Loop
         CFBundleLocalizations: [en, de, fr, es, pt-BR, pl, ru, ar, zh-Hans, ja, ko]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -99,8 +98,9 @@ targets:
       - package: Vault
     settings:
       base:
-        PRODUCT_NAME: Pulse
+        PRODUCT_NAME: Loop
         PRODUCT_MODULE_NAME: PulseMac
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: local.pulse.mac
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
@@ -108,7 +108,7 @@ targets:
     info:
       path: Mac/Info.plist
       properties:
-        CFBundleDisplayName: Pulse
+        CFBundleDisplayName: Loop
         CFBundleLocalizations: [en, de, fr, es, pt-BR, pl, ru, ar, zh-Hans, ja, ko]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

@@ -9606,6 +9606,77 @@
         }
       }
     },
+    "Battery pack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery pack"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akku-Pack"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterie externe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batería externa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bateria externa"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Powerbank"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внешний аккумулятор"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطارية خارجية"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电包"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バッテリーパック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배터리 팩"
+          }
+        }
+      }
+    },
     "Bedtime": {
       "extractionState": "manual",
       "localizations": {
@@ -13014,73 +13085,73 @@
         }
       }
     },
-    "ChatGPT didn't allow Pulse to use your plan.": {
+    "ChatGPT didn't allow Loop to use your plan.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT didn't allow Pulse to use your plan."
+            "value": "ChatGPT didn't allow Loop to use your plan."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT hat Pulse nicht erlaubt, dein Abo zu nutzen."
+            "value": "ChatGPT hat Loop nicht erlaubt, dein Abo zu nutzen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT n’a pas autorisé Pulse à utiliser votre forfait."
+            "value": "ChatGPT n’a pas autorisé Loop à utiliser votre forfait."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT no permitió que Pulse use tu plan."
+            "value": "ChatGPT no permitió que Loop use tu plan."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O ChatGPT não permitiu que o Pulse use o seu plano."
+            "value": "O ChatGPT não permitiu que o Loop use o seu plano."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT nie pozwolił Pulse korzystać z Twojego planu."
+            "value": "ChatGPT nie pozwolił Loop korzystać z Twojego planu."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT не разрешил Pulse использовать вашу подписку."
+            "value": "ChatGPT не разрешил Loop использовать вашу подписку."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يسمح ChatGPT لـ Pulse باستخدام خطتك."
+            "value": "لم يسمح ChatGPT لـ Loop باستخدام خطتك."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT 未允许 Pulse 使用你的方案。"
+            "value": "ChatGPT 未允许 Loop 使用你的方案。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPTがPulseによるプランの利用を許可しませんでした。"
+            "value": "ChatGPTがLoopによるプランの利用を許可しませんでした。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT가 Pulse의 요금제 사용을 허용하지 않았습니다."
+            "value": "ChatGPT가 Loop의 요금제 사용을 허용하지 않았습니다."
           }
         }
       }
@@ -23380,6 +23451,77 @@
         }
       }
     },
+    "Forget the old pairing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget the old pairing"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alte Kopplung entfernen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oubliez l’ancien jumelage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvida el enlace antiguo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esqueça o pareamento antigo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń stare parowanie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалите старое сопряжение"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انسَ الاقتران القديم"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忽略旧的配对"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古いペアリングを解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 페어링 지우기"
+          }
+        }
+      }
+    },
     "Forget this Mac": {
       "extractionState": "manual",
       "localizations": {
@@ -25648,6 +25790,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "힘든 날"
+          }
+        }
+      }
+    },
+    "Has no name, no serial number and nothing about your body.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has no name, no serial number and nothing about your body."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enthält keinen Namen, keine Seriennummer und nichts über deinen Körper."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne contient ni nom, ni numéro de série, ni rien sur votre corps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No contiene nombre, número de serie ni nada sobre tu cuerpo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não contém nome, número de série nem nada sobre seu corpo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie zawiera nazwy, numeru seryjnego ani niczego o twoim ciele."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не содержит имени, серийного номера и данных о вашем теле."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يحتوي على اسم أو رقم تسلسلي أو أي شيء عن جسمك."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不含姓名、序列号或任何身体数据。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前、シリアル番号、体に関する情報は含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름, 일련번호, 신체 정보는 포함되지 않습니다."
           }
         }
       }
@@ -29060,73 +29273,73 @@
         }
       }
     },
-    "If you used Pulse on another iPhone before.": {
+    "If you used Loop on another iPhone before.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If you used Pulse on another iPhone before."
+            "value": "If you used Loop on another iPhone before."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Falls du Pulse schon auf einem anderen iPhone benutzt hast."
+            "value": "Falls du Loop schon auf einem anderen iPhone benutzt hast."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si vous utilisiez déjà Pulse sur un autre iPhone."
+            "value": "Si vous utilisiez déjà Loop sur un autre iPhone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si ya usabas Pulse en otro iPhone."
+            "value": "Si ya usabas Loop en otro iPhone."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se você já usava o Pulse em outro iPhone."
+            "value": "Se você já usava o Loop em outro iPhone."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeśli Pulse działał już na innym twoim iPhonie."
+            "value": "Jeśli Loop działał już na innym twoim iPhonie."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Если вы уже пользовались Pulse на другом iPhone."
+            "value": "Если вы уже пользовались Loop на другом iPhone."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إذا سبق أن استخدمت Pulse على iPhone آخر."
+            "value": "إذا سبق أن استخدمت Loop على iPhone آخر."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "如果你曾在另一台 iPhone 上使用过 Pulse。"
+            "value": "如果你曾在另一台 iPhone 上使用过 Loop。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "以前に別のiPhoneでPulseを使っていた場合。"
+            "value": "以前に別のiPhoneでLoopを使っていた場合。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이전에 다른 iPhone에서 Pulse를 사용했다면."
+            "value": "이전에 다른 iPhone에서 Loop를 사용했다면."
           }
         }
       }
@@ -34811,6 +35024,148 @@
         }
       }
     },
+    "Loop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        }
+      }
+    },
+    "Loop is not made by WHOOP and has no connection to it. It is not a medical device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop is not made by WHOOP and has no connection to it. It is not a medical device."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop ist nicht von WHOOP und hat keine Verbindung dazu. Es ist kein Medizinprodukt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop n’est pas conçu par WHOOP et n’y est pas lié. Ce n’est pas un dispositif médical."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop no es de WHOOP ni tiene relación con ella. No es un producto sanitario."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Loop não é feito pela WHOOP e não tem ligação com ela. Não é um dispositivo médico."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop nie jest dziełem WHOOP i nie jest z nim związany. Nie jest wyrobem medycznym."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop не создан компанией WHOOP и не связан с ней. Это не медицинское изделие."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تصنع WHOOP تطبيق Loop ولا تربطها به أي صلة. وهو ليس جهازًا طبيًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 并非 WHOOP 出品，与其没有任何关联。它不是医疗器械。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LoopはWHOOPの製品ではなく、関係もありません。医療機器ではありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop는 WHOOP이 만든 앱이 아니며 관련이 없습니다. 의료 기기가 아닙니다."
+          }
+        }
+      }
+    },
     "Low": {
       "extractionState": "manual",
       "localizations": {
@@ -35237,73 +35592,73 @@
         }
       }
     },
-    "Made with Pulse. These are estimates and not medical results.": {
+    "Made with Loop. These are estimates and not medical results.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Made with Pulse. These are estimates and not medical results."
+            "value": "Made with Loop. These are estimates and not medical results."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit Pulse erstellt. Das sind Schätzungen und keine medizinischen Befunde."
+            "value": "Mit Loop erstellt. Das sind Schätzungen und keine medizinischen Befunde."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créé avec Pulse. Ce sont des estimations, pas des résultats médicaux."
+            "value": "Créé avec Loop. Ce sont des estimations, pas des résultats médicaux."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hecho con Pulse. Son estimaciones, no resultados médicos."
+            "value": "Hecho con Loop. Son estimaciones, no resultados médicos."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feito com o Pulse. São estimativas, não resultados médicos."
+            "value": "Feito com o Loop. São estimativas, não resultados médicos."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utworzone w Pulse. To szacunki, a nie wyniki medyczne."
+            "value": "Utworzone w Loop. To szacunki, a nie wyniki medyczne."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Создано в Pulse. Это оценки, а не медицинские результаты."
+            "value": "Создано в Loop. Это оценки, а не медицинские результаты."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُنشئ بواسطة Pulse. هذه تقديرات وليست نتائج طبية."
+            "value": "أُنشئ بواسطة Loop. هذه تقديرات وليست نتائج طبية."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "由 Pulse 生成。均为估算，并非医学结论。"
+            "value": "由 Loop 生成。均为估算，并非医学结论。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulseで作成。推定値であり、医学的な結果ではありません。"
+            "value": "Loopで作成。推定値であり、医学的な結果ではありません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulse로 작성했습니다. 추정치이며 의학적 결과가 아닙니다."
+            "value": "Loop로 작성했습니다. 추정치이며 의학적 결과가 아닙니다."
           }
         }
       }
@@ -43615,144 +43970,144 @@
         }
       }
     },
-    "Open Pulse on your Mac. It sits in the menu bar and shows a code. Scan it with the Camera app, or type it here. Both need to be on the same network. The way there is encrypted, and nothing goes over the internet.": {
+    "Open Loop on your Mac. It sits in the menu bar and shows a code. Scan it with the Camera app, or type it here. Both need to be on the same network. The way there is encrypted, and nothing goes over the internet.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Pulse on your Mac. It sits in the menu bar and shows a code. Scan it with the Camera app, or type it here. Both need to be on the same network. The way there is encrypted, and nothing goes over the internet."
+            "value": "Open Loop on your Mac. It sits in the menu bar and shows a code. Scan it with the Camera app, or type it here. Both need to be on the same network. The way there is encrypted, and nothing goes over the internet."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Pulse auf deinem Mac. Es sitzt in der Menüleiste und zeigt einen Code. Scanne ihn mit der Kamera-App oder tippe ihn hier ein. Beide müssen im selben Netzwerk sein. Die Übertragung ist verschlüsselt und geht nicht über das Internet."
+            "value": "Öffne Loop auf deinem Mac. Es sitzt in der Menüleiste und zeigt einen Code. Scanne ihn mit der Kamera-App oder tippe ihn hier ein. Beide müssen im selben Netzwerk sein. Die Übertragung ist verschlüsselt und geht nicht über das Internet."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Pulse sur votre Mac. Il se trouve dans la barre des menus et affiche un code. Scannez-le avec l’app Appareil photo ou saisissez-le ici. Les deux doivent être sur le même réseau. La liaison est chiffrée et rien ne passe par Internet."
+            "value": "Ouvrez Loop sur votre Mac. Il se trouve dans la barre des menus et affiche un code. Scannez-le avec l’app Appareil photo ou saisissez-le ici. Les deux doivent être sur le même réseau. La liaison est chiffrée et rien ne passe par Internet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Pulse en tu Mac. Está en la barra de menús y muestra un código. Escanéalo con la app Cámara o escríbelo aquí. Ambos deben estar en la misma red. La conexión está cifrada y nada pasa por internet."
+            "value": "Abre Loop en tu Mac. Está en la barra de menús y muestra un código. Escanéalo con la app Cámara o escríbelo aquí. Ambos deben estar en la misma red. La conexión está cifrada y nada pasa por internet."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abra o Pulse no seu Mac. Ele fica na barra de menus e mostra um código. Escaneie com o app Câmera ou digite aqui. Os dois precisam estar na mesma rede. A conexão é criptografada e nada passa pela internet."
+            "value": "Abra o Loop no seu Mac. Ele fica na barra de menus e mostra um código. Escaneie com o app Câmera ou digite aqui. Os dois precisam estar na mesma rede. A conexão é criptografada e nada passa pela internet."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otwórz Pulse na Macu. Jest na pasku menu i pokazuje kod. Zeskanuj go aplikacją Aparat lub wpisz tutaj. Oba urządzenia muszą być w tej samej sieci. Połączenie jest szyfrowane i nic nie idzie przez internet."
+            "value": "Otwórz Loop na Macu. Jest na pasku menu i pokazuje kod. Zeskanuj go aplikacją Aparat lub wpisz tutaj. Oba urządzenia muszą być w tej samej sieci. Połączenie jest szyfrowane i nic nie idzie przez internet."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откройте Pulse на Mac. Он находится в строке меню и показывает код. Отсканируйте его приложением «Камера» или введите здесь. Оба устройства должны быть в одной сети. Соединение зашифровано, и ничего не идёт через интернет."
+            "value": "Откройте Loop на Mac. Он находится в строке меню и показывает код. Отсканируйте его приложением «Камера» или введите здесь. Оба устройства должны быть в одной сети. Соединение зашифровано, и ничего не идёт через интернет."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح Pulse على الـMac. تجده في شريط القوائم ويعرض رمزًا. امسحه بتطبيق الكاميرا أو اكتبه هنا. يجب أن يكون الجهازان على الشبكة نفسها. الاتصال مشفّر ولا يمر شيء عبر الإنترنت."
+            "value": "افتح Loop على الـMac. تجده في شريط القوائم ويعرض رمزًا. امسحه بتطبيق الكاميرا أو اكتبه هنا. يجب أن يكون الجهازان على الشبكة نفسها. الاتصال مشفّر ولا يمر شيء عبر الإنترنت."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Mac 上打开 Pulse。它位于菜单栏中并显示一个代码。用“相机”App 扫描，或在此输入。两台设备需在同一网络中。传输经过加密，不会经过互联网。"
+            "value": "在 Mac 上打开 Loop。它位于菜单栏中并显示一个代码。用“相机”App 扫描，或在此输入。两台设备需在同一网络中。传输经过加密，不会经过互联网。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MacでPulseを開きます。メニューバーにあり、コードを表示します。カメラアプリで読み取るか、ここに入力してください。両方が同じネットワークにある必要があります。通信は暗号化され、インターネットは通りません。"
+            "value": "MacでLoopを開きます。メニューバーにあり、コードを表示します。カメラアプリで読み取るか、ここに入力してください。両方が同じネットワークにある必要があります。通信は暗号化され、インターネットは通りません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac에서 Pulse를 여세요. 메뉴 막대에 있으며 코드를 보여 줍니다. 카메라 앱으로 스캔하거나 여기에 입력하세요. 두 기기가 같은 네트워크에 있어야 합니다. 전송은 암호화되며 인터넷을 거치지 않습니다."
+            "value": "Mac에서 Loop를 여세요. 메뉴 막대에 있으며 코드를 보여 줍니다. 카메라 앱으로 스캔하거나 여기에 입력하세요. 두 기기가 같은 네트워크에 있어야 합니다. 전송은 암호화되며 인터넷을 거치지 않습니다."
           }
         }
       }
     },
-    "Open Pulse once": {
+    "Open Loop once": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Pulse once"
+            "value": "Open Loop once"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Pulse einmal"
+            "value": "Öffne Loop einmal"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Pulse une fois"
+            "value": "Ouvrez Loop une fois"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Pulse una vez"
+            "value": "Abre Loop una vez"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abra o Pulse uma vez"
+            "value": "Abra o Loop uma vez"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otwórz raz Pulse"
+            "value": "Otwórz raz Loop"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откройте Pulse один раз"
+            "value": "Откройте Loop один раз"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح Pulse مرة"
+            "value": "افتح Loop مرة"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请打开一次 Pulse"
+            "value": "请打开一次 Loop"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulseを一度開いてください"
+            "value": "Loopを一度開いてください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulse를 한 번 여세요"
+            "value": "Loop를 한 번 여세요"
           }
         }
       }
@@ -46455,148 +46810,6 @@
         }
       }
     },
-    "Pulse": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse"
-          }
-        }
-      }
-    },
-    "Pulse is not made by WHOOP and has no connection to it. It is not a medical device.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse is not made by WHOOP and has no connection to it. It is not a medical device."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse ist nicht von WHOOP und hat keine Verbindung dazu. Es ist kein Medizinprodukt."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse n’est pas conçu par WHOOP et n’y est pas lié. Ce n’est pas un dispositif médical."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse no es de WHOOP ni tiene relación con ella. No es un producto sanitario."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Pulse não é feito pela WHOOP e não tem ligação com ela. Não é um dispositivo médico."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse nie jest dziełem WHOOP i nie jest z nim związany. Nie jest wyrobem medycznym."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse не создан компанией WHOOP и не связан с ней. Это не медицинское изделие."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم تصنع WHOOP تطبيق Pulse ولا تربطها به أي صلة. وهو ليس جهازًا طبيًا."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse 并非 WHOOP 出品，与其没有任何关联。它不是医疗器械。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PulseはWHOOPの製品ではなく、関係もありません。医療機器ではありません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse는 WHOOP이 만든 앱이 아니며 관련이 없습니다. 의료 기기가 아닙니다."
-          }
-        }
-      }
-    },
     "Push-up": {
       "extractionState": "manual",
       "localizations": {
@@ -46810,73 +47023,73 @@
         }
       }
     },
-    "Quit Pulse": {
+    "Quit Loop": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quit Pulse"
+            "value": "Quit Loop"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulse beenden"
+            "value": "Loop beenden"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitter Pulse"
+            "value": "Quitter Loop"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salir de Pulse"
+            "value": "Salir de Loop"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encerrar o Pulse"
+            "value": "Encerrar o Loop"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zakończ Pulse"
+            "value": "Zakończ Loop"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Завершить Pulse"
+            "value": "Завершить Loop"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إنهاء Pulse"
+            "value": "إنهاء Loop"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退出 Pulse"
+            "value": "退出 Loop"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulseを終了"
+            "value": "Loopを終了"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulse 종료"
+            "value": "Loop 종료"
           }
         }
       }
@@ -52415,6 +52628,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "PDF로 공유"
+          }
+        }
+      }
+    },
+    "Share the connection log": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the connection log"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindungsprotokoll teilen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager le journal de connexion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir el registro de conexión"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar o registro da conexão"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Udostępnij dziennik połączenia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поделиться журналом соединения"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاركة سجل الاتصال"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享连接日志"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続ログを共有"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 기록 공유"
           }
         }
       }
@@ -58951,73 +59235,73 @@
         }
       }
     },
-    "The app may not use Bluetooth. Allow it in the Settings app, under Pulse.": {
+    "The app may not use Bluetooth. Allow it in the Settings app, under Loop.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app may not use Bluetooth. Allow it in the Settings app, under Pulse."
+            "value": "The app may not use Bluetooth. Allow it in the Settings app, under Loop."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die App darf Bluetooth nicht nutzen. Erlaube es in der Einstellungen-App unter Pulse."
+            "value": "Die App darf Bluetooth nicht nutzen. Erlaube es in der Einstellungen-App unter Loop."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’app n’a pas accès au Bluetooth. Autorisez-le dans l’app Réglages, sous Pulse."
+            "value": "L’app n’a pas accès au Bluetooth. Autorisez-le dans l’app Réglages, sous Loop."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La app no puede usar Bluetooth. Permítelo en la app Ajustes, en Pulse."
+            "value": "La app no puede usar Bluetooth. Permítelo en la app Ajustes, en Loop."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O app não pode usar o Bluetooth. Permita no app Ajustes, em Pulse."
+            "value": "O app não pode usar o Bluetooth. Permita no app Ajustes, em Loop."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikacja nie może używać Bluetooth. Zezwól na to w aplikacji Ustawienia, w Pulse."
+            "value": "Aplikacja nie może używać Bluetooth. Zezwól na to w aplikacji Ustawienia, w Loop."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Приложению запрещён Bluetooth. Разрешите его в приложении «Настройки», в разделе Pulse."
+            "value": "Приложению запрещён Bluetooth. Разрешите его в приложении «Настройки», в разделе Loop."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يُسمح للتطبيق باستخدام البلوتوث. اسمح بذلك في تطبيق الإعدادات ضمن Pulse."
+            "value": "لا يُسمح للتطبيق باستخدام البلوتوث. اسمح بذلك في تطبيق الإعدادات ضمن Loop."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "App 无权使用蓝牙。请在“设置”App 的 Pulse 中允许。"
+            "value": "App 无权使用蓝牙。请在“设置”App 的 Loop 中允许。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アプリはBluetoothを使用できません。設定アプリの「Pulse」で許可してください。"
+            "value": "アプリはBluetoothを使用できません。設定アプリの「Loop」で許可してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "앱이 Bluetooth를 사용할 수 없습니다. 설정 앱의 Pulse에서 허용하세요."
+            "value": "앱이 Bluetooth를 사용할 수 없습니다. 설정 앱의 Loop에서 허용하세요."
           }
         }
       }
@@ -63069,6 +63353,77 @@
         }
       }
     },
+    "This iPhone still has an old pairing with the band. Open the Settings app, Bluetooth, tap the i next to the band and choose Forget. Then tap the band until it blinks blue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone still has an old pairing with the band. Open the Settings app, Bluetooth, tap the i next to the band and choose Forget. Then tap the band until it blinks blue."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses iPhone hat noch eine alte Kopplung mit dem Band. Öffne die Einstellungen, Bluetooth, tippe auf das i neben dem Band und wähle „Ignorieren“. Tippe dann auf das Band, bis es blau blinkt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet iPhone a encore un ancien jumelage avec le bracelet. Ouvrez Réglages, Bluetooth, touchez le i à côté du bracelet et choisissez Oublier. Tapotez ensuite le bracelet jusqu’à ce qu’il clignote en bleu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este iPhone aún tiene un enlace antiguo con la pulsera. Abre Ajustes, Bluetooth, toca la i junto a la pulsera y elige Omitir. Luego toca la pulsera hasta que parpadee en azul."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este iPhone ainda tem um pareamento antigo com a pulseira. Abra Ajustes, Bluetooth, toque no i ao lado da pulseira e escolha Esquecer. Depois toque na pulseira até ela piscar em azul."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten iPhone ma jeszcze stare parowanie z opaską. Otwórz Ustawienia, Bluetooth, stuknij i obok opaski i wybierz Zapomnij. Potem stukaj w opaskę, aż zacznie migać na niebiesko."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом iPhone осталось старое сопряжение с браслетом. Откройте Настройки, Bluetooth, коснитесь i рядом с браслетом и выберите «Забыть». Затем постукивайте по браслету, пока он не замигает синим."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يزال هذا الـiPhone يحتفظ باقتران قديم مع السوار. افتح الإعدادات ثم Bluetooth واضغط على i بجانب السوار واختر النسيان. ثم انقر على السوار حتى يومض بالأزرق."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 iPhone 仍保留与手环的旧配对。打开“设置”>“蓝牙”，轻点手环旁的 i 并选择忽略。然后轻敲手环，直到闪蓝光。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneにはバンドとの古いペアリングが残っています。設定のBluetoothでバンドの横のiをタップして登録を解除し、青く点滅するまでバンドをタップしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 iPhone에 밴드와의 이전 페어링이 남아 있습니다. 설정의 Bluetooth에서 밴드 옆의 i를 눌러 지우고, 파랗게 깜빡일 때까지 밴드를 두드리세요."
+          }
+        }
+      }
+    },
     "This is another ChatGPT account than before.": {
       "extractionState": "manual",
       "localizations": {
@@ -63140,6 +63495,77 @@
         }
       }
     },
+    "This isn't a Loop backup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This isn't a Loop backup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist keine Sicherung von Loop."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas une sauvegarde de Loop."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es una copia de Loop."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é um backup do Loop."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nie jest kopia Loop."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не копия Loop."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه ليست نسخة احتياطية من Loop."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是 Loop 备份。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopのバックアップではありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 백업이 아닙니다."
+          }
+        }
+      }
+    },
     "This isn't a NOOP backup.": {
       "extractionState": "manual",
       "localizations": {
@@ -63207,77 +63633,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "NOOP 백업이 아닙니다."
-          }
-        }
-      }
-    },
-    "This isn't a Pulse backup.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This isn't a Pulse backup."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das ist keine Sicherung von Pulse."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce n’est pas une sauvegarde de Pulse."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No es una copia de Pulse."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não é um backup do Pulse."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To nie jest kopia Pulse."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Это не копия Pulse."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هذه ليست نسخة احتياطية من Pulse."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这不是 Pulse 备份。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulseのバックアップではありません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulse 백업이 아닙니다."
           }
         }
       }
@@ -72796,73 +73151,73 @@
         }
       }
     },
-    "You can go back to Pulse.": {
+    "You can go back to Loop.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can go back to Pulse."
+            "value": "You can go back to Loop."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du kannst zu Pulse zurückkehren."
+            "value": "Du kannst zu Loop zurückkehren."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous pouvez revenir à Pulse."
+            "value": "Vous pouvez revenir à Loop."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puedes volver a Pulse."
+            "value": "Puedes volver a Loop."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Você pode voltar ao Pulse."
+            "value": "Você pode voltar ao Loop."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Możesz wrócić do Pulse."
+            "value": "Możesz wrócić do Loop."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Можно вернуться в Pulse."
+            "value": "Можно вернуться в Loop."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يمكنك العودة إلى Pulse."
+            "value": "يمكنك العودة إلى Loop."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你可以返回 Pulse 了。"
+            "value": "你可以返回 Loop 了。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulseに戻ってください。"
+            "value": "Loopに戻ってください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulse로 돌아가세요."
+            "value": "Loop로 돌아가세요."
           }
         }
       }
@@ -73364,73 +73719,73 @@
         }
       }
     },
-    "Your Mac can't be reached. Open Pulse on it and use the same network.": {
+    "Your Mac can't be reached. Open Loop on it and use the same network.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Mac can't be reached. Open Pulse on it and use the same network."
+            "value": "Your Mac can't be reached. Open Loop on it and use the same network."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Mac ist nicht erreichbar. Öffne dort Pulse und nutze dasselbe Netzwerk."
+            "value": "Dein Mac ist nicht erreichbar. Öffne dort Loop und nutze dasselbe Netzwerk."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre Mac est injoignable. Ouvrez-y Pulse et utilisez le même réseau."
+            "value": "Votre Mac est injoignable. Ouvrez-y Loop et utilisez le même réseau."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se puede acceder a tu Mac. Abre Pulse en él y usa la misma red."
+            "value": "No se puede acceder a tu Mac. Abre Loop en él y usa la misma red."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu Mac não foi encontrado. Abra o Pulse nele e use a mesma rede."
+            "value": "Seu Mac não foi encontrado. Abra o Loop nele e use a mesma rede."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac jest nieosiągalny. Otwórz na nim Pulse i użyj tej samej sieci."
+            "value": "Mac jest nieosiągalny. Otwórz na nim Loop i użyj tej samej sieci."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac недоступен. Откройте на нём Pulse и используйте ту же сеть."
+            "value": "Mac недоступен. Откройте на нём Loop и используйте ту же сеть."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر الوصول إلى الـMac. افتح Pulse عليه واستخدم الشبكة نفسها."
+            "value": "تعذّر الوصول إلى الـMac. افتح Loop عليه واستخدم الشبكة نفسها."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法连接到你的 Mac。请在 Mac 上打开 Pulse，并使用同一网络。"
+            "value": "无法连接到你的 Mac。请在 Mac 上打开 Loop，并使用同一网络。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Macに接続できません。MacでPulseを開き、同じネットワークを使ってください。"
+            "value": "Macに接続できません。MacでLoopを開き、同じネットワークを使ってください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac에 연결할 수 없습니다. Mac에서 Pulse를 열고 같은 네트워크를 사용하세요."
+            "value": "Mac에 연결할 수 없습니다. Mac에서 Loop를 열고 같은 네트워크를 사용하세요."
           }
         }
       }

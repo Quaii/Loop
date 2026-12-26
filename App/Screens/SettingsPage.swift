@@ -144,7 +144,7 @@ private struct CreditsPage: View {
     var body: some View {
         SettingsForm(Text("Credits")) {
             SettingsSection {
-                Text("Pulse is not made by WHOOP and has no connection to it. It is not a medical device.")
+                Text("Loop is not made by WHOOP and has no connection to it. It is not a medical device.")
             }
             Text(verbatim: Self.text).font(.footnote.monospaced()).foregroundStyle(.secondary).textSelection(.enabled).environment(\.layoutDirection, .leftToRight)
         }

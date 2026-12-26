@@ -5,6 +5,8 @@ import Foundation
 public struct Facts: Equatable, Codable, Sendable {
     public var battery: Double?, charging: Bool?, worn: Bool?
     public var firmware: String?, serial: String?
+    /// The charge of the battery pack on a WHOOP 5.0 or MG, in percent. Nil while none is attached. A WHOOP 4.0 doesn't tell.
+    public var pack: Double?
     /// The band says that it holds back its data from other apps (firmware 50.43 and later).
     public var locked = false
     /// The band lost the time and could not be set. It records nothing until that works.
@@ -158,7 +160,7 @@ public struct Session {
         if p.ok {
             switch p.typeName {
             case "COMMAND_RESPONSE": reply(f, p, at, now)
-            case "EVENT": event(p, now)
+            case "EVENT": event(p, f, now)
             case "REALTIME_DATA": if let b = p.parsed["heart_rate"]?.intValue, 25...240 ~= b { acts.append(.pulse(b)) }
             default: break
             }
@@ -443,7 +445,7 @@ public struct Session {
     }
 
     /// Events also come with the history. Only fresh ones say how things are now.
-    private mutating func event(_ p: ParsedFrame, _ now: Double) {
+    private mutating func event(_ p: ParsedFrame, _ f: [UInt8], _ now: Double) {
         guard let name = p.parsed["event"]?.stringValue else { return }
         if let t = p.parsed["event_timestamp"]?.intValue {
             guard abs(now - Double(t)) < 120 else { return }
@@ -451,11 +453,17 @@ public struct Session {
             // The history brings the same tap again later. Whoever listens tells them apart by their time.
             if name.hasPrefix("DOUBLE_TAP"), abs(now - Double(t)) < 45 { acts.append(.tap(t)) }
         } else if name.hasPrefix("DOUBLE_TAP") { acts.append(.tap(Int(now))) }
+        let isFive = family == .whoop5
         note {
             if let b = p.parsed["battery_pct"]?.doubleValue, 0...100 ~= b { $0.battery = b }
             if let c = p.parsed["battery_charging"]?.intValue { $0.charging = c == 1 }
             if name.hasPrefix("WRIST_ON") { $0.worn = true } else if name.hasPrefix("WRIST_OFF") { $0.worn = false }
             if name.hasPrefix("CHARGING_ON") { $0.charging = true } else if name.hasPrefix("CHARGING_OFF") { $0.charging = false }
+            // The band says every few minutes by itself how full the pack on it is.
+            if isFive, f.count > 10, Int(f[10]) == BatteryPackInfo.packInfoEvent, let i = BatteryPackInfo.decodeEventFrame(f) {
+                if i.displayable { $0.pack = i.socPct } else if !i.present { $0.pack = nil }
+            }
+            if name.hasPrefix("BATTERY_PACK_REMOVED") { $0.pack = nil }
         }
     }
 }

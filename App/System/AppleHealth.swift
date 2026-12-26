@@ -122,7 +122,7 @@ import Vault
         let new = found.addedSamples.compactMap { s -> Entry? in
             let at = Int(s.startDate.timeIntervalSince1970), content: Entry.Content
             if let w = s as? HKWorkout {
-                // One that Pulse has recorded itself is not taken a second time.
+                // One that Loop has recorded itself is not taken a second time.
                 let end = Int(w.endDate.timeIntervalSince1970)
                 guard end > at, !known.contains(where: { if case .workout(let o) = $0.content { o.start < end && at < o.end } else { false } }) else { return nil }
                 var made = Workout(sport: Sports.all.first { Self.kinds[$0.id] == w.workoutActivityType }?.id ?? "other", start: at, end: end)

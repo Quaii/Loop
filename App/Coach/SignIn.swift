@@ -146,7 +146,7 @@ final class AnswerDoor: @unchecked Sendable {
                 return
             }
             let values = Self.values(String(decoding: all[..<line.lowerBound], as: UTF8.self), path: self.path)
-            let body = values == nil ? "" : "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><body style=\"font:600 20px -apple-system;text-align:center;padding-top:35vh;color-scheme:light dark\">\(tr("You can go back to Pulse."))"
+            let body = values == nil ? "" : "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><body style=\"font:600 20px -apple-system;text-align:center;padding-top:35vh;color-scheme:light dark\">\(tr("You can go back to Loop."))"
             let head = "HTTP/1.1 \(values == nil ? "404 Not Found" : "200 OK")\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n"
             connection.send(content: Data((head + body).utf8), completion: .contentProcessed { _ in
                 connection.cancel()
@@ -203,7 +203,7 @@ actor ChatGPT {
         var values = [("client_id", known?.client ?? newApp), ("ext_agent_host_id", host), ("response_type", "code"), ("redirect_uri", address),
                       ("scope", "openid profile email offline_access resource.invoke \(plan)"), ("resource", resource), ("state", state), ("nonce", nonce),
                       ("code_challenge_method", "S256"), ("code_challenge", challenge)]
-        if known == nil { values.append(("agent_name_hint", "Pulse")) }
+        if known == nil { values.append(("agent_name_hint", "Loop")) }
         if let id = known?.tokens?.id { values.append(("id_token_hint", id)) }
         if let email = known?.email { values.append(("login_hint", email)) }
         return values
@@ -222,7 +222,7 @@ actor ChatGPT {
         let (list, _) = try await URLSession.shared.data(from: Self.keys)
         let person = try IDToken.read(made.id_token, keys: list, client: client, nonce: nonce)
         guard known == nil || known?.subject == person.sub else { throw CoachTrouble(text: tr("This is another ChatGPT account than before.")) }
-        guard (made.scope ?? "").split(separator: " ").contains(Substring(Self.plan)), let refresh = made.refresh_token else { throw CoachTrouble(text: tr("ChatGPT didn't allow Pulse to use your plan.")) }
+        guard (made.scope ?? "").split(separator: " ").contains(Substring(Self.plan)), let refresh = made.refresh_token else { throw CoachTrouble(text: tr("ChatGPT didn't allow Loop to use your plan.")) }
         try Self.save(Session(client: client, subject: person.sub, email: person.email, tokens: Tokens(access: made.access_token, refresh: refresh, id: made.id_token, end: .now.addingTimeInterval(made.expires_in ?? 3_600))))
     }
 
@@ -341,7 +341,7 @@ enum OpenRouter {
     static func signIn() async throws -> String {
         let secret = SignIn.random(), path = "/\(SignIn.random())"
         let (answer, _) = try await SignIn.ask(path: path) { address in
-            SignIn.page("https://openrouter.ai/auth", [("callback_url", address), ("code_challenge", SignIn.challenge(secret)), ("code_challenge_method", "S256"), ("key_label", "Pulse")])
+            SignIn.page("https://openrouter.ai/auth", [("callback_url", address), ("code_challenge", SignIn.challenge(secret)), ("code_challenge_method", "S256"), ("key_label", "Loop")])
         }
         guard let code = answer["code"] else { throw CancellationError() }
         struct Reply: Decodable { let key: String }
@@ -371,7 +371,7 @@ actor GrokPlan {
     /// What the address for text asks for: which kind of sign-in it is, and who is asking. The app says its own name.
     static func labels(model: String) -> [String: String] {
         let version = "1.0." + (Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0")
-        return ["X-XAI-Token-Auth": "xai-grok-cli", "x-grok-client-identifier": "pulse", "x-grok-client-version": version, "x-grok-model-override": model, "User-Agent": "Pulse/\(version)"]
+        return ["X-XAI-Token-Auth": "xai-grok-cli", "x-grok-client-identifier": "pulse", "x-grok-client-version": version, "x-grok-model-override": model, "User-Agent": "Loop/\(version)"]
     }
     private static let client = "b1a00492-073a-47ea-816f-4c329264a828", scope = "openid profile email offline_access grok-cli:access api:access"
     private static let start = "https://auth.x.ai/oauth2/device/code", token = "https://auth.x.ai/oauth2/token", revoke = "https://auth.x.ai/oauth2/revoke", place = "grok-plan"
