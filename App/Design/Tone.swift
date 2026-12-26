@@ -140,7 +140,10 @@ extension View {
         let header = header()
         return withoutTopEdgeEffect()
             .mask {
-                VStack(spacing: 0) { LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 16); Color.black }
+                VStack(spacing: 0) { LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 16); Color.black
+                    // Cards also fade out softly before the bar below the page.
+                    LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.75), location: 0.35), .init(color: .black.opacity(0.2), location: 0.75), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom).frame(height: 44)
+                }
                     .ignoresSafeArea(edges: [.bottom, .horizontal])
             }
             .safeAreaInset(edge: .top, spacing: 0) { header.frame(maxWidth: .infinity) }
