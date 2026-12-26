@@ -52,7 +52,7 @@ struct HomeView: View {
         HStack(spacing: 8) {
             Greeting(open: openSidebar)
             Spacer(minLength: 8)
-            if model.source != .opening { DayBar(day: $day, used: Set(model.days.keys)); BandCircle() }
+            if model.source != .opening { DayBar(day: $day, used: Set(model.days.keys)); BandCircle { sidePage = .band } }
         }
         .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.top, 4).padding(.bottom, 4)
     }
@@ -66,13 +66,15 @@ struct HomeView: View {
 
 /// The band in the corner of Home: a small vessel that is as full as the battery.
 private struct BandCircle: View {
+    let open: () -> Void
     @Environment(Model.self) private var model
 
     var body: some View {
         let strap = model.strap, level = strap.paired?.facts.battery.map { min(max($0, 0), 100) }, isSyncing = if case .running = strap.sync { true } else { false }
-        NavigationLink { BandPage() } label: {
+        BandButton(open: open) { isRed in
             ZStack {
-                if strap.paired == nil { Image(systemName: "sensor.tag.radiowaves.forward").font(.footnote.weight(.semibold)) }
+                if isRed { RadialGradient(colors: [Color.deepRed.opacity(0.5), Color.deepRed.opacity(0.12)], center: .center, startRadius: 0, endRadius: 18); Image(systemName: "antenna.radiowaves.left.and.right.slash").font(.caption.weight(.semibold)) }
+                else if strap.paired == nil { Image(systemName: "sensor.tag.radiowaves.forward").font(.footnote.weight(.semibold)) }
                 else {
                     if let level { Filling(part: level / 100).fill(level > 20 ? Color.primary.opacity(0.17) : .red.opacity(0.55)) }
                     if isSyncing { Image(systemName: "arrow.triangle.2.circlepath").font(.caption.weight(.semibold)) }

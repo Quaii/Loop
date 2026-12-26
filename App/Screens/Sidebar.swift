@@ -66,7 +66,7 @@ struct Sidebar: View {
 
     private var band: some View {
         let strap = model.strap
-        return Button { go(.band) } label: {
+        return BandButton { go(.band) } label: { isRed in
             HStack(spacing: 14) {
                 if let band = strap.paired {
                     BandPicture(family: band.family, height: 30).frame(width: 28)
@@ -81,11 +81,11 @@ struct Sidebar: View {
                     .font(.subheadline).foregroundStyle(.secondary)
                 } else {
                     Image(systemName: "sensor.tag.radiowaves.forward").font(.title3).frame(width: 28).accessibilityHidden(true)
-                    Text("Connect a band")
+                    Text(isRed ? "Bluetooth is off" : "Connect a band").contentTransition(.opacity)
                     Spacer(minLength: 0)
                 }
             }
-            .padding(.horizontal, 20).frame(minHeight: 50).contentShape(.rect)
+            .foregroundStyle(isRed ? AnyShapeStyle(Color.softRed) : AnyShapeStyle(.primary)).padding(.horizontal, 20).frame(minHeight: 50).contentShape(.rect)
         }
     }
 

@@ -49,15 +49,15 @@ struct CoachPage: View {
                 VStack(spacing: 8) {
                     if coach.lines.isEmpty { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(ideas, id: \.self) { q in Button { send(q) } label: { Text(verbatim: q).font(.subheadline).padding(.horizontal, 14).padding(.vertical, 9).background(Bubble.theirs, in: .capsule) }.buttonStyle(CardPress()) } }.padding(.horizontal, 14) }.keepsSwipes() }
                     HStack(alignment: .bottom, spacing: 6) {
-                        TextField("Message", text: $typed, axis: .vertical).lineLimit(1...6).focused($isTyping).padding(.leading, 14).padding(.vertical, 9)
+                        TextField("Message", text: $typed, axis: .vertical).lineLimit(1...6).focused($isTyping).padding(.leading, 17).padding(.vertical, 13)
                         if coach.isAnswering || !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             Button { if coach.isAnswering { coach.stop() } else { send(typed); typed = "" } } label: {
-                                Image(systemName: coach.isAnswering ? "stop.fill" : "arrow.up").font(.system(size: coach.isAnswering ? 11 : 15, weight: .bold)).foregroundStyle(.white).frame(width: 30, height: 30).background(coach.isAnswering ? Color(.systemGray) : Bubble.mine, in: .circle)
+                                Image(systemName: coach.isAnswering ? "stop.fill" : "arrow.up").font(.system(size: coach.isAnswering ? 11 : 15, weight: .bold)).foregroundStyle(.white).frame(width: 34, height: 34).background(coach.isAnswering ? Color(.systemGray) : Bubble.mine, in: .circle)
                             }
-                            .buttonStyle(.plain).padding(4).accessibilityLabel(coach.isAnswering ? "Stop" : "Send")
+                            .buttonStyle(.plain).padding(7).accessibilityLabel(coach.isAnswering ? "Stop" : "Send")
                         }
                     }
-                    .frame(minHeight: 38).glass(in: .rect(cornerRadius: 20)).padding(.horizontal, 14)
+                    .frame(minHeight: 48).glass(in: .rect(cornerRadius: 24)).padding(.horizontal, 14)
                 }
                 .padding(.bottom, 14)
             }

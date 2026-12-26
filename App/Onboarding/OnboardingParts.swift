@@ -114,6 +114,9 @@ enum Focus: String, CaseIterable, Identifiable {
     var id: Self { self }
     var name: LocalizedStringKey { switch self { case .sleep: "Sleep better"; case .training: "Get fitter"; case .calm: "Less stress"; case .health: "Watch my health" } }
     var icon: String { switch self { case .sleep: "moon.fill"; case .training: "figure.run"; case .calm: "bolt.fill"; case .health: "heart.fill" } }
+    var tone: Tone { switch self { case .sleep: .sleep; case .training: .strain; case .calm: .stress; case .health: .heart } }
+    /// The cards that stand for it best, in a few words.
+    var examples: [HomeCard] { switch self { case .sleep: [.regularity, .missing, .tonight]; case .training: [.workouts, .steps, .energy]; case .calm: [.stress, .variability, .breathing]; case .health: [.resting, .warmth, .oxygen] } }
     var cards: Set<HomeCard> {
         switch self {
         case .sleep: [.regularity, .missing, .tonight]
@@ -125,27 +128,32 @@ enum Focus: String, CaseIterable, Identifiable {
 }
 
 struct FocusPicker: View {
+    @Environment(\.tones) private var tones
     @AppStorage(Focus.key) private var picked = ""
     @AppStorage(HiddenCards.key) private var hidden = HiddenCards()
 
     var body: some View {
         let chosen = Set(picked.split(separator: ",").compactMap { Focus(rawValue: String($0)) })
-        SettingsSection {
+        VStack(spacing: 10) {
             ForEach(Focus.allCases) { focus in
-                ChoiceRow(isPicked: chosen.contains(focus)) { withAnimation(.fade) { take(chosen.symmetricDifference([focus])) } } label: {
-                    HStack(spacing: 12) { Image(systemName: focus.icon).foregroundStyle(.secondary).frame(width: 26).accessibilityHidden(true); Text(focus.name) }.lineLimit(1)
+                let isPicked = chosen.contains(focus)
+                Button { withAnimation(.fade) { take(chosen.symmetricDifference([focus])) } } label: {
+                    HStack(spacing: 16) {
+                        Image(systemName: focus.icon).font(.system(size: 24)).foregroundStyle(tones(focus.tone)).frame(width: 34).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(focus.name).font(.headline)
+                            focus.examples.dropFirst().reduce(Text(focus.examples[0].name)) { $0 + Text(verbatim: ", ") + Text($1.name) }.font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        Spacer(minLength: 0)
+                        Image(systemName: isPicked ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(isPicked ? AnyShapeStyle(.primary) : AnyShapeStyle(.quaternary)).accessibilityHidden(true)
+                    }
+                    .padding(.horizontal, 18).frame(minHeight: 82).cardSurface()
                 }
+                .buttonStyle(CardPress()).accessibilityElement(children: .combine).accessibilityAddTraits(isPicked ? .isSelected : [])
             }
         }
         .haptic(.selection, trigger: picked)
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 2), spacing: 6) {
-            ForEach(HomeCard.allCases.filter { !Focus.always.contains($0) }) { card in
-                HStack(spacing: 8) { Image(systemName: card.icon).foregroundStyle(.secondary).frame(width: 20); Text(card.name).minimumScaleFactor(0.8); Spacer(minLength: 0) }
-                    .font(.footnote.weight(.medium)).lineLimit(1).padding(.horizontal, 11).frame(height: 29)
-                    .background(Color.homeCard, in: .rect(cornerRadius: 10)).opacity(hidden.contains(card) ? 0.25 : 1)
-            }
-        }
-        .accessibilityHidden(true)
     }
 
     private func take(_ chosen: Set<Focus>) {

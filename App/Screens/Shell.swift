@@ -19,6 +19,8 @@ struct Shell: View {
     /// How far a finger has pulled the panel from where it rests.
     @State private var pulled: CGFloat = 0
     @State private var screen: CGFloat = 390
+    /// The room the phone needs at the top and bottom. Asking the window for it while drawing would make SwiftUI wait for itself and stop.
+    @State private var edges = EdgeInsets()
     /// A page picked in the sidebar opens on top of the part that is in front.
     @State private var sidePages: [Part: SidePage] = [:]
     /// How far the parts are pulled sideways, and the one that comes in.
@@ -54,6 +56,7 @@ struct Shell: View {
             } turned: { turn($0) } landed: { land($0, speed: $1) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screen = $0 }
+        .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { edges = $0 }
         .haptic(.impact(weight: .light), trigger: isOpen)
         #if DEBUG
         .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePages[part] = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "trends": go(.trends); case "coach": go(.coach); case "training": go(.training); default: break } } }
@@ -73,7 +76,7 @@ struct Shell: View {
             held(.coach) { NavigationStack { CoachPage().navigationDestination(item: side(.coach)) { $0.page } } }
             held(.training) { NavigationStack { TrainingPage().navigationDestination(item: side(.training)) { $0.page } } }
         }
-        .clipShape(PanelShape(top: corner))
+        .clipShape(PanelShape(up: edges.top, top: corner))
     }
 
     /// The bar in the frame below the page: five equal places, with the coach in the middle and everything that can be added at the end.
@@ -89,12 +92,12 @@ struct Shell: View {
                 }
                 .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(shown == p ? .isSelected : [])
             }
-            PlusMenu().padding(.bottom, 8.5).frame(maxWidth: .infinity)
+            PlusMenu().frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
     /// The line at the bottom of phones without a home button leaves more room than the bar needs.
-    private var hasIndicator: Bool { Screen.edges.bottom > 20 }
+    private var hasIndicator: Bool { edges.bottom > 20 }
 
     /// Each part is made when it is first needed and then stays as it was left.
     @ViewBuilder private func held(_ p: Part, @ViewBuilder _ page: () -> some View) -> some View {
@@ -168,15 +171,13 @@ struct Shell: View {
 
 /// The page with its round corners. The upper ones appear when it is pulled aside. It reaches up behind the clock, past the view's own frame.
 private struct PanelShape: Shape {
+    /// The status bar, which the panel lies behind.
+    var up: CGFloat = 0
     var top: CGFloat
     var animatableData: CGFloat { get { top } set { top = newValue } }
     func path(in rect: CGRect) -> Path {
-        let up = Screen.edges.top
-        return UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: 38, bottomTrailingRadius: 38, topTrailingRadius: top, style: .continuous)
+        UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: 38, bottomTrailingRadius: 38, topTrailingRadius: top, style: .continuous)
             .path(in: CGRect(x: rect.minX, y: rect.minY - up, width: rect.width, height: rect.height + up))
     }
 }
 
-private enum Screen {
-    static var edges: UIEdgeInsets { (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.keyWindow?.safeAreaInsets ?? .zero }
-}

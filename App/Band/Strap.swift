@@ -1,3 +1,4 @@
+import CoreBluetooth
 import Engine
 import Foundation
 import Link
@@ -94,6 +95,16 @@ import WhoopProtocol
     /// The one that was connected belongs to somebody else, so now the person picks.
     func searchForAnother() { unpair(); asks = true; look() }
 
+    /// Whether it makes sense to look for a band, which it doesn't while Bluetooth is off. Before iOS has asked for Bluetooth it does, because the page explains why.
+    func canLook() async -> Bool {
+        guard paired == nil else { return true }
+        if state == .none, CBCentralManager.authorization == .allowedAlways {
+            open()
+            for _ in 0..<8 where state == .none { try? await Task.sleep(for: .milliseconds(50)) }
+        }
+        return state != .off
+    }
+
     private func look() { decision?.cancel(); decision = nil; found = []; mustChoose = false; open(); band?.search() }
 
     private func saw(_ f: [Band.Found]) {
@@ -162,6 +173,7 @@ final class SampleStrap: Strap {
     }
 
     override func start(alarm: Date??) {}
+    override func canLook() async -> Bool { true }
     override func search() {
         found = []; mustChoose = false; state = .searching
         then(2.4) { [weak self] in self?.found = [Self.found]; self?.then(1.4) { self?.pair(Self.found) } }

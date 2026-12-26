@@ -8,12 +8,13 @@ struct SettingsPage: View {
     @AppStorage(Theme.key) private var theme = Theme.system
     @AppStorage(CoachService.key) private var service = CoachService.none
     @AppStorage("introduced") private var introduced = false
+    @State private var opensBand = false
     @AppStorage(OwnName.key) private var name = ""
 
     var body: some View {
         SettingsForm(Text("Settings")) {
             VStack(spacing: 14) {
-                NavigationLink { BandPage() } label: { BandCard() }.buttonStyle(CardPress())
+                BandButton { opensBand = true } label: { BandCard(isRed: $0) }.buttonStyle(CardPress())
                 SettingsSection {
                     row("Profile", "person.fill", .sleep, name.isEmpty ? nil : Text(verbatim: name)) { ProfilePage() }
                     row("Alarm", "alarm.fill", .stress, Text(verbatim: model.alarm.next()?.formatted(.inApp.weekday(.abbreviated).hour().minute()) ?? tr("Off"))) { AlarmPage() }
@@ -36,6 +37,7 @@ struct SettingsPage: View {
                 } footer: { Text("Made-up days and a made-up band, to look around with. Your own data stays as it is and goes on being recorded.") }
             }
         }
+        .navigationDestination(isPresented: $opensBand) { BandPage() }
     }
 
     private func row(_ name: LocalizedStringKey, _ icon: String, _ tone: Tone?, _ value: Text? = nil, @ViewBuilder page: () -> some View) -> some View {
@@ -112,6 +114,7 @@ private struct HealthLinkPage: View {
 
 /// The band with its picture, on top of the settings.
 private struct BandCard: View {
+    let isRed: Bool
     @Environment(Model.self) private var model
 
     var body: some View {
@@ -119,7 +122,7 @@ private struct BandCard: View {
         HStack(spacing: 13) {
             BandPicture(family: band?.family ?? BandPicture.families[1], height: 58).frame(width: 60)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: band?.name ?? tr("Connect a band")).font(.headline)
+                Text(verbatim: isRed ? tr("Bluetooth is off") : band?.name ?? tr("Connect a band")).font(.headline).foregroundStyle(isRed ? AnyShapeStyle(Color.softRed) : AnyShapeStyle(.primary)).contentTransition(.opacity)
                 if band == nil { Text(verbatim: "WHOOP 4.0, 5.0, MG").font(.subheadline).foregroundStyle(.secondary) }
                 else {
                     SyncLine(isShort: true).font(.subheadline).foregroundStyle(.secondary)
