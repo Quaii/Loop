@@ -66,7 +66,6 @@ struct Shell: View {
             held(.training) { NavigationStack { TrainingPage() } }
         }
         .clipShape(PanelShape(top: corner))
-        .overlay { PanelShape(top: corner).stroke(Color.primary.opacity(0.06), lineWidth: 1).allowsHitTesting(false) }
     }
 
     /// The bar in the frame below the page: five equal places, with the coach in the middle and everything that can be added at the end.
