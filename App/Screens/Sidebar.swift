@@ -173,6 +173,7 @@ struct SidebarSwipe: UIViewRepresentable {
     @MainActor final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var swipe: SidebarSwipe
         private static let strip: CGFloat = 28
+        private var down = CGPoint.zero
         private let opening = UIPanGestureRecognizer(), closing = UIPanGestureRecognizer(), turning = UIPanGestureRecognizer()
 
         init(_ swipe: SidebarSwipe) {
@@ -218,7 +219,7 @@ struct SidebarSwipe: UIViewRepresentable {
             guard abs(speed.x) > abs(speed.y), speed.x != 0 else { return false }
             let isBack = speed.x * swipe.side > 0
             if pan === closing { return !isBack }
-            let now = pan.location(in: window), way = pan.translation(in: window), start = CGPoint(x: now.x - way.x, y: now.y - way.y)
+            let start = down
             guard isAtRoot(start, in: window) else { return false }
             let opens = isBack && (isAtEdge(start, in: window) || swipe.isFirst)
             return pan === opening ? opens : !opens && (isBack ? !swipe.isFirst : !swipe.isLast)
@@ -227,6 +228,7 @@ struct SidebarSwipe: UIViewRepresentable {
         func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
             guard gesture !== closing, let window = gesture.view as? UIWindow else { return true }
             let point = touch.location(in: window)
+            down = point
             if isAtEdge(point, in: window) { return gesture === opening }
             return !SwipeMark.covers(point, in: window)
         }

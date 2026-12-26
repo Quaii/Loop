@@ -27,6 +27,10 @@ struct SettingsForm<Content: View>: View {
             .padding(.horizontal, 16).padding(.top, header == nil ? 12 : 8).padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
+        #if DEBUG
+        // To look at a page that has been scrolled: -atEnd YES
+        .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "atEnd") ? .bottom : .top)
+        #endif
         // Rows fade into the page below the bar, as they do on Home.
         .scenicPage(scene.mood(mood ?? lastMood)) { if let header { header } else { Color.clear.frame(height: 0) } }
         .cardRows()

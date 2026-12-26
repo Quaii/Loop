@@ -15,33 +15,33 @@ struct SettingsPage: View {
             VStack(spacing: 14) {
                 NavigationLink { BandPage() } label: { BandCard() }.buttonStyle(CardPress())
                 SettingsSection {
-                    row("Profile", "person", name.isEmpty ? nil : Text(verbatim: name)) { ProfilePage() }
-                    row("Alarm", "alarm", Text(verbatim: model.alarm.next()?.formatted(.inApp.weekday(.abbreviated).hour().minute()) ?? tr("Off"))) { AlarmPage() }
-                    row("Notifications", "bell") { NoticesPage() }
-                    row("Coach", "sparkles", Text(verbatim: service.name)) { CoachSettings() }
+                    row("Profile", "person.fill", .sleep, name.isEmpty ? nil : Text(verbatim: name)) { ProfilePage() }
+                    row("Alarm", "alarm.fill", .stress, Text(verbatim: model.alarm.next()?.formatted(.inApp.weekday(.abbreviated).hour().minute()) ?? tr("Off"))) { AlarmPage() }
+                    row("Notifications", "bell.fill", .heart) { NoticesPage() }
+                    row("Coach", "sparkles", .strain, Text(verbatim: service.name)) { CoachSettings() }
                 }
                 SettingsSection {
-                    row("Appearance", "circle.lefthalf.filled", Text(theme.name)) { LookPage() }
-                    HStack(spacing: 14) { RowIcon("globe"); RowPicker("Language", selection: Binding { language } set: { AppLanguage.choose($0) }) { ForEach(AppLanguage.allCases) { Text($0.name).tag($0) } } }
+                    row("Appearance", "circle.lefthalf.filled", nil, Text(theme.name)) { LookPage() }
+                    HStack(spacing: 14) { RowIcon("globe", .strain); RowPicker("Language", selection: Binding { language } set: { AppLanguage.choose($0) }) { ForEach(AppLanguage.allCases) { Text($0.name).tag($0) } } }
                 }
                 SettingsSection {
-                    row("Backup", "externaldrive", Text(verbatim: model.files.folder ?? model.keeper.mac?.name ?? tr("Off"))) { BackupPage() }
-                    row("Import", "square.and.arrow.down", model.tuning.whoop.isEmpty ? nil : Text("\(model.tuning.whoop.count) days")) { HistoryPage() }
-                    if AppleHealth.isPossible { row("Apple Health", "heart", Text(model.appleHealth.isOn ? "On" : "Off")) { HealthLinkPage() } }
+                    row("Backup", "externaldrive.fill", .health, Text(verbatim: model.files.folder ?? model.keeper.mac?.name ?? tr("Off"))) { BackupPage() }
+                    row("Import", "square.and.arrow.down.fill", .sleep, model.tuning.whoop.isEmpty ? nil : Text("\(model.tuning.whoop.count) days")) { HistoryPage() }
+                    if AppleHealth.isPossible { row("Apple Health", "heart.fill", .heart, Text(model.appleHealth.isOn ? "On" : "Off")) { HealthLinkPage() } }
                 }
                 SettingsSection {
-                    HStack(spacing: 14) { RowIcon("eye"); Toggle("Sample", isOn: Binding { model.showsSample } set: { on in Task { if on { await model.showSample() } else { await model.showOwn() } } }).switchTint() }
-                    Button { Task { await model.showOwn() }; UserDefaults.standard.removeObject(forKey: OnboardingView.key); introduced = false } label: { HStack(spacing: 14) { RowIcon("hand.wave"); Text("Show the introduction") } }.choiceRow()
-                    row("Credits", "info.circle") { CreditsPage() }
+                    HStack(spacing: 14) { RowIcon("eye.fill", .steps); Toggle("Sample", isOn: Binding { model.showsSample } set: { on in Task { if on { await model.showSample() } else { await model.showOwn() } } }).switchTint() }
+                    Button { Task { await model.showOwn() }; UserDefaults.standard.removeObject(forKey: OnboardingView.key); introduced = false } label: { HStack(spacing: 14) { RowIcon("hand.wave.fill", .stress); Text("Show the introduction") } }.choiceRow()
+                    row("Credits", "info.circle.fill", nil) { CreditsPage() }
                 } footer: { Text("Made-up days and a made-up band, to look around with. Your own data stays as it is and goes on being recorded.") }
             }
         }
     }
 
-    private func row(_ name: LocalizedStringKey, _ icon: String, _ value: Text? = nil, @ViewBuilder page: () -> some View) -> some View {
+    private func row(_ name: LocalizedStringKey, _ icon: String, _ tone: Tone?, _ value: Text? = nil, @ViewBuilder page: () -> some View) -> some View {
         PageLink(destination: page) {
             HStack(spacing: 14) {
-                RowIcon(icon)
+                RowIcon(icon, tone)
                 Text(name).layoutPriority(1)
                 Spacer(minLength: 8)
                 value.foregroundStyle(.secondary)
@@ -51,10 +51,12 @@ struct SettingsPage: View {
     }
 }
 
-private struct RowIcon: View {
-    let name: String
-    init(_ name: String) { self.name = name }
-    var body: some View { Image(systemName: name).font(.system(size: 18)).frame(width: 26).accessibilityHidden(true) }
+/// The icon at the beginning of a row, in the color of what it stands for.
+struct RowIcon: View {
+    let name: String, tone: Tone?
+    @Environment(\.tones) private var tones
+    init(_ name: String, _ tone: Tone? = nil) { self.name = name; self.tone = tone }
+    var body: some View { Image(systemName: name).font(.system(size: 18)).foregroundStyle(tone.map { AnyShapeStyle(tones($0)) } ?? AnyShapeStyle(.secondary)).frame(width: 26).accessibilityHidden(true) }
 }
 
 /// How the app looks: light or dark, what lies behind the pages, and the cards of Home.

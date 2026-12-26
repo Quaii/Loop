@@ -5,20 +5,23 @@ import FoundationModels
 import Observation
 import Vault
 
-/// Who answers. Everyone but the iPhone itself is asked with the person's own key.
+/// Who answers. Everyone but the iPhone itself is asked with the person's own plan or key.
 enum CoachService: String, CaseIterable, Identifiable, Codable {
-    case none, apple, claude, openai, gemini, mistral, openrouter, custom
+    case none, apple, chatgpt, grok, openrouter, claude, openai, gemini, mistral, custom
     static let key = "coachService"
     var id: Self { self }
-    var name: String { switch self { case .none: tr("Off"); case .apple: tr("On this iPhone"); case .claude: "Claude"; case .openai: "OpenAI"; case .gemini: "Google Gemini"; case .mistral: "Mistral"; case .openrouter: "OpenRouter"; case .custom: tr("Your own server") } }
+    var name: String { switch self { case .none: tr("Off"); case .apple: tr("On this iPhone"); case .chatgpt: "ChatGPT"; case .grok: "Grok"; case .claude: "Claude"; case .openai: "OpenAI"; case .gemini: "Google Gemini"; case .mistral: "Mistral"; case .openrouter: "OpenRouter"; case .custom: tr("Your own server") } }
     var address: String {
         switch self {
-        case .claude: "https://api.anthropic.com/v1"; case .openai: "https://api.openai.com/v1"; case .gemini: "https://generativelanguage.googleapis.com/v1beta/openai"; case .mistral: "https://api.mistral.ai/v1"; case .openrouter: "https://openrouter.ai/api/v1"; default: ""
+        case .claude: "https://api.anthropic.com/v1"; case .openai, .chatgpt: "https://api.openai.com/v1"; case .grok: GrokPlan.keyAddress; case .gemini: "https://generativelanguage.googleapis.com/v1beta/openai"; case .mistral: "https://api.mistral.ai/v1"; case .openrouter: "https://openrouter.ai/api/v1"; default: ""
         }
     }
-    var model: String { switch self { case .claude: "claude-opus-5-6"; case .openai: "gpt-6.2-sol"; case .gemini: "gemini-helium"; case .mistral: "mistral-medium-latest"; case .openrouter: "~openai/gpt-sol-latest"; default: "" } }
-    var keyPage: URL? { switch self { case .claude: URL(string: "https://platform.claude.com/settings/keys"); case .openai: URL(string: "https://platform.openai.com/api-keys"); case .gemini: URL(string: "https://aistudio.google.com/apikey"); case .mistral: URL(string: "https://console.mistral.ai/api-keys"); case .openrouter: URL(string: "https://openrouter.ai/settings/keys"); default: nil } }
+    var model: String { switch self { case .claude: "claude-opus-5-6"; case .openai, .chatgpt: "gpt-6.2-sol"; case .grok: "grok-4.7"; case .gemini: "gemini-helium"; case .mistral: "mistral-medium-latest"; case .openrouter: "~openai/gpt-sol-latest"; default: "" } }
+    var keyPage: URL? { switch self { case .claude: URL(string: "https://platform.claude.com/settings/keys"); case .openai: URL(string: "https://platform.openai.com/api-keys"); case .grok: URL(string: "https://console.x.ai/team/default/api-keys"); case .gemini: URL(string: "https://aistudio.google.com/apikey"); case .mistral: URL(string: "https://console.mistral.ai/api-keys"); case .openrouter: URL(string: "https://openrouter.ai/settings/keys"); default: nil } }
     var isRemote: Bool { self != .none && self != .apple }
+    /// Signing in is enough, without making a key.
+    var hasSignIn: Bool { [.chatgpt, .grok, .openrouter].contains(self) }
+    var logo: String? { switch self { case .none, .apple, .custom: nil; case .chatgpt: "logo-openai"; case .claude: "logo-anthropic"; default: "logo-\(rawValue)" } }
     static var hasApple: Bool { if #available(iOS 26, *) { SystemLanguageModel.default.isAvailable } else { false } }
 }
 
@@ -27,6 +30,68 @@ struct CoachAccount: Codable, Equatable {
     init(_ s: CoachService) { address = s.address; model = s.model }
     static func saved(_ s: CoachService) -> CoachAccount { Keychain.load("coach-\(s.rawValue)").flatMap { try? JSONDecoder().decode(CoachAccount.self, from: $0) } ?? CoachAccount(s) }
     func save(_ s: CoachService) { if let d = try? JSONEncoder().encode(self) { Keychain.save(d, as: "coach-\(s.rawValue)") } }
+
+    /// Whether it can be asked.
+    func isUsable(_ s: CoachService) -> Bool { switch s { case .chatgpt: ChatGPT.isSignedIn; case .grok: GrokPlan.isSignedIn || !key.isEmpty; case .custom: !address.isEmpty; default: !key.isEmpty } }
+    static func usesPlan(_ s: CoachService) -> Bool { s == .chatgpt || s == .grok && GrokPlan.isSignedIn }
+    /// A plan has no lasting key, so it gets the one for this hour.
+    func ready(_ s: CoachService) async throws -> CoachAccount {
+        guard Self.usesPlan(s) else { return self }
+        var a = self
+        if s == .grok { a.key = try await GrokPlan.shared.access(); a.address = GrokPlan.textAddress } else { a.key = try await ChatGPT.shared.access(); a.address = s.address }
+        return a
+    }
+
+    func request(_ path: String, _ s: CoachService, _ query: [URLQueryItem] = []) throws -> URLRequest {
+        guard let base = URL(string: address.trimmingCharacters(in: .whitespaces)), base.host() != nil, ["https", "http"].contains(base.scheme) else { throw CoachTrouble(text: tr("The address isn't a web address.")) }
+        let url = base.appending(path: path)
+        var q = URLRequest(url: query.isEmpty ? url : url.appending(queryItems: query), timeoutInterval: 300)
+        if s == .claude { q.setValue(key, forHTTPHeaderField: "x-api-key"); q.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version") }
+        else if !key.isEmpty { q.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
+        if address == GrokPlan.textAddress { for (name, value) in GrokPlan.labels(model: model) { q.setValue(value, forHTTPHeaderField: name) } }
+        return q
+    }
+
+    /// The models that can answer, newest first where the service says how old they are. Asking also shows whether the key works.
+    func models(_ s: CoachService) async throws -> [CoachModel] {
+        let isPlan = Self.usesPlan(s), a = try await ready(s)
+        // OpenRouter shows its list to everyone, so the key is looked at first.
+        for path in s == .openrouter ? ["key", "models"] : ["models"] {
+            let (data, response) = try await URLSession.shared.data(for: a.request(path, s, s == .claude ? [URLQueryItem(name: "limit", value: "1000")] : []))
+            try ServiceRefusal.check(response, data, s, isPlan: isPlan)
+            if path == "models" { return try CoachModel.read(data, s) }
+        }
+        return []
+    }
+}
+
+struct CoachModel: Hashable, Identifiable {
+    let id: String
+    var title: String?
+
+    private static let otherWork: Set<String> = ["embed", "embedding", "embeddings", "whisper", "tts", "audio", "realtime", "transcribe", "speech", "image", "imagen", "moderation", "sora", "veo", "video", "rerank", "ocr", "guard", "safeguard", "lyria", "robotics", "aqa", "live", "orpheus", "dall"]
+    /// OpenAI lists these too, but doesn't let them chat the usual way.
+    private static let notChatting: Set<String> = ["pro", "codex", "instruct", "babbage", "davinci", "research", "computer"]
+
+    static func read(_ data: Data, _ s: CoachService) throws -> [CoachModel] {
+        if s == .chatgpt {
+            struct List: Decodable { struct Item: Decodable { let slug: String; let display_name, visibility: String? }; let models: [Item] }
+            return try JSONDecoder().decode(List.self, from: data).models.filter { $0.visibility == "list" }.map { CoachModel(id: $0.slug, title: $0.display_name) }
+        }
+        struct Item: Decodable { let id: String; let display_name, name: String?; let created: Double? }
+        struct List: Decodable { let data: [Item] }
+        let items = try JSONDecoder().decode(List.self, from: data).data
+        let sorted = items.contains { $0.created == nil } ? items : items.sorted { $0.created! > $1.created! }
+        let all = sorted.map { CoachModel(id: $0.id.hasPrefix("models/") ? String($0.id.dropFirst(7)) : $0.id, title: $0.display_name ?? (s == .openrouter ? $0.name : nil)) }, ids = Set(all.map(\.id))
+        var seen = Set<String>()
+        return all.filter { m in
+            let parts = Set(m.id.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init))
+            guard parts.isDisjoint(with: otherWork), s != .openai || parts.isDisjoint(with: notChatting) else { return false }
+            // Dated copies of a model that is in the list anyway.
+            if let date = m.id.range(of: #"-\d{4}-\d{2}-\d{2}$"#, options: .regularExpression), ids.contains(String(m.id[..<date.lowerBound])) { return false }
+            return seen.insert(m.id).inserted
+        }
+    }
 }
 
 struct CoachTrouble: LocalizedError { let text: String; var errorDescription: String? { text } }
@@ -172,15 +237,14 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
     private static let mostRounds = 6
 
     private static func remote(_ service: CoachService, _ rules: String, _ talk: [Line], _ tools: CoachTools?, _ ears: Ears) async throws {
+        if CoachAccount.usesPlan(service) { return try await plan(service, rules, talk, tools, ears) }
         let a = CoachAccount.saved(service), isClaude = service == .claude
-        guard let base = URL(string: a.address.trimmingCharacters(in: .whitespaces)), base.host() != nil, ["https", "http"].contains(base.scheme) else { throw CoachTrouble(text: tr("The address isn't a web address.")) }
-        var q = URLRequest(url: base.appending(path: isClaude ? "messages" : "chat/completions"), timeoutInterval: 300)
+        var q = try a.request(isClaude ? "messages" : "chat/completions", service)
         q.httpMethod = "POST"; q.setValue("application/json", forHTTPHeaderField: "Content-Type")
         // Earlier questions and answers as plain text. What the model asked for back then isn't repeated.
         var messages: [[String: Any]] = talk.filter { !$0.text.isEmpty }.map { ["role": $0.isMine ? "user" : "assistant", "content": $0.text] }
         var body: [String: Any] = ["model": a.model, "stream": true], hasTools = tools != nil
         if isClaude {
-            q.setValue(a.key, forHTTPHeaderField: "x-api-key"); q.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
             body["max_tokens"] = 16_000; body["system"] = rules
             if ["claude-opus-5", "claude-sonnet-5", "claude-fable-5"].contains(where: a.model.hasPrefix) { body["output_config"] = ["effort": "medium"] }
             if ["claude-opus-5", "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-fable-5"].contains(where: a.model.hasPrefix) {
@@ -189,7 +253,6 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
             }
             if hasTools { body["tools"] = CoachTools.schemas.map { ["name": $0.name, "description": $0.about, "input_schema": $0.input, "eager_input_streaming": true] } }
         } else {
-            if !a.key.isEmpty { q.setValue("Bearer \(a.key)", forHTTPHeaderField: "Authorization") }
             messages.insert(["role": "system", "content": rules], at: 0)
             if hasTools { body["tools"] = CoachTools.schemas.map { ["type": "function", "function": ["name": $0.name, "description": $0.about, "parameters": $0.input]] } }
         }
@@ -218,14 +281,7 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
             // Only a finished wish is carried out. One that was cut off could ask for something else than meant.
             guard let tools, hasTools, round <= mostRounds, turn.stop == (isClaude ? "tool_use" : "tool_calls") else { return }
             ears.looksUp()
-            func answer(_ name: String, _ json: String) -> CoachTools.Result {
-                if round == mostRounds { return .init(text: "No more lookups for this question. Answer now with what you have.", isError: true, chart: nil) }
-                guard let input = json.isEmpty ? [:] : (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { return .init(text: "Error: the input was no valid JSON: \(json.prefix(300))", isError: true, chart: nil) }
-                let r = tools.run(name, input)
-                if let c = r.chart { ears.chart(c) }
-                ears.sent("\(name) \(json)\n\n\(r.text)")
-                return r
-            }
+            func answer(_ name: String, _ json: String) -> CoachTools.Result { look(name, json, tools, ears, isLast: round == mostRounds) }
             if isClaude {
                 var results: [[String: Any]] = [], content: [[String: Any]] = []
                 let order = turn.blocks.keys.sorted()
@@ -250,6 +306,68 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
                 messages.append(["role": "assistant", "content": turn.text.isEmpty ? NSNull() : turn.text as Any, "tool_calls": turn.calls])
                 for c in turn.calls { let f = c["function"] as? [String: Any]; messages.append(["role": "tool", "tool_call_id": c["id"] as? String ?? "", "content": answer(f?["name"] as? String ?? "", f?["arguments"] as? String ?? "").text]) }
             }
+        }
+    }
+
+    /// Carries out what the model wants to look up.
+    private static func look(_ name: String, _ json: String, _ tools: CoachTools, _ ears: Ears, isLast: Bool) -> CoachTools.Result {
+        if isLast { return .init(text: "No more lookups for this question. Answer now with what you have.", isError: true, chart: nil) }
+        guard let input = json.isEmpty ? [:] : (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { return .init(text: "Error: the input was no valid JSON: \(json.prefix(300))", isError: true, chart: nil) }
+        let r = tools.run(name, input)
+        if let c = r.chart { ears.chart(c) }
+        ears.sent("\(name) \(json)\n\n\(r.text)")
+        return r
+    }
+
+    /// A ChatGPT or Grok plan answers only through this way of asking.
+    private static func plan(_ service: CoachService, _ rules: String, _ talk: [Line], _ tools: CoachTools?, _ ears: Ears) async throws {
+        let a = try await CoachAccount.saved(service).ready(service)
+        var q = try a.request("responses", service)
+        q.httpMethod = "POST"; q.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        var input: [[String: Any]] = talk.filter { !$0.text.isEmpty }.map { ["role": $0.isMine ? "user" : "assistant", "content": $0.text] }
+        // Nothing is kept there, so what the model thought comes along locked and is handed back with the next round.
+        var body: [String: Any] = ["model": a.model, "store": false, "stream": true], hasTools = tools != nil
+        // xAI takes the rules as the first message.
+        if service == .grok { input.insert(["role": "system", "content": rules], at: 0) } else { body["instructions"] = rules }
+        if hasTools { body["tools"] = CoachTools.schemas.map { ["type": "function", "name": $0.name, "description": $0.about, "parameters": $0.input, "strict": false] }; body["include"] = ["reasoning.encrypted_content"] }
+        ears.sent(rules + "\n\n" + talk.filter { !$0.text.isEmpty }.map { ($0.isMine ? "> " : "< ") + $0.text }.joined(separator: "\n"))
+        var said = "", round = 0
+        while true {
+            body["input"] = input
+            q.httpBody = try JSONSerialization.data(withJSONObject: body)
+            var (bytes, response) = try await URLSession.shared.bytes(for: q)
+            if hasTools, round == 0, (response as? HTTPURLResponse)?.statusCode == 400 {
+                hasTools = false; body["tools"] = nil; body["include"] = nil
+                q.httpBody = try JSONSerialization.data(withJSONObject: body)
+                (bytes, response) = try await URLSession.shared.bytes(for: q)
+            }
+            if !(200..<300).contains((response as? HTTPURLResponse)?.statusCode ?? 0) {
+                var d = Data()
+                for try await b in bytes { d.append(b); if d.count > 20_000 { break } }
+                try ServiceRefusal.check(response, d, service, isPlan: true)
+            }
+            var now = "", items: [[String: Any]] = [], isOver = false
+            reading: for try await line in bytes.lines where line.hasPrefix("data:") {
+                guard let e = try? JSONSerialization.jsonObject(with: Data(line.dropFirst(5).utf8)) as? [String: Any] else { continue }
+                switch e["type"] as? String {
+                case "response.output_text.delta": now += e["delta"] as? String ?? ""; ears.text(said.isEmpty ? now : said + "\n\n" + now)
+                case "response.output_item.done": if let i = e["item"] as? [String: Any] { items.append(i) }
+                case "response.completed": isOver = true; break reading
+                case "response.failed", "response.incomplete", "error":
+                    let error = (e["response"] as? [String: Any])?["error"] as? [String: Any] ?? e["error"] as? [String: Any] ?? e
+                    throw ServiceRefusal(service: service.name, code: 200, reason: error["message"] as? String ?? tr("The answer wasn't finished."), marker: error["code"] as? String ?? "", isPlan: true)
+                default: break
+                }
+            }
+            // It only counts when the service says that it is complete.
+            guard isOver else { throw CoachTrouble(text: tr("\(service.name) stopped in the middle of the answer. Try again.")) }
+            if !now.isEmpty { said += (said.isEmpty ? "" : "\n\n") + now }
+            round += 1
+            let calls = items.filter { $0["type"] as? String == "function_call" }
+            guard let tools, hasTools, round <= mostRounds, !calls.isEmpty else { return }
+            ears.looksUp()
+            input += items
+            for c in calls { input.append(["type": "function_call_output", "call_id": c["call_id"] as? String ?? "", "output": look(c["name"] as? String ?? "", c["arguments"] as? String ?? "", tools, ears, isLast: round == mostRounds).text]) }
         }
     }
 

@@ -35,6 +35,8 @@ extension Model {
 
 struct PhotoButton: View {
     var size: CGFloat = 104
+    /// Without words below it. The photo is then removed by holding it.
+    var isAlone = false
     private let photo = OwnPhoto.shared
     @State private var picked: PhotosPickerItem?
 
@@ -48,7 +50,9 @@ struct PhotoButton: View {
                 .frame(width: size, height: size).clipShape(.circle).contentShape(.circle)
             }
             .buttonStyle(.plain).accessibilityLabel(photo.image == nil ? "Choose a photo" : "Change the photo")
-            if photo.image == nil { Text("Choose a photo").font(.subheadline).foregroundStyle(.secondary) }
+            .contextMenu { if photo.image != nil { Button("Remove the photo", systemImage: "trash", role: .destructive) { withAnimation(.fade) { photo.remove() } } } }
+            if isAlone { EmptyView() }
+            else if photo.image == nil { Text("Choose a photo").font(.subheadline).foregroundStyle(.secondary) }
             else { Button("Remove the photo") { withAnimation(.fade) { photo.remove() } }.buttonStyle(.plain).font(.subheadline).foregroundStyle(.secondary) }
         }
         .frame(maxWidth: .infinity)
@@ -56,40 +60,82 @@ struct PhotoButton: View {
     }
 }
 
+/// Who the person is, on one screen. What is rarely changed lies one tap further.
 struct ProfilePage: View {
     @Environment(Model.self) private var model
     @AppStorage(Units.body) private var units = Units.automatic
-    @AppStorage(Units.distance) private var distance = Units.automatic
-    @AppStorage(Units.warmth) private var warmth = Units.automatic
 
     var body: some View {
         let p = model.person, isImperial = Units.isImperial(Units.body)
         SettingsForm(Text("Profile")) {
-            PhotoButton()
-            PersonFields()
+            HStack(spacing: 16) {
+                PhotoButton(size: 72, isAlone: true).fixedSize()
+                VStack(alignment: .leading, spacing: 2) {
+                    LargeName()
+                    Text("\(Int(p.age())) years old").font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 6).padding(.bottom, -8)
             SettingsSection {
+                BornRow()
+                SexRow()
                 RowPicker("Height", selection: model.bind(\.heightCm, .height, isImperial)) { rows(.height, 120...230, isImperial) }
                 RowPicker("Weight", selection: model.bind(\.weightKg, .weight, isImperial)) { rows(.weight, 30...220, isImperial) }
+            }
+            SettingsSection {
+                PageLink { MeasuresPage() } label: { row("Body measurements", "ruler.fill", .steps, p.tapeFat.map { "≈ \($0.digits(0)) %" }) }
+                PageLink { ZonesPage() } label: { row("Heart rate zones", "heart.fill", .heart, p.zoneStarts == nil ? tr("Automatic") : tr("Your own")) }
+                PageLink { StepsPage() } label: { row("Steps", "figure.walk", .health, p.stepScale.map { "\(Int(($0 * 100).rounded())) %" } ?? tr("Automatic")) }
+                PageLink { UnitsPage() } label: { row("Units", "scalemass.fill", .strain, isImperial ? "lb, ft" : "kg, cm") }
+                HStack(spacing: 14) { RowIcon("sunrise.fill", .stress); RowPicker("Day begins", selection: Binding { p.countsFromMidnight == true } set: { v in model.change { $0.countsFromMidnight = v } }) { Text("When you fall asleep").tag(false); Text("At midnight").tag(true) } }
+            } footer: { Text("WHOOP counts strain and steps from one night's sleep to the next. Changes here count for the last seven days and from now on.") }
+        }
+    }
+
+    private func row(_ name: LocalizedStringKey, _ icon: String, _ tone: Tone, _ value: String?) -> some View {
+        HStack(spacing: 14) { RowIcon(icon, tone); LabeledContent(name) { if let value { Text(verbatim: value).monospacedDigit() } } }.lineLimit(1).minimumScaleFactor(0.75)
+    }
+}
+
+/// The name as large as a title, to be written right there.
+private struct LargeName: View {
+    @AppStorage(OwnName.key) private var name = ""
+    var body: some View {
+        TextField("Name", text: $name, prompt: Text("Your name")).font(.title2.weight(.bold)).textContentType(.givenName).submitLabel(.done).onSubmit { name = OwnName.tidy(name) }
+    }
+}
+
+private struct MeasuresPage: View {
+    @Environment(Model.self) private var model
+    var body: some View {
+        let p = model.person, isImperial = Units.isImperial(Units.body)
+        SettingsForm(Text("Body measurements")) {
+            SettingsSection {
                 measure("Waist", \.waistCm, 50...180, isImperial)
                 measure("Neck", \.neckCm, 25...60, isImperial)
                 if p.sex != "male" { measure("Hip", \.hipCm, 60...180, isImperial) }
                 if let fat = p.tapeFat { LabeledContent("Body fat") { Text(verbatim: "≈ \(fat.digits(0)) %") } }
-            } header: { Text("Body measurements") } footer: { Text("Weight follows what you log. Your waist makes fitness and body age better. With waist and neck, and hip for women, body fat can be estimated, to about 4 points.") }
+            } footer: { Text("Your waist makes fitness and body age better. With waist and neck, and hip for women, body fat can be estimated, to about 4 points.") }
+        }
+    }
+    private func measure(_ name: LocalizedStringKey, _ path: WritableKeyPath<Person, Double?>, _ range: ClosedRange<Double>, _ isImperial: Bool) -> some View {
+        RowPicker(name, selection: model.bind(path, isImperial)) { Text("No answer").tag(0); rows(.length, range, isImperial) }
+    }
+}
+
+private struct UnitsPage: View {
+    @AppStorage(Units.body) private var units = Units.automatic
+    @AppStorage(Units.distance) private var distance = Units.automatic
+    @AppStorage(Units.warmth) private var warmth = Units.automatic
+    var body: some View {
+        SettingsForm(Text("Units")) {
             SettingsSection {
-                PageLink { ZonesPage() } label: { LabeledContent("Heart rate zones") { Text(p.zoneStarts == nil ? "Automatic" : "Your own") } }
-                PageLink { StepsPage() } label: { LabeledContent("Steps") { Text(verbatim: p.stepScale.map { "\(Int(($0 * 100).rounded())) %" } ?? tr("Automatic")) } }
-                RowPicker("Day begins", selection: Binding { p.countsFromMidnight == true } set: { v in model.change { $0.countsFromMidnight = v } }) { Text("When you fall asleep").tag(false); Text("At midnight").tag(true) }
-            } header: { Text("Calculation") } footer: { Text("WHOOP counts strain and steps from one night's sleep to the next. Changes here count for the last seven days and from now on.") }
-            SettingsSection("Units") {
                 RowPicker("Body", selection: $units) { Text("Automatic").tag(Units.automatic); Text(verbatim: "kg, cm").tag(Units.metric); Text(verbatim: "lb, ft").tag(Units.imperial) }
                 RowPicker("Distance", selection: $distance) { Text("Automatic").tag(Units.automatic); Text(verbatim: "km").tag(Units.metric); Text(verbatim: "mi").tag(Units.imperial) }
                 RowPicker("Temperature", selection: $warmth) { Text("Automatic").tag(Units.automatic); Text(verbatim: "°C").tag(Units.metric); Text(verbatim: "°F").tag(Units.imperial) }
             }
         }
-    }
-
-    private func measure(_ name: LocalizedStringKey, _ path: WritableKeyPath<Person, Double?>, _ range: ClosedRange<Double>, _ isImperial: Bool) -> some View {
-        RowPicker(name, selection: model.bind(path, isImperial)) { Text("No answer").tag(0); rows(.length, range, isImperial) }
     }
 }
 
@@ -98,17 +144,18 @@ struct ProfilePage: View {
 }
 
 /// Name, birthday and sex.
-struct PersonFields: View {
-    @Environment(Model.self) private var model
+struct PersonFields: View { var body: some View { SettingsSection { NameField(); BornRow(); SexRow() } } }
 
+private struct BornRow: View {
+    @Environment(Model.self) private var model
     var body: some View {
         let c = Calendar(identifier: .gregorian), now = Date.now
-        SettingsSection {
-            NameField()
-            DatePicker("Born", selection: model.bind(\.birthday), in: (c.date(byAdding: .year, value: -110, to: now) ?? now)...(c.date(byAdding: .year, value: -10, to: now) ?? now), displayedComponents: .date).padding(.vertical, -4)
-            RowPicker("Sex", selection: model.bind(\.sex)) { Text("No answer").tag("nonbinary"); Text("Female").tag("female"); Text("Male").tag("male") }
-        }
+        DatePicker("Born", selection: model.bind(\.birthday), in: (c.date(byAdding: .year, value: -110, to: now) ?? now)...(c.date(byAdding: .year, value: -10, to: now) ?? now), displayedComponents: .date).padding(.vertical, -4)
     }
+}
+private struct SexRow: View {
+    @Environment(Model.self) private var model
+    var body: some View { RowPicker("Sex", selection: model.bind(\.sex)) { Text("No answer").tag("nonbinary"); Text("Female").tag("female"); Text("Male").tag("male") } }
 }
 
 /// The first of the two pages about the person in the introduction.
