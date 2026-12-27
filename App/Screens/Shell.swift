@@ -7,6 +7,7 @@ struct Shell: View {
     private enum Part: CaseIterable {
         case today, trends, coach, training
         var name: LocalizedStringKey { switch self { case .today: "Today"; case .trends: "Overview"; case .coach: "Coach"; case .training: "Training" } }
+        var place: Int { Self.allCases.firstIndex(of: self) ?? 0 }
         var icon: String { switch self { case .today: "house"; case .trends: "chart.bar"; case .coach: "sparkles"; case .training: "figure.run" } }
     }
 
@@ -27,12 +28,14 @@ struct Shell: View {
     @State private var edges = EdgeInsets()
     /// A page picked in the sidebar opens on top of the part that is in front.
     @State private var sidePages: [Part: SidePage] = [:]
-    /// How far the parts are pulled sideways, and the one that comes in.
-    @State private var turned: CGFloat = 0
-    @State private var coming: Part?
-    /// The part a swipe is going to end on. The bar shows it right away.
-    @State private var landing: Part?
-    @State private var turnID = UUID()
+    /// All parts lie side by side on one strip.
+    @State private var strip = Strip()
+    /// Where the strip was when a finger took hold of it. Nil while none does.
+    @State private var heldAt: CGFloat?
+    /// The part the bar shows.
+    @State private var shown = Part.today
+    /// How far a part that was tapped in the bar has come in over the one before.
+    @State private var fade = 1.0
     /// The panel with everything that can be added, and how far a finger has pulled it from where it rests.
     @State private var isAdding = false
     @State private var lifted: CGFloat = 0
@@ -76,6 +79,8 @@ struct Shell: View {
         .overlay { if let tour { TourView(step: tour, finger: finger, isTouching: isTouching) { tourOn(to: tour.next) } skip: { tourOn(to: nil) }.transition(.opacity) } }
         .task { await beginTour() }
         #if DEBUG
+        // Swipes quickly back and forth by itself, each time before the last page has come to rest: -swipes YES
+        .task { if UserDefaults.standard.bool(forKey: "swipes") { guard await wait(3) else { return }; for way in [-1, -1, -1, 1, 1, 1, -1, 1, -1, -1, 1, 1, -1, -1, -1, 1, 1, 1] as [CGFloat] { for i in 1...4 { turn(way * CGFloat(i) * 32); guard await wait(0.016) else { return } }; land(way * 128, speed: way * 1_600); guard await wait(0.07) else { return } } } }
         // Goes through the parts by itself, to look at how one turns into the next: -goes YES
         .task { if UserDefaults.standard.bool(forKey: "goes") { for p in [Part.trends, .training, .coach, .today, .trends, .training] { guard await wait(p == .trends ? 5 : 1.5) else { return }; go(p) } } }
         #endif
@@ -163,9 +168,8 @@ struct Shell: View {
 
     /// Each part is made when it is first needed and then stays as it was left.
     @ViewBuilder private func held(_ p: Part, @ViewBuilder _ page: () -> some View) -> some View {
-        if seen.contains(p) || part == p { page().environment(\.isInFront, part == p).opacity(part == p || coming == p || leaving == p ? 1 : 0).zIndex(part == p ? 1 : 0).offset(x: place(of: p)).allowsHitTesting(part == p).accessibilityHidden(part != p) }
+        if seen.contains(p) || part == p { page().environment(\.isInFront, part == p).opacity(part == p ? fade : 1).zIndex(part == p ? 1 : 0).modifier(OnStrip(strip: strip, place: p.place, width: screen, isStill: p == leaving)).allowsHitTesting(part == p).accessibilityHidden(part != p) }
     }
-    private var shown: Part { landing ?? part }
     private func side(_ p: Part) -> Binding<SidePage?> { Binding { sidePages[p] } set: { sidePages[p] = $0 } }
 
     // MARK: The tour
@@ -194,7 +198,7 @@ struct Shell: View {
     private func show(_ step: TourStep) async {
         finger = 0
         // The part that comes in has to be there before it can slide.
-        if step == .parts { settle(); seen.insert(.trends); coming = .trends }
+        if step == .parts { seen.insert(.trends) }
         guard await wait(0.7) else { return }
         if isStill { pose(step, true); return }
         while !Task.isCancelled {
@@ -214,7 +218,7 @@ struct Shell: View {
     private func pose(_ step: TourStep, _ isShown: Bool) {
         switch step {
         case .menu: pulled = isShown ? width : 0
-        case .parts: landing = isShown ? .trends : .today; turned = isShown ? -screen : 0
+        case .parts: shown = isShown ? .trends : .today; strip.slide(to: isShown ? 1 : 0, duration: isShown ? 0.95 : 0.7)
         case .add: lifted = isShown ? 1 : 0
         case .cards: HomeEditing.shared.isOn = isShown
         }
@@ -222,46 +226,43 @@ struct Shell: View {
 
     // MARK: Swiping between the parts
 
-    private func neighbour(_ by: Int) -> Part? {
-        guard let i = Part.allCases.firstIndex(of: part), Part.allCases.indices.contains(i + by) else { return nil }
-        return Part.allCases[i + by]
-    }
-    private func place(of p: Part) -> CGFloat {
-        guard let coming else { return 0 }
-        if p == part { return turned }
-        return p == coming ? turned + (coming == neighbour(1) ? screen : -screen) : 0
-    }
+    /// Moves the strip with the finger, from wherever it just was. The parts beside each other never come apart, however fast one swipe follows the other.
     private func turn(_ distance: CGFloat) {
-        if landing != nil { settle() }
-        guard let next = neighbour(distance < 0 ? 1 : -1) else { turned = 0; return }
-        if coming == nil { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
-        seen.insert(next); coming = next; turned = min(max(distance, -screen), screen)
+        if heldAt == nil {
+            heldAt = strip.place
+            // A part that was just tapped is there at once.
+            without { leaving = nil; fade = 1 }
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
+        let here = CGFloat(part.place), held = heldAt ?? here, last = CGFloat(Part.allCases.count - 1)
+        let to = min(max(held - distance / screen, min(here - 1, held), 0), max(here + 1, held), last)
+        for p in Part.allCases where abs(CGFloat(p.place) - to) < 1 { seen.insert(p) }
+        strip.hold(at: to)
     }
     private func land(_ distance: CGFloat, speed: CGFloat) {
-        guard let next = coming else { return }
-        let far = distance + speed * 0.2, goes = abs(far) > screen / 2.5 && far * turned > 0, id = UUID()
-        turnID = id
-        withAnimation(.move, completionCriteria: .logicallyComplete) {
-            landing = goes ? next : part
-            turned = goes ? (next == neighbour(1) ? -screen : screen) : 0
-        } completion: { if turnID == id { settle() } }
+        guard heldAt != nil else { return }
+        heldAt = nil
+        let far = distance + speed * 0.2, goes = abs(far) > screen / 2.5 && far * distance > 0, place = part.place + (goes ? (far < 0 ? 1 : -1) : 0)
+        let next = Part.allCases.indices.contains(place) ? Part.allCases[place] : part
+        seen.insert(next)
+        withAnimation(.move) { part = next; shown = next }
+        strip.slide(to: CGFloat(next.place), speed: -speed / screen)
     }
-    /// Makes the part that slid in the current one. Nothing on the screen changes by this.
-    private func settle() {
-        turnID = UUID()
+    private func without(_ change: () -> Void) {
         var still = Transaction()
         still.disablesAnimations = true
-        withTransaction(still) { if let landing { part = landing }; landing = nil; coming = nil; turned = 0 }
+        withTransaction(still, change)
     }
 
     private func go(_ p: Part) {
-        settle()
         if isAdding { add(false) }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         guard p != part else { return }
         let id = UUID()
-        goID = id; seen.insert(p); leaving = part
-        withAnimation(.quick, completionCriteria: .removed) { part = p } completion: { if goID == id { leaving = nil } }
+        without { goID = id; heldAt = nil; seen.insert(p); leaving = part; part = p; strip.hold(at: CGFloat(p.place)); fade = 0 }
+        withAnimation(.quick) { shown = p }
+        // One step later, or the new part would be there at once.
+        DispatchQueue.main.async { withAnimation(.quick, completionCriteria: .removed) { fade = 1 } completion: { if goID == id { leaving = nil } } }
     }
 
     private func move(open: Bool) { withAnimation(.move) { isOpen = open; pulled = 0 } }
@@ -275,7 +276,7 @@ struct Shell: View {
         let today = Calendar.current.startOfDay(for: .now), day = Model.shared.days[today].map({ $0.isRunning() || $0.daily.recovery == nil }) ?? true ? Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today : today
         switch name {
         case "age": BodyAgePage(); case "fitness": FitnessPage(); case "hrv": VariabilityPage(); case "ecg": HeartTracePage(); case "journal": JournalPage(); case "cycle": CyclePage(); case "weight": WeightPage(); case "drinks": DrinksPage(); case "blood": BloodPage()
-        case "week": WeekPage(); case "goals": GoalsPage(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "bandhealth": BandHealthPage(); case "import": HistoryPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": LookPage(); case "city": CityPage(); case "notices": NoticesPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "vital": VitalPage(vital: .resting, day: day); case "health": HealthPage(day: day); case "settings": SettingsPage(); case "band": BandPage()
+        case "week": WeekPage(); case "goals": GoalsPage(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "bandhealth": BandHealthPage(); case "import": HistoryPage(); case "credits": CreditsPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": LookPage(); case "city": CityPage(); case "notices": NoticesPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "vital": VitalPage(vital: .resting, day: day); case "health": HealthPage(day: day); case "settings": SettingsPage(); case "band": BandPage()
         case "training": TrainingPage(); case "sleep": ScorePage(score: .sleep, day: day); case "recovery": ScorePage(score: .recovery, day: day); case "strain": ScorePage(score: .strain, day: day); case "need": NeedPage(); case "clock": ClockPage(); case "trial": TrialPage(); case "pause": PausePage(); case "typed": TypedLog(); case "day": TimeOfDayPage(day: day); case "chat": CoachPage(); case "talk": CoachPage().onAppear { Model.shared.coach.open(.init(lines: [.init(isMine: true, text: "Why is my recovery low?"), .init(isMine: false, text: "Your HRV was 48 ms, a bit under your usual 54. You also slept 40 minutes less than you needed."), .init(isMine: false, text: "Here is how it went lately.", charts: [CoachChart(value: "hrv", days: 60)]), .init(isMine: true, text: "And today?"), .init(isMine: false, text: "")])) }; case "sports": SportChoice(sport: .constant("running"))
         case "route": Opened(back: 2); case "lift": Opened(back: 3)
         default: LiveOpened()

@@ -24,8 +24,8 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     # Scoring a day is far too slow in an unoptimised build.
     SWIFT_OPTIMIZATION_LEVEL: "-O"
-    MARKETING_VERSION: "0.16.1"
-    CURRENT_PROJECT_VERSION: "17"
+    MARKETING_VERSION: "0.16.2"
+    CURRENT_PROJECT_VERSION: "18"
 targets:
   Pulse:
     type: application
@@ -68,6 +68,7 @@ targets:
         CFBundleURLTypes: [{CFBundleURLName: local.pulse.app.pair, CFBundleURLSchemes: [pulseband]}]
         UTImportedTypeDeclarations: [{UTTypeIdentifier: local.pulse.noopbak, UTTypeDescription: NOOP backup, UTTypeConformsTo: [public.data], UTTypeTagSpecification: {public.filename-extension: [noopbak]}}]
         UTExportedTypeDeclarations: [{UTTypeIdentifier: local.pulse.backup, UTTypeDescription: Loop backup, UTTypeConformsTo: [public.data], UTTypeTagSpecification: {public.filename-extension: [pulsebackup]}}]
+        CADisableMinimumFrameDurationOnPhone: true
         UIBackgroundModes: [bluetooth-central, fetch, location]
         NSSupportsLiveActivities: true
         NSMotionUsageDescription: Compares the steps of your iPhone with those of your band.
