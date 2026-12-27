@@ -161,3 +161,10 @@ for name in os.listdir(OLDER):
         subprocess.run(['sips', '-Z', '192', f'{OLDER}/{name}/{own}-{look}.png', '--out', f'{to}/{look}.png'], check=True, capture_output=True)
         images.append({'filename': look + '.png', 'idiom': 'universal', 'scale': '3x', **({'appearances': [{'appearance': 'luminosity', 'value': 'dark'}]} if look == 'dark' else {})})
     json.dump({'images': images, **INFO}, open(to + '/Contents.json', 'w'), indent=1)
+
+# --- the Mac app has one icon: the same loop on a dark tile that stands free, as macOS wants it.
+MAC = 'Mac/Icon.xcassets/AppIcon.appiconset'
+tile = grade('t', '#23232A', '#0C0C10', box='x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse"') + '<rect x="100" y="100" width="824" height="824" rx="186" fill="url(#t)"/>'
+open(work + '/mac.svg', 'w').write(svg(tile + path(line(sized(base, 0.805, (512, 507)), 84), PAPER)))
+subprocess.run(['swift', 'tools/render.swift', '--clear', work + '/mac.svg', MAC + '/1024.png'], check=True)
+for side in (16, 32, 64, 128, 256, 512): subprocess.run(['sips', '-Z', str(side), MAC + '/1024.png', '--out', f'{MAC}/{side}.png'], check=True, capture_output=True)
