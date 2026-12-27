@@ -238,7 +238,92 @@ final class NoopBackup {
             out[day, default: Correction()].added.append(.init(time: span))
             if !w.sport.isEmpty { out[day]?.names.append(.init(time: span, name: w.sport)) }
         }
+        for s in try lifts() {
+            let day = Vault.key(Vault.day(s.start + offset(s.start))), span = s.start..<s.end
+            guard out[day]?.added.contains(where: { $0.time.overlaps(span) }) != true else { continue }
+            out[day, default: Correction()].added.append(.init(time: span)); out[day]?.names.append(.init(time: span, name: s.sport))
+        }
         return out
+    }
+
+    /// The journal, the sets with weights and the values from blood tests. Each gets an id made from what it is, so reading the backup twice doesn't double it.
+    func notes(_ offset: (Int) -> Int) throws -> [Entry] {
+        func day(_ key: String, hour: Int) -> Int? { Vault.day(key: key).flatMap { d in d * 86_400 >= Self.earliest && d * 86_400 < latest ? d * 86_400 - offset(d * 86_400) + hour * 3_600 : nil } }
+        var out: [Entry] = []
+        if db.has("journal") {
+            var said: [String: (rank: Int, entry: Entry)] = [:]
+            try db.each("SELECT deviceId, day, question, answeredYes, notes FROM journal") { r in
+                // NOOP writes an answer down on the morning after, next to the recovery it goes with. Here it belongs to the day it is about.
+                guard let id = r.text(0), let key = r.text(1), let q = r.text(2), let yes = r.int(3), let at = day(key, hour: 21 - 24) else { return }
+                let habit = Self.habit(q), rank = rank(id) ?? 2
+                guard !habit.isEmpty else { return }
+                if said[key + habit].map({ $0.rank > rank }) ?? true { said[key + habit] = (rank, Entry(.habit(habit, yes != 0), at: at, id: Self.id("journal", key, habit), source: "noop", changed: at)) }
+                if let n = r.text(4)?.trimmingCharacters(in: .whitespacesAndNewlines), !n.isEmpty { out.append(Entry(.note(n), at: at, id: Self.id("note", key, habit), source: "noop", changed: at)) }
+            }
+            out += said.values.map(\.entry)
+        }
+        for s in try lifts() { out.append(Entry(.workout(s), at: s.start, id: Self.id("lift", "\(s.start)", s.sport), source: "noop", changed: s.end)) }
+        if db.has("labMarker") {
+            try db.each("SELECT id, markerKey, category, takenAt, value, unit, referenceText FROM labMarker WHERE value IS NOT NULL") { r in
+                guard let id = r.text(0), let key = r.text(1), r.text(2) == "bloodPanel", let at = r.int(3), at >= Self.earliest, at < latest, let v = r.number(4), let unit = r.text(5) else { return }
+                let (low, high) = Self.range(r.text(6) ?? "")
+                out.append(Entry(.blood(BloodValue(marker: Self.markers[key] ?? Self.words(key.hasPrefix("custom_") ? String(key.dropFirst(7)) : key), value: v, unit: unit, low: low, high: high)), at: at, id: Self.id("lab", id, key), source: "noop", changed: at))
+            }
+        }
+        return Array(Dictionary(out.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }).values).sorted { $0.at < $1.at }
+    }
+
+    func hasNotes(_ offset: (Int) -> Int) -> Bool { !((try? notes(offset)) ?? []).isEmpty }
+
+    /// The sessions with their sets. Warming up doesn't count.
+    private func lifts() throws -> [Session] {
+        guard db.has("liftSession"), db.has("liftSet") else { return [] }
+        var sets: [String: [LiftSet]] = [:], out: [Session] = []
+        try db.each("SELECT sessionId, exercise, reps, weightKg FROM liftSet WHERE isWarmup = 0 ORDER BY sessionId, ord, setIndex") { r in
+            guard let s = r.text(0), let e = r.text(1), let reps = r.int(2), 1...1_000 ~= reps else { return }
+            sets[s, default: []].append(LiftSet(exercise: Self.exercise(e), reps: reps, kg: min(max(r.number(3) ?? 0, 0), 1_000)))
+        }
+        try db.each("SELECT id, startTs, endTs FROM liftSession WHERE endTs IS NOT NULL ORDER BY startTs") { r in
+            guard let id = r.text(0), let from = r.int(1), let to = r.int(2), isPlausible(from, to, most: 86_400), let all = sets[id], !out.contains(where: { $0.start == from }) else { return }
+            var s = Session(sport: "strength", start: from, end: to); s.sets = all
+            out.append(s)
+        }
+        return out
+    }
+
+    private static func id(_ parts: String...) -> UUID {
+        var b = Array(fingerprint(Data(parts.joined(separator: "\u{1}").utf8)).prefix(16))
+        b[6] = b[6] & 0x0F | 0x50; b[8] = b[8] & 0x3F | 0x80
+        return UUID(uuid: (b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]))
+    }
+
+    /// NOOP's own questions are habits here too. Any other keeps its words, without the "Did you".
+    static func habit(_ question: String) -> String {
+        let q = question.split(whereSeparator: \.isWhitespace).joined(separator: " "), l = q.lowercased()
+        if let known = habits.first(where: { l == $0.0 }) { return known.1 }
+        var w = q
+        for start in ["did you have ", "did you use ", "did you ", "have you "] where l.hasPrefix(start) { w = String(q.dropFirst(start.count)); break }
+        while w.hasSuffix("?") { w.removeLast() }
+        return w.prefix(1).uppercased() + w.dropFirst().prefix(59)
+    }
+    private static let habits = [("did you drink any alcohol?", "alcohol"), ("have any alcoholic drinks?", "alcohol"), ("did you have caffeine late in the day?", "lateCaffeine"), ("did you view a screen in bed?", "screen"), ("did you eat close to bedtime?", "lateMeal"),
+                                 ("did you feel stressed?", "stress"), ("did you use a sauna?", "sauna"), ("did you feel sick or ill?", "ill"), ("did you take magnesium?", "magnesium"), ("did you read before bed?", "reading")]
+    private static let markers = ["total_cholesterol": "cholesterol", "ldl": "ldl", "hdl": "hdl", "triglycerides": "triglycerides", "fasting_glucose": "glucose", "hba1c": "hba1c", "ferritin": "ferritin", "iron": "iron", "haemoglobin": "hemoglobin", "vitamin_d": "vitaminD",
+                                  "vitamin_b12": "b12", "folate": "folate", "tsh": "tsh", "crp": "crp", "creatinine": "creatinine", "alt": "alt"]
+    private static let exercises = ["squat": "squat", "back squat": "squat", "front squat": "frontSquat", "deadlift": "deadlift", "romanian deadlift": "romanianDeadlift", "bench press": "benchPress", "incline bench press": "inclineBench", "overhead press": "overheadPress", "shoulder press": "overheadPress",
+                                    "bent over row": "row", "barbell row": "row", "pull up": "pullUp", "lat pulldown": "latPulldown", "dip": "dip", "push up": "pushUp", "bicep curl": "curl", "biceps curl": "curl", "hammer curl": "hammerCurl", "triceps extension": "tricepsExtension", "lateral raise": "lateralRaise", "face pull": "facePull",
+                                    "leg press": "legPress", "lunge": "lunge", "leg curl": "legCurl", "leg extension": "legExtension", "calf raise": "calfRaise", "hip thrust": "hipThrust", "plank": "plank"]
+    static func exercise(_ name: String) -> String {
+        let l = name.lowercased().replacingOccurrences(of: "-", with: " ").replacingOccurrences(of: " (barbell)", with: "").trimmingCharacters(in: .whitespaces)
+        return exercises[l] ?? (l.hasSuffix("s") ? exercises[String(l.dropLast())] : nil) ?? String(name.prefix(60))
+    }
+    private static func words(_ key: String) -> String { let w = key.replacingOccurrences(of: "_", with: " "); return w.prefix(1).uppercased() + w.dropFirst() }
+    /// "30 - 400", "< 5" or "> 40", as people copy it from the report.
+    static func range(_ text: String) -> (Double?, Double?) {
+        let t = text.replacingOccurrences(of: ",", with: "."), n = t.split { !($0.isNumber || $0 == ".") }.compactMap { Double($0) }
+        if n.count == 2, n[0] < n[1] { return (n[0], n[1]) }
+        if n.count == 1 { if t.contains("<") || t.contains("≤") { return (nil, n[0]) }; if t.contains(">") || t.contains("≥") { return (n[0], nil) } }
+        return (nil, nil)
     }
 
     /// Weight, height, age and the like, if they were set there.

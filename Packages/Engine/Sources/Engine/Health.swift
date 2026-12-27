@@ -20,14 +20,17 @@ public struct Tuning: Codable, Equatable, Sendable {
 public actor Health {
     public nonisolated let folder: URL
     public let vault: Vault, results: Results, notebook: Notebook
-    public private(set) var tuning = Tuning(), person = Person(), wishes = Wishes(), corrections: [String: Correction] = [:]
+    public internal(set) var tuning = Tuning(), person = Person(), wishes = Wishes(), corrections: [String: Correction] = [:]
     /// Which kind each band is, by its id. The kinds measure some things on different scales.
     var families: [String: String] = [:]
     /// Days with recordings that are not calculated yet. Kept on disk, because the app can be stopped in between.
     var unscored: Set<Int> = []
+    /// What a band had recorded before it was connected here, and what the person said about it.
+    public internal(set) var claims: [String: Claim] = [:]
 
     public init(folder: URL) throws {
         self.folder = folder
+        Self.mend(folder)
         vault = try Vault(folder: folder)
         results = try Results(folder: folder)
         notebook = Notebook(folder: folder)
@@ -36,6 +39,7 @@ public actor Health {
         person = Self.read(Person.self, folder, "person") ?? Person()
         corrections = Self.read([String: Correction].self, folder, "corrections") ?? [:]
         families = Self.read([String: String].self, folder, "bands") ?? [:]
+        claims = Self.read([String: Claim].self, folder, "claims") ?? [:]
         unscored = Set((try? String(contentsOf: folder.appendingPathComponent("unscored"), encoding: .utf8))?.split(separator: " ").compactMap { Int($0) } ?? [])
     }
 
@@ -68,7 +72,7 @@ public actor Health {
         return export.days.count
     }
 
-    public struct Taken: Equatable, Sendable { public var recorded = 0, results = 0; public init() {} }
+    public struct Taken: Equatable, Sendable { public var recorded = 0, results = 0, answers = 0, lifts = 0, values = 0; public init() {} }
 
     /// Takes over a backup of the NOOP app: its recordings, its results for days without any, and what the person changed or set there.
     /// Nothing that is here already is replaced. The days are calculated by the next `update`.
@@ -76,12 +80,20 @@ public actor Health {
         let backup = try NoopBackup(url), results = try backup.results(Self.offset)
         var taken = Taken(), days = try backup.bands.map { ($0, try backup.days(of: $0)) }
         days.removeAll { $0.1.isEmpty }
-        guard !results.isEmpty || !days.isEmpty else { throw NoopBackup.Trouble.notABackup }
+        guard !results.isEmpty || !days.isEmpty || backup.hasNotes(Self.offset) else { throw NoopBackup.Trouble.notABackup }
         try await self.results.save(results)
         taken.results = results.count
         for (day, c) in try backup.corrections(Self.offset) where corrections[day] == nil { corrections[day] = c }
         try write(corrections, "corrections")
         if person == Person() { person = backup.person(person, year: Calendar.current.component(.year, from: Date())); try write(person, "person") }
+
+        let notes = try await self.unknown(backup.notes(Self.offset))
+        try await notebook.add(notes)
+        var asked: [String: Int] = [:]
+        for n in notes { switch n.content { case .habit(let h, _): taken.answers += 1; asked[h, default: 0] += 1; case .workout: taken.lifts += 1; case .blood: taken.values += 1; default: break } }
+        // The journal goes on with the questions the person answered most.
+        let new = asked.filter { $0.value >= 3 && !wishes.habits.contains($0.key) }.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(12).map(\.key)
+        if !new.isEmpty { wishes.habits += new; try write(wishes, "wishes") }
 
         let all = days.reduce(0) { $0 + $1.1.count }
         for (band, dates) in days {
@@ -99,6 +111,14 @@ public actor Health {
             }
         }
         return taken
+    }
+
+    /// Leaves out what is here already, and answers to questions the person has answered here for the same day.
+    private func unknown(_ new: [Entry]) async -> [Entry] {
+        let all = await notebook.changed(since: 0), known = Set(all.map(\.id))
+        func key(_ e: Entry) -> String? { if case .habit(let h, _) = e.content { "\(Vault.day(e.at + Self.offset(e.at)))\(h)" } else { nil } }
+        let said = Set(all.compactMap(key))
+        return new.filter { e in !known.contains(e.id) && !(key(e).map(said.contains) ?? false) }
     }
 
     /// After a backup was joined in.
@@ -143,7 +163,7 @@ public actor Health {
     /// The pulse between two times, averaged over `step` seconds.
     public func pulse(from: Int, to: Int, step: Int = 300) async -> [PulsePoint] {
         var sums: [Int: (Int, Int)] = [:]
-        for band in await vault.bands() {
+        for band in await vault.bands() where !Claim.isAside(band) {
             for h in await vault.read(band, from: from, to: to, [.heart]).hr where h.bpm > 0 {
                 let slot = from + (h.ts - from) / step * step, s = sums[slot] ?? (0, 0)
                 sums[slot] = (s.0 + h.bpm, s.1 + 1)

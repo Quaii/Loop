@@ -65,6 +65,14 @@ final class NoopTests: XCTestCase {
             INSERT INTO metricSeries VALUES ('my-whoop-noop', '\(old)', 'sleep_performance', 83);
             INSERT INTO sleepSession VALUES ('my-whoop-noop', \(night), \(night + 28_800), 0.91, 52, 61.5, '[]', 1, \(night + 600));
             INSERT INTO workout VALUES ('my-whoop', \(night + 50_000), \(night + 53_000), 'Yoga', 'manual', 3000, 120, 95, 120, 20, NULL, NULL, NULL), ('my-whoop-noop', \(night + 50_100), \(night + 52_000), 'detected', 'my-whoop-noop', 1900, 80, 95, 120, 15, NULL, NULL, NULL);
+            CREATE TABLE journal (deviceId TEXT NOT NULL, day TEXT NOT NULL, question TEXT NOT NULL, answeredYes INTEGER NOT NULL, notes TEXT, numericValue REAL, PRIMARY KEY (deviceId, day, question));
+            INSERT INTO journal VALUES ('my-whoop', '\(old)', 'Did you drink any alcohol?', 1, 'Two beers', NULL), ('my-whoop-noop', '\(old)', 'Did you drink any alcohol?', 0, NULL, NULL), ('my-whoop', '\(old)', 'Did you share your bed?', 0, NULL, NULL);
+            CREATE TABLE liftSession (id TEXT PRIMARY KEY, deviceId TEXT, startTs INTEGER, endTs INTEGER, sport TEXT);
+            CREATE TABLE liftSet (id TEXT PRIMARY KEY, deviceId TEXT, sessionId TEXT, ord INTEGER, exercise TEXT, setIndex INTEGER, weightKg DOUBLE, reps INTEGER, isWarmup INTEGER NOT NULL DEFAULT 0);
+            INSERT INTO liftSession VALUES ('l', 'my-whoop', \(night + 60_000), \(night + 63_000), 'Strength'), ('open', 'my-whoop', \(night + 70_000), NULL, 'Strength');
+            INSERT INTO liftSet VALUES ('1', 'my-whoop', 'l', 0, 'Squat', 1, 40, 10, 1), ('2', 'my-whoop', 'l', 1, 'Squat', 2, 80, 5, 0), ('3', 'my-whoop', 'l', 2, 'Cable fly', 1, NULL, 12, 0);
+            CREATE TABLE labMarker (id TEXT PRIMARY KEY, deviceId TEXT, markerKey TEXT, category TEXT, day TEXT, takenAt INTEGER, value DOUBLE, valueText TEXT, unit TEXT, source TEXT, note TEXT, referenceText TEXT);
+            INSERT INTO labMarker VALUES ('f', 'my-whoop', 'ferritin', 'bloodPanel', '\(old)', \(night), 55, NULL, 'µg/L', 'manual', NULL, '30 - 400'), ('b', 'my-whoop', 'bp_systolic', 'bloodPressure', '\(old)', \(night), 120, NULL, 'mmHg', 'manual', NULL, NULL);
             """)
         try Data(#"{"profile.age": 40, "profile.weightKg": 68.5, "profile.sex": "female", "units.system": "metric"}"#.utf8).write(to: dir.appendingPathComponent("settings.json"))
         let zip = Process()
@@ -75,7 +83,13 @@ final class NoopTests: XCTestCase {
         for backup in [dir.appendingPathComponent("b.noopbak"), file] {   // As a zip, and once more as the bare database.
             let taken = try await health.importNoop(backup)
             XCTAssertEqual(taken.results, 1); XCTAssertGreaterThanOrEqual(taken.recorded, 1)
+            XCTAssertEqual([taken.answers, taken.lifts, taken.values], backup == file ? [0, 0, 0] : [2, 1, 1])
         }
+        // The answers are about the day before the morning NOOP keeps them under.
+        let entries = await health.notebook.all(), about = entries.filter { Vault.key(Vault.day($0.at + Health.offset($0.at))) == Vault.key(day - 101) }.compactMap(\.content)
+        XCTAssertEqual(entries.count, 5); XCTAssertTrue(about.contains(.habit("alcohol", true))); XCTAssertTrue(about.contains(.habit("Share your bed", false))); XCTAssertTrue(about.contains(.note("Two beers")))
+        XCTAssertTrue(entries.contains { $0.content == .blood(BloodValue(marker: "ferritin", value: 55, unit: "µg/L", low: 30, high: 400)) })
+        XCTAssertEqual(entries.compactMap { e in if case .workout(let s) = e.content { s.sets } else { nil } }, [[LiftSet(exercise: "squat", reps: 5, kg: 80), LiftSet(exercise: "Cable fly", reps: 12, kg: 0)]])
         let bands = await health.vault.bands(), families = await health.families
         XCTAssertEqual(bands, ["noop-my-whoop"]); XCTAssertEqual(families, ["noop-my-whoop": "whoop5"])
         let back = await health.vault.read("noop-my-whoop", from: s.hr.first!.ts, to: s.hr.last!.ts)
@@ -86,7 +100,7 @@ final class NoopTests: XCTestCase {
         XCTAssertEqual(r.origin, .noop); XCTAssertEqual(r.daily.recovery, 66); XCTAssertEqual(r.daily.avgHrv, 70); XCTAssertEqual(r.daily.strain, 55); XCTAssertEqual(r.rest, 83)
         XCTAssertEqual(r.night, night + 600..<night + 28_800); XCTAssertEqual(r.workouts.map(\.sport), ["Yoga"])
         let c = await health.corrections[old], p = await health.person
-        XCTAssertEqual(c?.night, night + 600..<night + 28_800); XCTAssertEqual(c?.names.map(\.name), ["Yoga"])
+        XCTAssertEqual(c?.night, night + 600..<night + 28_800); XCTAssertEqual(c?.names.map(\.name), ["Yoga", "strength"])
         XCTAssertEqual(p.weightKg, 68.5); XCTAssertEqual(p.sex, "female"); XCTAssertEqual(p.heightCm, Person().heightCm)
 
         let changed = try await health.update()

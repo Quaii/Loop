@@ -79,6 +79,12 @@ public actor Results {
         problems = bad
     }
 
+    /// After the files were replaced.
+    public func readAgain() {
+        months = [:]
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasSuffix(".json") && !name.contains("before") { months[String(name.prefix(7))] = try? Self.open(folder.appendingPathComponent(name)) }
+    }
+
     public func all() -> [DayRecord] { months.values.flatMap(\.values).sorted { $0.day < $1.day } }
     public func day(_ key: String) -> DayRecord? { months[String(key.prefix(7))]?[key] }
 

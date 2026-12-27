@@ -119,6 +119,14 @@ public struct Cycle: Equatable, Sendable {
     /// The second half is always about 14 days long, so it is counted back from the next period.
     public func ovulation(_ start: Int) -> Int { let next = starts.first { $0 > start } ?? start + length; return next - 14 }
 
+    /// After ovulation the skin is warmer, the pulse higher and the HRV lower, in every healthy cycle. So a night is compared with nights from the same half,
+    /// as soon as there are enough of them.
+    public static func alike(_ before: [DayRecord], on day: String, _ cycle: Cycle?) -> [DayRecord] {
+        guard let cycle, let d = Vault.day(key: day), let now = cycle.phase(d) else { return before }
+        let same = before.filter { r in Vault.day(key: r.day).flatMap(cycle.phase).map { ($0 == .after) == (now == .after) } ?? false }
+        return same.count >= 7 ? same : before
+    }
+
     public func phase(_ d: Int) -> Phase? {
         // Beyond today the cycles are thought to go on as usual.
         guard let last = starts.last, let first = starts.first, d >= first else { return nil }
@@ -161,8 +169,13 @@ public struct WeekReport: Equatable, Sendable {
 /// Several values of one night beyond their usual range often come before a cold, or after too much of something.
 public enum Warning {
     /// Only the direction that is no good counts. Two are needed, because a single one is often chance.
-    public static func unusual(_ r: DayRecord, before: [DayRecord]) -> [Vital] {
+    /// - Parameter before: at least the last four weeks, and more when there is a cycle.
+    public static func unusual(_ r: DayRecord, before: [DayRecord], cycle: Cycle? = nil) -> [Vital] {
+        let before = Cycle.alike(before, on: r.day, cycle)
+        // With too few nights from this half, its three usual changes say nothing.
+        let isNew = cycle.flatMap { c in Vault.day(key: r.day).flatMap(c.phase) } == .after && before.last.flatMap { l in Vault.day(key: l.day).flatMap { cycle?.phase($0) } } != .after
         let found = Vital.allCases.filter { v in
+            if isNew, [.warmth, .resting, .variability].contains(v) { return false }
             guard let now = v.value(r), let range = v.usual(before) else { return false }
             switch v { case .variability, .oxygen: return now < range.lowerBound; case .resting, .breathing, .warmth: return now > range.upperBound }
         }

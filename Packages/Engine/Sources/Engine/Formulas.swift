@@ -2,9 +2,11 @@ import Foundation
 
 /// The scores WHOOP keeps to itself, rebuilt so that they come out as close to WHOOP's as is known today.
 ///
-/// The shapes of recovery, sleep performance, sleep need and the day's strain, and the constants they start with, come from
+/// The shapes of recovery, sleep performance and sleep need, and the constants they start with, come from
 /// majcheradam/whoop-formulas (MIT). There they were compared with 195 to 404 real WHOOP scores of ONE person and missed by 4.3 points
-/// (recovery), 1.6 points (sleep), 3 minutes (need) and 1.1 of 21 (day strain). NOOP's own missed by 13.2, 9.1, 131 and 4.7.
+/// (recovery), 1.6 points (sleep) and 3 minutes (need). NOOP's own missed by 13.2, 9.1 and 131. BioLog (kbank918, a fork of NOOP) fitted
+/// need and debt to its owner's export with another shape and comes out within a few minutes of these for the strain of ordinary days.
+/// The day's strain and the regularity of sleep come from BioLog, where they were fitted to several people.
 /// Constants are personal, so `fitted(to:)` adjusts them to a person's own WHOOP export.
 public struct Formulas: Codable, Equatable, Sendable {
     public var recovery = [0.630701, 2.959245, 5.13287, 3.871758, 0.512569, -1.217057, -0.62106, 0.196624, 0.197666, -0.119744]
@@ -12,7 +14,6 @@ public struct Formulas: Codable, Equatable, Sendable {
     /// Minutes needed before anything is added (WHOOP names 7.6 hours as the average), then how strain adds to it,
     /// and which share of the missing sleep is carried into the next night.
     public var need = [456, 9.570884, -0.281572, 0.156237, 0.57]
-    public var day = [8.531223, 0.010644, 3.756623, 5.991151, 0.31265]
 
     public init() {}
 
@@ -65,35 +66,35 @@ public struct Formulas: Codable, Equatable, Sendable {
 
     public func debt(needed: Double, slept: Double) -> Double { min(Self.mostDebt, max(0, need[4] * (needed - slept))) }
 
-    /// How alike the last nights were, from 0 to 100: how much of the time in bed fell on the same hours as the nights before.
-    /// WHOOP doesn't say how it calculates its own. This one is only a stand-in with the same meaning.
-    public static func consistency(tonight: Range<Int>, before: [Range<Int>]) -> Double? {
-        guard !before.isEmpty else { return nil }
-        let shares = before.map { b -> Double in
-            // The same hours, so many days earlier.
-            let days = Int((Double(tonight.lowerBound - b.lowerBound) / 86_400).rounded()), a = b.lowerBound + days * 86_400, e = b.upperBound + days * 86_400
-            let apart = Double(abs(a - tonight.lowerBound) + abs(e - tonight.upperBound))
-            return 1 - apart / Double(max(tonight.count, 3_600))
+    /// How alike the last nights were, from 0 to 100: how much of the clock tonight shares with the four nights before it, asleep or awake.
+    /// The newer a night, the more it counts. From BioLog, fitted there to about 1,900 nights of six WHOOP exports and about 5 points off.
+    /// - Parameter before: nights by how many days ago they were, 1 to 4. Two are needed.
+    public static func consistency(tonight: Range<Int>, before: [Int: Range<Int>]) -> Double? {
+        let weights = [(1, 0.373), (2, 0.282), (3, 0.195), (4, 0.150)]
+        var sum = 0.0, all = 0.0, seen = 0
+        for (back, w) in weights {
+            guard let b = before[back] else { continue }
+            let shared = max(0, min(tonight.upperBound, b.upperBound + back * 86_400) - max(tonight.lowerBound, b.lowerBound + back * 86_400))
+            sum += w * (1 - Double(tonight.count + b.count - 2 * shared) / 86_400); all += w; seen += 1
         }
-        return min(100, max(0, shares.reduce(0, +) / Double(shares.count) * 100))
+        return seen < 2 ? nil : min(100, max(0, (-1.113 + 2.011 * sum / all) * 100))
     }
 
     // MARK: Strain
 
-    /// The day's strain from 0 to 21.
-    /// - Parameters:
-    ///   - minutes: average pulse of each minute that was measured.
-    ///   - awake: how many of them were awake. WHOOP's days hardly ever end below 4, which comes from a whole day of being up,
-    ///     so that part grows with the hours and a morning doesn't start with it.
-    public func strain(minutes: [Double], awake: Int, resting: Double, highest: Double) -> Double {
+    /// The day's strain from 0 to 21. The curve is BioLog's: fitted there to the full days of four WHOOP exports and tested on the person left out,
+    /// 1.1 to 1.6 of 21 off. Workouts keep the curve of NOOP Forge, which was fitted to 3,760 workouts of 15 people.
+    /// - Parameter minutes: average pulse of each minute that was measured.
+    public static func strain(minutes: [Double], resting: Double, highest: Double) -> Double {
         guard highest > resting else { return 0 }
-        let load = minutes.reduce(0) { $0 + Self.load(($1 - resting) / (highest - resting), steepness: day[3], from: day[4]) }
-        return min(21, max(0, day[2] * min(1, Double(awake) / 960) + day[0] * log1p(day[1] * load)))
+        let load = minutes.reduce(0) { $0 + Self.load(($1 - resting) / (highest - resting)) }
+        return 21 * (1 - exp(-pow(load / 2_187, 0.432)))
     }
 
-    static func load(_ intensity: Double, steepness: Double, from: Double) -> Double {
-        let x = min(1.1, max(-0.29, intensity)), z = min(50, max(-50, (x - from) / 0.015))
-        return exp(steepness * (x - 0.5)) / (1 + exp(-z))
+    /// What a minute adds at this share of the range between resting and highest pulse. Sitting still adds nothing.
+    static func load(_ intensity: Double) -> Double {
+        let x = min(1, max(0, intensity)), least = 0.189
+        return max(0, x * exp(6 * x) - least * exp(6 * least))
     }
 
     /// WHOOP's zones start at these shares of the heart rate reserve, the range between resting and highest.

@@ -62,6 +62,7 @@ extension Health {
         let copy = FileManager.default.temporaryDirectory.appendingPathComponent("restore-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: copy) }
         try BackupFile.unpack(url, into: copy)
+        try keepCopy()
         let r = try await Backup.restore(from: copy, into: vault, results)
         await readAgain()
         return r

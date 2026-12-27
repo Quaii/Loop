@@ -14,7 +14,9 @@ final class FormulasTests: XCTestCase {
             XCTAssertEqual(f.recovery(hrv: hrv, before: steady, performance: 80, consistency: 60)!, expected, accuracy: 0.6)
         }
         XCTAssertEqual(f.performance(asleep: 420, need: 480, consistency: 60, efficiency: 90), 80, accuracy: 0.6)
-        XCTAssertEqual(f.strain(minutes: .init(repeating: 150, count: 45), awake: 960, resting: 60, highest: 190), 11.6, accuracy: 0.1)
+        // BioLog's curve: 45 minutes at 69 % of the range.
+        XCTAssertEqual(Formulas.strain(minutes: .init(repeating: 150, count: 45), resting: 60, highest: 190), 12.9, accuracy: 0.1)
+        XCTAssertEqual(Formulas.strain(minutes: .init(repeating: 75, count: 900), resting: 60, highest: 190), 0)
         // Their base is 465, here it is WHOOP's average of 456.
         XCTAssertEqual(f.need(strain: 14, debt: 40, naps: 0) + 9, 545, accuracy: 1.5)
     }
@@ -27,9 +29,10 @@ final class FormulasTests: XCTestCase {
     func testRestlessHoursAreLessConsistent() {
         let night = 100 * 86_400..<100 * 86_400 + 28_800
         func moved(_ by: Int, _ days: Int) -> Range<Int> { night.lowerBound - days * 86_400 + by..<night.upperBound - days * 86_400 + by }
-        XCTAssertEqual(Formulas.consistency(tonight: night, before: [moved(0, 1), moved(0, 2)])!, 100)
-        XCTAssertEqual(Formulas.consistency(tonight: night, before: [moved(1_800, 1)])!, 87.5, accuracy: 0.1)
-        XCTAssertNil(Formulas.consistency(tonight: night, before: []))
+        XCTAssertEqual(Formulas.consistency(tonight: night, before: [1: moved(0, 1), 2: moved(0, 2)])!, 89.8, accuracy: 0.1)
+        // An hour later is an hour more and an hour less in common: 1 - 2/24 of the clock.
+        XCTAssertEqual(Formulas.consistency(tonight: night, before: [1: moved(3_600, 1), 3: moved(3_600, 3)])!, 73.0, accuracy: 0.1)
+        XCTAssertNil(Formulas.consistency(tonight: night, before: [1: moved(0, 1)]))
     }
 
     /// Someone whose WHOOP works with other constants: the fit has to find its way there, and must leave a perfect match alone.

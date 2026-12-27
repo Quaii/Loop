@@ -184,6 +184,18 @@ public actor Vault {
         }
     }
 
+    /// The last day a band has recorded something on.
+    public func last(_ band: String) -> Int? { files().compactMap(place).filter { $0.0 == band }.map(\.1).max() }
+
+    /// Forgets all recordings of a band.
+    public func remove(_ band: String) throws {
+        let f = recordings.appendingPathComponent(Self.safe(band))
+        if FileManager.default.fileExists(atPath: f.path) { try FileManager.default.removeItem(at: f) }
+    }
+
+    /// Two parts, before a time and from it on.
+    public static func split(_ s: Streams, at t: Int) -> (Streams, Streams) { let v = Merging.sorted(s); return (Merging.slice(v, from: 0, to: t - 1), Merging.slice(v, from: t, to: 1 << 40)) }
+
     // MARK: Files and days
 
     private func files() -> [URL] {

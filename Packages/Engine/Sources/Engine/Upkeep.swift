@@ -37,10 +37,20 @@ extension Health {
     static let mostUnread = 4 << 20
 
     /// Saves what a band sent. When this returns, it is on the disk, and the band may forget it.
-    public func take(_ s: Streams, unread: [[UInt8]] = [], from band: String, _ family: DeviceFamily) async throws {
+    public func take(_ s: Streams, unread: [[UInt8]] = [], from band: String, _ family: DeviceFamily, connected: Int? = nil) async throws {
+        // Seen for the first time: what is on it from before may be somebody else's.
+        if let connected, families[band] == nil, claims[band] == nil { claims[band] = Claim(since: connected - 3_600); try write(claims, "claims") }
         if families[band] != family.rawValue { families[band] = family.rawValue; try write(families, "bands") }
         if !unread.isEmpty { try keep(unread, band) }
+        var s = s
+        if let c = claims[band], c.isKept != true {
+            let (old, new) = Vault.split(s, at: c.since)
+            if c.isKept == nil { try await vault.add(old, from: Claim.aside(band)) }
+            s = new
+        }
         guard !s.isEmpty else { return }
+        // While a restored backup can still be undone, the copy from before it goes on too, and first. The band sends everything only once.
+        if goesBack != nil { try await Vault(folder: copy).add(s, from: band) }
         try await vault.add(s, from: band)
         var days: Set<Int> = []
         for t in s.hr.map(\.ts) + s.gravity.map(\.ts) + s.rr.map(\.ts) { days.insert(Vault.day(t + Self.offset(t))) }
@@ -100,13 +110,19 @@ extension Health {
         let key = Vault.key(d), offset = Self.offset(d * 86_400), start = d * 86_400 - offset, seconds = (d + 1) * 86_400 - Self.offset((d + 1) * 86_400) - start
         // Of two bands worn on one day, the one with more recorded.
         var best: (String, Int)?
-        for b in await vault.bands() {
+        for b in await vault.bands() where !Claim.isAside(b) {
             let n = await vault.read(b, from: start, to: start + seconds - 1, [.heart]).hr.count
             if n > (best?.1 ?? 0) { best = (b, n) }
         }
         guard let band = best?.0, let family = families[band].flatMap(DeviceFamily.init(rawValue:)) else { return nil }
         let all = await results.all(), ill = wishes.illDays(all.map(\.day))
-        return await Scorer.score(key, offset: offset, seconds: seconds, band: band, family: family, person: person, formulas: formulas(all, ill), next: await results.day(Vault.key(d + 1)).flatMap { $0.origin == .band ? $0.night?.lowerBound : nil }, correction: corrections[key], ill: ill, isNightWork: wishes.pause(on: key) == .nights, vault: vault, history: all)
+        return await Scorer.score(key, offset: offset, seconds: seconds, band: band, family: family, person: person, formulas: formulas(all, ill), next: await results.day(Vault.key(d + 1)).flatMap { $0.origin == .band ? $0.night?.lowerBound : nil }, correction: corrections[key], ill: ill, cycle: await cycle(), isNightWork: wishes.pause(on: key) == .nights, vault: vault, history: all)
+    }
+
+    /// From the periods the person entered. Nil when they don't keep track of it.
+    public func cycle() async -> Cycle? {
+        guard wishes.tracksCycle else { return nil }
+        return Cycle(bleeding: await notebook.all().compactMap { e in if case .bleeding = e.content { Vault.key(Vault.day(e.at + Self.offset(e.at))) } else { nil } })
     }
 
     /// With the person's own sleep need, where they want that.
@@ -119,7 +135,11 @@ extension Health {
     /// Days the phone has counted steps on, to learn from what the band's motion is worth. Only a WHOOP 4.0 needs it.
     /// - Returns: how many days both have counted.
     @discardableResult public func learnSteps(_ phone: [String: Int]) async throws -> Int {
-        guard let band = families.first(where: { $0.value == DeviceFamily.whoop4.rawValue })?.key else { return 0 }
+        // Of several bands the one that recorded last counts.
+        var newest: (band: String, last: Int)?
+        for b in families.keys { if let l = await vault.last(b), l > newest?.last ?? 0 { newest = (b, l) } }
+        guard let band = newest?.band else { return 0 }
+        if families[band] != DeviceFamily.whoop4.rawValue { return try await learnPlace(phone, band) }
         var known = Self.read([String: StepsEstimate.Day].self, folder, "steps") ?? [:]
         for (day, steps) in phone where steps > 300 {
             guard let d = Vault.day(key: day) else { continue }
@@ -132,6 +152,33 @@ extension Health {
         try write(known, "steps")
         if let f = StepsEstimate.factor(Array(known.values)), abs(f / (person.stepsPerMotion ?? .infinity) - 1) > 0.02 { var p = person; p.stepsPerMotion = f; try await set(p) }
         return known.count
+    }
+
+    /// Away from the wrist a newer band counts steps too, only not as many or too many. How many is learned from the phone.
+    private func learnPlace(_ phone: [String: Int], _ band: String) async throws -> Int {
+        guard person.place ?? .wrist != .wrist else { return 0 }
+        var known = Self.read([String: Double].self, folder, "place") ?? [:]
+        for (day, steps) in phone where steps > 1_000 {
+            guard let d = Vault.day(key: day) else { continue }
+            let start = d * 86_400 - Self.offset(d * 86_400), s = await vault.read(band, from: start, to: start + 86_399, [.heart, .steps])
+            guard Set(s.hr.map { $0.ts / 3_600 }).count >= 14, let own = StepsCounter.stepsInWindow(s.steps), own > 200 else { continue }
+            known[day] = Double(steps) / Double(own)
+        }
+        known = Dictionary(uniqueKeysWithValues: known.sorted { $0.key > $1.key }.prefix(30).map { ($0.key, $0.value) })
+        try write(known, "place")
+        if known.count >= 3 {
+            let f = min(max(Formulas.median(known.values.map { $0 }), 0.2), 5)
+            if abs(f / (person.stepsLearned ?? .infinity) - 1) > 0.02 { var p = person; p.stepsLearned = f; try await set(p) }
+        }
+        return known.count
+    }
+
+    /// The band is worn somewhere else from now on, so what was learned about its steps begins anew.
+    public func set(place: Person.Place) async throws {
+        guard place != person.place ?? .wrist else { return }
+        try write([String: StepsEstimate.Day](), "steps"); try write([String: Double](), "place")
+        var p = person; p.place = place == .wrist ? nil : place; p.stepsLearned = nil
+        try await set(p)
     }
 
     func recent(_ today: Int) async -> [Int] { await results.all().filter { $0.origin == .band }.compactMap { Vault.day(key: $0.day) }.filter { $0 > today - Scorer.settledAfterDays } }

@@ -105,6 +105,16 @@ public actor Notebook {
         for m in touched { try Self.write(pages[m] ?? [:], to: file(m)) }
     }
 
+    /// Adds entries from elsewhere that were never here. One the person changed or deleted meanwhile stays as it is.
+    @discardableResult public func add(_ entries: [Entry]) throws -> Int {
+        let known = Set(pages.values.flatMap(\.keys)), new = entries.filter { !known.contains($0.id) }
+        try put(new)
+        return new.count
+    }
+
+    /// Everything that was entered, changed or deleted after a time.
+    public func changed(since t: Int) -> [Entry] { pages.values.flatMap(\.values).filter { $0.changed >= t } }
+
     public func remove(_ ids: Set<UUID>, now: Int = Int(Date().timeIntervalSince1970)) throws {
         try put(pages.values.flatMap(\.values).filter { ids.contains($0.id) }.map { var e = $0; e.content = nil; e.changed = now; return e })
     }

@@ -24,6 +24,11 @@ public struct Person: Codable, Equatable, Sendable {
     public var stepScale: Double?
     /// Steps for each unit of motion, learned from the phone. Only for a WHOOP 4.0.
     public var stepsPerMotion: Double?
+    /// Where the band is worn. Nil is the wrist. Elsewhere it counts steps differently.
+    public enum Place: String, Codable, Sendable, CaseIterable { case wrist, arm, elsewhere }
+    public var place: Place?
+    /// What the band's own steps are multiplied with away from the wrist, learned from the phone.
+    public var stepsLearned: Double?
     /// Whether the sleep need goes by the person's own nights.
     public var learnsNeed: Bool?
 
@@ -38,6 +43,12 @@ public struct Person: Codable, Equatable, Sendable {
     public var tapeFat: Double? {
         guard let neckCm, let waistCm, sex != "nonbinary" else { return nil }
         return NavyBodyFat.percent(equation: sex == "female" ? .female : .male, heightCm: heightCm, neckCm: neckCm, waistCm: waistCm, hipCm: hipCm)
+    }
+
+    /// What counted steps are multiplied with. The estimate for a WHOOP 4.0 has already learned where the band is.
+    func scale(_ family: DeviceFamily) -> Double? {
+        let learned = family == .whoop4 || place ?? .wrist == .wrist ? nil : stepsLearned
+        return learned.map { $0 * (stepScale ?? 1) } ?? stepScale
     }
 
     /// 0 is below the first zone.
@@ -71,7 +82,7 @@ public struct Person: Codable, Equatable, Sendable {
 /// never the whole history, so it takes as long after three years as in the first week.
 public enum Scorer {
     /// Raised whenever the calculations change what comes out of them.
-    public static let recipe = 7
+    public static let recipe = 8
     /// A night can begin long before the day it belongs to.
     static let lookback = 30 * 3_600
     /// Results older than this stay as they are, unless the person asks for a new calculation.
@@ -85,10 +96,11 @@ public enum Scorer {
     ///   - seconds: how long it is. When the clocks change it has 23 or 25 hours.
     ///   - next: when the night after this day began, once that is known. The day ends there unless it is counted from midnight.
     ///   - ill: days that don't count as usual.
+    ///   - cycle: then a night in the warmer second half is compared with others from it.
     ///   - isNightWork: then regularity isn't judged.
     ///   - history: results of other days. Only those before `day` are used.
     public static func score(_ day: String, offset: Int, seconds: Int = 86_400, band: String, family: DeviceFamily, person: Person, formulas: Formulas = Formulas(), next: Int? = nil,
-                             correction: Correction? = nil, ill: Set<String> = [], isNightWork: Bool = false, vault: Vault, history: [DayRecord]) async -> DayRecord? {
+                             correction: Correction? = nil, ill: Set<String> = [], cycle: Cycle? = nil, isNightWork: Bool = false, vault: Vault, history: [DayRecord]) async -> DayRecord? {
         guard let number = Vault.day(key: day) else { return nil }
         let start = number * 86_400 - offset, end = start + seconds - 1
         let s = await vault.read(band, from: start - lookback, to: end)
@@ -141,9 +153,9 @@ public enum Scorer {
             let naps = (last?.sleeps ?? []).filter { n in n.effectiveStartTs > (last?.night?.upperBound ?? .max) }.map(asleepMinutes).reduce(0, +)
             let debt = last.flatMap { l in l.needHours.flatMap { n in l.daily.totalSleepMin.map { formulas.debt(needed: n * 60, slept: $0) } } } ?? 0
             need = formulas.need(strain: last?.daily.strain.map(Scale.strain), debt: debt, naps: naps)
-            consistency = isNightWork ? nil : Formulas.consistency(tonight: night, before: before.suffix(4).filter { $0.day >= Vault.key(number - 4) }.compactMap(\.night))
+            consistency = isNightWork ? nil : Formulas.consistency(tonight: night, before: Dictionary(uniqueKeysWithValues: before.suffix(4).compactMap { r in r.night.flatMap { n in Vault.day(key: r.day).flatMap { d in 1...4 ~= number - d ? (number - d, n) : nil } } }))
             performance = formulas.performance(asleep: asleep, need: need!, consistency: consistency, efficiency: efficiency * 100)
-            if let hrv { recovery = formulas.recovery(hrv: hrv, before: healthy.compactMap(\.daily.avgHrv), performance: performance!, consistency: consistency) }
+            if let hrv { recovery = formulas.recovery(hrv: hrv, before: Cycle.alike(healthy, on: day, cycle).compactMap(\.daily.avgHrv), performance: performance!, consistency: consistency) }
         }
 
         // What adds up over a day adds up from one night's sleep to the next, like WHOOP does it, or from midnight if the person prefers that.
@@ -151,17 +163,17 @@ public enum Scorer {
         let from = isPlain ? start : night?.lowerBound ?? start, until = isPlain ? end : next.flatMap { abs($0 - end) < 43_200 && $0 > from ? $0 - 1 : nil } ?? end
         var more = Streams.empty
         if until > end { more = await vault.read(band, from: end + 1, to: until, [.heart, .steps, .motion]) }
-        func cycle<T>(_ v: [T], _ m: [T], _ ts: (T) -> Int) -> [T] { (v + m).filter { ts($0) >= from && ts($0) <= until } }
-        let whilePulse = cycle(s.hr, more.hr) { $0.ts }
-        var steps = StepsCounter.stepsInWindow(cycle(s.steps, more.steps) { $0.ts })
-        if steps == nil, family == .whoop4, let factor = person.stepsPerMotion { steps = StepsEstimate.steps(motion: StepsEstimate.motion(cycle(s.gravity, more.gravity) { $0.ts }), factor: factor) }
-        if let n = steps, let scale = person.stepScale { steps = Int((Double(n) * scale).rounded()) }
+        func whole<T>(_ v: [T], _ m: [T], _ ts: (T) -> Int) -> [T] { (v + m).filter { ts($0) >= from && ts($0) <= until } }
+        let whilePulse = whole(s.hr, more.hr) { $0.ts }
+        var steps = StepsCounter.stepsInWindow(whole(s.steps, more.steps) { $0.ts })
+        if steps == nil, family == .whoop4, let factor = person.stepsPerMotion { steps = StepsEstimate.steps(motion: StepsEstimate.motion(whole(s.gravity, more.gravity) { $0.ts }), factor: factor) }
+        if let n = steps, let scale = person.scale(family) { steps = Int((Double(n) * scale).rounded()) }
 
         var minutes: [Int: (Int, Int)] = [:]
         for h in whilePulse where h.bpm > 0 { let m = minutes[h.ts / 60] ?? (0, 0); minutes[h.ts / 60] = (m.0 + h.bpm, m.1 + 1) }
-        let up = minutes.filter { m, _ in !r.cachedSleep.contains { m * 60 >= $0.effectiveStartTs && m * 60 < $0.endTs } }, awake = up.count
+        let up = minutes.filter { m, _ in !r.cachedSleep.contains { m * 60 >= $0.effectiveStartTs && m * 60 < $0.endTs } }
         let top = highest.bpm ?? Double(StrainScorer.defaultMaxHR())
-        let whole = formulas.strain(minutes: minutes.values.map { Double($0.0) / Double($0.1) }, awake: awake, resting: calm, highest: top) / 21 * 100
+        let load = Formulas.strain(minutes: minutes.sorted { $0.key < $1.key }.map(\.value).map { Double($0.0) / Double($0.1) }, resting: calm, highest: top) / 21 * 100
 
         // What was found, without what the person took out, and with what they added.
         let naps = r.cachedSleep.filter { s in !(correction?.removedNaps ?? []).contains { $0.overlaps(s.effectiveStartTs..<max(s.endTs, s.effectiveStartTs + 1)) } || night?.contains(s.effectiveStartTs) == true }
@@ -173,7 +185,7 @@ public enum Scorer {
         }
         rows = rows.sorted { $0.startTs < $1.startTs }.map { correction?.named($0) ?? $0 }
         // A day is never easier than its hardest workout.
-        let strain = max(whole, rows.compactMap(\.strain).max() ?? 0)
+        let strain = max(load, rows.compactMap(\.strain).max() ?? 0)
 
         var record = DayRecord(day: day, origin: .band, recipe: recipe, daily: r.daily.with(avgHrv: hrv, recovery: recovery, strain: strain).with(steps: steps), sleeps: sleeps.sorted { $0.startTs < $1.startTs },
                                workouts: rows, rest: performance, needHours: need.map { $0 / 60 })
@@ -200,7 +212,7 @@ public enum Scorer {
             // The last count before the hour belongs to it, or the steps in between are lost.
             if let v = byHour[h] { n = Double(StepsCounter.stepsInWindow((h > 0 ? byHour[h - 1]?.max { $0.ts < $1.ts } : nil).map { [$0] + v } ?? v) ?? 0) }
             else if let g = moved[h], let factor = person.stepsPerMotion { n = Double(StepsEstimate.steps(motion: StepsEstimate.motion(g), factor: factor) ?? 0) }
-            return Int((n * (person.stepScale ?? 1)).rounded())
+            return Int((n * (person.scale(byHour.isEmpty ? .whoop4 : .whoop5) ?? 1)).rounded())
         }
         return all.contains { $0 > 0 } ? all : nil
     }
