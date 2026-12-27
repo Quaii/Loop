@@ -30,24 +30,24 @@ struct HistoryPage: View {
 /// The card that reads the export, also part of the introduction.
 struct HistoryImport: View {
     @Environment(Model.self) private var model
-    @State private var picking = false
     @State private var isWorking = false
     @State private var words: String?
 
     var body: some View {
         SettingsSection {
-            if isWorking { HStack(spacing: 10) { ProgressView(); Text("Reading") } } else { Button("WHOOP export") { picking = true } }
+            if isWorking { HStack(spacing: 10) { ProgressView(); Text("Reading") } } else { Button("WHOOP export", action: pick) }
             if let words { Text(words) }
         } footer: { Text("In the WHOOP app, open More, App Settings, Data Export. You get a ZIP file by email. The app reads it here on this iPhone.") }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .folder, .commaSeparatedText]) { result in
-            guard case .success(let url) = result else { return }
+    }
+
+    private func pick() {
+        Task {
+            guard let url = await FilePicker.pick([.zip, .folder, .commaSeparatedText], copies: false) else { return }
             isWorking = true; words = nil
-            Task {
-                do { words = tr("Imported days: \(try await model.importWhoop(url))") }
-                catch let e as WhoopExport.Trouble { words = e == .damaged ? tr("The file is damaged. Download it again.") : tr("This isn't a WHOOP export.") }
-                catch { words = error.localizedDescription }
-                isWorking = false
-            }
+            do { words = tr("Imported days: \(try await model.importWhoop(url))") }
+            catch let e as WhoopExport.Trouble { words = e == .damaged ? tr("The file is damaged. Download it again.") : tr("This isn't a WHOOP export.") }
+            catch { words = error.localizedDescription }
+            isWorking = false
         }
     }
 }
@@ -55,31 +55,34 @@ struct HistoryImport: View {
 /// The card that reads a backup of the NOOP app.
 struct NoopImport: View {
     @Environment(Model.self) private var model
-    @State private var picking = false
     @State private var part: Double?
     @State private var words: String?
     @State private var isDone = false
 
     var body: some View {
         SettingsSection {
-            if let part { ProgressView(value: part) { Text("Reading") } } else { Button("NOOP backup") { picking = true } }
+            if let part { ProgressView(value: part) { Text("Reading") } } else { Button("NOOP backup", action: pick) }
             if let words { Text(words) }
             if isDone { Text("Some names are different here: Charge is Recovery, Rest is Sleep and Effort is Strain. Strain goes up to 21, so 55 of 100 is 11.6 here.").font(.subheadline).foregroundStyle(Color.soft) }
         } footer: { Text("In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over, and the days are calculated anew here.") }
-        // The files end in .noopbak, which iOS doesn't know.
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.data]) { result in
-            guard case .success(let url) = result else { return }
+        #if DEBUG
+        .task { if UserDefaults.standard.bool(forKey: "picksNoop") { try? await Task.sleep(for: .seconds(1)); pick() } }
+        #endif
+    }
+
+    private func pick() {
+        Task {
+            guard let url = await FilePicker.pick([.noopBackup]) else { return }
             part = 0; words = nil; isDone = false
-            Task {
-                do {
-                    let taken = try await model.importNoop(url) { if part != nil { part = $0 } }
-                    words = ([tr("Imported days: \(max(taken.results, taken.recorded))")] + [taken.answers > 0 ? tr("Journal answers: \(taken.answers)") : nil, taken.lifts > 0 ? tr("Strength workouts: \(taken.lifts)") : nil, taken.values > 0 ? tr("Blood values: \(taken.values)") : nil].compactMap { $0 }).joined(separator: "\n")
-                    isDone = true
-                }
-                catch let e as NoopTrouble { words = e == .damaged ? tr("The file is damaged. Make a new backup.") : tr("This isn't a NOOP backup.") }
-                catch { words = error.localizedDescription }
-                part = nil
+            defer { try? FileManager.default.removeItem(at: url) }
+            do {
+                let taken = try await model.importNoop(url) { if part != nil { part = $0 } }
+                words = ([tr("Imported days: \(max(taken.results, taken.recorded))")] + [taken.answers > 0 ? tr("Journal answers: \(taken.answers)") : nil, taken.lifts > 0 ? tr("Strength workouts: \(taken.lifts)") : nil, taken.values > 0 ? tr("Blood values: \(taken.values)") : nil].compactMap { $0 }).joined(separator: "\n")
+                isDone = true
             }
+            catch let e as NoopTrouble { words = e == .damaged ? tr("The file is damaged. Make a new backup.") : tr("This isn't a NOOP backup.") }
+            catch { words = error.localizedDescription }
+            part = nil
         }
     }
 }
@@ -89,10 +92,7 @@ struct BackupPage: View {
     @Environment(Model.self) private var model
     @State private var file: URL?
     @State private var isSaving = false
-    @State private var picking = Pick.file
-    @State private var isPicking = false
     @State private var words: String?
-    private enum Pick { case folder, file }
     @State private var isLocking = false
     @State private var word = ""
     @State private var waiting: URL?
@@ -111,7 +111,7 @@ struct BackupPage: View {
                 if files.isWorking { HStack(spacing: 10) { ProgressView(); Text("One moment") } }
                 else {
                     Button("Save a file") { Task { words = nil; file = await model.makeFile(); isSaving = file != nil } }
-                    Button("Restore from a file") { words = nil; picking = .file; isPicking = true }
+                    Button("Restore from a file") { restore() }
                 }
                 if let words = words ?? files.trouble { Text(words) }
             } footer: { Text("One file with everything: recordings, results, entries and settings. Restoring adds to what is here and deletes nothing.") }
@@ -124,18 +124,13 @@ struct BackupPage: View {
             SettingsSection {
                 if let folder = files.folder {
                     LabeledContent("Folder") { Text(verbatim: folder) }
-                    Button("Pick another folder") { picking = .folder; isPicking = true }.disabled(files.isWorking)
+                    Button("Pick another folder") { pickFolder() }.disabled(files.isWorking)
                     Button("Stop", role: .destructive) { files.stop() }
-                } else { Button("Pick a folder") { picking = .folder; isPicking = true }.disabled(files.isWorking) }
+                } else { Button("Pick a folder") { pickFolder() }.disabled(files.isWorking) }
             } header: { Text("Every day by itself") } footer: { Text("For example a folder in iCloud Drive. The last three copies are kept.") }
             SettingsSection { PageLink { MacPage() } label: { LabeledContent("Mac") { Text(verbatim: model.keeper.mac?.name ?? tr("Off")) } } }
         }
         .fileMover(isPresented: $isSaving, file: file) { if case .success = $0 { model.files.saved(); words = tr("Saved") } }
-        .fileImporter(isPresented: $isPicking, allowedContentTypes: picking == .folder ? [.folder] : [.zip, .data]) { result in
-            let what = picking
-            guard case .success(let url) = result else { return }
-            Task { if what == .folder { await model.chooseFolder(url) } else if files.isLocked(url), files.password == nil { waiting = url; word = ""; isAsking = true } else { words = await model.restore(file: url); if files.isLocked(url), words == tr("That isn't the right password.") { waiting = url; word = ""; isAsking = true } } }
-        }
         .alert("Password for your backups", isPresented: $isLocking) {
             SecureField("Password", text: $word)
             Button("Lock") { let w = word; word = ""; if w.count >= 6 { files.set(password: w) } else { words = tr("Take at least six characters.") } }
@@ -145,6 +140,19 @@ struct BackupPage: View {
             SecureField("Password", text: $word)
             Button("Open") { let w = word; word = ""; if let url = waiting { Task { words = await model.restore(file: url, password: w) } } }
             Button("Cancel", role: .cancel) { word = "" }
+        }
+    }
+
+    private func pickFolder() { Task { if let url = await FilePicker.pick([.folder], copies: false) { await model.chooseFolder(url) } } }
+
+    private func restore() {
+        let files = model.files
+        Task {
+            words = nil
+            guard let url = await FilePicker.pick([.zip, .lockedBackup]) else { return }
+            if files.isLocked(url), files.password == nil { waiting = url; word = ""; isAsking = true; return }
+            words = await model.restore(file: url)
+            if files.isLocked(url), words == tr("That isn't the right password.") { waiting = url; word = ""; isAsking = true }
         }
     }
 }
