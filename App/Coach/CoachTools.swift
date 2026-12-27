@@ -52,24 +52,38 @@ struct CoachTools: Sendable {
     }
 }
 
+/// Stops a model that looks things up again and again.
+actor LookupCount {
+    private var n = 0
+    func isTooMany() -> Bool { n += 1; return n > 4 }
+    static let enough = "No more lookups for this question. Answer now with what you have."
+}
+
 /// The same for the model on the iPhone. It can hold little text, so it only gets the short ones.
 @available(iOS 26, *) struct AppleTrend: Tool {
-    let tools: CoachTools
-    let name = "get_trend", description = "Average, lowest and highest of one value over the last days, compared with the time before."
+    let tools: CoachTools, count: LookupCount
+    static let about = "Exactly the value asked for: recovery, sleep_hours, sleep_score, strain, stress, hrv (heart rate variability), resting_pulse, breathing (breaths per minute), skin_temperature, steps, energy_kcal, deep_minutes, rem_minutes, regularity"
+    let name = "get_trend", description = "Average, lowest and highest of one value over the last days, and the average of the same time before. Always use it for questions about weeks or months, or about a change."
     @Generable struct Arguments {
-        @Guide(description: "One of recovery, sleep_hours, sleep_score, strain, stress, hrv, resting_pulse, steps") var value: String
+        @Guide(description: AppleTrend.about) var value: String
         @Guide(description: "How many days back, 3 to 365") var days: Int
     }
-    func call(arguments a: Arguments) async throws -> String { tools.run(name, ["value": a.value, "days": NSNumber(value: a.days)]).text }
+    func call(arguments a: Arguments) async throws -> String { if await count.isTooMany() { return LookupCount.enough }; return tools.run(name, ["value": a.value, "days": NSNumber(value: a.days)]).text }
+}
+@available(iOS 26, *) struct AppleDay: Tool {
+    let tools: CoachTools, count: LookupCount
+    let name = "get_day", description = "All values and workouts of one certain day. Always use it when a date is asked for that is not in the numbers you have."
+    @Generable struct Arguments { @Guide(description: "The day as yyyy-MM-dd") var day: String }
+    func call(arguments a: Arguments) async throws -> String { if await count.isTooMany() { return LookupCount.enough }; return tools.lookup.day(a.day) }
 }
 @available(iOS 26, *) struct AppleChart: Tool {
-    let tools: CoachTools, shown: @Sendable (CoachChart) async -> Void
+    let tools: CoachTools, count: LookupCount, shown: @Sendable (CoachChart) async -> Void
     let name = "show_chart", description = "Shows the person a chart of one value over the last days."
     @Generable struct Arguments {
-        @Guide(description: "One of recovery, sleep_hours, sleep_score, strain, stress, hrv, resting_pulse, steps") var value: String
+        @Guide(description: AppleTrend.about) var value: String
         @Guide(description: "How many days back, 7 to 365") var days: Int
     }
-    func call(arguments a: Arguments) async throws -> String { let r = tools.run(name, ["value": a.value, "days": NSNumber(value: a.days)]); if let c = r.chart { await shown(c) }; return r.text }
+    func call(arguments a: Arguments) async throws -> String { if await count.isTooMany() { return LookupCount.enough }; let r = tools.run(name, ["value": a.value, "days": NSNumber(value: a.days)]); if let c = r.chart { await shown(c) }; return r.text }
 }
 
 extension Lookup.Value {

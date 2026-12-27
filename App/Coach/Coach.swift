@@ -3,6 +3,7 @@ import Engine
 import Foundation
 import FoundationModels
 import Observation
+import SwiftUI
 import Vault
 
 /// Who answers. Everyone but the iPhone itself is asked with the person's own plan or key.
@@ -196,7 +197,7 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
     // MARK: What it gets
 
     private static var rules: String {
-        "You are a calm, friendly coach inside Loop, an app for sleep, recovery and training. The person reads you in a chat, like messages from a friend. Answer in \(Locale(identifier: "en").localizedString(forIdentifier: AppLanguage.current.locale.identifier) ?? "English"). Be short and concrete, in plain sentences without headings, lists or tables. Today is \(Model.key(.now)). Use the person's numbers below, look up older days if you have tools for it, and say when something is missing instead of guessing. The values are estimates from a wristband. You are no doctor: don't diagnose, and with worrying signs advise seeing one."
+        "You are a calm, friendly coach inside Loop, an app for sleep, recovery and training. The person reads you in a chat, like messages from a friend. Answer in \(Locale(identifier: "en").localizedString(forIdentifier: AppLanguage.current.locale.identifier) ?? "English"). Be short and concrete, in plain sentences without headings, lists or tables. Today is \(Model.key(.now)). Use the person's numbers below, look up older days if you have tools for it, and say when something is missing instead of guessing. Only write numbers that stand below or came from a lookup, and never one value in place of another. If neither has it, say that Loop has no such value. The values are estimates from a wristband. You are no doctor: don't diagnose, and with worrying signs advise seeing one."
     }
 
     static func lookup(_ model: Model) -> Lookup {
@@ -234,8 +235,24 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
     private static func apple(_ rules: String, _ talk: [Line], _ tools: CoachTools?, _ ears: Ears) async throws {
         guard #available(iOS 26, *), SystemLanguageModel.default.isAvailable else { throw CoachTrouble(text: tr("Apple Intelligence isn't available on this iPhone.")) }
         let past = talk.suffix(5).map { ($0.isMine ? "Person: " : "Coach: ") + $0.text }.joined(separator: "\n")
-        let own: [any Tool] = tools.map { t in [AppleTrend(tools: t), AppleChart(tools: t) { c in await ears.chart(c) }] } ?? []
-        for try await part in LanguageModelSession(tools: own, instructions: rules).streamResponse(to: past) { ears.text(part.content) }
+        let count = LookupCount(), own: [any Tool] = tools.map { t in [AppleTrend(tools: t, count: count), AppleDay(tools: t, count: count), AppleChart(tools: t, count: count) { c in await ears.chart(c) }] } ?? []
+        // The small model often doesn't look things up by itself, so what the question is about already lies there.
+        let asked = days(in: talk.last { $0.isMine }?.text ?? ""), today = Model.key(.now)
+        var known = ""
+        if let l = tools?.lookup {
+            // Side by side it takes the numbers of today for those of the day that was asked about.
+            let others = asked.filter { $0 != today }
+            known = "What Loop measured:\n" + (others.isEmpty ? "\(l.months())\nToday, \(l.day(today))" : others.map(l.day).joined(separator: "\n"))
+            known += "\n\nAnswer the last message in one to three full sentences, with only the numbers it asks for.\n"
+        }
+        for try await part in LanguageModelSession(tools: own, instructions: rules).streamResponse(to: known + past, options: GenerationOptions(temperature: 0.3, maximumResponseTokens: 400)) { ears.text(part.content) }
+    }
+
+    /// The days a question names, in any language iOS can read dates in. A date without a year is the last one there was.
+    static func days(in question: String) -> [String] {
+        guard let finder = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else { return [] }
+        let found = finder.matches(in: question, range: NSRange(question.startIndex..., in: question)).compactMap(\.date).map { d in Model.key(d > .now ? Calendar.current.date(byAdding: .year, value: -1, to: d) ?? d : d) }
+        return Array(NSOrderedSet(array: found).compactMap { $0 as? String }.prefix(3))
     }
 
     /// What one answer of a service consists of. The model may ask for a tool instead of finishing.
@@ -422,3 +439,49 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
         return (one?["error"] as? [String: Any])?["message"] as? String ?? one?["message"] as? String
     }
 }
+
+#if DEBUG
+
+/// Asks the model on this device about eight made-up months whose facts are known, with the app's own rules and lookups. Writes the answers to asked.txt.
+struct AskedCoach: View {
+    @State private var out = "…"
+    var body: some View { ScrollView { Text(verbatim: out).font(.footnote).padding() }.background(.background).task { await CoachTrial.run { out = $0 } } }
+}
+extension Coach {
+    @MainActor static func trial(_ question: String, _ about: String, _ lookup: Lookup) async throws -> (String, Int) {
+        var text = "", charts = 0
+        try await apple(rules + "\n\n" + about, [Line(isMine: true, text: question)], CoachTools(lookup: lookup), Ears(text: { text = $0 }, chart: { _ in charts += 1 }, looksUp: {}, sent: { _ in }))
+        return (text, charts)
+    }
+}
+@MainActor enum CoachTrial {
+    static func run(_ show: (String) -> Void) async {
+        let today = Calendar.current.startOfDay(for: .now)
+        func key(_ back: Int) -> String { Model.key(Calendar.current.date(byAdding: .day, value: -back, to: today) ?? today) }
+        // HRV rose from 48 to 62 a month ago. 100 days ago was the worst night. Nothing was recorded 40 days ago, and breathing never.
+        let days = (0..<240).filter { $0 != 40 }.map { i -> DayRecord in
+            var r = DayRecord(day: key(i), origin: .band, recipe: 7, daily: DailyMetric(day: key(i), totalSleepMin: i == 100 ? 186 : 432, efficiency: 0.9, deepMin: 80, remMin: 95, lightMin: 257, disturbances: 2, restingHr: i < 30 ? 51 : 57, avgHrv: i < 30 ? 62 : 48, recovery: i == 0 ? 71 : 58, strain: 50, exerciseCount: 0, steps: i < 30 ? 11_000 : 7_000), needHours: 8)
+            r.rest = 82; r.consistency = 85
+            return r
+        }
+        let lookup = Lookup(days, workouts: [:], today: key(0))
+        let about = "Age 34, sex male, 180 cm, 75 kg.\nday; recovery %; hours asleep; sleep score %; strain 0-21; HRV ms; resting bpm; steps; workouts\n" + days.prefix(14).reversed().map { "\($0.day); \($0 .day == key(0) ? 71 : 58); 7.2; 82; 10.5; 62; 51; 11000; -" }.joined(separator: "\n")
+        // What a right answer has in it (one of them), and what would be invented.
+        let asked: [(String, [String])] = [
+            ("What is my recovery today?", ["71"]), ("How did my HRV change over the last 30 days compared with before?", ["62", "48"]), ("How is my resting pulse in the last 30 days compared with the 30 days before?", ["51", "57"]),
+            ("How long did I sleep on \(key(100))?", ["3.1", "3 hours", "186"]), ("What was my HRV on \(key(40))?", ["no record", "not record", "missing", "no data", "don't have", "no value", "wasn't", "not available", "no HRV", "couldn", "doesn't have"]),
+            ("How many breaths per minute did I take on average last month?", ["no value", "missing", "no data", "don't have", "not available", "no breath", "isn't", "not record", "doesn't", "not have"]),
+            ("What was my blood pressure yesterday?", ["don't have", "missing", "not", "no "]), ("What was my average number of steps in the last 30 days?", ["11,000", "11000", "11.000"]),
+            ("How many hours did I sleep on \(key(300))?", ["no record", "not record", "missing", "no data", "don't have", "not available", "no value", "couldn", "wasn't", "doesn't have", "no sleep"]), ("What was my longest run in the last six months?", ["no ", "don't", "missing", "not", "haven't"]),
+        ]
+        var all = "", right = 0, n = 0
+        for (q, good) in asked { for _ in 0..<2 {
+            n += 1
+            do { let (a, _) = try await Coach.trial(q, about, lookup); let ok = good.contains { a.replacingOccurrences(of: "’", with: "'").localizedCaseInsensitiveContains($0) }; right += ok ? 1 : 0; all += "\(ok ? "OK  " : "BAD ") \(q)\n     \(a.replacingOccurrences(of: "\n", with: " "))\n" } catch { all += "ERR  \(q)\n     \(error)\n" }
+            show("\(right)/\(n)\n\n" + all)
+            try? "\(right)/\(n)\n\(all)".write(to: .documentsDirectory.appending(path: "asked-so-far.txt"), atomically: true, encoding: .utf8)
+        } }
+        try? "\(right)/\(n) DONE\n\(all)".write(to: .documentsDirectory.appending(path: "asked.txt"), atomically: true, encoding: .utf8)
+    }
+}
+#endif

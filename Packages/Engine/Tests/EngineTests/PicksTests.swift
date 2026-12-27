@@ -130,6 +130,7 @@ final class PicksTests: XCTestCase {
         XCTAssertTrue(hrv.contains("average 60 from 29 days"), hrv); XCTAssertTrue(hrv.contains("30 days before: average 50"), hrv); XCTAssertTrue(hrv.contains("1 days have no value"), hrv)
         let some = l.days(from: Vault.key(today - 6), to: Vault.key(today))
         XCTAssertTrue(some.contains("running 40 min")); XCTAssertTrue(some.contains("No recording on: \(Vault.key(today - 5))")); XCTAssertTrue(some.contains("missing"))
+        XCTAssertTrue(l.day(Vault.key(today - 1)).contains("in ms 60")); XCTAssertTrue(l.day(Vault.key(today - 1)).contains("breaths per minute missing")); XCTAssertTrue(l.months().contains("HRV in ms: 60 now, 50 before")); XCTAssertTrue(l.months().contains("no values at all of: ")); XCTAssertTrue(l.day(Vault.key(today - 5)).hasPrefix("No recording")); XCTAssertTrue(l.day("x").hasPrefix("Error"))
         XCTAssertTrue(l.days(from: "x", to: "y").hasPrefix("Error")); XCTAssertTrue(l.days(from: Vault.key(today - 100), to: Vault.key(today)).hasPrefix("Error"))
         XCTAssertTrue(l.trend(.breathing, days: 30).hasPrefix("No values")); XCTAssertTrue(l.together(.stress, .hrv, nextDay: false).hasPrefix("Too few"))
         XCTAssertTrue(l.together(.sleepHours, .hrv, nextDay: true).contains("r = "))

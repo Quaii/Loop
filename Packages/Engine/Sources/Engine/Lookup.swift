@@ -14,6 +14,13 @@ public struct Lookup: Sendable {
             case .energy: r.daily.activeKcalEst; case .deep: r.daily.deepMin; case .rem: r.daily.remMin; case .regularity: r.consistency
             }
         }
+        /// With its unit, for a model that would take one value for another.
+        var words: String {
+            switch self {
+            case .recovery: "recovery in %"; case .sleepHours: "hours asleep"; case .sleepScore: "sleep score in %"; case .strain: "strain (0 to 21)"; case .stress: "stress (0 to 3)"; case .hrv: "HRV in ms"; case .restingPulse: "resting pulse in heartbeats per minute"
+            case .breathing: "breaths per minute"; case .skinTemperature: "skin temperature in °C"; case .steps: "steps a day"; case .energy: "active energy in kcal"; case .deep: "minutes of deep sleep"; case .rem: "minutes of REM sleep"; case .regularity: "regularity in %"
+            }
+        }
         var digits: Int { switch self { case .sleepHours, .strain, .stress, .breathing, .skinTemperature: 1; default: 0 } }
         public func text(_ v: Double) -> String { String(format: "%.\(digits)f", v) }
     }
@@ -34,6 +41,21 @@ public struct Lookup: Sendable {
         }
         if !none.isEmpty { out.append("No recording on: " + none.joined(separator: ", ")) }
         return out.joined(separator: "\n")
+    }
+
+    /// Every value in the last 30 days against the 30 before, and which ones there aren't.
+    public func months() -> String {
+        func mean(_ v: Value, _ from: Int) -> String? { let x = (0..<30).compactMap { days[Vault.key(today - from - $0)].flatMap(v.of) }; return x.isEmpty ? nil : v.text(x.reduce(0, +) / Double(x.count)) }
+        var out: [String] = [], none: [String] = []
+        for v in Value.allCases { if let now = mean(v, 0) { out.append("\(v.words): \(now) now, \(mean(v, 30) ?? "unknown") before") } else { none.append(v.words) } }
+        return "Averages of the last 30 days, and of the 30 days before:\n" + out.joined(separator: "\n") + (none.isEmpty ? "" : "\nLoop has no values at all of: " + none.joined(separator: ", ") + ".")
+    }
+
+    /// One day with a name before every value, for a model that can't hold a wide table.
+    public func day(_ key: String) -> String {
+        guard Vault.day(key: key) != nil else { return "Error: give the day as yyyy-MM-dd." }
+        guard let r = days[key] else { return "No recording on \(key). Loop has no values of that day." }
+        return "\(key): " + Value.allCases.map { v in "\(v.words) \(v.of(r).map(v.text) ?? "missing")" }.joined(separator: ", ") + ", workouts \(workouts[key]?.joined(separator: ", ") ?? "none")."
     }
 
     /// One value over a time that ends today, against the same time before.

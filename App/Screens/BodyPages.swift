@@ -408,3 +408,15 @@ private struct TraceLine: View {
         .frame(height: height).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
     }
 }
+
+#if DEBUG
+/// A made-up recording, to look at the card and its PDF.
+struct TraceTried: View {
+    private static let trace = HeartTrace(result: "sinus", pulse: 72, samples: (0..<3_000).map { i in
+        let t = (Double(i) / 100).truncatingRemainder(dividingBy: 60.0 / 72)
+        func bump(_ at: Double, _ wide: Double, _ high: Double) -> Double { high * exp(-pow((t - at) / wide, 2)) }
+        return Int(bump(0.12, 0.025, 120) + bump(0.235, 0.01, -110) + bump(0.26, 0.012, 1_000) + bump(0.29, 0.012, -220) + bump(0.5, 0.045, 240) + 12 * sin(Double(i) / 40))
+    })
+    var body: some View { SettingsForm(Text("ECG"), mood: .sage) { TraceCard(trace: Self.trace, at: .now) } }
+}
+#endif

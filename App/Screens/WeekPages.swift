@@ -322,7 +322,7 @@ private struct WeekLines: View {
             HStack(spacing: 10) {
                 Text(name)
                 Spacer(minLength: 6)
-                if let c = l.change, let now = l.now { Text(verbatim: text(now) == text(now - c) ? "=" : (c > 0 ? "+" : "−") + text(abs(c))).font(.footnote).foregroundStyle(Color.soft) }
+                if let c = l.change, let now = l.now { Text(verbatim: text(abs(c)) == text(0) ? "=" : (c > 0 ? "+" : "−") + text(abs(c))).font(.footnote).foregroundStyle(Color.soft) }
                 Text(verbatim: l.now.map(text) ?? "–").fontWeight(.semibold).frame(minWidth: 84, alignment: .trailing)
             }
             .lineLimit(1).minimumScaleFactor(0.75).monospacedDigit().accessibilityElement(children: .combine)

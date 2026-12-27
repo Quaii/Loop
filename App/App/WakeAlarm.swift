@@ -38,7 +38,7 @@ struct WakeAlarm: Codable, Equatable {
     mutating func set(_ minutes: Int, on day: Int) { var all = own ?? [:]; all[day] = minutes; own = all }
 
     /// Whether anything is going to ring at all.
-    func isActive(_ now: Date = .now) -> Bool { isOn || onceAhead(now) != nil }
+    func isActive(_ now: Date = .now) -> Bool { isOn || onceAhead(now) != nil || isSnoozed(now) }
     /// The alarm for one day, unless it is over or left out.
     func onceAhead(_ now: Date = .now) -> Date? { once.flatMap { $0 > max(now, skipped ?? now) ? $0 : nil } }
 
