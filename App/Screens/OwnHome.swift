@@ -99,26 +99,31 @@ struct ScenePicker: View {
         .padding(.vertical, 6).haptic(.selection, trigger: scene)
     }
 
-    /// The scenes as they are, only small. The one for the recovery shows its three colors.
+    /// The scenes as they are behind the pages, only small. The one for the recovery goes through its three colors.
     private func picture(_ choice: HomeScene) -> some View {
-        HStack(spacing: 0) {
-            switch choice {
-            case .recovery: ForEach([Mood.sage, .sand, .clay], id: \.self, content: field)
-            case .always(let mood): field(mood)
-            case .weather: field(SkyView.colors(Landscape.sky)).overlay(alignment: .top) { Image(systemName: "cloud.sun.fill").font(.title3).foregroundStyle(.white.opacity(0.85)).padding(.top, 14) }
-            case .plain: Color.homePage
+        Color.homePage.aspectRatio(0.6, contentMode: .fit)
+            .overlay {
+                switch choice {
+                case .recovery:
+                    small(Mood.sage.colors)
+                    small(Mood.sand.colors).mask { LinearGradient(stops: [.init(color: .clear, location: 0.22), .init(color: .black, location: 0.44)], startPoint: .leading, endPoint: .trailing) }
+                    small(Mood.clay.colors).mask { LinearGradient(stops: [.init(color: .clear, location: 0.56), .init(color: .black, location: 0.78)], startPoint: .leading, endPoint: .trailing) }
+                case .always(let mood): small(mood.colors)
+                case .weather: small(SkyView.colors(Landscape.sky), sky: Landscape.sky)
+                case .plain: EmptyView()
+                }
             }
+            .clipShape(.rect(cornerRadius: 16))
+            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(scene == choice ? Color.primary : Color.primary.opacity(0.12), lineWidth: scene == choice ? 2.5 : 1) }
+            .contentShape(.rect(cornerRadius: 16))
+    }
+    /// Laid out as wide as an iPhone and then made small, so that everything in it keeps its place and its softness.
+    private func small(_ colors: (high: Color, low: Color, hill: Color), sky: Sky? = nil) -> some View {
+        GeometryReader { s in
+            let scale = s.size.width / 390
+            Scenery(colors: colors, sky: sky).frame(width: 390, height: s.size.height / scale).clipped().scaleEffect(scale, anchor: .topLeading)
         }
-        .frame(height: 84).clipShape(.rect(cornerRadius: 16))
-        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(scene == choice ? Color.primary : Color.primary.opacity(0.12), lineWidth: scene == choice ? 2.5 : 1) }
-        .contentShape(.rect(cornerRadius: 16))
-    }
-
-    private func field(_ mood: Mood) -> some View {
-        field(mood.colors)
-    }
-    private func field(_ c: (high: Color, low: Color, hill: Color)) -> some View {
-        LinearGradient(stops: [.init(color: c.high, location: 0), .init(color: c.low, location: 0.48), .init(color: c.hill, location: 0.72), .init(color: c.hill, location: 1)], startPoint: .top, endPoint: .bottom)
+        .allowsHitTesting(false)
     }
 
     private func name(_ choice: HomeScene) -> LocalizedStringKey {

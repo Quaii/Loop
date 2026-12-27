@@ -16,7 +16,7 @@ struct Shell: View {
     @Environment(\.scenePhase) private var phase
     @State private var part = Part.today
     @State private var seen: Set<Part> = [.today]
-    /// The part that was in front before. It stays whole below the new one until that covers it, so that nothing shines through while they change.
+    /// The part that was in front before. It goes as the new one comes, over the landscape that both share.
     @State private var leaving: Part?
     @State private var goID = UUID()
     @Namespace private var space
@@ -43,6 +43,8 @@ struct Shell: View {
     @State private var liftFrom: CGFloat?
     /// Goes back by itself, also when iOS takes the finger away without a word, as it does for a call or Control Center.
     @GestureState private var isLifting = false
+    /// Whether the finger on the lower edge went up or down first. One that went sideways has nothing to do with the panel. Nil until that is known.
+    @State private var isPull: Bool?
     /// What the app is showing about itself right now, and where the finger is that shows it.
     @AppStorage(TourView.key) private var toured = false
     @State private var tour: TourStep?
@@ -70,7 +72,7 @@ struct Shell: View {
         // Pages with a text field make room for the keyboard themselves.
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .background {
-            SidebarSwipe(isOpen: isOpen, isFirst: part == .today, isLast: part == Part.allCases.last, isAdding: isAdding, isTouring: tour != nil, side: side) { pull($0) } ended: { move(open: aside.place + $1 * 0.15 / width > 0.5, speed: $1) } turned: { turn($0) } landed: { land($0, speed: $1) } lifted: { raise(-$0) } dropped: { drop(speed: -$1) }
+            SidebarSwipe(isOpen: isOpen, isFirst: part == .today, isLast: part == Part.allCases.last, isAdding: isAdding, isTouring: tour != nil, side: side) { pull($0) } ended: { move(open: aside.place + $1 * 0.15 / width > 0.5, speed: $1) } turned: { turn($0) } landed: { land($0, speed: $1) }
         }
         .overlay { if let tour { TourView(step: tour, finger: finger, isTouching: isTouching) { tourOn(to: tour.next) } skip: { tourOn(to: nil) }.transition(.opacity) } }
         .task { await beginTour() }
@@ -97,7 +99,7 @@ struct Shell: View {
         .fullScreenCover(isPresented: Binding { model.training.isPresented } set: { model.training.isPresented = $0 }) { LiveWorkoutPage().environment(model) }
         .haptic(.selection, trigger: part)
         // After a pull that ended as it should there is nothing left to do here.
-        .onChange(of: isLifting) { if !isLifting, liftFrom != nil { drop(speed: 0) } }
+        .onChange(of: isLifting) { if !isLifting { if liftFrom != nil { drop(speed: 0) }; isPull = nil } }
         .onChange(of: phase) { if phase != .active, tour == nil { liftFrom = nil; asideFrom = nil; lift.hold(at: isAdding ? 1 : 0); aside.hold(at: isOpen ? 1 : 0) } }
         .onChange(of: model.opensCoach, initial: true) { if model.opensCoach { model.opensCoach = false; move(open: false); go(.coach) } }
         .modifier(OlderQuestion())
@@ -106,6 +108,7 @@ struct Shell: View {
 
     private var panel: some View {
         ZStack {
+            SharedLandscape().zIndex(-1)
             held(.today) { HomeView(sidePage: side(.today)) { move(open: true) } }
             held(.trends) { NavigationStack { OverviewPage().navigationDestination(item: side(.trends)) { $0.page } } }
             held(.coach) { NavigationStack { CoachPage().navigationDestination(item: side(.coach)) { $0.page } } }
@@ -115,7 +118,7 @@ struct Shell: View {
         .overlay { Color.black.ignoresSafeArea().contentShape(.rect).onTapGesture { add(false) }.gesture(pulling).accessibilityLabel("Close").accessibilityAddTraits(.isButton).modifier(Dimming(by: lift)) }
         .overlay(alignment: .bottom) { LowerFrame(height: panelHeight).modifier(Moved(by: lift, y: -panelHeight)) }
         .modifier(PageTop(aside: aside, up: edges.top))
-        .overlay(alignment: .bottom) { AddPanel { add(false) }.allowsHitTesting(isAdding).accessibilityHidden(!isAdding).modifier(Uncovered(lift: lift, height: panelHeight)) }
+        .overlay(alignment: .bottom) { AddPanel { add(false) }.contentShape(.rect).highPriorityGesture(pulling).allowsHitTesting(isAdding).accessibilityHidden(!isAdding).modifier(Uncovered(lift: lift, height: panelHeight)) }
         .overlay(alignment: .bottom) { grabber.offset(y: 15).modifier(Moved(by: lift, y: -panelHeight)) }
     }
 
@@ -126,10 +129,19 @@ struct Shell: View {
     }
     /// Pulls the lower edge of the page up and down.
     private var pulling: some Gesture {
-        DragGesture(minimumDistance: 6, coordinateSpace: .global).updating($isLifting) { _, on, _ in on = true }.onChanged { raise(-$0.translation.height) }.onEnded { drop(speed: -$0.velocity.height) }
+        DragGesture(minimumDistance: 6, coordinateSpace: .global).updating($isLifting) { _, on, _ in on = true }.onChanged(pulled).onEnded(letGo)
+    }
+    private func pulled(_ g: DragGesture.Value) {
+        let s = g.translation
+        if isPull == nil { isPull = abs(s.height) > abs(s.width) && (isAdding || lift.place > 0 || s.height < 0) }
+        if isPull == true { raise(-s.height) }
+    }
+    private func letGo(_ g: DragGesture.Value) {
+        if isPull == true { drop(speed: -g.velocity.height) }
+        isPull = nil
     }
 
-    /// The bar in the frame below the page. A swipe up on it, or sideways, pulls up everything that can be added. The handle on the edge above says so.
+    /// The bar in the frame below the page. A swipe up on it pulls up everything that can be added. The handle on the edge above says so.
     private var bar: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
@@ -153,10 +165,8 @@ struct Shell: View {
         }
         .padding(.top, 14).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .contentShape(.rect)
-        .highPriorityGesture(DragGesture(minimumDistance: 14, coordinateSpace: .global).updating($isLifting) { _, on, _ in on = true }.onChanged { raise(way($0.translation)) }.onEnded { drop(speed: way($0.velocity)) })
+        .highPriorityGesture(DragGesture(minimumDistance: 14, coordinateSpace: .global).updating($isLifting) { _, on, _ in on = true }.onChanged(pulled).onEnded(letGo))
     }
-    /// How far a finger on the bar pulls the panel. Closed it follows a swipe up and one to either side, open only up and down.
-    private func way(_ s: CGSize) -> CGFloat { isAdding || abs(s.height) > abs(s.width) ? -s.height : abs(s.width) }
 
     private func add(_ open: Bool, speed: CGFloat = 0) { liftFrom = nil; isAdding = open; lift.slide(to: open ? 1 : 0, speed: speed / panelHeight) }
     /// Takes hold of the page wherever it is, also while it still moves. Past the end it follows less and less.
@@ -172,7 +182,7 @@ struct Shell: View {
 
     /// Each part is made when it is first needed and then stays as it was left.
     @ViewBuilder private func held(_ p: Part, @ViewBuilder _ page: () -> some View) -> some View {
-        if seen.contains(p) || part == p { page().environment(\.isInFront, part == p).opacity(part == p ? fade : 1).zIndex(part == p ? 1 : 0).modifier(OnStrip(strip: strip, place: p.place, width: screen, isStill: p == leaving)).allowsHitTesting(part == p).accessibilityHidden(part != p) }
+        if seen.contains(p) || part == p { page().environment(\.isInFront, part == p).opacity(part == p ? fade : p == leaving ? 1 - fade : 1).zIndex(part == p ? 1 : 0).modifier(OnStrip(strip: strip, place: p.place, width: screen, isStill: p == leaving)).allowsHitTesting(part == p).accessibilityHidden(part != p) }
     }
     private func side(_ p: Part) -> Binding<SidePage?> { Binding { sidePages[p] } set: { sidePages[p] = $0 } }
 

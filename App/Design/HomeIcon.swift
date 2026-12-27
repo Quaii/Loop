@@ -17,8 +17,18 @@ enum HomeIcon: String, CaseIterable {
     @MainActor static var current: HomeIcon { allCases.first { $0.file == UIApplication.shared.alternateIconName } ?? .loop }
     /// Puts it on the Home Screen. iOS then shows a short message of its own.
     @MainActor func use() async {
-        guard UIApplication.shared.supportsAlternateIcons, UIApplication.shared.alternateIconName != file else { return }
-        try? await UIApplication.shared.setAlternateIconName(file)
+        let app = UIApplication.shared
+        guard app.supportsAlternateIcons else { return }
+        // Picked although it counts as set: the Home Screen shows another one. iOS only draws it anew when the name changes, so it goes there by way of a second one.
+        if app.alternateIconName == file { try? await app.setAlternateIconName(self == .fine ? nil : Self.fine.file) }
+        try? await app.setAlternateIconName(file)
+    }
+    /// An update can take away the icon that was picked. The Home Screen then keeps the old picture while the app believes it has its own, so it is given that one.
+    @MainActor static func tidy() async {
+        let app = UIApplication.shared
+        guard let name = app.alternateIconName, !allCases.contains(where: { $0.file == name }) else { return }
+        try? await Task.sleep(for: .seconds(1))
+        try? await app.setAlternateIconName(nil)
     }
 }
 
@@ -43,7 +53,7 @@ struct HomeIconPicker: View {
                 }
             }
             .padding(.vertical, 6)
-        } header: { Text("App icon") } footer: { Text("On the Home Screen iOS makes it light, dark, clear or tinted, just like your other icons.") }
+        } header: { Text("App icon") }
         .haptic(.selection, trigger: current)
     }
 }

@@ -15,7 +15,7 @@ struct HomeView: View {
     @State private var trouble: String?
     private let editing = HomeEditing.shared
 
-    private var mood: Mood? { scene.mood(Score.recovery.mood(model.days[day].flatMap(Score.recovery.value))) }
+    private var mood: Mood { Score.recovery.mood(model.days[day].flatMap(Score.recovery.value)) }
 
     var body: some View {
         NavigationStack {
@@ -37,7 +37,8 @@ struct HomeView: View {
                 let today = Calendar.current.startOfDay(for: .now)
                 if phase == .active, today != openedOn { openedOn = today; day = today }
             }
-            .scenicPage(mood, isHome: true) { header }
+            .scenicPage(isFirst: true) { header }
+            .onChange(of: mood, initial: true) { SharedScene.shared.mood = mood }
             .withoutNavigationBar()
             #if DEBUG
             .task { await Smooth.steps("days", count: 8, every: UserDefaults.standard.object(forKey: "pace") == nil ? 0.6 : UserDefaults.standard.double(forKey: "pace")) { i in withAnimation(.quick) { day = Calendar.current.date(byAdding: .day, value: i < 4 ? -1 : 1, to: day) ?? day } } }

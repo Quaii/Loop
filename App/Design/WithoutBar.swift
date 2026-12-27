@@ -12,17 +12,23 @@ extension View {
 /// This gives it the color of the page, so that no light corner flashes up.
 struct PageBacking: UIViewControllerRepresentable {
     let color: Color
-    func makeUIViewController(context: Context) -> Painter { Painter() }
+    /// For the first page of a part: lets the landscape through that all parts share.
+    var isClear = false
+    func makeUIViewController(context: Context) -> Painter { let p = Painter(); p.isClear = isClear; return p }
     func updateUIViewController(_ painter: Painter, context: Context) { painter.color = UIColor(color) }
 
     final class Painter: UIViewController {
+        /// The stacks whose first page is clear. What shows at the corners of a page that slides in is then the landscape itself.
+        private static let clearOnes = NSHashTable<UINavigationController>.weakObjects()
+        var isClear = false
         var color = UIColor.clear { didSet { paint() } }
         override func loadView() { view = UIView(); view.isUserInteractionEnabled = false; view.backgroundColor = .clear }
         override func didMove(toParent parent: UIViewController?) { super.didMove(toParent: parent); paint() }
         override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); paint() }
         private func paint() {
             guard let pages = navigationController else { return }
-            pages.view.backgroundColor = color
+            if isClear { Self.clearOnes.add(pages) }
+            pages.view.backgroundColor = Self.clearOnes.contains(pages) ? .clear : color
             var one = parent
             while let here = one, here !== pages { here.view.backgroundColor = color; one = here.parent }
         }

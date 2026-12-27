@@ -57,7 +57,7 @@ struct AddPanel: View {
             }
             HStack(spacing: 18) {
                 LogLine(last: $last)
-                Button { isEditing = true } label: { Text("Edit").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).frame(minWidth: 44, minHeight: 34).contentShape(.rect) }.buttonStyle(.plain)
+                Button { isEditing = true } label: { Text("Edit").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).frame(minWidth: 44, minHeight: 34).contentShape(.rect) }.buttonStyle(SureTap())
             }
             .padding(.horizontal, 8)
         }
@@ -133,7 +133,7 @@ private struct AddEditor: View {
         let all = picked.all, open = QuickAdd.allCases.filter { !all.contains($0) }
         NavigationStack {
             SettingsForm(Text("Swipe-up menu")) {
-                SettingsSection { grid(all, badge: "minus") { one in if all.count > 1 { picked.all.removeAll { $0 == one } } } } footer: { Text("Swipe up on the bar at the bottom, or in from the right edge, to open it. It holds up to eight.") }
+                SettingsSection { grid(all, badge: "minus") { one in if all.count > 1 { picked.all.removeAll { $0 == one } } } } footer: { Text("Swipe up on the bar at the bottom to open it. It holds up to eight.") }
                 if !open.isEmpty { SettingsSection("More") { grid(open, badge: "plus") { one in if all.count < QuickAdds.most { picked.all.append(one) } }.opacity(all.count < QuickAdds.most ? 1 : 0.45) } }
             }
             .toolbar {

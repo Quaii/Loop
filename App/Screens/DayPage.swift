@@ -69,7 +69,7 @@ private struct DayContent: View, Equatable {
             Button { if editing.isOn { editing.isAdding = true } else { editing.begin() } } label: {
                 Text(editing.isOn ? "Add cards" : "Edit Home").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).padding(.horizontal, 16).frame(height: 44).contentShape(.capsule)
             }
-            .buttonStyle(.plain).padding(.top, 4)
+            .buttonStyle(SureTap()).padding(.top, 4)
         }
     }
 }

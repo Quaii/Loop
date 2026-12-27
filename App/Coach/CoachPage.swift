@@ -6,7 +6,6 @@ import Vault
 struct CoachPage: View {
     @Environment(Model.self) private var model
     @AppStorage(CoachService.key) private var service = CoachService.none
-    @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
     @State private var typed = ""
     @State private var page: Page?
     @FocusState private var isTyping: Bool
@@ -32,7 +31,7 @@ struct CoachPage: View {
                 .onChange(of: coach.lines) { reader.scrollTo("end", anchor: .bottom) }
             }
             .scrollDismissesKeyboard(.interactively)
-            .scenicPage(scene.mood(.dusk)) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar)
+            .scenicPage(isFirst: true) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar)
             .overlay { if coach.lines.isEmpty { if service == .none { setUp } else if !isTyping { hello } } }
             .modifier(PageTitle(title: Text("Coach")))
             .toolbar {

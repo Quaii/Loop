@@ -70,23 +70,27 @@ def icons():
     yield 'Close', (INK, INK), [part('loop', path(line(near, 176)), PAPER)]
     wide = even(sized(base, 1.08), 9)
     yield 'Lines', (PAPER, INK), [part('blue', path(line(aside(wide, 46), 30)), '#2F86F6', '#4C9BFF', 0.55), part('green', path(line(wide, 30)), '#22B455', '#3DDC6E', 0.78), part('purple', path(line(aside(wide, -46), 30)), '#8B5CF6', '#A78BFA', 1)]
+    # Sunrise, night and fire: what they are named after is large behind the loop, and the loop stays whole in front of it.
+    # Only what is above the hill, cut exactly along it.
+    ground = curve((0, 860), [((220, 760), (420, 900), (640, 850)), ((800, 812), (920, 800), (1024, 830))])
+    def above(x, y):
+        a, b = next((a, b) for a, b in zip(ground, ground[1:]) if a[0] <= x <= b[0]); return min(y, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))
+    sun = 'M' + 'L'.join(f'{x:.1f} {above(x, y):.1f}' for x, y in ((512 + 336 * math.cos(i * math.pi / 180), 846 + 336 * math.sin(i * math.pi / 180)) for i in range(360))) + 'Z'
     yield 'Dawn', ('#525677', '#525677'), [
-        part('sun', path(circle(*dot, 78), '#FFD9A8'), gray=0.62),
-        part('loop', path(line(base, 84), '#FFFFFF')),
+        part('loop', path(line(base, 92), '#FFFFFF')),
+        part('sun', grade('u', '#FFE3A6', '#FF9A62', box='x1="0" y1="360" x2="0" y2="900" gradientUnits="userSpaceOnUse"') + path(sun, 'url(#u)'), gray=0.42),
         part('hill', grade('h', '#6B4E5E', '#3A2E40', box='x1="0" y1="760" x2="0" y2="1024" gradientUnits="userSpaceOnUse"') + '<path d="M0 860C220 760 420 900 640 850C800 812 920 800 1024 830L1024 1024L0 1024Z" fill="url(#h)"/>', scenery=True),
-        part('glow', glow('g', *dot, 250, '#FFB27A', 0.9), scenery=True),
+        part('glow', glow('g', 512, 820, 620, '#FFB27A', 0.75), scenery=True),
         part('sky', grade('s', '#3F4867', '#75698A', '#BF9685', '#F0A878') + BACK.format('url(#s)'), scenery=True)]
     chance = lambda i, n: (math.sin(i * 127.1 + n * 311.7) * 43758.5453) % 1
     stars = ''.join(f'<circle cx="{chance(i, 1) * 1024:.0f}" cy="{chance(i, 2) * 1024:.0f}" r="{2.5 + chance(i, 3) * 5:.1f}" fill="#FFFFFF" fill-opacity="{0.35 + chance(i, 4) * 0.6:.2f}"/>' for i in range(46))
-    mx, my = dot[0] + 6, dot[1] - 6
-    moon = f'M{mx + 30:.0f} {my - 92:.0f}A96 96 0 1 0 {mx + 92:.0f} {my + 30:.0f}A76 76 0 0 1 {mx + 30:.0f} {my - 92:.0f}Z'
-    short = [p for p in base if math.dist(p, dot) > 150 or p[1] < 560]
-    yield 'Night', ('#1B2140', '#1B2140'), [part('moon', path(moon, '#FFE9B8'), gray=0.7), part('loop', path(line(short, 64), '#DDE1FF')), part('sky', grade('s', '#0B0E22', '#1E2450', '#4A4180') + BACK.format('url(#s)') + stars, scenery=True)]
+    moon = grade('m', '#FFF6DC', '#E9D6A8', box='x1="0" y1="140" x2="0" y2="880" gradientUnits="userSpaceOnUse"') + path(circle(512, 512, 372), 'url(#m)')
+    yield 'Night', ('#1B2140', '#1B2140'), [part('loop', path(line(base, 92), '#1E2450'), gray=0.12), part('moon', moon, gray=1),
+        part('sky', grade('s', '#0B0E22', '#1E2450', '#4A4180') + BACK.format('url(#s)') + stars + glow('g', 512, 512, 560, '#FFE9B8', 0.35), scenery=True)]
     yield 'Fire', ('#1A0F0B', '#1A0F0B'), [
-        part('heart', path(flame(dot[0] - 62, dot[1] - 88, 124, 176), '#FFD86A'), gray=0.6),
-        part('flame', grade('f', '#FF6A1F', '#FF9A2E', box=f'x1="0" y1="{dot[1] - 230}" x2="0" y2="{dot[1] + 110}" gradientUnits="userSpaceOnUse"') + path(flame(dot[0] - 118, dot[1] - 230, 236, 340), 'url(#f)'), gray=1),
-        part('loop', grade('l', '#FFC24A', '#FF7A26', '#E2321A', box='x1="0" y1="170" x2="0" y2="800" gradientUnits="userSpaceOnUse"') + path(line(short, 92), 'url(#l)'), gray=0.85),
-        part('dark', glow('g', *dot, 520, '#FF5A1F', 0.42), scenery=True)]
+        part('loop', path(line(sized(base, 0.66, to=(512, 640)), 66), '#FFF3D6')),
+        part('flame', grade('f', '#FFB02E', '#FF6A1F', '#E2321A', box='x1="0" y1="90" x2="0" y2="950" gradientUnits="userSpaceOnUse"') + path(flame(166, 70, 692, 880), 'url(#f)'), gray=0.45),
+        part('dark', glow('g', 512, 620, 640, '#FF5A1F', 0.42), scenery=True)]
     # The line of a heartbeat that turns the loop on its way.
     beat = [(-60, 640), (150, 640), (196, 560), (246, 730), (292, 640), (340, 640)]
     beat = even(beat, 6) + curve((340, 640), [((520, 640), (700, 470), (690, 330)), ((682, 214), (560, 214), (520, 330)), ((470, 480), (520, 640), (700, 640))]) + [(1090, 640)]
@@ -107,11 +111,15 @@ def icons():
         return d
     under, over = strap[:half + 1], strap[half:]
     yield 'Stitch', ('#E8DCCB', '#8C7B68'), [part('over', band(over, seams(over)), gray=1), part('under', band(under, seams(under)), gray=0.7)]
+    # All of one size: a last one that is larger would be a dot again.
     long, beads, at = sum(math.dist(a, b) for a, b in zip(base, base[1:])), '', 0
-    fine = even(base, 2)
+    fine, laid, r = even(base, 2), [], 34
+    step = long / round(long / (r * 2 + 13)) - 0.01
     while at < long:
-        share = at / long; r = 15 + 52 * share ** 1.35; i = min(int(at / 2), len(fine) - 1)
-        beads += circle(*fine[i], r); at += r * 2 + 13
+        i = min(int(at / 2), len(fine) - 1)
+        # Where the line crosses itself there is only room for one.
+        if all(math.dist(fine[i], b) > r * 1.9 for b in laid): beads += circle(*fine[i], r); laid.append(fine[i])
+        at += step
     yield 'Beads', (PAPER, INK), [part('beads', path(beads), INK, PAPER)]
 
 def color(hex): return 'srgb:' + ','.join(f'{int(hex[i:i + 2], 16) / 255:.5f}' for i in (1, 3, 5)) + ',1.00000'

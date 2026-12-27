@@ -9038,77 +9038,6 @@
         }
       }
     },
-    "Ask for Face ID or code": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ask for Face ID or code"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID oder Code verlangen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demander Face ID ou le code"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pedir Face ID o código"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pedir Face ID ou código"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wymagaj Face ID lub kodu"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запрашивать Face ID или код"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "طلب Face ID أو الرمز"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要求面容 ID 或密码"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face IDかコードを要求"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID 또는 암호 요구"
-          }
-        }
-      }
-    },
     "Ask something": {
       "extractionState": "manual",
       "localizations": {
@@ -42053,77 +41982,6 @@
         }
       }
     },
-    "Lock Loop": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lock Loop"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop sperren"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verrouiller Loop"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloquear Loop"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloquear o Loop"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zablokuj Loop"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заблокировать Loop"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قفل Loop"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "锁定 Loop"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loopをロック"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop 잠그기"
-          }
-        }
-      }
-    },
     "Lock with a password": {
       "extractionState": "manual",
       "localizations": {
@@ -43043,77 +42901,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loop에는 NOOP와 NOOP Forge의 일부가 들어 있어요. 그래서 사용하고 나눌 수 있지만 돈을 버는 데는 쓸 수 없어요."
-          }
-        }
-      }
-    },
-    "Loop is locked": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop is locked"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop ist gesperrt"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop est verrouillé"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop está bloqueado"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Loop está bloqueado"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop jest zablokowany"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop заблокирован"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop مقفل"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop 已锁定"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loopはロック中です"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop이 잠겨 있음"
           }
         }
       }
@@ -51993,77 +51780,6 @@
         }
       }
     },
-    "On the Home Screen iOS makes it light, dark, clear or tinted, just like your other icons.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On the Home Screen iOS makes it light, dark, clear or tinted, just like your other icons."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf dem Home-Bildschirm macht iOS es hell, dunkel, transparent oder getönt, wie deine anderen Symbole."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sur l’écran d’accueil, iOS la rend claire, sombre, transparente ou teintée, comme vos autres icônes."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En la pantalla de inicio, iOS lo muestra claro, oscuro, transparente o teñido, como tus otros iconos."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na Tela de Início, o iOS o deixa claro, escuro, transparente ou tingido, como seus outros ícones."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na ekranie początkowym iOS pokazuje ją jasną, ciemną, przezroczystą lub zabarwioną, jak inne ikony."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На экране «Домой» iOS делает её светлой, тёмной, прозрачной или тонированной, как другие иконки."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "على الشاشة الرئيسية يجعلها iOS فاتحة أو داكنة أو شفافة أو ملونة، مثل أيقوناتك الأخرى."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在主屏幕上，iOS 会让它变为浅色、深色、透明或着色，与其他图标一致。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ホーム画面では、ほかのアイコンと同じようにiOSがライト、ダーク、クリア、色合い調整で表示します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "홈 화면에서 iOS가 다른 아이콘처럼 라이트, 다크, 투명, 색조로 표시합니다."
-          }
-        }
-      }
-    },
     "On the move": {
       "extractionState": "manual",
       "localizations": {
@@ -53622,77 +53338,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "열기"
-          }
-        }
-      }
-    },
-    "Open Loop": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Loop"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop öffnen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir Loop"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir Loop"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir o Loop"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otwórz Loop"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открыть Loop"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فتح Loop"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开 Loop"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loopを開く"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loop 열기"
           }
         }
       }
@@ -69175,73 +68820,73 @@
         }
       }
     },
-    "Swipe up on the bar at the bottom, or in from the right edge, to open it. It holds up to eight.": {
+    "Swipe up on the bar at the bottom to open it. It holds up to eight.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Swipe up on the bar at the bottom, or in from the right edge, to open it. It holds up to eight."
+            "value": "Swipe up on the bar at the bottom to open it. It holds up to eight."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wische auf der Leiste unten nach oben oder vom rechten Rand herein, um es zu öffnen. Bis zu acht passen hinein."
+            "value": "Wische auf der Leiste unten nach oben, um es zu öffnen. Bis zu acht passen hinein."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Balayez la barre du bas vers le haut, ou depuis le bord droit, pour l’ouvrir. Il en contient jusqu’à huit."
+            "value": "Balayez la barre du bas vers le haut pour l’ouvrir. Il en contient jusqu’à huit."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desliza hacia arriba en la barra inferior, o desde el borde derecho, para abrirlo. Caben hasta ocho."
+            "value": "Desliza hacia arriba en la barra inferior para abrirlo. Caben hasta ocho."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deslize para cima na barra inferior, ou a partir da borda direita, para abrir. Cabem até oito."
+            "value": "Deslize para cima na barra inferior para abrir. Cabem até oito."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przesuń w górę na dolnym pasku lub od prawej krawędzi, aby je otworzyć. Mieści się do ośmiu."
+            "value": "Przesuń w górę na dolnym pasku, aby je otworzyć. Mieści się do ośmiu."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Смахните вверх по нижней панели или от правого края, чтобы открыть. Помещается до восьми."
+            "value": "Смахните вверх по нижней панели, чтобы открыть. Помещается до восьми."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اسحب لأعلى على الشريط السفلي أو من الحافة الجانبية لفتحها. تتسع لثمانية عناصر."
+            "value": "اسحب لأعلى على الشريط السفلي لفتحها. تتسع لثمانية عناصر."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在底部栏上向上轻扫，或从右边缘向内轻扫即可打开。最多可放八个。"
+            "value": "在底部栏上向上轻扫即可打开。最多可放八个。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "下のバーを上にスワイプするか、右端からスワイプすると開きます。8個まで入ります。"
+            "value": "下のバーを上にスワイプすると開きます。8個まで入ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아래 막대를 위로 쓸거나 오른쪽 가장자리에서 쓸면 열립니다. 최대 여덟 개까지 들어갑니다."
+            "value": "아래 막대를 위로 쓸면 열립니다. 최대 여덟 개까지 들어갑니다."
           }
         }
       }

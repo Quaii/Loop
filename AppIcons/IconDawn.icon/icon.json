@@ -16,21 +16,6 @@
     {
       "layers": [
         {
-          "name": "sun",
-          "image-name": "sun.svg",
-          "fill-specializations": [
-            {
-              "value": "automatic"
-            },
-            {
-              "appearance": "tinted",
-              "value": {
-                "solid": "gray:0.62000,1.00000"
-              }
-            }
-          ]
-        },
-        {
           "name": "loop",
           "image-name": "loop.svg",
           "fill-specializations": [
@@ -41,6 +26,21 @@
               "appearance": "tinted",
               "value": {
                 "solid": "gray:1.00000,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "sun",
+          "image-name": "sun.svg",
+          "fill-specializations": [
+            {
+              "value": "automatic"
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:0.42000,1.00000"
               }
             }
           ]

@@ -10,10 +10,6 @@ struct SettingsForm<Content: View>: View {
     /// The first page of a part has a large header like Home, in place of the bar.
     var header: AnyView?
     let content: Content
-    #if os(iOS)
-    @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
-    @Environment(\.lastMood) private var lastMood
-    #endif
 
     init(_ title: Text? = nil, mood: Mood? = nil, @ViewBuilder content: () -> Content) { self.title = title; self.mood = mood; self.content = content() }
 
@@ -32,7 +28,7 @@ struct SettingsForm<Content: View>: View {
         .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "atEnd") ? .bottom : .top)
         #endif
         // Rows fade into the page below the bar, as they do on Home.
-        .scenicPage(scene.mood(mood ?? lastMood)) { if let header { header } else { Color.clear.frame(height: 0) } }
+        .scenicPage(mood, isFirst: header != nil) { if let header { header } else { Color.clear.frame(height: 0) } }
         .cardRows()
         .modifier(PageBar(title: title, isHidden: header != nil))
         #else

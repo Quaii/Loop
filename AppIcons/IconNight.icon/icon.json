@@ -16,8 +16,8 @@
     {
       "layers": [
         {
-          "name": "moon",
-          "image-name": "moon.svg",
+          "name": "loop",
+          "image-name": "loop.svg",
           "fill-specializations": [
             {
               "value": "automatic"
@@ -25,14 +25,14 @@
             {
               "appearance": "tinted",
               "value": {
-                "solid": "gray:0.70000,1.00000"
+                "solid": "gray:0.12000,1.00000"
               }
             }
           ]
         },
         {
-          "name": "loop",
-          "image-name": "loop.svg",
+          "name": "moon",
+          "image-name": "moon.svg",
           "fill-specializations": [
             {
               "value": "automatic"

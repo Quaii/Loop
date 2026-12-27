@@ -33,7 +33,17 @@ private enum Motion {
 }
 
 /// Cards give way a little under the finger.
-struct CardPress: ButtonStyle {
+struct CardPress: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        #if os(iOS)
+        // A finger that slid over it wanted to move the page.
+        Button(role: configuration.role) { if FingerWatch.isTap { configuration.trigger() } } label: { configuration.label }.buttonStyle(Press())
+        #else
+        Button(role: configuration.role) { configuration.trigger() } label: { configuration.label }.buttonStyle(Press())
+        #endif
+    }
+}
+private struct Press: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.scaleEffect(configuration.isPressed ? 0.97 : 1).animation(.quick, value: configuration.isPressed)
     }

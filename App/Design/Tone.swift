@@ -79,10 +79,42 @@ enum Mood: String, CaseIterable {
     }
 }
 
+/// The picture itself: the sky, what goes on in it, and two hills. Also drawn small where a background is picked.
+struct Scenery: View {
+    let colors: (high: Color, low: Color, hill: Color)
+    var sky: Sky?
+    var moves = false
+
+    var body: some View {
+        let c = colors
+        ZStack {
+            LinearGradient(stops: [.init(color: c.high, location: 0), .init(color: c.low, location: 0.42), .init(color: c.low, location: 1)], startPoint: .top, endPoint: .bottom)
+            if let sky { SkyView(sky: sky, moves: moves) }
+            // A far hill still in the haze, and a near one in the shade. Drawn once as one picture: softening them anew for every frame is what costs the most while a page scrolls.
+            ZStack {
+                Hill(left: 0.34, middle: 0.4, right: 0.27).fill(c.high.mixed(with: c.hill, 0.45)).padding(-60).blur(radius: 34)
+                Hill(left: 0.4, middle: 0.5, right: 0.62).fill(LinearGradient(colors: [c.high.mixed(with: c.hill, 0.6), c.hill, c.hill], startPoint: .top, endPoint: .bottom)).padding(-60).blur(radius: 26)
+            }
+            .drawingGroup()
+        }
+    }
+
+    /// Everything below a soft line. The numbers say how far down it runs.
+    private struct Hill: Shape {
+        let left: CGFloat, middle: CGFloat, right: CGFloat
+        func path(in r: CGRect) -> Path {
+            func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + r.width * x, y: r.minY + r.height * y) }
+            return Path { p in
+                p.move(to: at(0, left))
+                p.addCurve(to: at(1, right), control1: at(0.35, left - 0.05), control2: at(0.6, middle + 0.08))
+                p.addLine(to: at(1, 1)); p.addLine(to: at(0, 1)); p.closeSubpath()
+            }
+        }
+    }
+}
+
 struct Landscape: View {
     let mood: Mood?
-    /// On the other pages the weather is quieter than on Home, because they are for reading.
-    var isHome = false
     @State private var isShown = true
     @Environment(\.isInFront) private var isInFront
     @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
@@ -90,21 +122,10 @@ struct Landscape: View {
     var body: some View {
         GeometryReader { space in
             if let mood {
-                let sky = scene == .weather ? Self.sky : nil, c = sky.map(SkyView.colors) ?? mood.colors, size = space.size
-                ZStack {
-                    LinearGradient(stops: [.init(color: c.high, location: 0), .init(color: c.low, location: 0.42), .init(color: c.low, location: 1)], startPoint: .top, endPoint: .bottom)
-                    if let sky { SkyView(sky: sky, moves: isShown && isInFront).opacity(isHome ? 1 : 0.6) }
-                    // A far hill still in the haze, and a near one in the shade. Drawn once as one picture: softening them anew for every frame is what costs the most while a page scrolls.
-                    ZStack {
-                    Hill(left: 0.34, middle: 0.4, right: 0.27).fill(c.high.mixed(with: c.hill, 0.45)).padding(-60).blur(radius: 34)
-                    Hill(left: 0.4, middle: 0.5, right: 0.62).fill(LinearGradient(colors: [c.high.mixed(with: c.hill, 0.6), c.hill, c.hill], startPoint: .top, endPoint: .bottom)).padding(-60).blur(radius: 26)
-                    }
-                    .drawingGroup()
-                    // The other pages are for reading, so the light behind them is a little lower in the dark.
-                    if !isHome { Color(UIColor { UIColor(white: 0, alpha: $0.userInterfaceStyle == .dark ? 0.22 : 0) }) }
-                }
-                .frame(width: size.width, height: size.height).clipped()
-                .background { PageBacking(color: c.high) }
+                let sky = scene == .weather ? Self.sky : nil, c = sky.map(SkyView.colors) ?? mood.colors
+                Scenery(colors: c, sky: sky, moves: isShown && isInFront)
+                    .frame(width: space.size.width, height: space.size.height).clipped()
+                    .background { PageBacking(color: c.high) }
             }
         }
         .background(Color.homePage)
@@ -122,19 +143,13 @@ struct Landscape: View {
         #endif
         return Sky(Weather.shared.current)
     }
+}
 
-    /// Everything below a soft line. The numbers say how far down it runs.
-    private struct Hill: Shape {
-        let left: CGFloat, middle: CGFloat, right: CGFloat
-        func path(in r: CGRect) -> Path {
-            func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + r.width * x, y: r.minY + r.height * y) }
-            return Path { p in
-                p.move(to: at(0, left))
-                p.addCurve(to: at(1, right), control1: at(0.35, left - 0.05), control2: at(0.6, middle + 0.08))
-                p.addLine(to: at(1, 1)); p.addLine(to: at(0, 1)); p.closeSubpath()
-            }
-        }
-    }
+/// What lies behind a page further in: its own color while the background follows the scores, or the same as everywhere.
+private struct PageLandscape: View {
+    let own: Mood?
+    @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
+    var body: some View { Landscape(mood: scene.mood(own ?? SharedScene.shared.mood)) }
 }
 
 private extension Color {
@@ -158,8 +173,9 @@ extension [Gradient.Stop] {
 }
 
 extension View {
+    /// The first pages of the four parts have nothing of their own behind them: the landscape there belongs to all four.
     /// Like `pinnedHeader`, for a page that isn't one plain color: what scrolls away fades out itself, so nothing has to be painted over it.
-    func scenicPage<Header: View>(_ mood: Mood?, isHome: Bool = false, @ViewBuilder header: () -> Header) -> some View {
+    func scenicPage<Header: View>(_ mood: Mood? = nil, isFirst: Bool = false, @ViewBuilder header: () -> Header) -> some View {
         let header = header()
         return softTop().scrollIndicators(.hidden)
             .mask {
@@ -175,7 +191,7 @@ extension View {
                 }
             }
             .topBar { header.frame(maxWidth: .infinity) }
-            .background { Landscape(mood: mood, isHome: isHome) }
+            .background { if isFirst { SeeThrough() } else { PageLandscape(own: mood) } }
     }
 }
 #endif

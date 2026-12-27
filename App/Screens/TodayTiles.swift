@@ -221,7 +221,7 @@ struct LogTile: View {
                 }
                 .font(.subheadline.weight(.semibold)).contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SureTap())
             HStack(alignment: .top, spacing: 8) {
                 LogChip(icon: "drop.fill", name: tr("Water"), amount: nil) { log(.water(ml: 250), "250 ml") }
                 LogChip(icon: "cup.and.saucer.fill", name: tr("Coffee"), amount: nil) { log(.caffeine(mg: 95), "95 mg") }
@@ -276,7 +276,7 @@ struct LogLine: View {
                 .accessibilityHint("Drinks")
             }
         }
-        .font(.subheadline.weight(.medium)).lineLimit(1).buttonStyle(.plain)
+        .font(.subheadline.weight(.medium)).lineLimit(1).buttonStyle(SureTap())
         .task(id: last) { guard last != nil else { return }; try? await Task.sleep(for: .seconds(5)); if !Task.isCancelled { withAnimation(.quick) { last = nil } } }
         .sheet(isPresented: $isOpen) { NavigationStack { DrinksPage().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { isOpen = false } } } }.environment(model) }
     }

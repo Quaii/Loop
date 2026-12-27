@@ -16,8 +16,8 @@
     {
       "layers": [
         {
-          "name": "heart",
-          "image-name": "heart.svg",
+          "name": "loop",
+          "image-name": "loop.svg",
           "fill-specializations": [
             {
               "value": "automatic"
@@ -25,7 +25,7 @@
             {
               "appearance": "tinted",
               "value": {
-                "solid": "gray:0.60000,1.00000"
+                "solid": "gray:1.00000,1.00000"
               }
             }
           ]
@@ -40,22 +40,7 @@
             {
               "appearance": "tinted",
               "value": {
-                "solid": "gray:1.00000,1.00000"
-              }
-            }
-          ]
-        },
-        {
-          "name": "loop",
-          "image-name": "loop.svg",
-          "fill-specializations": [
-            {
-              "value": "automatic"
-            },
-            {
-              "appearance": "tinted",
-              "value": {
-                "solid": "gray:0.85000,1.00000"
+                "solid": "gray:0.45000,1.00000"
               }
             }
           ]

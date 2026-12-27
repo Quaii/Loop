@@ -9,7 +9,6 @@ struct SettingsPage: View {
     @AppStorage(CoachService.key) private var service = CoachService.none
     @AppStorage("introduced") private var introduced = false
     @State private var opensBand = false
-    @AppStorage(AppLock.key) private var locks = false
     @AppStorage(OwnName.key) private var name = ""
 
     var body: some View {
@@ -29,8 +28,6 @@ struct SettingsPage: View {
                 SettingsSection {
                     row("Backup", "externaldrive.fill", .health, Text(verbatim: model.files.folder ?? model.keeper.mac?.name ?? tr("Off"))) { BackupPage() }
                     row("Import", "square.and.arrow.down.fill", .sleep, model.tuning.whoop.isEmpty ? nil : Text("\(model.tuning.whoop.count) days")) { HistoryPage() }
-                    HStack(spacing: 14) { RowIcon("lock.fill", .stress); Toggle("Ask for Face ID or code", isOn: $locks).lineLimit(1).minimumScaleFactor(0.75).switchTint() }
-                        .onChange(of: locks) { if locks { Task { if !AppLock.isPossible { locks = false } else if !(await AppLock.ask(tr("Lock Loop"))) { locks = false } } } }
                     if AppleHealth.isPossible { row("Apple Health", "heart.fill", .heart, Text(model.appleHealth.isOn ? "On" : "Off")) { HealthLinkPage() } }
                 }
                 #if targetEnvironment(simulator)
