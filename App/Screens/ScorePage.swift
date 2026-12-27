@@ -11,112 +11,48 @@ struct ScorePage: View {
     @Environment(Model.self) private var model
     init(score: Score, day: Date) { self.score = score; _day = State(initialValue: day) }
     @State private var pulse: [PulsePoint] = []
-    @State private var showsScore = false
 
     var body: some View {
         SettingsForm(Text(score.name), mood: score.mood(model.days[day].flatMap(score.value))) {
             if score == .sleep { HomeCalendar(used: Set(model.days.keys), selection: $day).padding(.bottom, -18) }
-            if let r = model.days[day] {
-                top(r)
+            if let r = model.days[day], score != .sleep {
+                ScoreTop(score: score, day: day, record: r)
                 switch score {
-                case .sleep: sleep(r)
+                case .sleep: EmptyView()
                 case .recovery: recovery(r)
                 case .strain: strain(r)
                 case .stress: stress(r)
                 }
-            } else {
-                VStack(spacing: 16) {
-                    BigRing(score: score, value: nil, size: 172)
-                    VStack(spacing: 4) {
-                        Text("No results for this day.").font(.title3.weight(.semibold))
-                        Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)
-                    }
-                }
-                .lineLimit(1).frame(maxWidth: .infinity).padding(.top, 8)
-            }
+            } else if score == .sleep { SleepDay(day: day) }
+            else { NoResults(score: score, day: day) }
         }
         .toolbar {
-            if [.sleep, .strain].contains(score), let r = model.days[day] { ToolbarItem(placement: .topBarTrailing) { NavigationLink("Edit") { EditDay(day: day, record: r, part: score) } } }
+            if score == .strain, let r = model.days[day] { ToolbarItem(placement: .topBarTrailing) { NavigationLink("Edit") { EditDay(day: day, record: r, part: score) } } }
         }
         .task(id: Shown(day: day, night: model.days[day]?.night)) {
             pulse = []
             if score == .strain { pulse = await model.pulse(on: day) }
-            if score == .sleep, let n = model.days[day].flatMap(NightCourse.init) { pulse = await model.pulse(in: n.start.date...n.end.date) }
         }
     }
 
     private struct Shown: Equatable { let day: Date, night: Range<Int>? }
 
-    private func top(_ r: DayRecord) -> some View {
-        let value = score.value(r)
-        return VStack(spacing: 16) {
-            BigRing(score: score, value: value, size: 172)
-            VStack(spacing: 4) {
-                Text(Score.word(score, value, isRunning: score != .stress && r.isRunning())).font(.title3.weight(.semibold))
-                Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)
-                if let why = model.reason(score, on: day) { Text(verbatim: why).font(.footnote).foregroundStyle(Color.soft).lineLimit(3).multilineTextAlignment(.center).padding(.top, 4) }
-            }
-        }
-        .lineLimit(1).frame(maxWidth: .infinity).padding(.top, 8).accessibilityElement(children: .combine)
-    }
-
-    // MARK: Sleep
-
-    @ViewBuilder private func sleep(_ r: DayRecord) -> some View {
-        VStack(spacing: 10) {
-            if let night = NightCourse(r) { NightCard(night: night, need: r.needHours) }
-            QuickRow {
-                QuickTile("Sleep need", "moon.zzz.fill", .sleep) { NeedPage() }
-                QuickTile("Body clock", "clock.fill", .strain) { ClockPage() }
-                QuickTile("Habits", "checklist", .health) { TrialPage() }
-                QuickTile("Details", "list.bullet", .stress) { SleepDetails(day: day) }
-            }
-            CardFlow {
-                tile("Missing sleep", "zzz", r, \.hoursAndMinutes) { r in r.isRunning() ? nil : r.needHours.flatMap { n in r.daily.totalSleepMin.map { max(0, n * 60 - $0) } } }
-                tile("Efficiency", "bed.double.fill", r, { $0.digits(0) + " %" }) { $0.daily.efficiency.map { $0 <= 1 ? $0 * 100 : $0 } }
-                tile("Regularity", "calendar", r, { $0.digits(0) + " %" }) { $0.consistency }
-                tile("Times awake", "eye.fill", r, { $0.digits(0) }) { $0.daily.disturbances.map(Double.init) }
-            }
-        }
-        if let night = NightCourse(r) {
-            NightNote(day: day, record: r, pulse: pulse)
-            if Score.sleep.value(r).map({ $0 < 75 }) ?? false || Score.recovery.value(r).map({ $0 < 40 }) ?? false { RoughNight(day: day) }
-            NapRows(naps: NightCourse.naps(r))
-            if !pulse.isEmpty { Part("Heart rate") { PulseCard(span: night.start.date...night.end.date, points: pulse, workouts: []) } }
-        }
-        Part("Last five weeks") {
-            VStack(spacing: 10) {
-                Picker("Last five weeks", selection: $showsScore) { Text("Time asleep").tag(false); Text("Sleep score").tag(true) }.pickerStyle(.segmented).labelsHidden()
-                if showsScore { WeeksCard(nil, day: day, tone: .sleep, value: { Score.sleep.value($0) }) { "\($0.digits(0)) %" } }
-                else { WeeksCard(nil, day: day, tone: .sleep, value: { $0.daily.totalSleepMin.map { $0 / 60 } }) { ($0 * 60).hoursAndMinutes } }
-            }
-        }
-    }
-
-    @ViewBuilder private func tile(_ name: LocalizedStringKey, _ icon: String, _ r: DayRecord, _ text: @escaping (Double) -> String, _ value: @escaping (DayRecord) -> Double?) -> some View {
-        if let now = value(r) { ValueTile(name: name, icon: icon, value: text(now), caption: model.usual(before: day, value).map { tr("usually \(text($0))") } ?? "") }
-    }
-
     // MARK: Recovery
 
+    private var resting: ValueRows.Row { .init("Resting heart rate", "bpm") { $0.daily.restingHr.map(Double.init) } }
+    private var breaths: ValueRows.Row { .init("Breaths per minute", digits: 1) { $0.daily.respRateBpm } }
+
     @ViewBuilder private func recovery(_ r: DayRecord) -> some View {
-        Shares(score: .recovery, day: day)
-        ValueRows(day: day, record: r, rows: [
-            .init("Heart rate variability", "ms") { $0.daily.avgHrv },
-            .init("Resting heart rate", "bpm") { $0.daily.restingHr.map(Double.init) },
-            .init("Breaths per minute", digits: 1) { $0.daily.respRateBpm },
-            .init("Sleep score", "%") { Score.sleep.value($0) },
-        ])
+        // What the score is made of stands there with its value, so below it only the rest.
+        if Shares.of(.recovery, day, model) != nil { Shares(score: .recovery, day: day); ValueRows(day: day, record: r, rows: [resting, breaths]) }
+        else { ValueRows(day: day, record: r, rows: [.init("Heart rate variability", "ms") { $0.daily.avgHrv }, resting, breaths, .init("Sleep score", "%") { Score.sleep.value($0) }]) }
         WeeksCard("Last five weeks", day: day, tone: .health, value: { Score.recovery.value($0) }) { "\($0.digits(0)) %" }
-        WeeksCard("Heart rate variability", day: day, tone: .health, value: { $0.daily.avgHrv }) { "\($0.digits(0)) ms" }
-        WeeksCard("Resting heart rate", day: day, tone: .heart, value: { $0.daily.restingHr.map(Double.init) }) { "\($0.digits(0)) bpm" }
         Note("Recovery compares last night with what is usual for you. High heart rate variability, a low resting heart rate and good sleep raise it.")
     }
 
     // MARK: Strain
 
     @ViewBuilder private func strain(_ r: DayRecord) -> some View {
-        PlanCard(day: day)
         ValueRows(day: day, record: r, rows: [.init("Steps") { $0.daily.steps.map(Double.init) }, .init("Energy", "kcal") { $0.daily.activeKcalEst }])
         if !pulse.isEmpty { Part("Heart rate") { PulseCard(span: day...(Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day), points: pulse, workouts: r.workouts.map(\.span), marks: model.marks(on: day)) } }
         let workouts = model.workouts(on: day)
@@ -140,7 +76,7 @@ struct ScorePage: View {
 }
 
 /// Each stage against what is usual, and how the score came about.
-private struct SleepDetails: View {
+struct SleepDetails: View {
     let day: Date
     @Environment(Model.self) private var model
     var body: some View {
@@ -160,7 +96,7 @@ private struct SleepDetails: View {
 }
 
 /// Sleep during the day.
-private struct NapRows: View {
+struct NapRows: View {
     let naps: [(time: Range<Int>, asleep: Double)]
     var body: some View {
         if !naps.isEmpty {

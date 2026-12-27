@@ -110,12 +110,16 @@ struct BigRing: View {
 struct RingRow: View {
     let sleep: Double?, recovery: Double?, strain: Double?
     var day: Date?
+    private let model = Model.shared
     @Environment(\.tones) private var tones
+
+    init(sleep: Double?, recovery: Double?, strain: Double?, day: Date? = nil) { self.sleep = sleep; self.recovery = recovery; self.strain = strain; self.day = day }
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(Score.rings) { score in
-                if let day { NavigationLink { ScorePage(score: score, day: day) } label: { ring(score) }.buttonStyle(CardPress()) } else { ring(score) }
+                if let day, score == .sleep { Button { model.opensSleep = day } label: { ring(score) }.buttonStyle(CardPress()) }
+                else if let day { NavigationLink { ScorePage(score: score, day: day) } label: { ring(score) }.buttonStyle(CardPress()) } else { ring(score) }
             }
         }
         .padding(.vertical, 2)

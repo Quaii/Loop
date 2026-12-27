@@ -182,6 +182,7 @@ struct AlarmPage: View {
                     RowPicker("Wake me earlier", selection: bind(\.early)) { Text("Never").tag(Int?.none); ForEach([15, 30, 45], id: \.self) { Text("Up to \($0) min").tag(Int?.some($0)) } }
                     Toggle("Off when I'm already up", isOn: Binding { model.alarm.offWhenUp == true } set: { v in change { $0.offWhenUp = v ? true : nil } }).switchTint()
                     Toggle("Again if I fall back asleep", isOn: Binding { model.alarm.again == true } set: { v in change { $0.again = v ? true : nil } }).switchTint()
+                    RowPicker("Snooze", selection: bind(\.snooze)) { Text("Never").tag(Int?.none); ForEach([5, 9, 15], id: \.self) { Text("\($0) min").tag(Int?.some($0)) } }
                     RowPicker("iPhone rings later", selection: bind(\.secondTry)) { Text("Never").tag(Int?.none); ForEach([5, 10, 15, 20], id: \.self) { Text("After \($0) min").tag(Int?.some($0)) } }
                         .onChange(of: model.alarm.secondTry) { if model.alarm.secondTry != nil { Task { await SecondTry.ask(); SecondTry.set(model.alarm) } } }
                 } footer: { SecondTry.ringsAloud ? Text("Earlier only when you have slept enough, and your set time still counts. The iPhone rings like its own alarm, also when it is silent. Earlier and off need the band near your iPhone.") : Text("Earlier only when you have slept enough, and your set time still counts. Before iOS 26 the iPhone can only send a message, which stays quiet when it is silent. Earlier and off need the band near your iPhone.") }

@@ -31,17 +31,17 @@ struct CoachPage: View {
                 .onChange(of: coach.lines) { reader.scrollTo("end", anchor: .bottom) }
             }
             .scrollDismissesKeyboard(.interactively)
-            .scenicPage(isFirst: true) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar)
+            .scenicPage(.dusk) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar)
             .overlay { if coach.lines.isEmpty { if service == .none { setUp } else if !isTyping { hello } } }
             .modifier(PageTitle(title: Text("Coach")))
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button { page = .talks } label: { Image(systemName: "list.bullet") }.accessibilityLabel("Earlier talks") }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         if service != .none {
                             Button("New talk", systemImage: "square.and.pencil") { coach.clear() }
                             Button("What was sent", systemImage: "eye") { page = .sent }
                         }
+                        Button("Earlier talks", systemImage: "list.bullet") { page = .talks }
                         Button("Settings", systemImage: "gearshape") { page = .settings }
                     } label: { Image(systemName: "ellipsis") }.accessibilityLabel("More")
                 }

@@ -24,8 +24,8 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     # Scoring a day is far too slow in an unoptimised build.
     SWIFT_OPTIMIZATION_LEVEL: "-O"
-    MARKETING_VERSION: "0.20"
-    CURRENT_PROJECT_VERSION: "23"
+    MARKETING_VERSION: "0.21"
+    CURRENT_PROJECT_VERSION: "24"
 targets:
   Pulse:
     type: application
@@ -76,6 +76,7 @@ targets:
         NSLocationWhenInUseUsageDescription: Records the route of a workout when you ask for it.
         NSHealthShareUsageDescription: Reads your weight, your cycle and workouts from other apps.
         NSHealthUpdateUsageDescription: Saves what your band measured in Apple Health.
+        NSCameraUsageDescription: Takes a picture of a lab report to read its values on this iPhone.
         NSAlarmKitUsageDescription: Rings on this iPhone when the band did not wake you.
         BGTaskSchedulerPermittedIdentifiers: [local.pulse.app.refresh]
   PulseWidgets:

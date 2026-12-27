@@ -93,10 +93,12 @@ public struct BatteryOutlook: Codable, Equatable, Sendable {
     }
 
     /// Percent a day since the last charge. Needs half a day and two percent.
-    private var rate: Double? {
+    public var rate: Double? {
         guard let a = readings.first, let b = readings.last, b.at - a.at >= 43_200, a.level - b.level >= 2 else { return nil }
         return (a.level - b.level) / Double(b.at - a.at) * 86_400
     }
+    /// Clearly more than in earlier charges.
+    public var isHigh: Bool { rate.flatMap { r in usual.map { r > $0 * 1.4 && r - $0 >= 4 } } ?? false }
     /// When it is down to 5 percent.
     public var empty: Int? {
         guard let l = readings.last, let r = rate ?? usual, r > 0.5 else { return nil }

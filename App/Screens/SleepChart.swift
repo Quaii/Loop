@@ -101,6 +101,7 @@ struct NightCard: View {
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.85).accessibilityHidden(true)
+                Text("The lower the line, the deeper you slept.").font(.footnote).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.75)
             }
         }
     }

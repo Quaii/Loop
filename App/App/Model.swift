@@ -33,6 +33,8 @@ import WidgetKit
     /// When a backup was restored that can still be undone.
     private(set) var goesBack: Date?
     /// The coach was asked for from outside of the app.
+    /// A night that was tapped on Home. The part about sleep shows it.
+    var opensSleep: Date?
     var opensCoach = false
     /// Whether the sample is on show, or about to be.
     private(set) var showsSample = Model.startsWithSample
@@ -87,6 +89,7 @@ import WidgetKit
             startWorkout(sport, route: Sports.isOutside(sport) && UserDefaults.standard.object(forKey: "recordsRoute") as? Bool ?? true)
         }
         WorkoutControl.coach = { [weak self] in self?.opensCoach = true }
+        WakeMessages.shared.begin()
         own?.forgetCopy(); goesBack = own?.goesBack
         ownStrap.start(alarm: WakeAlarm.saved.map { $0.next() })
     }
@@ -182,7 +185,7 @@ import WidgetKit
     /// The alarm that is due changes by itself: one for a single day passes, and one that was left out comes back.
     private func renewAlarm() {
         guard let saved = WakeAlarm.saved else { return }
-        let a = saved.tidied(), left = (1...7).filter { a.isSkipped($0) }.map(String.init).joined(), plan = left + "/" + (a.once.map { "\($0.timeIntervalSince1970)" } ?? "")
+        let a = saved.tidied(), left = (1...7).filter { a.isSkipped($0) }.map(String.init).joined(), plan = left + "/" + (a.once.map { "\($0.timeIntervalSince1970)" } ?? "") + (a.isSnoozed() ? "/later" : "")
         if a != saved { a.save(); alarm = a }
         ownStrap.setNextAlarm(a)
         guard UserDefaults.standard.string(forKey: "alarmPlan") ?? "/" != plan else { return }
@@ -192,7 +195,7 @@ import WidgetKit
 
     /// Vibrates again for somebody who sleeps on after the alarm. Three times at most, ten minutes apart, and only when the band has just said so.
     private func wakeAgain(_ own: Health) async {
-        guard let a = WakeAlarm.saved, a.again == true, let rang = a.rang(), Date.now.timeIntervalSince(rang) > 420, let r = await own.results.day(Self.key(.now)), r.stillAsleep == true, let night = r.night, Date.now.timeIntervalSince1970 - Double(night.upperBound) < 900 else { return }
+        guard let a = WakeAlarm.saved, a.again == true, !a.isSnoozed(), let rang = a.rang(), Date.now.timeIntervalSince(rang) > 420, let r = await own.results.day(Self.key(.now)), r.stillAsleep == true, let night = r.night, Date.now.timeIntervalSince1970 - Double(night.upperBound) < 900 else { return }
         let key = "wokenAgain", before = (UserDefaults.standard.array(forKey: key) as? [Date] ?? []).filter { $0 > rang }
         guard before.count < 3, before.last.map({ Date.now.timeIntervalSince($0) > 540 }) ?? true else { return }
         UserDefaults.standard.set(before + [.now], forKey: key); ownStrap.play(.wake)
@@ -205,7 +208,7 @@ import WidgetKit
         let up = Date.now.timeIntervalSince1970 - Double(night.upperBound)
         if a.offWhenUp == true, r.stillAsleep != true, up > 1_200, asleep > 180 {
             a.skipped = at; set(a)
-        } else if let early = a.early, at.timeIntervalSinceNow <= Double(early) * 60, let need = r.needHours, asleep >= need * 60, r.stillAsleep == true, UserDefaults.standard.object(forKey: "wokenEarly") as? Date != at {
+        } else if a.later != at, let early = a.early, at.timeIntervalSinceNow <= Double(early) * 60, let need = r.needHours, asleep >= need * 60, r.stillAsleep == true, UserDefaults.standard.object(forKey: "wokenEarly") as? Date != at {
             // The alarm itself stays, in case the person sleeps on.
             UserDefaults.standard.set(at, forKey: "wokenEarly"); ownStrap.play(.wake)
         }
@@ -301,7 +304,16 @@ import WidgetKit
         entries = await shown?.notebook.all() ?? []
     }
 
+    /// Lets the alarm that rings right now come again a little later.
+    @discardableResult func snooze() -> Bool {
+        guard var a = WakeAlarm.saved, let minutes = a.snooze, a.isRinging(), !a.isSnoozed() else { return false }
+        a.later = .now + Double(minutes) * 60
+        set(a)
+        return true
+    }
+
     private func tapped(_ own: Health?) {
+        if snooze() { return }
         let now = Int(Date.now.timeIntervalSince1970)
         func keep(_ c: Entry.Content) { Task { await put([Entry(c, at: now)], in: own); ownStrap.play(.logged) } }
         switch DoubleTap.current {

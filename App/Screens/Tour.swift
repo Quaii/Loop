@@ -10,7 +10,7 @@ enum TourStep: Int, CaseIterable {
     var text: LocalizedStringKey {
         switch self {
         case .menu: "All other pages and the settings are there."
-        case .parts: "Today, Overview, Coach and Training lie side by side."
+        case .parts: "Today, Sleep, Training and Body lie side by side."
         case .add: "Add drinks, workouts, weight and more from there."
         case .cards: "Move cards, take them away or add new ones."
         }

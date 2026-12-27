@@ -147,20 +147,21 @@ public struct WeekReport: Equatable, Sendable {
     public let sleep: Line, recovery: Line, strain: Line, stress: Line, variability: Line, resting: Line, steps: Line, workouts: Line
     public let best: String?, hardest: String?, longest: String?
 
-    /// The seven days that end with `day`.
-    public init(_ all: [String: DayRecord], workouts count: (String) -> Int, ending day: String) {
-        let end = Vault.day(key: day) ?? 0
-        func days(_ back: Int) -> [DayRecord] { (0..<7).compactMap { all[Vault.key(end - back - $0)] } }
-        let now = days(0), before = days(7)
+    /// The days that end with `day`, against those right before them. A month that still goes on is compared with the whole one before, except for
+    /// how many workouts there were.
+    public init(_ all: [String: DayRecord], workouts count: (String) -> Int, ending day: String, length: Int = 7, before earlier: Int? = nil) {
+        let end = Vault.day(key: day) ?? 0, long = earlier ?? length
+        func days(_ back: Int, _ n: Int) -> [DayRecord] { (0..<n).compactMap { all[Vault.key(end - back - $0)] } }
+        let now = days(0, length), before = days(length, long)
         func line(_ v: (DayRecord) -> Double?) -> Line {
             func mean(_ d: [DayRecord]) -> Double? { let x = d.compactMap(v); return x.count < 3 ? nil : x.reduce(0, +) / Double(x.count) }
             return Line(now: mean(now), before: mean(before))
         }
-        first = Vault.key(end - 6); last = day
+        first = Vault.key(end - length + 1); last = day
         sleep = line { $0.daily.totalSleepMin }; recovery = line { $0.daily.recovery }; strain = line { $0.daily.strain.map(Scale.strain) }; stress = line { $0.stress?.average }
         variability = line { $0.daily.avgHrv }; resting = line { $0.daily.restingHr.map(Double.init) }; steps = line { $0.daily.steps.map(Double.init) }
-        func sum(_ back: Int) -> Double { Double((0..<7).reduce(0) { $0 + count(Vault.key(end - back - $1)) }) }
-        workouts = Line(now: sum(0), before: before.isEmpty ? nil : sum(7))
+        func sum(_ back: Int, _ n: Int) -> Double { Double((0..<n).reduce(0) { $0 + count(Vault.key(end - back - $1)) }) }
+        workouts = Line(now: sum(0, length), before: before.isEmpty || long > length + 3 ? nil : sum(length, long))
         func top(_ v: (DayRecord) -> Double?) -> String? { now.compactMap { r in v(r).map { (r.day, $0) } }.max { $0.1 < $1.1 }?.0 }
         best = top { $0.daily.recovery }; hardest = top { $0.daily.strain }; longest = top { $0.daily.totalSleepMin }
     }

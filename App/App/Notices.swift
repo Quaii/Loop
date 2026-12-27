@@ -8,6 +8,18 @@ extension DayRecord {
     func isRunning(_ now: Date = .now) -> Bool { stillAsleep == true && now.timeIntervalSince1970 - Double(night?.upperBound ?? 0) < 7_200 }
 }
 
+/// The Snooze button under the message of the alarm.
+final class WakeMessages: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = WakeMessages(), kind = "wake"
+    func begin() { UNUserNotificationCenter.current().delegate = self; offers(WakeAlarm.saved?.snooze) }
+    func offers(_ minutes: Int?) {
+        UNUserNotificationCenter.current().setNotificationCategories(minutes.map { [UNNotificationCategory(identifier: Self.kind, actions: [UNNotificationAction(identifier: "snooze", title: tr("Snooze for \($0) min"))], intentIdentifiers: [])] } ?? [])
+    }
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        if response.actionIdentifier == "snooze" { _ = await MainActor.run { Model.shared.snooze() } }
+    }
+}
+
 /// The messages of the app. They are made on this iPhone.
 enum Notices {
     static let key = "morningNotice"
@@ -26,14 +38,17 @@ enum Notices {
     /// Repeats by itself, so it also comes when the app doesn't run.
     static func wake(_ a: WakeAlarm) {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: (0...7).map { "wake\($0)" })
+        center.removePendingNotificationRequests(withIdentifiers: (0...8).map { "wake\($0)" })
+        WakeMessages.shared.offers(a.snooze)
         guard a.alsoPhone else { return }
-        if let once = a.onceAhead() { tell("wake0", tr("Time to get up"), "", at: once) }
+        if let once = a.onceAhead() { tell("wake0", tr("Time to get up"), "", at: once, kind: a.snooze == nil ? "" : WakeMessages.kind) }
+        if let later = a.later, a.isSnoozed() { tell("wake8", tr("Time to get up"), "", at: later, kind: WakeMessages.kind, isExact: true) }
         guard a.isOn else { return }
         for day in a.days where !a.isSkipped(day) {
             let c = UNMutableNotificationContent()
             c.title = tr("Time to get up")
             c.sound = .default
+            if a.snooze != nil { c.categoryIdentifier = WakeMessages.kind }
             let at = DateComponents(hour: a.time(on: day) / 60, minute: a.time(on: day) % 60, weekday: day)
             center.add(UNNotificationRequest(identifier: "wake\(day)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: at, repeats: true)))
         }
@@ -41,10 +56,10 @@ enum Notices {
 
     static let unusualKey = "unusualNotice", batteryKey = "batteryNotice", bedKey = "bedNotice"
 
-    private static func tell(_ id: String, _ title: String, _ body: String, at: Date? = nil) {
+    private static func tell(_ id: String, _ title: String, _ body: String, at: Date? = nil, kind: String = "", isExact: Bool = false) {
         let c = UNMutableNotificationContent()
-        c.title = title; c.body = body; c.sound = .default
-        let when = at.map { UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: $0), repeats: false) }
+        c.title = title; c.body = body; c.sound = .default; c.categoryIdentifier = kind
+        let when = at.map { UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents(isExact ? [.year, .month, .day, .hour, .minute, .second] : [.year, .month, .day, .hour, .minute], from: $0), repeats: false) }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: c, trigger: when))
     }
 

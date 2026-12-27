@@ -2,21 +2,15 @@ import SwiftUI
 
 /// The pages that open from the sidebar.
 enum SidePage: String, Identifiable, Hashable {
-    case health, profile, journal, drinks, weight, goals, alarm, band, settings
+    case lookback, coach, profile, journal, drinks, alarm, band, settings
     var id: Self { self }
 
     @MainActor @ViewBuilder var page: some View {
         switch self {
-        case .health: LastHealth(); case .profile: ProfilePage(); case .journal: JournalPage(); case .drinks: DrinksPage(); case .weight: WeightPage()
-        case .goals: GoalsPage(); case .alarm: AlarmPage(); case .band: BandPage(); case .settings: SettingsPage()
+        case .lookback: OverviewPage(); case .coach: CoachPage(); case .profile: ProfilePage(); case .journal: JournalPage(); case .drinks: DrinksPage()
+        case .alarm: AlarmPage(); case .band: BandPage(); case .settings: SettingsPage()
         }
     }
-}
-
-/// Health on the latest day with values of a night that is over.
-private struct LastHealth: View {
-    @Environment(Model.self) private var model
-    var body: some View { HealthPage(day: model.days.filter { !$0.value.isRunning() && $0.value.daily.restingHr != nil }.keys.max() ?? Calendar.current.startOfDay(for: .now)) }
 }
 
 /// The person on top, a few pages, and at the bottom the band and the settings.
@@ -47,9 +41,9 @@ struct Sidebar: View {
             ScrollView {
                 VStack(spacing: 0) {
                     line
-                    row("Health", "heart.fill", .health, .heart); row("Goals", "target", .goals, .health)
+                    row("Look back", "chart.bar.fill", .lookback, .health); row("Coach", "sparkles", .coach, .heart)
                     line
-                    row("Journal", "book.closed.fill", .journal, .sleep); row("Drinks", "drop.fill", .drinks, .strain); row("Weight", "scalemass.fill", .weight, .steps)
+                    row("Journal", "book.closed.fill", .journal, .sleep); row("Drinks", "drop.fill", .drinks, .strain)
                     line
                     row("Alarm", "alarm.fill", .alarm, .stress)
                 }
@@ -118,15 +112,7 @@ private struct SideDetail: View {
 
     private var words: String? {
         switch page {
-        case .health:
-            guard let day = model.days.filter({ !$0.value.isRunning() && $0.value.daily.restingHr != nil }).keys.max(), let r = model.days[day] else { return nil }
-            let health = HealthSummary(r, day: day, model: model)
-            return !health.isKnown ? nil : health.outside.isEmpty ? tr("As usual") : tr("\(health.outside.count) unusual")
-        case .goals:
-            let goals = model.wishes.goals.filter { $0.kind != .protein && $0.kind != .weight }, today = Calendar.current.startOfDay(for: .now)
-            return goals.isEmpty ? nil : "\(goals.count { (model.reached($0.kind, on: today) ?? 0) >= $0.target }) / \(goals.count)"
         case .drinks: let water = model.water(on: .now); return water == 0 ? nil : "\((Double(water) / 1_000).digits(2)) l"
-        case .weight: return model.entries.compactMap { e -> (Int, Double)? in if case .weight(let kg, _) = e.content { (e.at, kg) } else { nil } }.max { $0.0 < $1.0 }.map { Mass.short($0.1) }
         case .alarm: return model.alarm.next()?.formatted(.inApp.hour().minute()) ?? tr("Off")
         default: return nil
         }

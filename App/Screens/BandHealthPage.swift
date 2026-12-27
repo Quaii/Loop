@@ -29,12 +29,24 @@ struct BandHealthPage: View {
                     tile("Battery", "battery.75percent", facts.battery.map { "\(Int($0.rounded())) %" } ?? "–", facts.charging == true ? tr("Charging") : model.batteryEnds.map { tr("until \($0.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))") } ?? "", facts.battery.map { $0 / 100 }, isWide: true)
                     tile("Connection", "antenna.radiowaves.left.and.right", isNear ? tr("Connected") : tr("Out of reach"), strap.lastSync.map { $0.formatted(.relative(presentation: .named).locale(AppLanguage.current.locale)) } ?? tr("Not synced yet"), nil)
                 }
+                drain.padding(.top, -20)
             }
         }
         .task(id: strap.lastSync) {
             if let n = record?.night { night = await model.wear(n) } else { night = nil }
             last = await model.lastRecord()
             withAnimation(.fade) { isKnown = true }
+        }
+    }
+
+    /// What a day costs, against earlier charges.
+    @ViewBuilder private var drain: some View {
+        let o = model.outlook, now = model.showsSample ? 13.0 : o.rate, usual = model.showsSample ? 12.0 : o.usual
+        if let now {
+            VStack(spacing: 10) {
+                Tile("Battery use", "bolt.fill") { Headline(value: "\(now.digits(0)) %", caption: usual.map { tr("a day, usually \($0.digits(0)) %") } ?? tr("a day"), isWide: true, font: .title2) }
+                if !model.showsSample, o.isHigh { Note("That is clearly more than in earlier charges. Live heart rate and frequent syncing use the most.") }
+            }
         }
     }
 

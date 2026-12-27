@@ -3,22 +3,22 @@ import Vault
 
 /// Something that can be started or entered from the panel below the page.
 enum QuickAdd: String, CaseIterable, Identifiable {
-    case workout, water, coffee, journal, tea, text, hrv, alarm, weight, cycle
+    case workout, water, coffee, journal, coach, tea, text, hrv, alarm, weight, cycle
     var id: Self { self }
     var name: String {
         switch self {
-        case .workout: tr("Workout"); case .water: tr("Water"); case .coffee: tr("Coffee"); case .journal: tr("Journal"); case .tea: tr("Tea"); case .text: tr("Text")
+        case .workout: tr("Workout"); case .water: tr("Water"); case .coffee: tr("Coffee"); case .journal: tr("Journal"); case .coach: tr("Coach"); case .tea: tr("Tea"); case .text: tr("Text")
         case .hrv: tr("Measure HRV"); case .alarm: tr("Alarm"); case .weight: tr("Weight"); case .cycle: tr("Cycle")
         }
     }
     var icon: String {
         switch self {
-        case .workout: "figure.run"; case .water: "drop.fill"; case .coffee: "cup.and.saucer.fill"; case .journal: "book.closed.fill"; case .tea: "mug.fill"; case .text: "text.cursor"
+        case .workout: "figure.run"; case .water: "drop.fill"; case .coffee: "cup.and.saucer.fill"; case .journal: "book.closed.fill"; case .coach: "sparkles"; case .tea: "mug.fill"; case .text: "text.cursor"
         case .hrv: "waveform.path.ecg"; case .alarm: "alarm.fill"; case .weight: "scalemass.fill"; case .cycle: "circle.dotted.circle"
         }
     }
     var tone: Tone {
-        switch self { case .workout, .hrv: .health; case .water: .strain; case .coffee, .tea, .alarm: .stress; case .journal: .sleep; case .weight: .steps; case .cycle: .heart; case .text: .plain }
+        switch self { case .workout, .hrv: .health; case .water: .strain; case .coffee, .tea, .alarm: .stress; case .journal: .sleep; case .weight: .steps; case .cycle, .coach: .heart; case .text: .plain }
     }
     /// What a tap enters right away. The others open a page.
     var drink: (what: Entry.Content, amount: String)? {
@@ -29,7 +29,7 @@ enum QuickAdd: String, CaseIterable, Identifiable {
 /// What the person has put into the panel, in their order.
 struct QuickAdds: RawRepresentable, Equatable {
     static let key = "quickAdds", most = 8
-    var rawValue = "workout,water,coffee,journal"
+    var rawValue = "workout,water,coffee,journal,coach"
     var all: [QuickAdd] {
         get { rawValue.split(separator: ",").compactMap { QuickAdd(rawValue: String($0)) } }
         set { rawValue = newValue.map(\.rawValue).joined(separator: ",") }
@@ -38,7 +38,7 @@ struct QuickAdds: RawRepresentable, Equatable {
 
 /// Everything that can be started or entered. It lies in the frame below the page and is uncovered when the page is pulled up, the way the sidebar is when it is pulled aside.
 struct AddPanel: View {
-    static func height(_ count: Int) -> CGFloat { count > 4 ? 278 : 176 }
+    static func height(_ count: Int) -> CGFloat { count > 5 ? 278 : 176 }
     let close: () -> Void
     @Environment(Model.self) private var model
     @AppStorage(QuickAdds.key) private var picked = QuickAdds()
@@ -48,11 +48,12 @@ struct AddPanel: View {
     @State private var last: Logged?
 
     var body: some View {
-        let all = picked.all
+        // Five still fit beside each other.
+        let all = picked.all, wide = all.count == 5 ? 5 : 4
         VStack(spacing: 14) {
             VStack(spacing: 16) {
-                ForEach(Array(stride(from: 0, to: all.count, by: 4)), id: \.self) { from in
-                    HStack(alignment: .top, spacing: 6) { ForEach(Array(all[from..<min(from + 4, all.count)])) { one in button(one) } }
+                ForEach(Array(stride(from: 0, to: all.count, by: wide)), id: \.self) { from in
+                    HStack(alignment: .top, spacing: 6) { ForEach(Array(all[from..<min(from + wide, all.count)])) { one in button(one) } }
                 }
             }
             HStack(spacing: 18) {
@@ -70,6 +71,7 @@ struct AddPanel: View {
                 case .workout: StartWorkoutPage()
                 case .text: TypedLog()
                 case .journal: closable { JournalPage() }
+                case .coach: closable { CoachPage() }
                 case .hrv: closable { VariabilityPage() }
                 case .alarm: closable { AlarmPage() }
                 case .weight: closable { WeightPage() }

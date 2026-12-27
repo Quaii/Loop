@@ -92,7 +92,7 @@ struct Shares: View {
     let score: Score, day: Date
     @Environment(Model.self) private var model
 
-    private var shares: [Formulas.Share]? {
+    @MainActor static func of(_ score: Score, _ day: Date, _ model: Model) -> [Formulas.Share]? {
         // Values that came from WHOOP were not made by these formulas.
         guard let r = model.days[day], r.origin == .band, !r.isRunning(), let rest = r.rest else { return nil }
         let all: [Formulas.Share]?, whole: Double?
@@ -108,12 +108,24 @@ struct Shares: View {
     }
 
     var body: some View {
-        if let shares {
+        if let shares = Self.of(score, day, model) {
             SettingsSection {
                 ForEach(shares) { s in
-                    HStack { Text(name(s.kind)); Spacer(minLength: 6); Text(verbatim: s.kind == .start ? s.points.digits(0) : abs(s.points) < 0.5 ? "0" : (s.points > 0 ? "+" : "−") + abs(s.points).digits(0)).fontWeight(.semibold).monospacedDigit() }.lineLimit(1).minimumScaleFactor(0.7).accessibilityElement(children: .combine)
+                    HStack { Text(name(s.kind)); if let v = value(s.kind) { Text(verbatim: v).font(.subheadline).foregroundStyle(Color.soft).monospacedDigit() }; Spacer(minLength: 6); Text(verbatim: s.kind == .start ? s.points.digits(0) : abs(s.points) < 0.5 ? "0" : (s.points > 0 ? "+" : "−") + abs(s.points).digits(0)).fontWeight(.semibold).monospacedDigit() }.lineLimit(1).minimumScaleFactor(0.7).accessibilityElement(children: .combine)
                 }
             } header: { Text("How it adds up") } footer: { score == .recovery ? Text("It starts with what a usual night gives. Then each line adds or takes points. Heart rate variability is compared with your last week and your last month.") : Text("It starts with the best a night can reach. Then each line takes points away.") }
+        }
+    }
+    /// The value behind the points.
+    private func value(_ k: Formulas.Share.Kind) -> String? {
+        guard let r = model.days[day] else { return nil }
+        switch k {
+        case .start: return nil
+        case .variability: return r.daily.avgHrv.map { "\($0.digits(0)) ms" }
+        case .sleep: return Score.sleep.value(r).map { "\($0.digits(0)) %" }
+        case .regularity: return r.consistency.map { "\($0.digits(0)) %" }
+        case .duration: return r.daily.totalSleepMin?.hoursAndMinutes
+        case .efficiency: return r.daily.efficiency.map { "\(($0 <= 1 ? $0 * 100 : $0).digits(0)) %" }
         }
     }
     private func name(_ k: Formulas.Share.Kind) -> LocalizedStringKey {

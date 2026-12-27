@@ -23,6 +23,11 @@ struct WakeAlarm: Codable, Equatable {
     /// Vibrates again when the person sleeps on or falls back asleep.
     var again: Bool?
 
+    /// Minutes until it comes again when the person taps the band twice or picks Snooze in the message. Nil without snoozing.
+    var snooze: Int?
+    /// When it comes again after that.
+    var later: Date?
+
     private static let key = "alarm"
     /// Nil if the person never set one. Then the band keeps whatever another app gave it.
     static var saved: WakeAlarm? { UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(WakeAlarm.self, from: $0) } }
@@ -46,8 +51,13 @@ struct WakeAlarm: Codable, Equatable {
     /// The alarm that rang within the last three quarters of an hour.
     func rang(_ now: Date = .now) -> Date? { next(after: now.addingTimeInterval(-2_700)).flatMap { $0 <= now ? $0 : nil } }
 
+    /// Whether it is still ringing, or rang just now.
+    func isRinging(_ now: Date = .now) -> Bool { next(after: now.addingTimeInterval(-900)).map { $0 <= now } ?? false }
+    /// It comes again soon and is quiet until then.
+    func isSnoozed(_ now: Date = .now) -> Bool { later.map { $0 > now } ?? false }
+
     /// Forgets the alarm for one day once that day is over.
-    func tidied(_ now: Date = .now, _ calendar: Calendar = .current) -> WakeAlarm { var a = self; if let once, calendar.startOfDay(for: once) < calendar.startOfDay(for: now) { a.once = nil }; return a }
+    func tidied(_ now: Date = .now, _ calendar: Calendar = .current) -> WakeAlarm { var a = self; if let once, calendar.startOfDay(for: once) < calendar.startOfDay(for: now) { a.once = nil }; if let l = a.later, l < now.addingTimeInterval(-3_600) { a.later = nil }; return a }
 
     /// Shortly before the alarm, while it matters how long the person has slept. Also after it, while somebody might fall back asleep.
     func isWindow(_ now: Date = .now) -> Bool { if again == true, rang(now) != nil { return true }; guard let early, let at = next(after: now) else { return false }; return at.timeIntervalSince(now) <= Double(early) * 60 + 900 }
@@ -60,7 +70,7 @@ struct WakeAlarm: Codable, Equatable {
             guard let d = calendar.nextDate(after: now, matching: at, matchingPolicy: .nextTime) else { return nil }
             return once.map { calendar.isDate($0, inSameDayAs: d) } == true ? calendar.nextDate(after: d, matching: at, matchingPolicy: .nextTime) : d
         }.min()
-        return [usual, once.flatMap { $0 > now ? $0 : nil }].compactMap { $0 }.min()
+        return [usual, once.flatMap { $0 > now ? $0 : nil }, later.flatMap { $0 > now ? $0 : nil }].compactMap { $0 }.min()
     }
 }
 

@@ -40,43 +40,39 @@ struct HealthSummary {
     }
 }
 
-/// Last night in one line, and then every value on the range it usually lies in. Unusual ones come first.
-struct HealthPage: View {
-    let day: Date
+/// The part about the body: whether last night's values are as usual, the stress of today, and what changes slowly.
+struct BodyPage: View {
     @Environment(Model.self) private var model
 
     var body: some View {
+        // The latest day with values of a night that is over.
+        let day = model.days.filter { !$0.value.isRunning() && $0.value.daily.restingHr != nil }.keys.max() ?? Calendar.current.startOfDay(for: .now)
         let r = model.days[day].flatMap { $0.isRunning() ? nil : $0 }, summary = r.map { HealthSummary($0, day: day, model: model) }
         let known = Vital.allCases.filter { v in r.map { v.value($0) != nil } ?? (v != .oxygen) }, outside = summary?.outside ?? []
-        SettingsForm(Text("Health")) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: words(summary)).font(.title.bold()).minimumScaleFactor(0.6)
-                if r != nil { Text(verbatim: day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline.weight(.medium)).foregroundStyle(Color.soft) }
-            }
-            .lineLimit(1).padding(.horizontal, 6).padding(.top, 4).padding(.bottom, -8).accessibilityElement(children: .combine)
+        SettingsForm(tr("Body"), small: day.formatted(.inApp.weekday(.wide).day().month(.wide)), mood: .sage) {
+            Text(verbatim: words(summary)).font(.title2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 6).padding(.top, 4).padding(.bottom, -14)
             SettingsSection {
                 ForEach(known.filter(outside.contains) + known.filter { !outside.contains($0) }) { v in
                     let now = r.flatMap(v.value)
                     if now == nil { VitalRow(vital: v, now: nil, range: nil) } else { PageLink { VitalPage(vital: v, day: day) } label: { VitalRow(vital: v, now: now, range: model.range(v, before: day)) } }
                 }
             } footer: { Text("Measured while you sleep. The marked part is where your values lay on about 19 of 20 nights in the last four weeks. This is not a medical check.") }
-            SettingsSection("Body") {
-                PageRow("Body age", "hourglass") { BodyAgePage() }
-                PageRow("Fitness", "figure.run") { FitnessPage() }
-                PageRow("Measure HRV", "waveform.path.ecg") { VariabilityPage() }
-                PageRow("ECG", "bolt.heart") { HeartTracePage() }
+            CardFlow {
+                StressNow()
+                NavigationLink { BodyAgePage() } label: { AgeTile() }.buttonStyle(CardPress()).isSmallCard()
+                NavigationLink { WeightPage() } label: { WeightTile() }.buttonStyle(CardPress()).isSmallCard()
             }
-            SettingsSection("Sleep") {
-                PageRow("Sleep need", "moon.zzz") { NeedPage() }
-                PageRow("Body clock", "clock") { ClockPage() }
+            HabitRows()
+            Part("Measure") {
+                QuickRow {
+                    QuickTile("HRV", "waveform.path.ecg", .health) { VariabilityPage() }
+                    QuickTile("ECG", "bolt.heart.fill", .heart) { HeartTracePage() }
+                    QuickTile("Blood tests", "testtube.2", .stress) { BloodPage() }
+                }
             }
-            SettingsSection("Log") {
-                PageRow("Journal", "book.closed") { JournalPage() }
+            SettingsSection {
                 if model.wishes.tracksCycle || model.person.sex != "male" { PageRow("Cycle", "circle.dotted.circle") { CyclePage() } }
-                PageRow("Weight", "scalemass") { WeightPage() }
-                PageRow("Drinks", "drop") { DrinksPage() }
                 PageRow("Ill or night shift", "bed.double") { PausePage() }
-                PageRow("Blood tests", "testtube.2") { BloodPage() }
             }
         }
     }
@@ -85,6 +81,61 @@ struct HealthPage: View {
         guard let s else { return tr("No night yet") }
         guard s.isKnown else { return tr("Last night") }
         return s.outside.isEmpty ? tr("All as usual") : s.outside.count == 1 ? tr("One value is unusual") : tr("\(s.outside.count) values are unusual")
+    }
+}
+
+/// The stress of today so far, or of the last day that has one.
+private struct StressNow: View {
+    @Environment(Model.self) private var model
+    var body: some View {
+        let today = Calendar.current.startOfDay(for: .now), day = model.days[today]?.stress != nil ? today : Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
+        if let s = model.days[day]?.stress {
+            NavigationLink { ScorePage(score: .stress, day: day) } label: {
+                Tile("Stress", "bolt.fill", detail: day == today ? tr("Today") : tr("Yesterday")) {
+                    Headline(value: s.average.digits(1), caption: tr("on average"), isWide: true, font: .title2)
+                    StressBars(day: day, stress: s, step: 3).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 56).accessibilityHidden(true)
+                }
+            }
+            .buttonStyle(CardPress())
+        }
+    }
+}
+
+private struct AgeTile: View {
+    @Environment(Model.self) private var model
+    var body: some View {
+        let own = model.person.age(), age = model.fitness?.age
+        Tile("Body age", "hourglass") { Headline(value: age.map { $0.digits(1) } ?? "–", caption: age.map { BodyAgePage.words($0 - own) } ?? tr("After about two weeks"), font: .title2) }
+    }
+}
+
+private struct WeightTile: View {
+    @Environment(Model.self) private var model
+    var body: some View {
+        let last = model.entries.compactMap { e -> (at: Date, kg: Double)? in if case .weight(let kg, _) = e.content { (e.date, kg) } else { nil } }.max { $0.at < $1.at }
+        Tile("Weight", "scalemass.fill") { Headline(value: last.map { Mass.text($0.kg) } ?? "–", caption: last.map { $0.at.formatted(.inApp.day().month(.abbreviated)) } ?? tr("Not entered yet"), font: .title2) }
+    }
+}
+
+/// What the journal says about the person's recovery. Only there once something is clear.
+private struct HabitRows: View {
+    @Environment(Model.self) private var model
+    var body: some View {
+        let clear = model.influences().filter(\.isClear).prefix(4)
+        if !clear.isEmpty {
+            SettingsSection {
+                ForEach(Array(clear)) { i in
+                    PageLink { HabitPage(habit: i.habit) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: Habits.icon(i.habit)).foregroundStyle(Color.soft).frame(width: 26).accessibilityHidden(true)
+                            Text(verbatim: Habits.name(i.habit)); Spacer(minLength: 6)
+                            Text(verbatim: "\(i.points > 0 ? "+" : "−")\(abs(i.points).digits(0)) %").fontWeight(.semibold).monospacedDigit()
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                    }
+                }
+            } header: { Text("Habits and your recovery") } footer: { Text("From your journal: how recovery differs the night after. It shows what goes together, not what causes it.") }
+        }
     }
 }
 

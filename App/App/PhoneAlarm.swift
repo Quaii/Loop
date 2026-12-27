@@ -46,7 +46,9 @@ enum SecondTry {
         if a.isOn, let later = a.secondTry {
             for d in a.days where !a.isSkipped(d) { let t = a.time(on: d) + later; times[t >= 1_440 ? d % 7 + 1 : d] = t % 1_440 }
         }
-        let once = a.secondTry.flatMap { later in a.onceAhead().map { $0.addingTimeInterval(Double(later) * 60) } }.flatMap { $0 > .now ? $0 : nil }
+        // Somebody who snoozes isn't rung out of it before the band has come again.
+        if a.isSnoozed() { times[Calendar.current.component(.weekday, from: .now)] = nil }
+        let once = a.secondTry.flatMap { later in (a.isSnoozed() ? a.later : a.onceAhead()).map { $0.addingTimeInterval(Double(later) * 60) } }.flatMap { $0 > .now ? $0 : nil }
         // One after the other, or two changes in a row would mix.
         let before = last
         last = Task {

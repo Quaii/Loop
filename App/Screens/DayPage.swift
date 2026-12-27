@@ -141,7 +141,7 @@ private struct CardLink: View {
         case .workouts: VStack(spacing: 10) { ForEach(cards.model.workouts(on: day), id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w) }.buttonStyle(CardPress()) } }
         case .timeline: link(face) { TimeOfDayPage(day: day) }
         case .tonight: link(face) { NeedPage() }
-        case .sleep, .regularity, .missing: link(face) { ScorePage(score: .sleep, day: day) }
+        case .sleep, .regularity, .missing: Button { cards.model.opensSleep = day } label: { face }.buttonStyle(CardPress())
         case .battery, .week: link(face) { ScorePage(score: .recovery, day: day) }
         case .stress: link(face) { ScorePage(score: .stress, day: day) }
         default: if let vital = card.vital { link(face) { VitalPage(vital: vital, day: day) } } else { link(face) { ScorePage(score: .strain, day: day) } }

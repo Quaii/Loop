@@ -1,6 +1,8 @@
 import Engine
+import PhotosUI
 import SwiftUI
 import Vault
+import VisionKit
 
 /// Weight in what the person's region uses. It is always kept in kilograms.
 enum Mass {
@@ -387,6 +389,13 @@ enum Blood {
 struct BloodPage: View {
     @Environment(Model.self) private var model
     @State private var isAdding = false
+    @State private var isScanning = false
+    @State private var isPicking = false
+    @State private var photo: PhotosPickerItem?
+    @State private var isReading = false
+    @State private var found: Found?
+    @State private var foundNothing = false
+    private struct Found: Identifiable { let id = UUID(), values: [BloodValue] }
 
     var body: some View {
         let all = model.entries.compactMap { e -> (entry: Entry, value: BloodValue)? in if case .blood(let v) = e.content { (e, v) } else { nil } }
@@ -408,9 +417,35 @@ struct BloodPage: View {
                     }
                 } footer: { Text("The ranges are the ones you entered from your lab. Talk about the results with your doctor.") }
             }
-            MainButton("Add a value", "plus") { isAdding = true }
+            VStack(spacing: 10) {
+                MainButton("Add a value", "plus") { isAdding = true }
+                Menu {
+                    if VNDocumentCameraViewController.isSupported { Button("Take a picture", systemImage: "camera") { isScanning = true } }
+                    Button("Choose a photo", systemImage: "photo") { isPicking = true }
+                    Button("Choose a file", systemImage: "doc") { Task { if let url = await FilePicker.pick([.pdf, .image]) { await read { LabScan.pages(url) } } } }
+                } label: {
+                    HStack(spacing: 9) { if isReading { ProgressView() } else { Image(systemName: "doc.text.viewfinder").accessibilityHidden(true) }; Text(isReading ? "Reading" : "Read a lab report") }
+                        .font(.headline).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity).frame(height: 54).cardSurface(in: .capsule).contentShape(.capsule)
+                }
+                .buttonStyle(CardPress()).disabled(isReading)
+                Note("The report is read on this iPhone and not kept. You check every value before it is added.")
+            }
         }
         .sheet(isPresented: $isAdding) { AddBlood() }
+        .sheet(item: $found) { CheckBlood(found: $0.values).environment(model) }
+        .fullScreenCover(isPresented: $isScanning) { PaperCamera { pages in isScanning = false; if !pages.isEmpty { Task { await read { pages } } } }.ignoresSafeArea() }
+        .photosPicker(isPresented: $isPicking, selection: $photo, matching: .images)
+        .onChange(of: photo) { if let p = photo { photo = nil; Task { let data = try? await p.loadTransferable(type: Data.self); await read { data.flatMap(UIImage.init(data:)).flatMap(LabScan.upright).map { [$0] } ?? [] } } } }
+        .alert("No values found", isPresented: $foundNothing) { Button("OK") {} } message: { Text("Take the picture straight from above and in good light, or enter the values by hand.") }
+    }
+
+    private func read(_ pages: @escaping @Sendable () -> [CGImage]) async {
+        isReading = true
+        let values = await LabScan.read(await Task.detached(priority: .userInitiated) { pages() }.value)
+        isReading = false
+        // The camera or the picker has to be gone before the next page can come up.
+        try? await Task.sleep(for: .seconds(0.6))
+        if values.isEmpty { foundNothing = true } else { found = Found(values: values) }
     }
 
     private func page(_ marker: String) -> some View { BloodValuePage(marker: marker) }

@@ -46,10 +46,10 @@ public struct Fitness: Equatable, Sendable {
 
     static let fewestNights = 7
 
-    /// From the four weeks that end with `day`.
-    public init?(_ all: [DayRecord], on day: String, person: Person) {
+    /// From the days that end with `day`, four weeks unless another length is given.
+    public init?(_ all: [DayRecord], on day: String, person: Person, length: Int = 28) {
         guard let today = Vault.day(key: day) else { return nil }
-        let from = Vault.key(today - 27), days = all.filter { $0.day >= from && $0.day <= day }
+        let from = Vault.key(today - length + 1), days = all.filter { $0.day >= from && $0.day <= day }
         func mean(_ v: [Double], least: Int = Self.fewestNights) -> Double? { v.count < least ? nil : v.reduce(0, +) / Double(v.count) }
         guard let resting = mean(days.compactMap(\.daily.restingHr).map(Double.init)) else { return nil }
         let years = person.age(on: Date(timeIntervalSince1970: Double(today) * 86_400))
@@ -65,6 +65,14 @@ public struct Fitness: Equatable, Sendable {
         let values: [Part.Kind: Double?] = [.resting: resting, .oxygen: oxygen, .sleep: sleep, .regularity: regular.map { $0 * 100 }, .variability: variability, .steps: steps]
         let sum = r?.contributions.reduce(0) { $0 + $1.lnHazard } ?? 0, perHazard = abs(sum) > 1e-9 ? ((r?.bodyAge ?? years) - years) / sum : 0
         parts = (r?.contributions ?? []).compactMap { c in Part.Kind(rawValue: c.key).flatMap { k in values[k].flatMap { $0 }.map { Part(kind: k, years: c.lnHazard * (perHazard > 0 ? perHazard : 8.66), value: $0) } } }
+    }
+
+    /// How fast the body ages: 1 is a year in a year, below 0 is getting younger. It asks what age half a year would lead to if all of it went
+    /// like the last four weeks. The idea is NOOP Forge's. Nil until two months are known, because before that both spans are nearly the same.
+    public static func pace(_ all: [DayRecord], on day: String, person: Person) -> Double? {
+        guard let today = Vault.day(key: day), all.contains(where: { $0.day <= Vault.key(today - 56) && $0.day > Vault.key(today - 182) }),
+              let now = Fitness(all, on: day, person: person)?.age, let long = Fitness(all, on: day, person: person, length: 182)?.age else { return nil }
+        return min(max(1 + (now - long) / 0.5, -1), 3)
     }
 
     static func oxygen(_ person: Person, years: Double, resting: Double, activity: Double) -> Double {

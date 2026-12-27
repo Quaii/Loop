@@ -84,26 +84,24 @@ struct OverviewPage: View {
     }
 
     var body: some View {
-        SettingsForm(tr("Overview"), small: "\(ago(length - 1).formatted(.inApp.day().month(.abbreviated))) – \(today.formatted(.inApp.day().month(.abbreviated)))") {
-            Menu {
-                Picker("Time", selection: $span) { ForEach(Span.allCases, id: \.self) { Text($0.name).tag($0) } }
-            } label: {
-                HStack(spacing: 6) { Text(span.name); Image(systemName: "chevron.down").font(.caption2.weight(.bold)) }
-                    .font(.footnote.weight(.semibold)).lineLimit(1).padding(.horizontal, 14).frame(height: 34).contentShape(.capsule)
-            }
-            .buttonStyle(.plain).cardSurface(in: .capsule).fixedSize()
-        } content: {
+        SettingsForm(Text("Look back"), mood: .sage) {
             VStack(spacing: 10) {
                 large
                 QuickRow {
                     QuickTile("Timeline", "calendar", .sleep) { TimelinePage() }
-                    QuickTile("Week", "doc.text.fill", .strain) { WeekPage() }
-                    QuickTile("Goals", "target", .health) { GoalsPage() }
+                    QuickTile("Report", "doc.text.fill", .strain) { WeekPage() }
                     QuickTile("Compare", "circle.grid.cross.fill", .stress) { ComparePage() }
                 }
                 SettingsSection { ForEach(Measure.allCases.filter { $0 != measure }) { row($0) } }
             }
             best
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu { Picker("Time", selection: $span) { ForEach(Span.allCases, id: \.self) { Text($0.name).tag($0) } } } label: {
+                    HStack(spacing: 5) { Text(span.name); Image(systemName: "chevron.down").font(.caption2.weight(.bold)) }.font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize()
+                }
+            }
         }
         .haptic(.selection, trigger: measure).haptic(.selection, trigger: span)
         #if DEBUG

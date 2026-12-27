@@ -117,12 +117,6 @@ struct TargetBar: View {
 }
 
 /// The plan on the page about strain.
-struct PlanCard: View {
-    let day: Date
-    @Environment(Model.self) private var model
-    var body: some View { if let r = model.days[day] { PlanTile(day: day, record: r) } }
-}
-
 /// How the energy goes down over the day.
 struct EnergyTile: View {
     let day: Date, energy: EnergyDay

@@ -194,6 +194,7 @@ struct SessionParts: View {
     var body: some View {
         if let r = session.route.flatMap(Route.init(packed:)), r.points.count > 1 {
             RouteMap(route: r)
+            Hills(route: r)
             let splits = r.splits(every: Units.isImperial(Units.distance) ? 1_609.344 : 1_000)
             if !splits.isEmpty { SettingsSection("Splits") { ForEach(Array(splits.enumerated()), id: \.offset) { i, s in LabeledContent { Text(verbatim: LiveWorkoutPage.clock(s)).monospacedDigit() } label: { Text(verbatim: "\(i + 1)").monospacedDigit() } } } }
         }

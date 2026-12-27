@@ -64,18 +64,17 @@ struct TrainingPage: View {
                 if let r = model.days[day] { NavigationLink { ScorePage(score: .strain, day: day) } label: { PlanTile(day: day, record: r) }.buttonStyle(CardPress()) }
                 if Calendar.current.isDateInToday(day) { start }
                 ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isPlain: true) }.buttonStyle(CardPress()) }
+                if let r = model.days[day], let w = workouts.first(where: { AskWorkout.isOpen($0, r) }) { AskWorkout(workout: w, record: r).id(w.startTs) }
                 if workouts.isEmpty, !Calendar.current.isDateInToday(day) { Text("No workout on this day.").font(.subheadline).foregroundStyle(Color.soft).frame(maxWidth: .infinity).padding(.vertical, 6) }
                 CardFlow {
-                    if let load = model.load { NavigationLink { FitnessPage() } label: { LoadTile(load: load) }.buttonStyle(CardPress()).isSmallCard() }
+                    if let load = model.load { NavigationLink { LoadPage() } label: { LoadTile(load: load) }.buttonStyle(CardPress()).isSmallCard() }
                     WeekOfTraining(day: day).isSmallCard()
                 }
-                QuickRow {
-                    QuickTile("Fitness", "figure.run", .health) { FitnessPage() }
-                    QuickTile("Goals", "target", .strain) { GoalsPage() }
-                    QuickTile("Zones", "heart.fill", .heart) { ZonesPage() }
-                }
+                WeekZones(day: day)
+                FitnessTile()
+                GoalsTile(day: day)
+                HalfYear()
             }
-            WeeksCard("Strain", day: day, tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
         }
         .sheet(isPresented: $isStarting) { StartWorkoutPage().environment(model) }
     }

@@ -77,9 +77,10 @@ struct BodyAgePage: View {
             if let f, let age = f.age {
                 VStack(spacing: 14) {
                     AgeOrb(age: age, own: own)
-                    Text(verbatim: words(age - own)).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(verbatim: Self.words(age - own)).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity).padding(.top, 12)
+                AgingTile()
                 SettingsSection {
                     ForEach(f.parts) { p in
                         HStack(spacing: 12) {
@@ -96,7 +97,38 @@ struct BodyAgePage: View {
     }
 
     private func signed(_ y: Double) -> String { abs(y) < 0.05 ? "0" : (y > 0 ? "+" : "−") + abs(y).digits(1) }
-    private func words(_ d: Double) -> String { abs(d) < 0.5 ? tr("Same as your age") : d < 0 ? tr("\(abs(d).digits(1)) years younger") : tr("\(d.digits(1)) years older") }
+    static func words(_ d: Double) -> String { abs(d) < 0.5 ? tr("Same as your age") : d < 0 ? tr("\(abs(d).digits(1)) years younger") : tr("\(d.digits(1)) years older") }
+}
+
+/// How fast the body ages right now, with the age of the last months.
+private struct AgingTile: View {
+    @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
+    @State private var pace: Double?
+    @State private var ages: [FlowChart.Point] = []
+    @State private var isKnown = false
+
+    var body: some View {
+        VStack(spacing: 10) {
+            if isKnown {
+                Tile("Pace of aging", "gauge.with.needle") {
+                    Headline(value: pace.map { $0.digits(1) + "×" } ?? "–", caption: pace.map { $0 < 0 ? tr("getting younger") : $0 < 0.9 ? tr("slower than the calendar") : $0 <= 1.1 ? tr("as fast as the calendar") : tr("faster than the calendar") } ?? tr("After about two months"), isWide: true)
+                    if ages.count > 3 { FlowChart(points: ages, color: tones(.health), height: 96, ends: (ages[0].at.formatted(.inApp.day().month(.abbreviated)), ages[ages.count - 1].at.formatted(.inApp.day().month(.abbreviated))), margin: 14, least: 3) }
+                }
+                Note("1.0 is one year in a year. It asks where half a year like your last four weeks would lead, compared with your last six months. The line is your body age.")
+            }
+        }
+        .task {
+            let all = model.days.values.filter { !$0.isRunning() }.sorted { $0.day < $1.day }, today = Calendar.current.startOfDay(for: .now), person = model.person
+            let found = await Task.detached(priority: .userInitiated) { () -> (Double?, [FlowChart.Point]) in
+                (Fitness.pace(all, on: Model.key(today), person: person), (0..<18).reversed().compactMap { w in
+                    guard let d = Calendar.current.date(byAdding: .day, value: -7 * w, to: today), let a = Fitness(all, on: Model.key(d), person: person)?.age else { return nil }
+                    return .init(at: d, value: a)
+                })
+            }.value
+            withAnimation(.fade) { (pace, ages) = found; isKnown = true }
+        }
+    }
 }
 
 extension Fitness.Part.Kind {
@@ -117,17 +149,13 @@ struct Empty: View {
     }
 }
 
-struct FitnessPage: View {
+/// How hard the last week was for the body, against what it is used to.
+struct LoadPage: View {
     @Environment(Model.self) private var model
     @Environment(\.tones) private var tones
-    /// The VO₂max at the end of each of the last weeks.
-    @State private var oxygen: [FlowChart.Point] = []
-
     var body: some View {
-        let f = model.fitness, load = model.load
-        SettingsForm(Text("Fitness"), mood: .sea) {
-            if f == nil, load == nil { Empty(icon: "figure.run", title: "Not enough days yet", text: "Wear the band for about two weeks, also at night.") }
-            if let load {
+        SettingsForm(Text("Training load"), mood: .sea) {
+            if let load = model.load {
                 let top = max(load.week, load.month, 1) * 1.15
                 VStack(spacing: 10) {
                     Tile("Training load", "chart.bar.fill") {
@@ -141,7 +169,21 @@ struct FitnessPage: View {
                     Note("Your average daily strain this week against the last four weeks. Large jumps are what the body copes with least.")
                 }
                 WeeksCard("Strain", tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
-            }
+            } else { Empty(icon: "chart.bar.fill", title: "Not enough days yet", text: "Wear the band for about two weeks, also at night.") }
+        }
+    }
+}
+
+struct FitnessPage: View {
+    @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
+    /// The VO₂max at the end of each of the last weeks.
+    @State private var oxygen: [FlowChart.Point] = []
+
+    var body: some View {
+        let f = model.fitness
+        SettingsForm(Text("Fitness"), mood: .sea) {
+            if f == nil { Empty(icon: "figure.run", title: "Not enough days yet", text: "Wear the band for about two weeks, also at night.") }
             if let f {
                 VStack(spacing: 10) {
                     Tile("VO₂max", "lungs.fill") {
@@ -149,11 +191,6 @@ struct FitnessPage: View {
                         if oxygen.count > 2 {
                             FlowChart(points: oxygen, color: tones(.health), height: 96, ends: (oxygen[0].at.formatted(.inApp.day().month(.abbreviated)), oxygen[oxygen.count - 1].at.formatted(.inApp.day().month(.abbreviated))), margin: 14, least: 5)
                         }
-                    }
-                    QuickRow {
-                        QuickTile("Body age", "hourglass", .stress) { BodyAgePage() }
-                        QuickTile("Zones", "heart.fill", .heart) { ZonesPage() }
-                        QuickTile("Goals", "target", .strain) { GoalsPage() }
                     }
                     if f.isMeasured { Note("Estimated from your resting heart rate, activity, age and waist, in ml per kg and minute.") } else { Note("Estimated from your resting heart rate, activity and age, in ml per kg and minute. With your waist in the profile it gets better.") }
                 }
@@ -301,6 +338,7 @@ struct HeartTracePage: View {
 
 private struct TraceCard: View {
     let trace: HeartTrace, at: Date
+    @State private var pdf: URL?
     static func name(_ result: String) -> LocalizedStringKey {
         switch result {
         case "sinusRhythm": "Sinus rhythm"; case "lowHeartRate": "Low heart rate"; case "possibleAfib": "Possible atrial fibrillation"; case "afibHighHeartRate": "Possible atrial fibrillation, high heart rate"
@@ -314,6 +352,45 @@ private struct TraceCard: View {
             // The whole recording in rows of ten seconds, as on paper.
             ForEach(Array(stride(from: 0, to: trace.samples.count, by: trace.rate * 10)), id: \.self) { i in TraceLine(samples: Array(trace.samples[i..<min(i + trace.rate * 10, trace.samples.count)]), full: trace.rate * 10, height: 84) }
         }
+        SettingsSection { if let pdf { ShareLink(item: pdf) { Text("Share as PDF") } } else { Text("Share as PDF").foregroundStyle(Color.soft) } }
+            .task { pdf = TracePaper.file(trace, at) }
+    }
+}
+
+/// The recording on a sheet of A4 lying on its side, at the usual 25 mm for each second.
+private struct TracePaper: View {
+    let trace: HeartTrace, at: Date
+    private static let mm = 72 / 25.4, size = CGSize(width: 842, height: 595)
+
+    @MainActor static func file(_ trace: HeartTrace, _ at: Date) -> URL? {
+        Paper.pdf(TracePaper(trace: trace, at: at), size: size, name: "ECG \(Model.key(at)) \(at.formatted(.verbatim("\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)", timeZone: .current, calendar: .current)))")
+    }
+
+    var body: some View {
+        let row = trace.rate * 10, low = trace.samples.min() ?? 0, high = max(trace.samples.max() ?? 1, low + 1), starts = Array(stride(from: 0, to: trace.samples.count, by: max(row, 1)).prefix(4)), tall = 30 * Self.mm
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                Text("ECG").font(.system(size: 22, weight: .bold))
+                Text(TraceCard.name(trace.result)).font(.system(size: 15, weight: .semibold))
+                Spacer(minLength: 0)
+                Text(verbatim: "\(trace.pulse) bpm   \(at.formatted(.inApp.day().month(.wide).year().hour().minute()))").font(.system(size: 13)).monospacedDigit()
+            }
+            .lineLimit(1)
+            ForEach(starts, id: \.self) { i in
+                Canvas { c, s in
+                    var thin = Path(), thick = Path()
+                    for n in 0...250 { let x = Double(n) * Self.mm; if n % 5 == 0 { thick.move(to: .init(x: x, y: 0)); thick.addLine(to: .init(x: x, y: s.height)) } else { thin.move(to: .init(x: x, y: 0)); thin.addLine(to: .init(x: x, y: s.height)) } }
+                    for n in 0...30 { let y = Double(n) * Self.mm; if n % 5 == 0 { thick.move(to: .init(x: 0, y: y)); thick.addLine(to: .init(x: s.width, y: y)) } else { thin.move(to: .init(x: 0, y: y)); thin.addLine(to: .init(x: s.width, y: y)) } }
+                    c.stroke(thin, with: .color(red: 1, green: 0.86, blue: 0.86), lineWidth: 0.3); c.stroke(thick, with: .color(red: 0.97, green: 0.68, blue: 0.68), lineWidth: 0.5)
+                    let part = trace.samples[i..<min(i + row, trace.samples.count)]
+                    c.stroke(Path { p in for (n, v) in part.enumerated() { let q = CGPoint(x: Double(n) / Double(trace.rate) * 25 * Self.mm, y: s.height * (0.92 - 0.84 * Double(v - low) / Double(high - low))); if n == 0 { p.move(to: q) } else { p.addLine(to: q) } } }, with: .color(.black), style: StrokeStyle(lineWidth: 0.8, lineJoin: .round))
+                }
+                .frame(width: 250 * Self.mm, height: tall)
+            }
+            Text("25 mm for each second. The height has no scale. Recorded by a band and not by a medical device; the result is what the band itself says.").font(.system(size: 10)).foregroundStyle(.gray)
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(.black).padding(.horizontal, (842 - 250 * Self.mm) / 2).padding(.vertical, 40).environment(\.layoutDirection, .leftToRight)
     }
 }
 
