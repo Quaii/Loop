@@ -44,8 +44,8 @@ struct StartWorkoutPage: View {
             .navigationDestination(isPresented: $showsAll) { SportChoice(sport: $sport) }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             .bottomBar {
-                Button { UserDefaults.standard.set(try? JSONEncoder().encode(intervals), forKey: "intervals"); dismiss(); model.startWorkout(sport, route: route && Sports.isOutside(sport), intervals: intervals) } label: { HStack(spacing: 8) { Image(systemName: Sports.icon(sport)); Text("Start") }.font(.headline).foregroundStyle(Color(.systemBackground)).frame(maxWidth: .infinity).frame(height: 36) }
-                    .glassButton(prominent: true).padding(.horizontal, 20).padding(.bottom, 8)
+                MainButton("Start", Sports.icon(sport)) { UserDefaults.standard.set(try? JSONEncoder().encode(intervals), forKey: "intervals"); dismiss(); model.startWorkout(sport, route: route && Sports.isOutside(sport), intervals: intervals) }
+                    .padding(.horizontal, 20).padding(.bottom, 8)
             }
         }
     }
@@ -107,7 +107,7 @@ struct LiveWorkoutPage: View {
     }
 
     static func clock(_ s: Int) -> String { s >= 3_600 ? String(format: "%d:%02d:%02d", s / 3_600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60) }
-    private func round(_ icon: String, _ name: LocalizedStringKey, _ size: CGFloat = 60, _ act: @escaping () -> Void) -> some View { Button(action: act) { Image(systemName: icon).font(.title2).frame(width: size, height: size).contentShape(.circle) }.buttonStyle(.plain).glass(in: .circle, interactive: true).accessibilityLabel(name) }
+    private func round(_ icon: String, _ name: LocalizedStringKey, _ size: CGFloat = 60, _ act: @escaping () -> Void) -> some View { Button(action: act) { Image(systemName: icon).font(.title2).frame(width: size, height: size).contentShape(.circle) }.buttonStyle(.plain).cardSurface(in: .circle).accessibilityLabel(name) }
     private func tile(_ name: LocalizedStringKey, _ value: String?) -> some View { VStack(alignment: .leading, spacing: 4) { Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(Color.soft); Figure(value ?? "–") }.padding(14).frame(maxWidth: .infinity, alignment: .leading).cardSurface().accessibilityElement(children: .combine) }
 
     @ViewBuilder private func intervals(_ p: Intervals.Phase) -> some View {

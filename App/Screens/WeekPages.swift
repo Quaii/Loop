@@ -212,7 +212,7 @@ struct WeekPage: View {
         .task(id: back) { pdf = Self.print(r, end) }
     }
 
-    private func step(_ icon: String, _ name: LocalizedStringKey, _ go: @escaping () -> Void) -> some View { Button(action: go) { Image(systemName: icon).fontWeight(.semibold).frame(width: 44, height: 44).contentShape(.circle) }.buttonStyle(.plain).glass(in: .circle, interactive: true).accessibilityLabel(name) }
+    private func step(_ icon: String, _ name: LocalizedStringKey, _ go: @escaping () -> Void) -> some View { Button(action: go) { Image(systemName: icon).fontWeight(.semibold).frame(width: 44, height: 44).contentShape(.circle) }.buttonStyle(.plain).cardSurface(in: .circle).accessibilityLabel(name) }
 
     private static func span(_ end: Date) -> String { "\((Calendar.current.date(byAdding: .day, value: -6, to: end) ?? end).formatted(.inApp.day().month(.abbreviated))) – \(end.formatted(.inApp.day().month(.abbreviated).year()))" }
 

@@ -88,6 +88,8 @@ struct Shell: View {
         #endif
         .fullScreenCover(isPresented: Binding { model.training.isPresented } set: { model.training.isPresented = $0 }) { LiveWorkoutPage().environment(model) }
         .haptic(.selection, trigger: part)
+        .onChange(of: model.opensCoach, initial: true) { if model.opensCoach { model.opensCoach = false; move(open: false); go(.coach) } }
+        .modifier(OlderQuestion())
         .environment(\.lastMood, Score.recovery.mood(model.days[lastNight].flatMap(Score.recovery.value)))
     }
 
@@ -265,7 +267,7 @@ struct Shell: View {
         let today = Calendar.current.startOfDay(for: .now), day = Model.shared.days[today].map({ $0.isRunning() || $0.daily.recovery == nil }) ?? true ? Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today : today
         switch name {
         case "age": BodyAgePage(); case "fitness": FitnessPage(); case "hrv": VariabilityPage(); case "ecg": HeartTracePage(); case "journal": JournalPage(); case "cycle": CyclePage(); case "weight": WeightPage(); case "drinks": DrinksPage(); case "blood": BloodPage()
-        case "week": WeekPage(); case "goals": GoalsPage(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": LookPage(); case "city": CityPage(); case "notices": NoticesPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "vital": VitalPage(vital: .resting, day: day); case "health": HealthPage(day: day); case "settings": SettingsPage(); case "band": BandPage()
+        case "week": WeekPage(); case "goals": GoalsPage(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "bandhealth": BandHealthPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": LookPage(); case "city": CityPage(); case "notices": NoticesPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "vital": VitalPage(vital: .resting, day: day); case "health": HealthPage(day: day); case "settings": SettingsPage(); case "band": BandPage()
         case "training": TrainingPage(); case "sleep": ScorePage(score: .sleep, day: day); case "recovery": ScorePage(score: .recovery, day: day); case "strain": ScorePage(score: .strain, day: day); case "need": NeedPage(); case "clock": ClockPage(); case "trial": TrialPage(); case "pause": PausePage(); case "typed": TypedLog(); case "day": TimeOfDayPage(day: day); case "chat": CoachPage(); case "talk": CoachPage().onAppear { Model.shared.coach.open(.init(lines: [.init(isMine: true, text: "Why is my recovery low?"), .init(isMine: false, text: "Your HRV was 48 ms, a bit under your usual 54. You also slept 40 minutes less than you needed."), .init(isMine: false, text: "Here is how it went lately.", charts: [CoachChart(value: "hrv", days: 60)]), .init(isMine: true, text: "And today?"), .init(isMine: false, text: "")])) }; case "sports": SportChoice(sport: .constant("running"))
         case "route": Opened(back: 2); case "lift": Opened(back: 3)
         default: LiveOpened()

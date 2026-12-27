@@ -20,6 +20,7 @@ struct BandPage: View {
                 Text(trouble)
                 if strap.state == .refused { ShareLink(item: strap.report) { Text("Share the connection log") }.choiceRow() }
             } }
+            if let o = model.older { OlderRows(older: o) }
             if let band = strap.paired, !isFinding { known(band) } else { BandFinder() }
         }
         .onChange(of: phase, initial: true) { strap.setLive(phase == .active) }
@@ -65,6 +66,7 @@ struct BandPage: View {
             }
         }
         SettingsSection {
+            PageLink { BandHealthPage() } label: { HStack(spacing: 14) { RowIcon("stethoscope", .heart); Text("How is my band doing?") } }
             HStack(spacing: 14) { RowIcon("hand.tap", .sleep); RowPicker("Double tap", selection: $doubleTap) { ForEach(DoubleTap.allCases) { Text($0.name).tag($0) } } }
             HStack(spacing: 14) { RowIcon("phone", .steps); Toggle("Vibrate when the iPhone rings", isOn: $calls).lineLimit(1).minimumScaleFactor(0.75).switchTint() }
             PageLink { PowerPage() } label: { HStack(spacing: 14) { RowIcon("leaf", .health); LabeledContent("Power saving") { Text(rhythm.name) } } }

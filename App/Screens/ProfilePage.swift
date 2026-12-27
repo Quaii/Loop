@@ -220,11 +220,15 @@ struct StepsPage: View {
                 WeeksCard(nil, tone: .steps, value: { r in r.day == Model.key(.now) ? nil : r.daily.steps.map(Double.init) }) { $0.digits(0) }
                 SpanTiles(growsToday: true, value: { $0.daily.steps.map(Double.init) }) { $0.digits(0) }
             }
-            if isFour {
+            let place = model.person.place ?? .wrist
+            SettingsSection {
+                RowPicker("Worn on", selection: Binding { place } set: { p in Task { await model.set(place: p); if p != .wrist, !usesPhone { usesPhone = true } } }) { Text("Wrist").tag(Person.Place.wrist); Text("Upper arm").tag(Person.Place.arm); Text("Elsewhere").tag(Person.Place.elsewhere) }
+            } footer: { Text("Away from the wrist the band moves differently and counts other steps. How much that is gets learned from your iPhone.") }
+            if isFour || place != .wrist {
                 SettingsSection {
                     Toggle("Learn from this iPhone", isOn: $usesPhone).switchTint().onChange(of: usesPhone) { if usesPhone { Task { await model.countSteps() } } }
                     if usesPhone { LabeledContent("Days compared") { Text(verbatim: "\(model.learned)") } }
-                } footer: { Text("A WHOOP 4.0 doesn't count steps, so they are estimated from how much your arm moves. How much that is worth is learned from the steps your iPhone counts. It takes three days on which you carry both.") }
+                } footer: { !isFour ? Text("It takes three days on which you carry your iPhone and wear the band.") : Text("A WHOOP 4.0 doesn't count steps, so they are estimated from how much your arm moves. How much that is worth is learned from the steps your iPhone counts. It takes three days on which you carry both.") }
             }
             SettingsSection {
                 Stepper(value: Binding { scale } set: { v in model.change { $0.stepScale = v == 100 ? nil : Double(v) / 100 } }, in: 10...300, step: 5) {

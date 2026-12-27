@@ -209,6 +209,7 @@ struct WorkoutPage: View {
             }
             if !pulse.isEmpty { Part("Heart rate") { PulseCard(span: workout.span, points: pulse, workouts: []) } }
             if zones.contains(where: { $0 > 0 }) { ShareRows(title: "Heart rate zones", tone: .heart, rows: ShareRows.zones(zones)) }
+            if let n = after { NightAfterRows(after: n) }
         }
         .task { pulse = await model.pulse(in: workout.span) }
     }
@@ -218,6 +219,11 @@ struct WorkoutPage: View {
             VStack(spacing: 3) { Text(verbatim: value).font(.title3.weight(.semibold)).monospacedDigit(); Text(name).font(.footnote).foregroundStyle(Color.soft) }
                 .lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 8).padding(.vertical, 13).frame(maxWidth: .infinity).cardSurface().accessibilityElement(children: .combine)
         }
+    }
+
+    private var after: NightAfter? {
+        let begin = workout.startTs.date, ill = model.illDays
+        return NightAfter(workoutOn: Model.key(begin), hour: Calendar.current.component(.hour, from: begin), in: model.days.values.filter { !ill.contains($0.day) })
     }
 
     /// Minutes in each zone.
@@ -232,6 +238,31 @@ struct WorkoutPage: View {
                 .lineLimit(1).minimumScaleFactor(0.8).accessibilityElement(children: .combine)
         }
     }
+}
+
+/// How the body did in the night after a workout.
+private struct NightAfterRows: View {
+    let after: NightAfter
+
+    var body: some View {
+        SettingsSection {
+            ForEach(after.rows) { r in
+                HStack(spacing: 8) {
+                    Text(verbatim: name(r.value))
+                    Spacer(minLength: 6)
+                    Text(verbatim: r.place == .usual ? tr("as usual") : r.place == .higher ? tr("Higher than usual") : tr("Lower than usual")).font(.footnote).foregroundStyle(Color.soft)
+                    Text(verbatim: text(r.value, r.now)).fontWeight(.semibold).monospacedDigit().layoutPriority(1)
+                }
+                .lineLimit(1).minimumScaleFactor(0.75).accessibilityElement(children: .combine)
+            }
+        } header: { Text("The night after") } footer: {
+            if let p = after.patterns.first {
+                Text("On average after hard days, compared with easy ones: \(name(p.value)) \((p.difference > 0 ? "+" : "−") + text(p.value, abs(p.difference)))")
+            } else { Text("Compared with your 30 nights before. A single night can have many reasons.") }
+        }
+    }
+    private func name(_ v: NightAfter.Value) -> String { switch v { case .variability: tr("HRV"); case .resting: tr("Resting heart rate"); case .asleep: tr("Sleep") } }
+    private func text(_ v: NightAfter.Value, _ x: Double) -> String { switch v { case .variability: "\(x.digits(0)) ms"; case .resting: "\(x.digits(0)) bpm"; case .asleep: x.hoursAndMinutes } }
 }
 
 extension WorkoutRow {

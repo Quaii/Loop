@@ -26,8 +26,10 @@ enum Notices {
     /// Repeats by itself, so it also comes when the app doesn't run.
     static func wake(_ a: WakeAlarm) {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: (1...7).map { "wake\($0)" })
-        guard a.isOn, a.alsoPhone else { return }
+        center.removePendingNotificationRequests(withIdentifiers: (0...7).map { "wake\($0)" })
+        guard a.alsoPhone else { return }
+        if let once = a.onceAhead() { tell("wake0", tr("Time to get up"), "", at: once) }
+        guard a.isOn else { return }
         for day in a.days where !a.isSkipped(day) {
             let c = UNMutableNotificationContent()
             c.title = tr("Time to get up")
@@ -47,9 +49,9 @@ enum Notices {
     }
 
     /// Several values of the night point the way they do before an illness. Once a day at most.
-    static func unusual(_ r: DayRecord, before: [DayRecord], now: Date = .now) {
+    static func unusual(_ r: DayRecord, before: [DayRecord], cycle: Cycle?, now: Date = .now) {
         guard UserDefaults.standard.bool(forKey: unusualKey), isOver(r, now: now), UserDefaults.standard.string(forKey: "unusualNoticeDay") != r.day else { return }
-        let values = Warning.unusual(r, before: before)
+        let values = Warning.unusual(r, before: before, cycle: cycle)
         guard !values.isEmpty else { return }
         UserDefaults.standard.set(r.day, forKey: "unusualNoticeDay")
         tell("unusual", tr("Several values are unusual"), values.map(\.shortName).formatted(.list(type: .and).locale(AppLanguage.current.locale)) + ". " + tr("Take it easy today."))
@@ -63,6 +65,16 @@ enum Notices {
         guard level <= 20, UserDefaults.standard.bool(forKey: batteryKey), !UserDefaults.standard.bool(forKey: told) else { return }
         UserDefaults.standard.set(true, forKey: told)
         tell("battery", tr("Charge your band"), tr("Its battery is at \(Int(level.rounded())) %."))
+    }
+
+    /// In the evening, when the battery won't last until the person gets up. At eight, or right away when it is later.
+    static func evening(_ empty: Date?, until wake: Date?, charging: Bool, now: Date = .now) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["evening"])
+        let start = Calendar.current.startOfDay(for: now), told = "eveningNoticeDay"
+        guard UserDefaults.standard.bool(forKey: batteryKey), !charging, let empty, let at = Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: now), let morning = wake ?? Calendar.current.date(byAdding: .hour, value: 32, to: start) else { return }
+        guard empty > now, empty < morning, morning > at, UserDefaults.standard.object(forKey: told) as? Date != start else { return }
+        if at > now { tell("evening", tr("Charge your band this evening"), tr("Its battery won't last through the night."), at: at) }
+        else if Calendar.current.component(.hour, from: now) < 23 { UserDefaults.standard.set(start, forKey: told); tell("evening", tr("Charge your band this evening"), tr("Its battery won't last through the night.")) }
     }
 
     /// Ahead of the time to go to bed. Without one from the calculation, the message is taken back.

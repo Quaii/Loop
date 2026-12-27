@@ -8,7 +8,8 @@ Loop is an independent, unofficial project. It is not affiliated with, endorsed 
 - `Packages/Analytics` is the scoring core of the same commit, without its database, its strength training and what depended on them.
   Changed: `ResultTypes.swift`, `DayMath.swift`, `HealthspanWindow.swift`, `OuraRespScale.swift`, `StrideLength.swift` and the paths in the tests.
 - `Packages/Vault/Sources/Vault/RRTransportReconciler.swift` is a copy from the same commit.
-- `Packages/Engine/Sources/Engine/Formulas.swift` is written in Swift after the formulas of **whoop-formulas** (majcheradam/whoop-formulas, MIT), with its constants.
+- `Packages/Engine/Sources/Engine/Formulas.swift` is written in Swift after the formulas of **whoop-formulas** (majcheradam/whoop-formulas, MIT), with its constants. The day's strain and the regularity of sleep use the constants of **BioLog** (kbank918, a NOOP fork, PolyForm Noncommercial).
+- `Packages/Engine/Sources/Engine/NightAfter.swift` is written new. The idea and the limits follow NOOP Forge's `SessionEcho.swift`.
 - `Packages/Engine/Sources/Engine/Import/Columns.swift` is the table of translated column names from NOOP Forge's `CSVParsing.swift`.
 - `Packages/Link/Sources/Link/Clock` holds three unchanged files from NOOP Forge's `StrandCore`: `StrapClockExchange.swift`, `StrapClockVerdict.swift` and `ClockPolicy.swift`.
 - `Packages/Engine/Sources/Engine/Stress.swift` is written new, but its curve and the two edges between low, medium and high follow NOOP Forge's `DaytimeStress.swift`.

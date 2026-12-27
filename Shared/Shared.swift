@@ -16,13 +16,22 @@ struct Snapshot: Codable, Equatable {
     var day = Date.now, sleep: Double?, recovery: Double?, strain: Double?, asleep: Double?, variability: Double?, resting: Int?, language: String?
     /// When to be in bed tonight, and the words for how the night was.
     var bed: Date?, need: Double?
+    /// The night in pieces of start, end and stage: 0 awake, 1 REM, 2 light, 3 deep.
+    var night: [[Int]]?
+    /// The pulse of a day: which half hour, and its average.
+    var pulse: [[Int]]?, pulseDay: Date?
+    /// Start and end of today's workouts.
+    var workouts: [[Int]]?
 
     static var saved: Snapshot? { SharedFolder.url.flatMap { try? Data(contentsOf: $0.appending(path: "widget.json")) }.flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) } }
     func save() -> Bool {
         guard let url = SharedFolder.url, let d = try? JSONEncoder().encode(self) else { return false }
         return (try? d.write(to: url.appending(path: "widget.json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil
     }
-    static let example = Snapshot(sleep: 86, recovery: 72, strain: 9.4, asleep: 452, variability: 58, resting: 52, bed: Calendar.current.date(bySettingHour: 22, minute: 45, second: 0, of: .now), need: 8.1)
+    static let example = Snapshot(sleep: 86, recovery: 72, strain: 9.4, asleep: 452, variability: 58, resting: 52, bed: Calendar.current.date(bySettingHour: 22, minute: 45, second: 0, of: .now), need: 8.1,
+        night: { let s = Int(Calendar.current.startOfDay(for: .now).timeIntervalSince1970) - 3_600; var t = s; return [(20, 2), (50, 3), (45, 2), (20, 1), (60, 2), (35, 3), (40, 2), (30, 1), (6, 0), (55, 2), (40, 1), (40, 2), (35, 1)].map { m, k in t += m * 60; return [t - m * 60, t, k] } }(),
+        pulse: (0..<34).map { h in [h, h < 13 ? 54 + h % 3 : h == 25 || h == 26 ? 138 : 68 + h * 7 % 13] }, pulseDay: Calendar.current.startOfDay(for: .now),
+        workouts: [[Int(Calendar.current.startOfDay(for: .now).timeIntervalSince1970) + 45_000, Int(Calendar.current.startOfDay(for: .now).timeIntervalSince1970) + 48_600]])
 }
 
 struct WorkoutAttributes: ActivityAttributes {
@@ -42,6 +51,7 @@ enum WorkoutControl {
     enum Act { case pause, lap, longer, skip }
     @MainActor static var act: (Act) -> Void = { _ in }
     @MainActor static var begin: () async -> Void = {}
+    @MainActor static var coach: () -> Void = {}
 }
 
 struct PauseWorkoutIntent: LiveActivityIntent {
@@ -91,6 +101,13 @@ struct OpenWorkoutIntent: AppIntent {
     static var isDiscoverable = false
     static var openAppWhenRun = true
     func perform() async throws -> some IntentResult { await WorkoutControl.begin(); return .result() }
+}
+
+struct OpenCoachIntent: AppIntent {
+    static var title: LocalizedStringResource = "Ask the coach"
+    static var isDiscoverable = false
+    static var openAppWhenRun = true
+    func perform() async throws -> some IntentResult { await WorkoutControl.coach(); return .result() }
 }
 
 struct LapIntent: LiveActivityIntent {

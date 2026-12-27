@@ -80,7 +80,7 @@ struct OverviewPage: View {
                 HStack(spacing: 6) { Text(span.name); Image(systemName: "chevron.down").font(.caption2.weight(.bold)) }
                     .font(.footnote.weight(.semibold)).lineLimit(1).padding(.horizontal, 14).frame(height: 34).contentShape(.capsule)
             }
-            .buttonStyle(.plain).glass(in: .capsule, interactive: true).fixedSize()
+            .buttonStyle(.plain).cardSurface(in: .capsule).fixedSize()
         } content: {
             VStack(spacing: 10) {
                 large

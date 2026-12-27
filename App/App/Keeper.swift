@@ -54,6 +54,7 @@ import UIKit
         guard let mac, !isWorking else { return }
         state = .working(0)
         do {
+            try await health.keepCopy()
             let r = try await MacLink(mac).restore(shelf.id, into: health.vault, health.results) { p in Task { @MainActor in if self.isWorking { self.state = .working(p) } } }
             await health.readAgain()
             state = r.failed.isEmpty ? .done : .failed(tr("Damaged files on the Mac: \(r.failed.count). Everything else is back."))

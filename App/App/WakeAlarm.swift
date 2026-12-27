@@ -18,6 +18,10 @@ struct WakeAlarm: Codable, Equatable {
     var secondTry: Int?
     /// The one alarm that is left out because the person is up.
     var skipped: Date?
+    /// An alarm for a single day, at most a week ahead. On that day it takes the place of the usual one.
+    var once: Date?
+    /// Vibrates again when the person sleeps on or falls back asleep.
+    var again: Bool?
 
     private static let key = "alarm"
     /// Nil if the person never set one. Then the band keeps whatever another app gave it.
@@ -28,19 +32,35 @@ struct WakeAlarm: Codable, Equatable {
     func time(on day: Int) -> Int { own?[day] ?? hour * 60 + minute }
     mutating func set(_ minutes: Int, on day: Int) { var all = own ?? [:]; all[day] = minutes; own = all }
 
-    func isSkipped(_ day: Int, _ now: Date = .now, _ calendar: Calendar = .current) -> Bool { skipped.map { $0 > now && calendar.component(.weekday, from: $0) == day } ?? false }
+    /// Whether anything is going to ring at all.
+    func isActive(_ now: Date = .now) -> Bool { isOn || onceAhead(now) != nil }
+    /// The alarm for one day, unless it is over or left out.
+    func onceAhead(_ now: Date = .now) -> Date? { once.flatMap { $0 > max(now, skipped ?? now) ? $0 : nil } }
 
-    /// Shortly before the alarm, while it matters how long the person has slept.
-    func isWindow(_ now: Date = .now) -> Bool { guard let early, let at = next(after: now) else { return false }; return at.timeIntervalSince(now) <= Double(early) * 60 + 900 }
+    /// The usual alarm of this day of the week is left out this time.
+    func isSkipped(_ day: Int, _ now: Date = .now, _ calendar: Calendar = .current) -> Bool {
+        func hits(_ d: Date) -> Bool { calendar.component(.weekday, from: d) == day }
+        return skipped.map { $0 > now && hits($0) } ?? false || once.map { hits($0) && calendar.startOfDay(for: $0) >= calendar.startOfDay(for: now) } ?? false
+    }
+
+    /// The alarm that rang within the last three quarters of an hour.
+    func rang(_ now: Date = .now) -> Date? { next(after: now.addingTimeInterval(-2_700)).flatMap { $0 <= now ? $0 : nil } }
+
+    /// Forgets the alarm for one day once that day is over.
+    func tidied(_ now: Date = .now, _ calendar: Calendar = .current) -> WakeAlarm { var a = self; if let once, calendar.startOfDay(for: once) < calendar.startOfDay(for: now) { a.once = nil }; return a }
+
+    /// Shortly before the alarm, while it matters how long the person has slept. Also after it, while somebody might fall back asleep.
+    func isWindow(_ now: Date = .now) -> Bool { if again == true, rang(now) != nil { return true }; guard let early, let at = next(after: now) else { return false }; return at.timeIntervalSince(now) <= Double(early) * 60 + 900 }
 
     func next(after now: Date = .now, _ calendar: Calendar = .current) -> Date? {
-        guard isOn else { return nil }
         // The one that is left out lies ahead at most a few hours.
         let now = max(now, skipped ?? now)
-        return days.compactMap { day in
-            let t = time(on: day)
-            return calendar.nextDate(after: now, matching: DateComponents(hour: t / 60, minute: t % 60, weekday: day), matchingPolicy: .nextTime)
+        let usual = !isOn ? nil : days.compactMap { day -> Date? in
+            let t = time(on: day), at = DateComponents(hour: t / 60, minute: t % 60, weekday: day)
+            guard let d = calendar.nextDate(after: now, matching: at, matchingPolicy: .nextTime) else { return nil }
+            return once.map { calendar.isDate($0, inSameDayAs: d) } == true ? calendar.nextDate(after: d, matching: at, matchingPolicy: .nextTime) : d
         }.min()
+        return [usual, once.flatMap { $0 > now ? $0 : nil }].compactMap { $0 }.min()
     }
 }
 

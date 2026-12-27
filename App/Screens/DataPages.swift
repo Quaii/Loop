@@ -58,20 +58,23 @@ struct NoopImport: View {
     @State private var picking = false
     @State private var part: Double?
     @State private var words: String?
+    @State private var isDone = false
 
     var body: some View {
         SettingsSection {
             if let part { ProgressView(value: part) { Text("Reading") } } else { Button("NOOP backup") { picking = true } }
             if let words { Text(words) }
-        } footer: { Text("In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results and your changes come over, and the days are calculated anew here.") }
+            if isDone { Text("Some names are different here: Charge is Recovery, Rest is Sleep and Effort is Strain. Strain goes up to 21, so 55 of 100 is 11.6 here.").font(.subheadline).foregroundStyle(Color.soft) }
+        } footer: { Text("In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over, and the days are calculated anew here.") }
         // The files end in .noopbak, which iOS doesn't know.
         .fileImporter(isPresented: $picking, allowedContentTypes: [.data]) { result in
             guard case .success(let url) = result else { return }
-            part = 0; words = nil
+            part = 0; words = nil; isDone = false
             Task {
                 do {
                     let taken = try await model.importNoop(url) { if part != nil { part = $0 } }
-                    words = tr("Imported days: \(max(taken.results, taken.recorded))")
+                    words = ([tr("Imported days: \(max(taken.results, taken.recorded))")] + [taken.answers > 0 ? tr("Journal answers: \(taken.answers)") : nil, taken.lifts > 0 ? tr("Strength workouts: \(taken.lifts)") : nil, taken.values > 0 ? tr("Blood values: \(taken.values)") : nil].compactMap { $0 }).joined(separator: "\n")
+                    isDone = true
                 }
                 catch let e as NoopTrouble { words = e == .damaged ? tr("The file is damaged. Make a new backup.") : tr("This isn't a NOOP backup.") }
                 catch { words = error.localizedDescription }
@@ -94,6 +97,8 @@ struct BackupPage: View {
     @State private var word = ""
     @State private var waiting: URL?
     @State private var isAsking = false
+    @State private var undoes = false
+    @State private var isUndoing = false
 
     var body: some View {
         let files = model.files
@@ -110,6 +115,12 @@ struct BackupPage: View {
                 }
                 if let words = words ?? files.trouble { Text(words) }
             } footer: { Text("One file with everything: recordings, results, entries and settings. Restoring adds to what is here and deletes nothing.") }
+            if let at = model.goesBack {
+                SettingsSection {
+                    Button("Undo the last restore") { undoes = true }.disabled(files.isWorking || isUndoing)
+                        .confirmationDialog("Undo the last restore?", isPresented: $undoes, titleVisibility: .visible) { Button("Undo", role: .destructive) { isUndoing = true; Task { words = await model.undoRestore(); isUndoing = false } } } message: { Text("What the backup brought is removed again. What your band recorded and you entered since then stays.") }
+                } footer: { Text("Restored \(at.formatted(.relative(presentation: .named).locale(AppLanguage.current.locale))). Possible for a week.") }
+            }
             SettingsSection {
                 if let folder = files.folder {
                     LabeledContent("Folder") { Text(verbatim: folder) }

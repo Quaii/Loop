@@ -28,7 +28,7 @@ struct DayBar: View {
             }
             arrow("chevron.forward", "Next day", 1).disabled(day >= today)
         }
-        .buttonStyle(.plain).glass(in: .capsule, interactive: true).offset(x: pull)
+        .buttonStyle(.plain).cardSurface(in: .capsule).offset(x: pull)
         .gesture(DragGesture(minimumDistance: 14).onChanged { pull = $0.translation.width / 4 }.onEnded { g in
             withAnimation(.quick) { pull = 0 }
             let way = g.translation.width * (direction == .rightToLeft ? -1 : 1)

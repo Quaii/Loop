@@ -18,11 +18,12 @@ import SwiftUI
                 .environment(\.locale, language.locale).environment(\.layoutDirection, language.layoutDirection)
                 .tint(.plain)
                 .background { ThemeSetter(theme: theme) }
+                .onAppear { AppLock.shared.start() }
                 .task { await model.start() }
                 .onOpenURL { model.keeper.offered = Pairing(link: $0) }
                 .onChange(of: phase) {
-                    if phase == .active { model.wake() }
-                    if phase == .background { Model.planBackground() }
+                    if phase == .active { model.wake(); AppLock.shared.open() }
+                    if phase == .background { Model.planBackground(); AppLock.shared.close() }
                 }
         }
         .backgroundTask(.appRefresh(Model.refresh)) { await model.background() }

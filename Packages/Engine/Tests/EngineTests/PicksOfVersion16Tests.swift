@@ -92,4 +92,30 @@ final class PicksOfVersion16Tests: XCTestCase {
         XCTAssertEqual(NoopBackup.exercise("Pull-ups"), "pullUp"); XCTAssertEqual(NoopBackup.exercise("Bench Press (Barbell)"), "benchPress"); XCTAssertEqual(NoopBackup.exercise("Chest-Supported Row"), "Chest-Supported Row")
         XCTAssertEqual(NoopBackup.range("30 - 400 µg/L").1, 400); XCTAssertEqual(NoopBackup.range("< 5,0").1, 5); XCTAssertNil(NoopBackup.range("negative").0)
     }
+
+    func testTheNightAfterAWorkout() throws {
+        let first = 20_600
+        func day(_ d: Int, strain: Double, resting: Int) -> DayRecord {
+            DayRecord(day: Vault.key(first + d), origin: .band, recipe: 0, daily: DailyMetric(day: Vault.key(first + d), totalSleepMin: 440 + Double(d % 3) * 10, efficiency: 0.9, deepMin: 90, remMin: 90, lightMin: 270, disturbances: 1, restingHr: resting, avgHrv: 60 + Double(d % 5), recovery: 60, strain: strain, exerciseCount: 0))
+        }
+        // Every third day is hard, and the pulse of the night after it five beats higher.
+        let all = (0..<90).map { d in day(d, strain: d % 3 == 0 ? 80 : 20 + Double(d % 7), resting: 52 + d % 2 + (d % 3 == 1 ? 5 : 0)) }
+        let n = try XCTUnwrap(NightAfter(workoutOn: Vault.key(first + 60), hour: 18, in: all))
+        XCTAssertEqual(n.rows.first { $0.value == .resting }?.place, .higher); XCTAssertEqual(n.rows.first { $0.value == .variability }?.place, .usual)
+        XCTAssertEqual(try XCTUnwrap(n.patterns.first { $0.value == .resting }).difference, 5, accuracy: 2.6); XCTAssertNil(n.patterns.first { $0.value == .variability })
+        // At one in the morning the night is the one that follows right away.
+        XCTAssertEqual(NightAfter(workoutOn: Vault.key(first + 61), hour: 1, in: all)?.rows, n.rows)
+        XCTAssertNil(NightAfter(workoutOn: Vault.key(first + 5), hour: 18, in: all)); XCTAssertNil(NightAfter(workoutOn: Vault.key(first + 89), hour: 18, in: all))
+    }
+
+    func testWhatIsSaidAboutTheBand() async throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000), good = Wear(recorded: 0.98, beats: 0.9)
+        func state(_ trouble: Bool = false, near: Bool = true, _ battery: Double = 70, _ ago: Double = 600, _ night: Wear? = nil) -> BandState { .of(hasTrouble: trouble, isNear: near, battery: battery, isCharging: false, lastSync: now, lastRecord: now.addingTimeInterval(-ago), isWorn: true, night: night ?? good, now: now) }
+        XCTAssertEqual(state(), .good); XCTAssertEqual(state(true, near: false, 5), .trouble); XCTAssertEqual(state(near: false, 8), .flat); XCTAssertEqual(state(near: false), .away)
+        XCTAssertEqual(state(false, 12), .low); XCTAssertEqual(state(false, 70, 40_000), .behind); XCTAssertEqual(state(false, 70, 600, Wear(recorded: 0.2, beats: 0.2)), .notWorn); XCTAssertEqual(state(false, 70, 600, Wear(recorded: 0.7, beats: 0.7)), .gaps); XCTAssertEqual(state(false, 70, 600, Wear(recorded: 1, beats: 0.2)), .fewBeats)
+        let health = try Health(folder: dir.appendingPathComponent("w")), s = Simulated.day(20_800, extras: false), from = s.hr[0].ts
+        try await health.take(s, from: "A", .whoop5)
+        let w = await health.wear(from: from, to: from + 7_200), none = await health.wear(from: from - 90_000, to: from - 80_000), last = await health.lastRecord(now: from + 86_400)
+        XCTAssertGreaterThan(try XCTUnwrap(w).recorded, 0.95); XCTAssertGreaterThan(try XCTUnwrap(w).beats, 0.8); XCTAssertNil(none); XCTAssertEqual(last.map { Int($0.timeIntervalSince1970) }, s.hr.last?.ts)
+    }
 }

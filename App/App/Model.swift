@@ -26,6 +26,12 @@ import WidgetKit
     /// What the person entered, the newest first.
     private(set) var entries: [Entry] = []
     private(set) var alarm = WakeAlarm.saved ?? WakeAlarm()
+    /// Recordings from before the band was connected here. The person says whose they are.
+    private(set) var older: Health.Older?
+    /// When a backup was restored that can still be undone.
+    private(set) var goesBack: Date?
+    /// The coach was asked for from outside of the app.
+    var opensCoach = false
     /// Whether the sample is on show, or about to be.
     private(set) var showsSample = Model.startsWithSample
     /// The sample is only for the simulator. An iPhone that still has it from an earlier version goes back to its own days.
@@ -65,7 +71,7 @@ import WidgetKit
         let own = own
         ownStrap.take = { chunk, band in
             guard let own else { throw CocoaError(.fileWriteUnknown) }
-            try await own.take(chunk.streams, unread: chunk.unread, from: band, chunk.family)
+            try await own.take(chunk.streams, unread: chunk.unread, from: band, chunk.family, connected: Int(Date.now.timeIntervalSince1970))
         }
         ownStrap.arrived = { [weak self] in self?.calculate() }
         ownStrap.tapped = { [weak self] in self?.tapped(own) }
@@ -78,6 +84,8 @@ import WidgetKit
             let sport = UserDefaults.standard.string(forKey: "lastSport") ?? "running"
             startWorkout(sport, route: Sports.isOutside(sport) && UserDefaults.standard.object(forKey: "recordsRoute") as? Bool ?? true)
         }
+        WorkoutControl.coach = { [weak self] in self?.opensCoach = true }
+        own?.forgetCopy(); goesBack = own?.goesBack
         ownStrap.start(alarm: WakeAlarm.saved.map { $0.next() })
     }
 
@@ -134,7 +142,8 @@ import WidgetKit
             } while again
             await read()
             isCalculating = false
-            ownStrap.setNextAlarm(WakeAlarm.saved)
+            older = await own.older()
+            renewAlarm()
             await watchAlarm(own)
             ownStrap.setRhythm()
             await tell(own)
@@ -152,6 +161,7 @@ import WidgetKit
         ownStrap.syncNow()
         // iOS gives half a minute. The rest is done the next time, or as soon as the app is opened.
         _ = try? await own.update(most: 2)
+        renewAlarm()
         await watchAlarm(own)
         await tell(own)
         await feedWidgets(own)
@@ -167,9 +177,29 @@ import WidgetKit
         if old != outlook { UserDefaults.standard.set(try? JSONEncoder().encode(outlook), forKey: "batteryOutlook") }
     }
 
+    /// The alarm that is due changes by itself: one for a single day passes, and one that was left out comes back.
+    private func renewAlarm() {
+        guard let saved = WakeAlarm.saved else { return }
+        let a = saved.tidied(), left = (1...7).filter { a.isSkipped($0) }.map(String.init).joined(), plan = left + "/" + (a.once.map { "\($0.timeIntervalSince1970)" } ?? "")
+        if a != saved { a.save(); alarm = a }
+        ownStrap.setNextAlarm(a)
+        guard UserDefaults.standard.string(forKey: "alarmPlan") ?? "/" != plan else { return }
+        UserDefaults.standard.set(plan, forKey: "alarmPlan")
+        Notices.wake(a); SecondTry.set(a)
+    }
+
+    /// Vibrates again for somebody who sleeps on after the alarm. Three times at most, ten minutes apart, and only when the band has just said so.
+    private func wakeAgain(_ own: Health) async {
+        guard let a = WakeAlarm.saved, a.again == true, let rang = a.rang(), Date.now.timeIntervalSince(rang) > 420, let r = await own.results.day(Self.key(.now)), r.stillAsleep == true, let night = r.night, Date.now.timeIntervalSince1970 - Double(night.upperBound) < 900 else { return }
+        let key = "wokenAgain", before = (UserDefaults.standard.array(forKey: key) as? [Date] ?? []).filter { $0 > rang }
+        guard before.count < 3, before.last.map({ Date.now.timeIntervalSince($0) > 540 }) ?? true else { return }
+        UserDefaults.standard.set(before + [.now], forKey: key); ownStrap.buzz(5)
+    }
+
     /// Wakes earlier when enough was slept, and leaves the alarm out for somebody who is up.
     private func watchAlarm(_ own: Health) async {
-        guard var a = WakeAlarm.saved, a.isOn, let at = a.next(), at.timeIntervalSinceNow < 3 * 3_600, let r = await own.results.day(Self.key(.now)), let night = r.night, let asleep = r.daily.totalSleepMin else { return }
+        await wakeAgain(own)
+        guard var a = WakeAlarm.saved, a.isActive(), let at = a.next(), at.timeIntervalSinceNow < 3 * 3_600, let r = await own.results.day(Self.key(.now)), let night = r.night, let asleep = r.daily.totalSleepMin else { return }
         let up = Date.now.timeIntervalSince1970 - Double(night.upperBound)
         if a.offWhenUp == true, r.stillAsleep != true, up > 1_200, asleep > 180 {
             a.skipped = at; set(a)
@@ -196,8 +226,9 @@ import WidgetKit
         let from = Self.key(Calendar.current.date(byAdding: .day, value: -28, to: start) ?? start)
         let earlier = await own.days().filter { $0.day >= from && $0.day < today.day }.sorted { $0.day < $1.day }
         // Somebody who said that they are ill knows it already.
-        if wishes.pause(on: today.day) != .ill { Notices.unusual(today, before: earlier) }
+        if wishes.pause(on: today.day) != .ill { Notices.unusual(today, before: earlier, cycle: await own.cycle()) }
         Notices.bed(tonight(today, earlier, start)?.bed)
+        Notices.evening(outlook.empty?.date, until: alarm.next().flatMap { $0.timeIntervalSinceNow < 86_400 && $0.timeIntervalSinceNow > 21_600 ? $0 : nil }, charging: ownStrap.paired?.facts.charging == true)
     }
 
     private func feedWidgets(_ own: Health) async {
@@ -206,6 +237,11 @@ import WidgetKit
         s.day = Self.date(r.day) ?? .now; s.sleep = Score.sleep.value(r); s.recovery = Score.recovery.value(r); s.strain = Score.strain.value(r)
         s.asleep = r.daily.totalSleepMin; s.variability = r.daily.avgHrv; s.resting = r.daily.restingHr; s.language = AppLanguage.current.locale.identifier
         if r.day == Self.key(.now) { let start = Calendar.current.startOfDay(for: .now), earlier = await own.days().filter { $0.day < r.day }.sorted { $0.day < $1.day }.suffix(28); let t = tonight(r, Array(earlier), start); s.bed = t?.bed; s.need = t?.needHours }
+        if let n = NightCourse(r), n.pieces.count > 1 { s.night = n.pieces.map { [$0.start, $0.end, NightCourse.Stage.allCases.firstIndex(of: $0.stage) ?? 0] } }
+        let start = Calendar.current.startOfDay(for: .now), from = Int(start.timeIntervalSince1970)
+        // In halves of an hour, so that the widgets aren't drawn anew for every heartbeat.
+        s.pulseDay = start; s.pulse = Dictionary(grouping: await own.pulse(from: from, to: Int(Date.now.timeIntervalSince1970) / 1_800 * 1_800 - 1)) { ($0.start - from) / 1_800 }.map { [$0.key, Int(($0.value.reduce(0) { $0 + $1.bpm } / Double($0.value.count)).rounded())] }.sorted { $0[0] < $1[0] }
+        s.workouts = await own.results.day(Self.key(start))?.workouts.map { [$0.startTs, $0.endTs] }
         if s != Snapshot.saved, s.save() { WidgetCenter.shared.reloadAllTimelines() }
     }
 
@@ -284,6 +320,7 @@ import WidgetKit
     func set(_ a: WakeAlarm) {
         alarm = a
         a.save()
+        UserDefaults.standard.removeObject(forKey: "alarmPlan")
         ownStrap.setNextAlarm(a)
         Notices.wake(a)
         SecondTry.set(a)
@@ -340,16 +377,50 @@ import WidgetKit
         guard let own else { return "" }
         let words = await files.restore(url, into: own, password: password)
         OwnPhoto.shared.read(); coach.read()
+        goesBack = own.goesBack
         await showOwn()
         calculate()
         return words
     }
+
+    /// Takes a restored backup back out.
+    func undoRestore() async -> String {
+        guard let own else { return "" }
+        // Nothing may be written while the folders change places.
+        while isCalculating { try? await Task.sleep(for: .milliseconds(100)) }
+        isCalculating = true
+        var words = tr("Everything is as it was before.")
+        do { try await own.goBack() } catch { words = error.localizedDescription }
+        isCalculating = false; again = false
+        goesBack = own.goesBack
+        OwnPhoto.shared.read(); coach.read()
+        await showOwn()
+        calculate()
+        return words
+    }
+
+    func settle(_ o: Health.Older, keep: Bool) async {
+        do { try await own?.settle(o, keep: keep) } catch { problem = error.localizedDescription }
+        older = await own?.older()
+        calculate()
+    }
+
+    /// Where the band is worn. What was learned about its steps begins anew.
+    func set(place: Person.Place) async {
+        do { try await own?.set(place: place) } catch { problem = error.localizedDescription }
+        if let own { person = await own.person }
+        learned = 0; calculate(); await countSteps()
+    }
+
+    func wear(_ night: Range<Int>) async -> Wear? { await shown?.wear(from: night.lowerBound, to: night.upperBound) }
+    func lastRecord() async -> Date? { await shown?.lastRecord() }
 
     func backUp() async { if let own { await keeper.backUp(own) } }
 
     func restore(_ shelf: Shelf) async {
         guard let own else { return }
         await keeper.restore(shelf, into: own)
+        goesBack = own.goesBack
         OwnPhoto.shared.read(); coach.read()
         await showOwn()
         calculate()
@@ -374,7 +445,10 @@ import WidgetKit
     }
 
     /// Where a value of the night usually lies.
-    func range(_ v: Vital, before day: Date) -> ClosedRange<Double>? { v.usual(before(day)) }
+    func range(_ v: Vital, before day: Date) -> ClosedRange<Double>? { v.usual(Cycle.alike(before(day), on: Self.key(day), cycle)) }
+
+    /// From the periods the person entered. Nil when they don't keep track of it.
+    var cycle: Cycle? { wishes.tracksCycle ? Cycle(bleeding: entries.compactMap { e in if case .bleeding = e.content { Self.key(e.date) } else { nil } }) : nil }
 
     /// Only for today, and only once the night before is over.
     func tonight(_ day: Date) -> Tonight? {

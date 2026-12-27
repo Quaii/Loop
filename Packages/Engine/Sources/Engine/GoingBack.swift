@@ -61,7 +61,7 @@ extension Health {
         try Data("\(now.timeIntervalSince1970)".utf8).write(to: copy.appendingPathComponent("made"), options: .atomic)
     }
 
-    public func forgetCopy(olderThan seconds: Double = 7 * 86_400, now: Date = Date()) { if let g = goesBack, now.timeIntervalSince(g) >= seconds { try? FileManager.default.removeItem(at: copy) } }
+    public nonisolated func forgetCopy(olderThan seconds: Double = 7 * 86_400, now: Date = Date()) { if let g = goesBack, now.timeIntervalSince(g) >= seconds { try? FileManager.default.removeItem(at: copy) } }
 
     /// Puts everything back as it was before the backup. What the band sent and the person entered since then stays.
     public func goBack() async throws {

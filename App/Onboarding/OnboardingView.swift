@@ -102,7 +102,7 @@ struct OnboardingView: View {
     private var topBar: some View {
         HStack {
             if step != .welcome {
-                Button { move(-1) } label: { Image(systemName: "chevron.backward").font(.title3.weight(.medium)).frame(width: 44, height: 44).glass(in: .circle, interactive: true) }.accessibilityLabel("Back")
+                Button { move(-1) } label: { Image(systemName: "chevron.backward").font(.title3.weight(.medium)).frame(width: 44, height: 44).cardSurface(in: .circle) }.accessibilityLabel("Back")
             }
             Spacer()
             if step == .connect && !isConnected { Button("Later") { move(1) }.fontWeight(.medium).frame(minWidth: 44, minHeight: 44).contentShape(.rect) }

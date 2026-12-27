@@ -4,8 +4,8 @@ import WidgetKit
 
 @main struct PulseWidgets: WidgetBundle {
     var body: some Widget {
-        ScoresWidget(); SleepWidget(); BedWidget(); HeartWidget(); WorkoutActivity()
-        if #available(iOS 18, *) { WaterControl(); CoffeeControl(); StartControl() }
+        ScoresWidget(); SleepWidget(); BedWidget(); HeartWidget(); NightWidget(); DayPulseWidget(); DialWidget(); WorkoutActivity()
+        if #available(iOS 18, *) { WaterControl(); CoffeeControl(); StartControl(); CoachControl() }
     }
 }
 
@@ -15,7 +15,11 @@ private struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> Moment { Moment(date: .now, snapshot: .example) }
     func getSnapshot(in context: Context, completion: @escaping (Moment) -> Void) { completion(Moment(date: .now, snapshot: context.isPreview ? .example : Snapshot.saved)) }
     /// The app says when there is something new.
-    func getTimeline(in context: Context, completion: @escaping (Timeline<Moment>) -> Void) { completion(Timeline(entries: [Moment(date: .now, snapshot: .saved)], policy: .after(.now + 3_600))) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Moment>) -> Void) { 
+        let s = Snapshot.saved, bed = s?.bed.flatMap { $0 > .now ? $0 : nil }
+        // Once more at bedtime, so that the countdown ends.
+        completion(Timeline(entries: [Moment(date: .now, snapshot: s)] + (bed.map { [Moment(date: $0, snapshot: s)] } ?? []), policy: .after(.now + 3_600)))
+    }
 }
 
 struct ScoresWidget: Widget {
@@ -82,6 +86,9 @@ private struct ScoresView: View {
 /// One value with its icon, small on the Home Screen or on the Lock Screen.
 private struct ValueView: View {
     let icon: String, name: LocalizedStringKey, value: String, more: String
+    /// Counts down to this moment instead of the small words.
+    var until: Date?
+    private var small: Text { if let until, until > .now { Text("in \(Text(until, style: .relative))") } else { Text(verbatim: more) } }
     @Environment(\.widgetFamily) private var family
     var body: some View {
         switch family {
@@ -90,7 +97,7 @@ private struct ValueView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Label { Text(name) } icon: { Image(systemName: icon) }.font(.caption)
                 Text(verbatim: value).font(.title2.weight(.semibold)).monospacedDigit()
-                if !more.isEmpty { Text(verbatim: more).font(.caption2).foregroundStyle(.secondary) }
+                if !more.isEmpty || until != nil { small.font(.caption2).foregroundStyle(.secondary) }
             }
             .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
         default:
@@ -98,7 +105,7 @@ private struct ValueView: View {
                 Label { Text(name) } icon: { Image(systemName: icon) }.font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 Text(verbatim: value).font(.system(size: 32, weight: .semibold)).monospacedDigit()
-                Text(verbatim: more).font(.footnote).foregroundStyle(.secondary)
+                small.font(.footnote).foregroundStyle(.secondary)
             }
             .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
@@ -120,12 +127,119 @@ struct BedWidget: Widget {
         value("bed", "Bedtime", "When to be in bed tonight.") { s in
             // From last night's data. The day after it would be wrong.
             let bed = s?.bed.flatMap { $0.timeIntervalSinceNow > -6 * 3_600 ? $0 : nil }
-            return ValueView(icon: "bed.double.fill", name: "Bedtime", value: bed?.formatted(date: .omitted, time: .shortened) ?? "–", more: bed == nil ? "" : time(s?.need.map { $0 * 60 }))
+            return ValueView(icon: "bed.double.fill", name: "Bedtime", value: bed?.formatted(date: .omitted, time: .shortened) ?? "–", more: bed == nil ? "" : time(s?.need.map { $0 * 60 }), until: bed)
         }
     }
 }
 struct HeartWidget: Widget {
     var body: some WidgetConfiguration { value("heart", "Heart", "Heart rate variability and resting pulse of the night.") { s in ValueView(icon: "waveform.path.ecg", name: "HRV", value: s?.variability.map { "\(Int($0.rounded())) ms" } ?? "–", more: s?.resting.map { "\($0) bpm" } ?? "") } }
+}
+
+// MARK: Pictures of the day
+
+private func picture<V: View>(_ kind: String, _ name: LocalizedStringKey, _ about: LocalizedStringKey, _ sizes: [WidgetFamily], _ view: @escaping (Snapshot?, Date) -> V) -> some WidgetConfiguration {
+    StaticConfiguration(kind: kind, provider: Provider()) { m in
+        view(m.snapshot, m.date).containerBackground(for: .widget) { Color(uiColor: .systemBackground) }.environment(\.locale, m.snapshot?.language.map(Locale.init) ?? .current)
+    }
+    .configurationDisplayName(name).description(about).supportedFamilies(sizes)
+}
+private func clock(_ t: Int) -> String { Date(timeIntervalSince1970: Double(t)).formatted(date: .omitted, time: .shortened) }
+private let violet = Color(red: 0.56, green: 0.48, blue: 1), blue = Color(red: 0.24, green: 0.61, blue: 1), red = Color(red: 0.95, green: 0.35, blue: 0.4)
+
+/// The night with its stages, and the moon of that night.
+struct NightWidget: Widget {
+    var body: some WidgetConfiguration { picture("night", "Night", "The stages of your night, with the moon.", [.systemMedium]) { s, _ in NightView(s: s) } }
+}
+private struct NightView: View {
+    let s: Snapshot?
+    var body: some View {
+        let night = s?.night ?? [], from = night.first?[0] ?? 0, to = max(night.last?[1] ?? 1, from + 1)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Text(verbatim: time(s?.asleep)).font(.title2.weight(.semibold)).monospacedDigit()
+                Text("Sleep").font(.subheadline).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Image(systemName: Moon.symbol(Date(timeIntervalSince1970: Double(from)))).font(.title3).foregroundStyle(violet).opacity(night.isEmpty ? 0 : 1).accessibilityHidden(true)
+            }
+            if night.isEmpty { Spacer(minLength: 0); Text("No night yet").font(.footnote).foregroundStyle(.secondary); Spacer(minLength: 0) }
+            else {
+                GeometryReader { g in
+                    let w = g.size.width / Double(to - from), row = (g.size.height - 7) / 3
+                    ForEach(night.indices, id: \.self) { i in
+                        let p = night[i]
+                        RoundedRectangle(cornerRadius: 2.5).fill(violet.opacity([0.3, 0.62, 0.8, 1][min(max(p[2], 0), 3)])).frame(width: max(Double(p[1] - p[0]) * w - 1, 1.5), height: 7).offset(x: Double(p[0] - from) * w, y: Double(p[2]) * row)
+                    }
+                }
+                .environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+                HStack { Text(verbatim: clock(from)); Spacer(); Text(verbatim: clock(to)) }.font(.caption2).foregroundStyle(.secondary).monospacedDigit().environment(\.layoutDirection, .leftToRight)
+            }
+        }
+        .lineLimit(1).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+enum Moon {
+    /// One of the eight pictures, counted from a new moon that is known.
+    static func symbol(_ d: Date) -> String {
+        let month = 29.530588853, days = (d.timeIntervalSince1970 - 947_182_440) / 86_400, part = (days / month).truncatingRemainder(dividingBy: 1), p = part < 0 ? part + 1 : part
+        return "moonphase." + ["new.moon", "waxing.crescent", "first.quarter", "waxing.gibbous", "full.moon", "waning.gibbous", "last.quarter", "waning.crescent"][Int((p * 8).rounded()) % 8]
+    }
+}
+
+/// The pulse since midnight.
+struct DayPulseWidget: Widget {
+    var body: some WidgetConfiguration { picture("pulse", "Heart rate", "Your heart rate today.", [.systemSmall, .systemMedium]) { s, now in DayPulseView(s: s, now: now) } }
+}
+private struct DayPulseView: View {
+    let s: Snapshot?, now: Date
+    var body: some View {
+        // Yesterday's line would look like today's.
+        let all = s?.pulseDay.map { Calendar.current.isDate($0, inSameDayAs: now) } == true ? s?.pulse ?? [] : [], low = all.map { $0[1] }.min() ?? 0, high = max(all.map { $0[1] }.max() ?? 1, low + 1)
+        VStack(alignment: .leading, spacing: 4) {
+            Label { Text("Heart rate") } icon: { Image(systemName: "heart.fill") }.font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+            Text(verbatim: all.isEmpty ? "–" : "\(low) – \(high)").font(.title2.weight(.semibold)).monospacedDigit()
+            GeometryReader { g in
+                let at = { (p: [Int]) in CGPoint(x: (Double(p[0]) + 0.5) / 48 * g.size.width, y: (1 - Double(p[1] - low) / Double(high - low)) * (g.size.height - 4) + 2) }
+                Path { path in
+                    for (i, p) in all.enumerated() { if i > 0, all[i - 1][0] == p[0] - 1 { path.addLine(to: at(p)) } else { path.move(to: at(p)) } }
+                }
+                .stroke(red, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            }
+            .environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+        }
+        .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+/// Twenty-four hours as a dial, midnight on top: the night, the workouts, and when to be in bed.
+struct DialWidget: Widget {
+    var body: some WidgetConfiguration { picture("dial", "24 hours", "Your night, your workouts and your bedtime on a dial.", [.systemSmall]) { s, now in DialView(s: s, now: now) } }
+}
+private struct DialView: View {
+    let s: Snapshot?, now: Date
+    private func part(_ d: Date) -> Double { d.timeIntervalSince(Calendar.current.startOfDay(for: d)) / 86_400 }
+    private func part(_ t: Int) -> Double { part(Date(timeIntervalSince1970: Double(t))) }
+
+    var body: some View {
+        let bed = s?.bed.flatMap { $0.timeIntervalSince(now) > -6 * 3_600 ? $0 : nil }, isToday = s?.pulseDay.map { Calendar.current.isDate($0, inSameDayAs: now) } == true
+        ZStack {
+            Circle().stroke(Color.primary.opacity(0.1), lineWidth: 11)
+            if isToday, let n = s?.night, let a = n.first?[0], let b = n.last?[1] { arc(part(a), part(b), violet) }
+            if isToday { ForEach(s?.workouts ?? [], id: \.self) { w in arc(part(w[0]), part(w[1]), blue) } }
+            if let bed { dot(part(bed), violet, 9) }
+            dot(part(now), .primary, 7)
+            VStack(spacing: 1) {
+                Image(systemName: "bed.double.fill").font(.caption2).foregroundStyle(.secondary).accessibilityLabel("Bedtime")
+                Text(verbatim: bed?.formatted(date: .omitted, time: .shortened) ?? "–").font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .padding(.horizontal, 20)
+        }
+        .padding(6).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    /// An arc may go past midnight.
+    private func arc(_ a: Double, _ b: Double, _ c: Color) -> some View { Circle().trim(from: 0, to: b >= a ? b - a : b - a + 1).stroke(c, style: StrokeStyle(lineWidth: 11, lineCap: .round)).rotationEffect(.degrees(a * 360 - 90)) }
+    private func dot(_ p: Double, _ c: Color, _ size: CGFloat) -> some View {
+        GeometryReader { g in let r = min(g.size.width, g.size.height) / 2, w = p * 2 * .pi - .pi / 2; Circle().fill(c).stroke(Color(uiColor: .systemBackground), lineWidth: 2).frame(width: size, height: size).position(x: g.size.width / 2 + cos(w) * r, y: g.size.height / 2 + sin(w) * r) }
+    }
 }
 
 // MARK: Control Center
@@ -138,6 +252,10 @@ struct HeartWidget: Widget {
 }
 @available(iOS 18, *) struct StartControl: ControlWidget {
     var body: some ControlWidgetConfiguration { StaticControlConfiguration(kind: "workout") { ControlWidgetButton(action: OpenWorkoutIntent()) { Label("Start a workout", systemImage: "figure.run") } }.displayName("Start a workout") }
+}
+
+@available(iOS 18, *) struct CoachControl: ControlWidget {
+    var body: some ControlWidgetConfiguration { StaticControlConfiguration(kind: "coach") { ControlWidgetButton(action: OpenCoachIntent()) { Label("Ask the coach", systemImage: "sparkles") } }.displayName("Ask the coach") }
 }
 
 // MARK: The workout on the Lock Screen

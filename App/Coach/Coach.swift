@@ -215,6 +215,12 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
             let sports = model.workouts(on: d).map(words).joined(separator: ", ")
             out.append([r.day, n(Score.recovery.value(r)), n(r.daily.totalSleepMin.map { $0 / 60 }, 1), n(Score.sleep.value(r)), n(Score.strain.value(r), 1), n(r.daily.avgHrv), r.daily.restingHr.map(String.init) ?? "-", r.daily.steps.map(String.init) ?? "-", sports.isEmpty ? "-" : sports].joined(separator: "; "))
         }
+        // Why something is missing, so that the coach can say it instead of guessing.
+        let today = Calendar.current.startOfDay(for: .now)
+        for d in [Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today, today] {
+            let gone = [(Score.sleep, "sleep"), (.recovery, "recovery"), (.strain, "strain"), (.stress, "stress")].compactMap { s, name in model.reason(s, on: d).map { "\(name): \($0)" } }
+            if !gone.isEmpty { out.append("Missing on \(Model.key(d)), and why: " + gone.joined(separator: " ")) }
+        }
         if let f = model.fitness { out.append("Estimated VO2max \(n(f.oxygen, 1)), body age \(n(f.age, 1)).") }
         if !model.wishes.goals.isEmpty { out.append("Goals: " + model.wishes.goals.map { "\($0.kind.rawValue) \(n($0.target, 1))" }.joined(separator: ", ")) }
         return out.joined(separator: "\n")

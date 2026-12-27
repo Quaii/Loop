@@ -54,8 +54,8 @@ struct HomeView: View {
             Greeting(open: openSidebar)
             Spacer(minLength: 8)
             if editing.isOn {
-                Button { editing.isAdding = true } label: { Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 38, height: 34).contentShape(.capsule) }.buttonStyle(.plain).glass(in: .capsule, interactive: true).accessibilityLabel("Add cards")
-                Button { editing.end() } label: { Text("Done").font(.subheadline.weight(.semibold)).lineLimit(1).padding(.horizontal, 16).frame(height: 34).contentShape(.capsule) }.buttonStyle(.plain).glass(in: .capsule, interactive: true)
+                Button { editing.isAdding = true } label: { Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 38, height: 34).contentShape(.capsule) }.buttonStyle(.plain).cardSurface(in: .capsule).accessibilityLabel("Add cards")
+                Button { editing.end() } label: { Text("Done").font(.subheadline.weight(.semibold)).lineLimit(1).padding(.horizontal, 16).frame(height: 34).contentShape(.capsule) }.buttonStyle(.plain).cardSurface(in: .capsule)
             } else if model.source != .opening { DayBar(day: $day, used: Set(model.days.keys)); BandCircle { sidePage = .band } }
         }
         .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.top, 4).padding(.bottom, 4)
@@ -90,7 +90,7 @@ private struct BandCircle: View {
             }
             .lineLimit(1).frame(width: 34, height: 34).clipShape(.circle).contentShape(.circle)
         }
-        .buttonStyle(.plain).glass(in: .circle, interactive: true).animation(.fade, value: isSyncing)
+        .buttonStyle(.plain).cardSurface(in: .circle).animation(.fade, value: isSyncing)
         .task(id: strap.state) { if strap.state == .connected { withAnimation(.fade) { isAway = false } } else { try? await Task.sleep(for: .seconds(4)); if !Task.isCancelled { withAnimation(.fade) { isAway = true } } } }
         .accessibilityLabel(strap.paired == nil ? "Connect a band" : "Band").accessibilityValue(level.map { "\($0.digits(0)) %" } ?? "")
     }

@@ -9,6 +9,7 @@ struct SettingsPage: View {
     @AppStorage(CoachService.key) private var service = CoachService.none
     @AppStorage("introduced") private var introduced = false
     @State private var opensBand = false
+    @AppStorage(AppLock.key) private var locks = false
     @AppStorage(OwnName.key) private var name = ""
 
     var body: some View {
@@ -28,6 +29,8 @@ struct SettingsPage: View {
                 SettingsSection {
                     row("Backup", "externaldrive.fill", .health, Text(verbatim: model.files.folder ?? model.keeper.mac?.name ?? tr("Off"))) { BackupPage() }
                     row("Import", "square.and.arrow.down.fill", .sleep, model.tuning.whoop.isEmpty ? nil : Text("\(model.tuning.whoop.count) days")) { HistoryPage() }
+                    HStack(spacing: 14) { RowIcon("lock.fill", .stress); Toggle("Ask for Face ID or code", isOn: $locks).lineLimit(1).minimumScaleFactor(0.75).switchTint() }
+                        .onChange(of: locks) { if locks { Task { if !AppLock.isPossible { locks = false } else if !(await AppLock.ask(tr("Lock Loop"))) { locks = false } } } }
                     if AppleHealth.isPossible { row("Apple Health", "heart.fill", .heart, Text(model.appleHealth.isOn ? "On" : "Off")) { HealthLinkPage() } }
                 }
                 #if targetEnvironment(simulator)
@@ -96,7 +99,7 @@ struct NoticesPage: View {
                 Toggle("Time for bed", isOn: $bed).switchTint().onChange(of: bed) { ask($bed) }
                 Toggle("Band battery low", isOn: $battery).switchTint().onChange(of: battery) { ask($battery) }
                 Toggle("Unusual values", isOn: $unusual).switchTint().onChange(of: unusual) { ask($unusual) }
-            } footer: { Text("Unusual values come up when several point the way they often do before an illness. This is not a medical check.") }
+            } footer: { Text("The battery message also comes in the evening when the band won't last through the night. Unusual values come up when several point the way they often do before an illness. This is not a medical check.") }
         }
     }
 
@@ -146,7 +149,7 @@ private struct CreditsPage: View {
     private static let first = Maker(user: "ryanbr", project: "noop", part: "Where it all began")
     private static let others = [
         Maker(user: "DX23876", project: "noop_forge", part: "Protocol and calculations"), Maker(user: "b-nnett", project: "goose", part: "How the WHOOP 5.0 and MG speak"),
-        Maker(user: "johnmiddleton12", project: "my-whoop", part: "How the WHOOP 4.0 speaks"), Maker(user: "OpenStrap", project: "edge", part: "Reading the ECG"), Maker(user: "majcheradam", project: "whoop-formulas", part: "Formulas of the scores"),
+        Maker(user: "johnmiddleton12", project: "my-whoop", part: "How the WHOOP 4.0 speaks"), Maker(user: "OpenStrap", project: "edge", part: "Reading the ECG"), Maker(user: "majcheradam", project: "whoop-formulas", part: "Formulas of the scores"), Maker(user: "kbank918", project: "BioLog", part: "Strain and regularity"),
     ]
     private static let text = Bundle.main.url(forResource: "NOTICE", withExtension: nil).flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
 
@@ -241,10 +244,17 @@ struct AlarmPage: View {
                     }
                 }
             }
-            if model.alarm.isOn {
+            SettingsSection {
+                Toggle("Another time for one day", isOn: Binding { model.alarm.onceAhead() != nil } set: { on in change { $0.once = on ? Self.tomorrow($0) : nil } }).switchTint()
+                if let once = model.alarm.onceAhead() {
+                    DatePicker("Alarm", selection: Binding { once } set: { d in change { $0.once = max(d, .now + 60) } }, in: Date.now...(Calendar.current.date(byAdding: .day, value: 6, to: .now) ?? .now), displayedComponents: [.date, .hourAndMinute]).lineLimit(1)
+                }
+            } footer: { Text("It takes the place of the usual alarm on that day and then switches itself off.") }
+            if model.alarm.isActive() {
                 SettingsSection {
                     RowPicker("Wake me earlier", selection: bind(\.early)) { Text("Never").tag(Int?.none); ForEach([15, 30, 45], id: \.self) { Text("Up to \($0) min").tag(Int?.some($0)) } }
                     Toggle("Off when I'm already up", isOn: Binding { model.alarm.offWhenUp == true } set: { v in change { $0.offWhenUp = v ? true : nil } }).switchTint()
+                    Toggle("Again if I fall back asleep", isOn: Binding { model.alarm.again == true } set: { v in change { $0.again = v ? true : nil } }).switchTint()
                     RowPicker("iPhone rings later", selection: bind(\.secondTry)) { Text("Never").tag(Int?.none); ForEach([5, 10, 15, 20], id: \.self) { Text("After \($0) min").tag(Int?.some($0)) } }
                         .onChange(of: model.alarm.secondTry) { if model.alarm.secondTry != nil { Task { await SecondTry.ask(); SecondTry.set(model.alarm) } } }
                 } footer: { SecondTry.ringsAloud ? Text("Earlier only when you have slept enough, and your set time still counts. The iPhone rings like its own alarm, also when it is silent. Earlier and off need the band near your iPhone.") : Text("Earlier only when you have slept enough, and your set time still counts. Before iOS 26 the iPhone can only send a message, which stays quiet when it is silent. Earlier and off need the band near your iPhone.") }
@@ -260,6 +270,12 @@ struct AlarmPage: View {
             } header: { Text("Evening") } footer: { Text("By sleep need, it is worked out each day from your strain, your missing sleep and when you get up.") }
             .onChange(of: bedtime) { bedtime.save(); model.planMessages() }
         }
+    }
+
+    /// Tomorrow at the usual time, to be changed from there.
+    private static func tomorrow(_ a: WakeAlarm) -> Date {
+        let d = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now, t = a.time(on: Calendar.current.component(.weekday, from: d))
+        return Calendar.current.date(bySettingHour: t / 60, minute: t % 60, second: 0, of: d) ?? d
     }
 
     private static var week: [Int] { (0..<7).map { (Calendar.current.firstWeekday - 1 + $0) % 7 + 1 } }

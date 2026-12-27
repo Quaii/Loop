@@ -59,7 +59,7 @@ struct CoachPage: View {
                             .buttonStyle(.plain).padding(7).accessibilityLabel(coach.isAnswering ? "Stop" : "Send")
                         }
                     }
-                    .frame(minHeight: 48).glass(in: .rect(cornerRadius: 24)).padding(.horizontal, 14)
+                    .frame(minHeight: 48).cardSurface(in: .rect(cornerRadius: 24)).padding(.horizontal, 14)
                 }
                 .padding(.bottom, 14)
                 // Without anybody to answer, a tap leads to where that is set up.

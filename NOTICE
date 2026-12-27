@@ -14,7 +14,11 @@ OpenStrap: https://github.com/OpenStrap/edge
 
 whoop-formulas: https://github.com/majcheradam/whoop-formulas
   License: MIT, full text in Licenses/whoop-formulas-LICENSE.txt
-  Used for: recovery, sleep performance, sleep need and the day's strain, in Packages/Engine/Sources/Engine/Formulas.swift.
+  Used for: recovery, sleep performance and sleep need, in Packages/Engine/Sources/Engine/Formulas.swift.
+
+BioLog: https://github.com/kbank918/BioLog
+  License: PolyForm Noncommercial License 1.0.0 (it is a fork of NOOP, see above)
+  Used for: the constants of the day's strain and of the regularity of sleep, in Packages/Engine/Sources/Engine/Formulas.swift.
 
 Weather data by Open-Meteo.com: https://open-meteo.com
   License: CC BY 4.0. Asked for only after a city was picked.

@@ -97,7 +97,7 @@ struct CardFace: View {
             case .timeline: TimelineTile(marks: model.marks(on: day))
             case .week: WeekTile(day: day)
             case .workouts: VStack(spacing: 10) { ForEach(model.workouts(on: day), id: \.startTs) { WorkoutTile(workout: $0) } }
-            case .tonight: if let tonight = model.tonight(day) { TonightTile(tonight: tonight, wake: record.night.map { $0.upperBound.date } ?? day, caffeine: Calendar.current.component(.hour, from: .now) >= 17 ? model.caffeine(at: tonight.bed) : 0) }
+            case .tonight: if let tonight = model.tonight(day) { TonightTile(tonight: tonight, wake: record.night.map { $0.upperBound.date } ?? day, caffeine: Calendar.current.component(.hour, from: .now) >= 17 ? model.caffeine(at: tonight.bed) : 0, plan: model.plan(on: day), recovery: Score.recovery.value(record)) }
             default: SmallCard(card: card, day: day, record: record)
             }
         }
@@ -363,11 +363,37 @@ struct WorkoutTile: View {
 
 /// The way of the day from getting up to going to bed. The part still ahead is colored.
 private struct TonightTile: View {
-    let tonight: Tonight, wake: Date, caffeine: Double
+    let tonight: Tonight, wake: Date, caffeine: Double, plan: DayPlan?, recovery: Double?
+    /// Caffeine from eight hours before bed on is mostly gone by then.
+    private var lastCoffee: Date { tonight.bed.addingTimeInterval(-8 * 3_600) }
+    private enum Hour { case morning, afternoon, evening }
+    private func hour(_ now: Date) -> Hour {
+        if Calendar.current.component(.hour, from: now) < 11, now < lastCoffee, plan != nil, recovery != nil { return .morning }
+        return now < lastCoffee ? .afternoon : .evening
+    }
 
+    /// The same card all day. In the morning it says what the day is good for, then until when coffee is fine, and in the evening how long it is until bed.
     var body: some View {
-        Tile("Tonight", "bed.double.fill", detail: "\(tr("Sleep")) \((tonight.needHours * 60).hoursAndMinutes)", blend: .night) {
-            Headline(value: tonight.bed.formatted(.inApp.hour().minute()), caption: tr("In bed by"), isWide: true, font: .title2)
+        TimelineView(.everyMinute) { time in
+            switch hour(time.date) {
+            case .morning: Tile("This morning", "sun.max.fill", detail: tr("Recovery \(Int((recovery ?? 0).rounded())) %"), blend: .dawn) { Headline(value: plan?.kind.name ?? "", caption: "", font: .title2); line }
+            case .afternoon: Tile("This afternoon", "cup.and.saucer.fill", detail: tr("Bedtime \(tonight.bed.formatted(.inApp.hour().minute()))"), blend: .dawn) { Headline(value: lastCoffee.formatted(.inApp.hour().minute()), caption: tr("Last coffee by"), isWide: true, font: .title2); line }
+            case .evening: evening(time.date)
+            }
+        }
+    }
+
+    private func evening(_ now: Date) -> some View {
+        let left = tonight.bed.timeIntervalSince(now) / 60
+        return Tile("Tonight", "bed.double.fill", detail: "\(tr("Sleep")) \((tonight.needHours * 60).hoursAndMinutes)", blend: .night) {
+            Headline(value: tonight.bed.formatted(.inApp.hour().minute()), caption: left >= 1 ? tr("Bedtime in \(left.hoursAndMinutes)") : tr("In bed by"), isWide: true, font: .title2)
+            line
+            if caffeine >= 25 { Text("About \(caffeine.digits(0)) mg of caffeine left by then").font(.footnote).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.75) }
+        }
+    }
+
+    /// The day from getting up to going to bed.
+    private var line: some View {
             TimelineView(.everyMinute) { time in
                 let all = tonight.bed.timeIntervalSince(wake), part = all > 0 ? min(max(time.date.timeIntervalSince(wake) / all, 0), 1) : 1
                 GeometryReader { space in
@@ -383,8 +409,6 @@ private struct TonightTile: View {
                 .frame(height: 26)
             }
             .padding(.top, 6).padding(.bottom, 2).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
-            if caffeine >= 25 { Text("About \(caffeine.digits(0)) mg of caffeine left by then").font(.footnote).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.75) }
-        }
     }
 
     /// A line that rises a little towards its middle.
@@ -455,10 +479,19 @@ struct PulseCard: View {
         touched.flatMap { t in points.min { abs(Double($0.start) - t.timeIntervalSince1970) < abs(Double($1.start) - t.timeIntervalSince1970) } }
     }
 
+    /// What was going on at that time: a workout, the night, or whatever happened within a quarter of an hour.
+    private func doing(_ at: Date) -> String? {
+        if let i = workouts.firstIndex(where: { $0.contains(at) }) { return marks.first { $0.kind == .workout && workouts[i].contains($0.at) }?.name ?? tr("Workout") }
+        if let near = marks.filter({ ![.up, .asleep, .now].contains($0.kind) && abs($0.at.timeIntervalSince(at)) <= 900 }).min(by: { abs($0.at.timeIntervalSince(at)) < abs($1.at.timeIntervalSince(at)) }) { return near.name }
+        let up = marks.first { $0.kind == .up }?.at, asleep = marks.first { $0.kind == .asleep }?.at
+        if let up, at < up, asleep.map({ $0 > up || at >= $0 }) ?? true { return tr("Asleep") }
+        return nil
+    }
+
     var body: some View {
         let low = points.map(\.bpm).min() ?? 40, high = points.map(\.bpm).max() ?? 180, picked = picked
         Card {
-            Headline(value: picked.map { "\($0.bpm.digits(0)) bpm" } ?? "\(low.digits(0)) – \(high.digits(0)) bpm", caption: picked?.start.clockTime ?? "", isWide: true)
+            Headline(value: picked.map { "\($0.bpm.digits(0)) bpm" } ?? "\(low.digits(0)) – \(high.digits(0)) bpm", caption: picked.map { p in [p.start.clockTime, doing(p.start.date)].compactMap { $0 }.joined(separator: " · ") } ?? "", isWide: true)
             Chart {
                 ForEach(workouts, id: \.lowerBound) { RectangleMark(xStart: .value("Start", $0.lowerBound), xEnd: .value("End", $0.upperBound)).foregroundStyle(Color.primary.opacity(0.08)).cornerRadius(4) }
                 ForEach(points) { point in
