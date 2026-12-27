@@ -151,6 +151,20 @@ import WhoopProtocol
     func setRhythm() { band?.setRhythm(WakeAlarm.saved?.isWindow() == true ? 300 : Rhythm.current.seconds(battery: paired?.facts.battery)) }
     func syncNow() { band?.syncNow() }
     func buzz(_ times: Int = 2) { band?.buzz(times) }
+    func play(_ e: VibrationEvent) { if let v = Vibrations.shared.pattern(e) { play(v) } }
+    /// Plays a rhythm. A new one takes the place of one that still goes on.
+    func play(_ v: Vibration) {
+        playing?.cancel()
+        let start = ContinuousClock.now
+        playing = Task { [weak self] in
+            for c in v.commands {
+                try? await Task.sleep(until: start + .seconds(c.at), clock: .continuous)
+                guard !Task.isCancelled else { return }
+                self?.buzz(c.times)
+            }
+        }
+    }
+    @ObservationIgnored private var playing: Task<Void, Never>?
     func startTrace(leftWrist: Bool) { trace = .preparing; band?.startTrace(leftWrist: leftWrist) }
     func stopTrace() { band?.stopTrace() }
     func forgetTrace() { trace = nil }
@@ -210,7 +224,11 @@ final class SampleStrap: Strap {
         sync = .running(upTo: nil)
         then(1.8) { [weak self] in self?.synced = .now; self?.sync = .done(.now) }
     }
-    override func buzz(_ times: Int = 2) { if Haptics.isOn { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
+    /// There is no band, so the iPhone plays it.
+    override func buzz(_ times: Int = 2) {
+        guard Haptics.isOn else { return }
+        Task { let g = UIImpactFeedbackGenerator(style: .heavy); for _ in 0..<times { g.impactOccurred(); try? await Task.sleep(for: .seconds(Vibration.beat)) } }
+    }
     override func setLive(_ on: Bool) {
         if !on, keepsLive { return }
         if on, pulse != nil { return }

@@ -61,6 +61,8 @@ struct NightCard: View {
     @Environment(\.tones) private var tones
     @State private var touched: Date?
 
+    private struct Shown: Equatable { let pieces: [NightCourse.Piece], picked: Int?, isColorful: Bool }
+
     /// 0, 2, 4 and so on by the clock.
     private var evenHours: [Date] {
         let c = Calendar.current, first = c.dateInterval(of: .hour, for: night.start.date)?.end ?? night.start.date
@@ -73,14 +75,18 @@ struct NightCard: View {
             if let picked, let touched { Headline(value: picked.stage.word, caption: "\(Int(touched.timeIntervalSince1970).clockTime)   \((Double(picked.end - picked.start) / 60).hoursAndMinutes)", isWide: true) }
             else { Headline(value: night.asleep.hoursAndMinutes, caption: need.map { tr("of \(($0 * 60).hoursAndMinutes) needed") } ?? "", isWide: true) }
             if !shown.isEmpty {
-                Chart {
-                    Steps(pieces: shown, tones: tones, corner: 4, picked: picked?.start)
+                Still(Shown(pieces: shown, picked: picked?.start, isColorful: tones.isOn)) { Chart { Steps(pieces: shown, tones: tones, corner: 4, picked: picked?.start) }
+                    .chartXScale(domain: night.start.date...night.end.date).chartYScale(domain: 0...4)
+                    .chartXAxis { AxisMarks(values: evenHours) { _ in AxisValueLabel(format: .inApp.hour()) } }.chartYAxis(.hidden) }.equatable()
+                .overlay { Chart {
+                    RuleMark(x: .value("Time", night.start.date)).foregroundStyle(.clear)
                     if let touched, picked != nil { RuleMark(x: .value("Time", touched)).foregroundStyle(Color.primary.opacity(0.5)).lineStyle(StrokeStyle(lineWidth: 1)) }
                 }
                 .chartXScale(domain: night.start.date...night.end.date).chartYScale(domain: 0...4)
-                .chartXAxis { AxisMarks(values: evenHours) { _ in AxisValueLabel(format: .inApp.hour()) } }
+                .chartXAxis { AxisMarks(values: evenHours) { _ in AxisValueLabel(format: .inApp.hour()).foregroundStyle(.clear) } }
                 .chartYAxis(.hidden)
-                .chartXSelection(value: $touched).keepsSwipes()
+                .chartXSelection(value: $touched) }
+                .keepsSwipes()
                 .frame(height: 116).padding(.top, 2).environment(\.layoutDirection, .leftToRight)
                 .accessibilityElement(children: .ignore).accessibilityLabel("Sleep")
                 .accessibilityValue(Text(verbatim: NightCourse.Stage.allCases.map { "\($0.word) \(night.minutes($0).hoursAndMinutes)" }.formatted(.list(type: .and).locale(AppLanguage.current.locale))))

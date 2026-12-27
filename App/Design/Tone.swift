@@ -94,9 +94,12 @@ struct Landscape: View {
                 ZStack {
                     LinearGradient(stops: [.init(color: c.high, location: 0), .init(color: c.low, location: 0.42), .init(color: c.low, location: 1)], startPoint: .top, endPoint: .bottom)
                     if let sky { SkyView(sky: sky, moves: isShown && isInFront).opacity(isHome ? 1 : 0.6) }
-                    // A far hill still in the haze, and a near one in the shade.
+                    // A far hill still in the haze, and a near one in the shade. Drawn once as one picture: softening them anew for every frame is what costs the most while a page scrolls.
+                    ZStack {
                     Hill(left: 0.34, middle: 0.4, right: 0.27).fill(c.high.mixed(with: c.hill, 0.45)).padding(-60).blur(radius: 34)
                     Hill(left: 0.4, middle: 0.5, right: 0.62).fill(LinearGradient(colors: [c.high.mixed(with: c.hill, 0.6), c.hill, c.hill], startPoint: .top, endPoint: .bottom)).padding(-60).blur(radius: 26)
+                    }
+                    .drawingGroup()
                     // The other pages are for reading, so the light behind them is a little lower in the dark.
                     if !isHome { Color(UIColor { UIColor(white: 0, alpha: $0.userInterfaceStyle == .dark ? 0.22 : 0) }) }
                 }
@@ -158,7 +161,7 @@ extension View {
     /// Like `pinnedHeader`, for a page that isn't one plain color: what scrolls away fades out itself, so nothing has to be painted over it.
     func scenicPage<Header: View>(_ mood: Mood?, isHome: Bool = false, @ViewBuilder header: () -> Header) -> some View {
         let header = header()
-        return softTop()
+        return softTop().scrollIndicators(.hidden)
             .mask {
                 GeometryReader { space in
                     VStack(spacing: 0) {

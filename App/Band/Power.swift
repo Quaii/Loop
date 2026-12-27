@@ -44,53 +44,6 @@ struct PowerPage: View {
     }
 }
 
-/// What each band can measure, and how sure the app can be of it.
-struct AbilitiesPage: View {
-    @Environment(Model.self) private var model
-    private enum Can: CaseIterable {
-        case yes, estimate, trial, no
-        var icon: String { switch self { case .yes: "checkmark.circle.fill"; case .estimate: "circle.lefthalf.filled"; case .trial: "circle.dotted"; case .no: "minus" } }
-        var name: LocalizedStringKey { switch self { case .yes: "Measured by the band"; case .estimate: "Estimated from it"; case .trial: "Experimental"; case .no: "Not possible" } }
-    }
-    private static let rows: [(name: LocalizedStringKey, four: Can, five: Can, mg: Can)] = [
-        ("Heart rate", .yes, .yes, .yes), ("HRV", .yes, .yes, .yes), ("Sleep stages", .estimate, .estimate, .estimate), ("Recovery and strain", .estimate, .estimate, .estimate),
-        ("Breathing rate", .estimate, .estimate, .estimate), ("Skin temperature", .estimate, .yes, .yes), ("Steps", .estimate, .yes, .yes), ("Energy", .estimate, .estimate, .estimate),
-        ("Stress", .estimate, .estimate, .estimate), ("Workouts", .estimate, .estimate, .estimate), ("Alarm", .yes, .trial, .trial), ("Double tap", .yes, .yes, .yes),
-        ("ECG", .no, .no, .trial), ("Blood oxygen", .no, .no, .no), ("Blood pressure", .no, .no, .no),
-    ]
-
-    var body: some View {
-        let own = model.strap.paired.map { $0.family == "whoop4" ? 0 : $0.model == "MG" ? 2 : 1 }
-        SettingsForm(Text("What the band can do")) {
-            SettingsSection {
-                HStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    ForEach(Array(["4.0", "5.0", "MG"].enumerated()), id: \.offset) { i, n in Text(verbatim: n).font(.subheadline.weight(.semibold)).foregroundStyle(own == i ? .primary : .secondary).frame(width: 46) }
-                }
-                .accessibilityHidden(true)
-                ForEach(Array(Self.rows.enumerated()), id: \.offset) { _, r in
-                    HStack(spacing: 0) {
-                        Text(r.name).lineLimit(1).minimumScaleFactor(0.7)
-                        Spacer(minLength: 6)
-                        ForEach(Array([r.four, r.five, r.mg].enumerated()), id: \.offset) { i, c in mark(c).foregroundStyle(own == i ? .primary : .secondary).frame(width: 46) }
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(r.name) + Text(verbatim: ": WHOOP 4.0, ") + Text(r.four.name) + Text(verbatim: "; 5.0, ") + Text(r.five.name) + Text(verbatim: "; MG, ") + Text(r.mg.name))
-                }
-            }
-            SettingsSection("Signs") { ForEach(Can.allCases, id: \.self) { c in HStack(spacing: 12) { mark(c).frame(width: 26); Text(c.name) } } }
-            SettingsSection("Good to know") {
-                Text("The band sends blood oxygen only as raw light values that nobody outside WHOOP can turn into percent. Days imported from WHOOP have it.")
-                Text("From firmware 50.43 on, a band keeps its recordings from other apps. Don't update the band in the WHOOP app if you want to use it here.")
-                Text("One band talks to one app at a time. While WHOOP, NOOP or a similar app is connected, nothing arrives here.")
-                Text("All values are estimates for everyday life and not a medical check.")
-            }
-        }
-    }
-
-    private func mark(_ c: Can) -> some View { Image(systemName: c.icon).font(.body.weight(.semibold)).opacity(c == .no ? 0.5 : 1) }
-}
-
 /// The steps the iPhone has counted itself.
 @MainActor enum PhoneSteps {
     static let key = "phoneSteps"

@@ -15,14 +15,14 @@ struct FlowChart: View {
     var touched: Binding<Date?>?
     /// The least that the height stands for, so that tiny changes don't look large.
     var least = 0.0
-    @Environment(\.tones) private var tones
+    private struct Shown: Equatable { let points: [Point], color: Color, usual: ClosedRange<Double>?, floor: Double, top: Double }
 
     var body: some View {
         let known = points.map(\.value) + (usual.map { [$0.lowerBound, $0.upperBound] } ?? [])
         let low = known.min() ?? 0, high = known.max() ?? 1, width = max(high - low, abs(high) * 0.02, 0.1, least), spare = (width - (high - low)) / 2, floor = low - spare - width * (ends == nil ? 0.45 : 0.85), top = high + spare + width * 0.15
         let first = points.first?.at ?? .now, last = max(points.last?.at ?? .now, first.addingTimeInterval(1))
         let picked = touched?.wrappedValue.flatMap { t in points.min { abs($0.at.timeIntervalSince(t)) < abs($1.at.timeIntervalSince(t)) } }
-        let chart = Chart {
+        let chart = Still(Shown(points: points, color: color, usual: usual, floor: floor, top: top)) { Chart {
             if let usual {
                 RectangleMark(xStart: .value("Start", first), xEnd: .value("End", last), yStart: .value("Low", usual.lowerBound), yEnd: .value("High", usual.upperBound)).foregroundStyle(Color.primary.opacity(0.04))
             }
@@ -32,13 +32,18 @@ struct FlowChart: View {
                 LineMark(x: .value("Time", p.at), y: .value("Value", p.value)).interpolationMethod(.monotone)
                     .foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
             }
+        }
+        .chartXScale(domain: first...last).chartYScale(domain: floor...top).chartXAxis(.hidden).chartYAxis(.hidden) }.equatable()
+        let finger = Chart {
+            // Something has to be in it, or the chart has no size.
+            RuleMark(x: .value("Time", first)).foregroundStyle(.clear)
             if let picked {
                 RuleMark(x: .value("Time", picked.at)).foregroundStyle(Color.primary.opacity(0.2)).lineStyle(StrokeStyle(lineWidth: 1))
                 PointMark(x: .value("Time", picked.at), y: .value("Value", picked.value)).symbolSize(60).foregroundStyle(color)
             }
         }
         .chartXScale(domain: first...last).chartYScale(domain: floor...top).chartXAxis(.hidden).chartYAxis(.hidden)
-        Group { if let touched { chart.chartXSelection(value: touched).keepsSwipes() } else { chart } }
+        Group { if let touched { chart.overlay { finger.chartXSelection(value: touched) }.keepsSwipes() } else { chart } }
             .frame(height: height)
             .overlay(alignment: .bottom) {
                 if let ends { HStack { Text(verbatim: ends.0); Spacer(minLength: 8); Text(verbatim: ends.1) }.font(.caption2).foregroundStyle(Color.soft).padding(.horizontal, margin).padding(.bottom, 10).allowsHitTesting(false) }

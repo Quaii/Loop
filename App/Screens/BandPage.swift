@@ -69,6 +69,7 @@ struct BandPage: View {
             PageLink { BandHealthPage() } label: { HStack(spacing: 14) { RowIcon("stethoscope", .heart); Text("How is my band doing?") } }
             HStack(spacing: 14) { RowIcon("hand.tap", .sleep); RowPicker("Double tap", selection: $doubleTap) { ForEach(DoubleTap.allCases) { Text($0.name).tag($0) } } }
             HStack(spacing: 14) { RowIcon("phone", .steps); Toggle("Vibrate when the iPhone rings", isOn: $calls).lineLimit(1).minimumScaleFactor(0.75).switchTint() }
+            PageLink { VibrationsPage() } label: { HStack(spacing: 14) { RowIcon("iphone.radiowaves.left.and.right", .stress); Text("Vibrations") } }
             PageLink { PowerPage() } label: { HStack(spacing: 14) { RowIcon("leaf", .health); LabeledContent("Power saving") { Text(rhythm.name) } } }
             PageLink { AbilitiesPage() } label: { HStack(spacing: 14) { RowIcon("checklist", .strain); Text("What the band can do") } }
         } footer: { Text("The band syncs by itself whenever it is near, also while the app is closed. Don't swipe the app away, or iOS stops that.") }

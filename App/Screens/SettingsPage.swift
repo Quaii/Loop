@@ -143,58 +143,6 @@ private struct BandCard: View {
     }
 }
 
-/// The people whose work the app is built on. A tap opens their project.
-struct CreditsPage: View {
-    private struct Maker: Identifiable { let user: String, project: String, part: LocalizedStringKey; var id: String { user } }
-    private static let first = Maker(user: "ryanbr", project: "noop", part: "Where it all began")
-    private static let others = [
-        Maker(user: "DX23876", project: "noop_forge", part: "Protocol and calculations"), Maker(user: "b-nnett", project: "goose", part: "How the WHOOP 5.0 and MG speak"),
-        Maker(user: "johnmiddleton12", project: "my-whoop", part: "How the WHOOP 4.0 speaks"), Maker(user: "OpenStrap", project: "edge", part: "Reading the ECG"), Maker(user: "majcheradam", project: "whoop-formulas", part: "Formulas of the scores"), Maker(user: "kbank918", project: "BioLog", part: "Strain and regularity"),
-    ]
-    private static let text = Bundle.main.url(forResource: "NOTICE", withExtension: nil).flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
-
-    var body: some View {
-        SettingsForm(Text("Credits")) {
-            SettingsSection {
-                ForEach([Self.first] + Self.others) { m in row("https://github.com/\(m.user)/\(m.project)", m.project, "@\(m.user)", m.part) { Face(user: m.user, size: 34) } }
-                row("https://open-meteo.com", "Open-Meteo", "CC BY 4.0", "Weather") { Image(systemName: "cloud.sun.fill").font(.subheadline).foregroundStyle(Color.soft).frame(width: 34, height: 34).background(Color.primary.opacity(0.08), in: .circle) }
-            }
-            SettingsSection {
-                PageLink { SettingsForm(Text("Licenses")) { Text(verbatim: Self.text).font(.footnote.monospaced()).foregroundStyle(Color.soft).textSelection(.enabled).environment(\.layoutDirection, .leftToRight) } } label: { Text("Licenses") }
-            } footer: { Text("Loop is not made by WHOOP and has no connection to it. It is not a medical device.") }
-        }
-    }
-
-    /// The picture, whose project it is, and what comes from it, all beside each other.
-    private func row(_ address: String, _ project: String, _ user: String, _ part: LocalizedStringKey, @ViewBuilder _ face: () -> some View) -> some View {
-        Link(destination: URL(string: address)!) {
-            HStack(spacing: 12) {
-                face().accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) { Text(verbatim: project).fontWeight(.semibold).layoutPriority(1); Text(verbatim: user).font(.footnote).foregroundStyle(Color.soft) }
-                    Text(part).font(.footnote).foregroundStyle(Color.soft)
-                }
-                Spacer(minLength: 6)
-                Image(systemName: "arrow.up.forward").font(.caption.weight(.bold)).foregroundStyle(.tertiary).accessibilityHidden(true)
-            }
-            .lineLimit(1).minimumScaleFactor(0.75)
-        }
-        .choiceRow().accessibilityElement(children: .combine)
-    }
-
-    /// The picture from the person's GitHub profile. Without a connection it is the first letter.
-    private struct Face: View {
-        let user: String, size: CGFloat
-        var body: some View {
-            AsyncImage(url: URL(string: "https://github.com/\(user).png?size=\(Int(size * 3))"), transaction: Transaction(animation: .fade)) { phase in
-                if let image = phase.image { image.resizable().scaledToFill() }
-                else { Text(verbatim: user.prefix(1).uppercased()).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(Color.soft).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.primary.opacity(0.08)) }
-            }
-            .frame(width: size, height: size).clipShape(.circle).accessibilityHidden(true)
-        }
-    }
-}
-
 struct AlarmPage: View {
     @Environment(Model.self) private var model
     @AppStorage(Notices.bedKey) private var remindsOfBed = false

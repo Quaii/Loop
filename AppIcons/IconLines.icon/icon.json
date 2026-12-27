@@ -1,0 +1,101 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "srgb:0.96863,0.96863,0.98039,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.07843,0.07843,0.09412,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "name": "blue",
+          "image-name": "blue.svg",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.18431,0.52549,0.96471,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.29804,0.60784,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:0.55000,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "green",
+          "image-name": "green.svg",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.13333,0.70588,0.33333,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.23922,0.86275,0.43137,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:0.78000,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "purple",
+          "image-name": "purple.svg",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.54510,0.36078,0.96471,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.65490,0.54510,0.98039,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:1.00000,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

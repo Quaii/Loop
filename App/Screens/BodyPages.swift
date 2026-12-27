@@ -26,7 +26,7 @@ struct AgeOrb: View {
     var body: some View {
         ZStack {
             marks
-            TimelineView(.animation(minimumInterval: 1 / 30, paused: isStill)) { time in
+            TimelineView(.animation(minimumInterval: 1 / 60, paused: isStill)) { time in
                 let t = isStill ? 4 : time.date.timeIntervalSinceReferenceDate
                 light(t).scaleEffect(1 + 0.018 * sin(t * 0.7))
             }

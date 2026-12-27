@@ -106,7 +106,7 @@ enum RestTimer {
         if let p = pausedAt { session?.paused += Self.now - p; pausedAt = nil } else { pausedAt = Self.now }
         keep(); tell(true)
     }
-    func lap() { guard session != nil, pausedAt == nil else { return }; session?.laps.append(seconds); strap?.buzz(1); keep(); tell(true) }
+    func lap() { guard session != nil, pausedAt == nil else { return }; session?.laps.append(seconds); strap?.play(.lap); keep(); tell(true) }
     func add(_ s: LiftSet) { session?.sets.append(s); keep(); rest() }
 
     // MARK: The break
@@ -122,19 +122,19 @@ enum RestTimer {
         tell(true)
     }
     func restLonger() { guard let r = restUntil else { return }; restUntil = r + 15; restPulse = nil; tell(true) }
-    func endRest(_ buzzes: Bool = false) { guard restUntil != nil else { return }; restUntil = nil; restPulse = nil; if buzzes { strap?.buzz(3) }; tell(true) }
+    func endRest(_ buzzes: Bool = false) { guard restUntil != nil else { return }; restUntil = nil; restPulse = nil; if buzzes { strap?.play(.rest) }; tell(true) }
     private func checkRest() {
         guard let end = restUntil else { return }
         if .now >= end { endRest(true) } else if let goal = restPulse, let p = live?.pulse, p <= goal, Self.now - restBegan >= 30 { endRest(true) }
     }
 
-    /// Two for higher and one for lower, once the pulse has stayed there for ten seconds. It would buzz all the time at the edge otherwise.
+    /// Tells of a higher or a lower zone, once the pulse has stayed there for ten seconds. It would buzz all the time at the edge otherwise.
     private func checkZone(_ bpm: Int) {
         guard UserDefaults.standard.bool(forKey: RestTimer.zoneKey), !intervals.isOn, let z = live?.zone(bpm) else { return }
         if z == zone { newZone = nil; return }
         guard let n = newZone, n.zone == z else { newZone = (z, Self.now); return }
         guard Self.now - n.since >= 10 else { return }
-        if z > 0 || zone > 0 { strap?.buzz(z > zone ? 2 : 1) }
+        if z > 0 || zone > 0 { strap?.play(z > zone ? .zoneUp : .zoneDown) }
         zone = z; newZone = nil
     }
     func removeSet(_ i: Int) { guard sets.indices.contains(i) else { return }; session?.sets.remove(at: i); keep() }
@@ -186,7 +186,7 @@ enum RestTimer {
         guard intervals.isOn else { return }
         let phase = intervals.phase(now)
         func kind(_ p: Intervals.Phase) -> Int { switch p { case .work(let n, _): n * 2; case .rest(let n, _): n * 2 + 1; case .over: 0 } }
-        if kind(phase) != kind(last) || now == 0 { switch phase { case .work: strap?.buzz(2); case .rest: strap?.buzz(1); case .over: if last != .over { strap?.buzz(4) } } }
+        if kind(phase) != kind(last) || now == 0 { switch phase { case .work: strap?.play(.work); case .rest: strap?.play(.pause); case .over: if last != .over { strap?.play(.finished) } } }
         last = phase
     }
 

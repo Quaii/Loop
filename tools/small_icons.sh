@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Keeps the 9 app icons at a few KB instead of 5 MB each. Xcode runs this after every iPhone build, before signing.
+# Keeps the 10 app icons at a few KB instead of 5 MB each. Xcode runs this after every iPhone build, before signing.
 # If something doesn't fit, for example after an Xcode update, the app keeps Xcode's icons: bigger, but fine.
 # Usage: small_icons.sh <Assets.car> <folder for temporary files> <iphoneos or iphonesimulator>
 car=$1 work=$2/small-icons here=${0:a:h}

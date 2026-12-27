@@ -46,13 +46,15 @@ struct OverviewPage: View {
         var name: LocalizedStringKey { switch self { case .week: "Week"; case .month: "Month"; case .sixWeeks: "6 weeks"; case .half: "6 months"; case .year: "Year"; case .all: "All days" } }
     }
 
-    private struct Point: Identifiable { let day: Date, value: Double; var id: Date { day } }
+    fileprivate struct Point: Identifiable { let day: Date, value: Double; var id: Date { day } }
 
     @Environment(Model.self) private var model
     @Environment(\.tones) private var tones
     @AppStorage("overviewSpan") private var span = Span.month
     @AppStorage("overviewMeasure") private var measure = Measure.recovery
     @State private var touched: Date?
+    @State private var kept = Kept()
+    private final class Kept { var points: [String: [Point]] = [:] }
 
     private var today: Date { Calendar.current.startOfDay(for: .now) }
     /// How many days are on show. "All" reaches back to the first one.
@@ -63,6 +65,15 @@ struct OverviewPage: View {
 
     /// One value a day, or the average of each week when there are too many days.
     private func points(_ m: Measure) -> [Point] {
+        // Worked out once for each value and time. Switching between them, or a finger on the chart, doesn't do it again.
+        let key = "\(m.rawValue) \(span.rawValue) \(model.daysStamp) \(today.timeIntervalSince1970)"
+        if let known = kept.points[key] { return known }
+        let new = worked(m)
+        if kept.points.count > 60 { kept.points = [:] }
+        kept.points[key] = new
+        return new
+    }
+    private func worked(_ m: Measure) -> [Point] {
         let first = ago(length - 1), unit = unit, all = model.days.filter { $0.key >= first }.compactMap { day, r in m.value(r).map { Point(day: day, value: $0) } }
         guard unit != .day else { return all.sorted { $0.day < $1.day } }
         return Dictionary(grouping: all) { Calendar.current.dateInterval(of: unit, for: $0.day)?.start ?? $0.day }.map { Point(day: $0, value: $1.map(\.value).reduce(0, +) / Double($1.count)) }.sorted { $0.day < $1.day }
@@ -95,6 +106,10 @@ struct OverviewPage: View {
             best
         }
         .haptic(.selection, trigger: measure).haptic(.selection, trigger: span)
+        #if DEBUG
+        .task { await Smooth.steps("charts", count: 6, every: 0.6) { i in withAnimation(.fade) { measure = Measure.allCases[i % 5] } } }
+        .task { await Smooth.steps("touch", count: 150, every: 0.02) { i in touched = Date.now.addingTimeInterval(-Double(150 - i) * 86_400 / 6) } }
+        #endif
     }
 
     // MARK: The large chart
@@ -113,7 +128,9 @@ struct OverviewPage: View {
                 }
             }
             .lineLimit(1).minimumScaleFactor(0.7).accessibilityElement(children: .combine)
-            FlowChart(points: points.map { .init(at: $0.day, value: $0.value) }.calm(2), color: tones(measure.tone), height: 104, touched: $touched).animation(.fade, value: measure).animation(.fade, value: span)
+            FlowChart(points: points.map { .init(at: $0.day, value: $0.value) }.calm(2), color: tones(measure.tone), height: 104, touched: $touched)
+                // One picture fades into the other. Bending every point of a line into place would take far more work, and nobody can follow it.
+                .id("\(measure.rawValue) \(span.rawValue)").transition(.opacity).animation(.fade, value: measure).animation(.fade, value: span)
         }
         .padding(16).cardSurface()
     }

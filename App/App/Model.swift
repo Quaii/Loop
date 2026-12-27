@@ -15,7 +15,9 @@ import WidgetKit
 
     private(set) var source = Source.opening
     /// Results by the start of their day.
-    private(set) var days: [Date: DayRecord] = [:]
+    private(set) var days: [Date: DayRecord] = [:] { didSet { daysStamp += 1 } }
+    /// Another number whenever a day has changed.
+    @ObservationIgnored private(set) var daysStamp = 0
     private(set) var problem: String?
     private(set) var isCalculating = false
     private(set) var person = Person()
@@ -76,7 +78,7 @@ import WidgetKit
         ownStrap.arrived = { [weak self] in self?.calculate() }
         ownStrap.tapped = { [weak self] in self?.tapped(own) }
         ownStrap.changedFacts = { [weak self] in self?.ownStrap.setRhythm(); if let f = self?.ownStrap.paired?.facts { self?.watchBattery(f.battery.map { Double($0) }, f.charging == true); Notices.battery(f.battery.map { Double($0) }, charging: f.charging == true) } }
-        calls = Calls { [weak self] in self?.ownStrap.buzz(3) }
+        calls = Calls { [weak self] in self?.ownStrap.play(.call) }
         WorkoutControl.begin = { [weak self] in
             guard let self else { return }
             await start()
@@ -193,7 +195,7 @@ import WidgetKit
         guard let a = WakeAlarm.saved, a.again == true, let rang = a.rang(), Date.now.timeIntervalSince(rang) > 420, let r = await own.results.day(Self.key(.now)), r.stillAsleep == true, let night = r.night, Date.now.timeIntervalSince1970 - Double(night.upperBound) < 900 else { return }
         let key = "wokenAgain", before = (UserDefaults.standard.array(forKey: key) as? [Date] ?? []).filter { $0 > rang }
         guard before.count < 3, before.last.map({ Date.now.timeIntervalSince($0) > 540 }) ?? true else { return }
-        UserDefaults.standard.set(before + [.now], forKey: key); ownStrap.buzz(5)
+        UserDefaults.standard.set(before + [.now], forKey: key); ownStrap.play(.wake)
     }
 
     /// Wakes earlier when enough was slept, and leaves the alarm out for somebody who is up.
@@ -205,7 +207,7 @@ import WidgetKit
             a.skipped = at; set(a)
         } else if let early = a.early, at.timeIntervalSinceNow <= Double(early) * 60, let need = r.needHours, asleep >= need * 60, r.stillAsleep == true, UserDefaults.standard.object(forKey: "wokenEarly") as? Date != at {
             // The alarm itself stays, in case the person sleeps on.
-            UserDefaults.standard.set(at, forKey: "wokenEarly"); ownStrap.buzz(5)
+            UserDefaults.standard.set(at, forKey: "wokenEarly"); ownStrap.play(.wake)
         }
     }
 
@@ -218,6 +220,12 @@ import WidgetKit
     }
 
     /// The messages that are due, always about the person's own days.
+    private func once(_ e: VibrationEvent, _ day: String) {
+        let key = "vibrated \(e.rawValue)"
+        guard Vibrations.shared.pattern(e) != nil, UserDefaults.standard.string(forKey: key) != day else { return }
+        UserDefaults.standard.set(day, forKey: key); ownStrap.play(e)
+    }
+
     private func tell(_ own: Health) async {
         let start = Calendar.current.startOfDay(for: .now), wishes = await own.wishes
         Notices.atAnyHour = wishes.pause(on: Self.key(start)) == .nights
@@ -227,7 +235,11 @@ import WidgetKit
         let earlier = await own.days().filter { $0.day >= from && $0.day < today.day }.sorted { $0.day < $1.day }
         // Somebody who said that they are ill knows it already.
         if wishes.pause(on: today.day) != .ill { Notices.unusual(today, before: earlier, cycle: await own.cycle()) }
-        Notices.bed(tonight(today, earlier, start)?.bed)
+        let bed = tonight(today, earlier, start)?.bed
+        Notices.bed(bed)
+        // Both once a day, and only while it is still news.
+        if !showsSample, today.stillAsleep != true, let plan = plan(on: start), plan.kind != .rest, let strain = Score.strain.value(today), strain >= plan.target.lowerBound { once(.goal, today.day) }
+        if let bed, (0..<2_700).contains(Date.now.timeIntervalSince(bed)), today.stillAsleep != true { once(.bed, today.day) }
         Notices.evening(outlook.empty?.date, until: alarm.next().flatMap { $0.timeIntervalSinceNow < 86_400 && $0.timeIntervalSinceNow > 21_600 ? $0 : nil }, charging: ownStrap.paired?.facts.charging == true)
     }
 
@@ -291,14 +303,14 @@ import WidgetKit
 
     private func tapped(_ own: Health?) {
         let now = Int(Date.now.timeIntervalSince1970)
-        func keep(_ c: Entry.Content) { Task { await put([Entry(c, at: now)], in: own); ownStrap.buzz(1) } }
+        func keep(_ c: Entry.Content) { Task { await put([Entry(c, at: now)], in: own); ownStrap.play(.logged) } }
         switch DoubleTap.current {
         case .nothing: break
         case .water: keep(.water(ml: 250))
         case .caffeine: keep(.caffeine(mg: 95))
         case .moment: keep(.note(tr("Marked on the band")))
         case .phone: DoubleTap.ring()
-        case .workout: if training.session == nil { startWorkout(UserDefaults.standard.string(forKey: "lastSport") ?? "running") } else { Task { await endWorkout() } }; ownStrap.buzz(2)
+        case .workout: if training.session == nil { startWorkout(UserDefaults.standard.string(forKey: "lastSport") ?? "running") } else { Task { await endWorkout() } }; ownStrap.play(.workout)
         case .lap: training.lap()
         }
     }

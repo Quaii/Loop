@@ -26,7 +26,7 @@ struct BandHealthPage: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
                     tile("Last night", "moon.fill", night.map { "\(Int(($0.recorded * 100).rounded())) %" } ?? "–", tr("recorded"), night?.recorded)
                     tile("Skin contact", "waveform.path.ecg", night.flatMap { $0.beats > 0 ? "\(Int(($0.beats * 100).rounded())) %" : nil } ?? "–", tr("with clean heartbeats"), night?.beats)
-                    tile("Battery", "battery.75percent", facts.battery.map { "\(Int($0.rounded())) %" } ?? "–", facts.charging == true ? tr("Charging") : model.batteryEnds.map { tr("until \($0.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))") } ?? " ", facts.battery.map { $0 / 100 })
+                    tile("Battery", "battery.75percent", facts.battery.map { "\(Int($0.rounded())) %" } ?? "–", facts.charging == true ? tr("Charging") : model.batteryEnds.map { tr("until \($0.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))") } ?? "", facts.battery.map { $0 / 100 }, isWide: true)
                     tile("Connection", "antenna.radiowaves.left.and.right", isNear ? tr("Connected") : tr("Out of reach"), strap.lastSync.map { $0.formatted(.relative(presentation: .named).locale(AppLanguage.current.locale)) } ?? tr("Not synced yet"), nil)
                 }
             }
@@ -38,9 +38,10 @@ struct BandHealthPage: View {
         }
     }
 
-    private func tile(_ name: LocalizedStringKey, _ icon: String, _ value: String, _ caption: String, _ part: Double?) -> some View {
+    private func tile(_ name: LocalizedStringKey, _ icon: String, _ value: String, _ caption: String, _ part: Double?, isWide: Bool = false) -> some View {
         Tile(name, icon) {
-            Headline(value: value, caption: caption, font: .title2)
+            // The battery has its day beside the number. That way its card is as high as the one of the connection, which has no bar, and nothing stays empty.
+            Headline(value: value, caption: caption, isWide: isWide, font: .title2)
             if let part { Gauge(part: part, color: part > 0.8 ? Tones.good : part > 0.2 ? Color.soft : Tones.bad, height: 6).padding(.top, 4) }
         }
     }

@@ -32,11 +32,11 @@ struct StartWorkoutPage: View {
                         Stepper(value: $intervals.rest, in: 0...1_800, step: 5) { row("Rest", intervals.rest) }
                         Stepper(value: $intervals.rounds, in: 1...99) { HStack { Text("Rounds"); Spacer(); Text(verbatim: "\(intervals.rounds)").foregroundStyle(Color.soft).monospacedDigit() } }
                     }
-                } footer: { if intervals.isOn { Text("The band vibrates twice for work and once for rest.") } }
+                } footer: { if intervals.isOn { Text("The band vibrates for work and for rest. How is set on the band's page under Vibrations.") } }
                 SettingsSection {
                     if sport == "strength" { RowPicker("Rest after a set", selection: $rest) { ForEach([0, 60, 90, 120, 180, 240, -1], id: \.self) { Text(verbatim: RestTimer.name($0)).tag($0) } } }
                     Toggle("Vibrate when the zone changes", isOn: $zones).switchTint()
-                } footer: { if sport == "strength", rest == RestTimer.byPulse { Text("The band vibrates when your pulse is halfway back to rest, after five minutes at the latest.") } else if zones { Text("Twice when you get into a higher zone, once for a lower one.") } }
+                } footer: { if sport == "strength", rest == RestTimer.byPulse { Text("The band vibrates when your pulse is halfway back to rest, after five minutes at the latest.") } else if zones { Text("Differently for a higher and a lower zone. How is set on the band's page under Vibrations.") } }
                 if model.strap.state != .connected { Note("Without a connected band there is no heart rate now. If you wear it, it sends the workout later.") }
             }
             .haptic(.selection, trigger: sport)
@@ -90,10 +90,14 @@ struct LiveWorkoutPage: View {
             .scenicPage(.sea) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar).cardRows()
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button { t.isPresented = false } label: { Image(systemName: "chevron.down") }.accessibilityLabel("Close") } }
             .bottomBar {
-                HStack(spacing: 28) {
-                    round("flag.fill", "Lap") { t.lap() }.disabled(t.pausedAt != nil)
-                    round(t.pausedAt == nil ? "pause.fill" : "play.fill", t.pausedAt == nil ? "Pause" : "Go on", 76) { t.pause() }
-                    round("stop.fill", "End") { isEnding = true }
+                // Always within reach, and never under the round buttons.
+                VStack(spacing: 14) {
+                    if sport == "strength" { MainButton("Add a set", "plus") { isAddingSet = true }.padding(.horizontal, 16) }
+                    HStack(spacing: 28) {
+                        round("flag.fill", "Lap") { t.lap() }.disabled(t.pausedAt != nil)
+                        round(t.pausedAt == nil ? "pause.fill" : "play.fill", t.pausedAt == nil ? "Pause" : "Go on", 76) { t.pause() }
+                        round("stop.fill", "End") { isEnding = true }
+                    }
                 }
                 .padding(.bottom, 10)
                 .confirmationDialog("End the workout?", isPresented: $isEnding, titleVisibility: .visible) {
@@ -134,7 +138,6 @@ struct LiveWorkoutPage: View {
                 HStack(spacing: 10) { Text(verbatim: Lifts.name(s.exercise)); Spacer(minLength: 6); Text(verbatim: "\(s.reps) × \(Mass.short(s.kg))").foregroundStyle(Color.soft).monospacedDigit(); Button { t.removeSet(i) } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(Color.soft).accessibilityLabel("Delete") }.minimumScaleFactor(0.75)
             }
         }
-        MainButton("Add a set", "plus") { isAddingSet = true }
     }
 }
 

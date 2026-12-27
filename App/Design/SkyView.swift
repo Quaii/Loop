@@ -25,8 +25,8 @@ struct SkyView: View {
 
     var body: some View {
         let rests = !moves || isStill || phase != .active || ProcessInfo.processInfo.isLowPowerModeEnabled
-        // Twenty pictures a second are plenty for something this slow.
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: rests)) { time in
+        // Rain and snow need every frame. For clouds and stars half of them are plenty.
+        TimelineView(.animation(minimumInterval: sky.fall == .none ? 1 / 30 : 1 / 60, paused: rests)) { time in
             Canvas { c, size in draw(&c, size, time.date.timeIntervalSinceReferenceDate) }
         }
         .allowsHitTesting(false).accessibilityHidden(true)

@@ -16,7 +16,7 @@ import SwiftUI
                 .environment(model)
                 .environment(\.isColorful, colorful)
                 .environment(\.locale, language.locale).environment(\.layoutDirection, language.layoutDirection)
-                .tint(.plain)
+                .tint(.plain).scrollIndicators(.hidden)
                 .background { ThemeSetter(theme: theme) }
                 .onAppear { AppLock.shared.start() }
                 .task { await model.start() }

@@ -27,7 +27,7 @@ struct Fire: View {
     @Environment(\.isInFront) private var isInFront
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 24, paused: isStill || !isInFront)) { t in
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: isStill || !isInFront)) { t in
             let time = isStill ? 0 : t.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000)
             Canvas { c, size in
                 let all = CGRect(origin: .zero, size: size)

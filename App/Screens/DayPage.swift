@@ -18,11 +18,11 @@ struct DayPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(HiddenCards.key) private var hidden = HiddenCards()
     @AppStorage(CardOrder.key) private var order = CardOrder()
-    @State private var pulse: [PulsePoint] = []
+    @State private var pulse: [PulsePoint]?
     private let editing = HomeEditing.shared
 
     var body: some View {
-        let cards = DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse, model: model)
+        let cards = DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse ?? [], isLoading: pulse == nil, model: model)
         VStack(spacing: 10) {
             VStack(spacing: 10) {
                 RingRow(sleep: Score.sleep.value(record), recovery: Score.recovery.value(record), strain: Score.strain.value(record), day: day)
@@ -53,7 +53,10 @@ struct DayPage: View {
 
 /// What the cards of one day are made of.
 @MainActor struct DayCards {
-    let day: Date, record: DayRecord, isEmpty: Bool, pulse: [PulsePoint], model: Model
+    let day: Date, record: DayRecord, isEmpty: Bool, pulse: [PulsePoint]
+    /// The pulse is still being read. Its card keeps its place meanwhile, or everything below would jump.
+    var isLoading = false
+    let model: Model
 
     var energy: EnergyDay? { EnergyDay(record, dayStart: Int(day.timeIntervalSince1970), now: min(Int(Date.now.timeIntervalSince1970), Int(day.timeIntervalSince1970) + 86_400)) }
     var pace: StepsPace? { model.stepsPace(on: day, record) }
@@ -69,7 +72,7 @@ struct DayPage: View {
         case .pace: return pace != nil
         case .timeline: return model.marks(on: day).count > 1
         case .sleep: return NightCourse(record) != nil
-        case .heart: return !pulse.isEmpty
+        case .heart: return !pulse.isEmpty || isLoading && Score.strain.value(record) != nil
         case .week: return true
         case .workouts: return !model.workouts(on: day).isEmpty
         case .tonight: return model.tonight(day) != nil
@@ -91,7 +94,7 @@ struct CardFace: View {
             case .coach: CoachLine(day: day)
             case .log: LogTile()
             case .sleep: SleepTile(night: NightCourse(record), need: record.needHours)
-            case .heart: PulseTile(points: cards.pulse, day: day, marks: model.marks(on: day).filter(\.isInChart))
+            case .heart: PulseTile(points: cards.pulse, day: day, marks: model.marks(on: day).filter(\.isInChart), isLoading: cards.isLoading)
             case .battery: if let e = cards.energy { EnergyTile(day: day, energy: e) }
             case .pace: if let p = cards.pace { PaceTile(pace: p, day: day) }
             case .timeline: TimelineTile(marks: model.marks(on: day))
@@ -305,7 +308,7 @@ private struct WeekTile: View {
 /// The pulse from midnight on. What happened stands right on the line, where it happened.
 private struct PulseTile: View {
     let points: [PulsePoint], day: Date
-    var marks: [Mark] = []
+    var marks: [Mark] = [], isLoading = false
     @Environment(\.tones) private var tones
 
     /// What is worth a sign, with the height of the line there. Two that would touch become one: a workout before getting up, and that before a coffee.
@@ -326,7 +329,7 @@ private struct PulseTile: View {
         let first = points.first?.start.date ?? day, last = max(points.last?.start.date ?? day, first.addingTimeInterval(1)), span = last.timeIntervalSince(first)
         Tile("Heart rate", "heart.fill", detail: points.isEmpty ? "" : tr("Lowest and highest")) {
             Figure(points.isEmpty ? "–" : "\(low.digits(0)) – \(high.digits(0)) bpm", font: .title2, unit: .footnote)
-            if points.isEmpty { Baseline().frame(height: 40) } else {
+            if isLoading { Color.clear.frame(height: 84).bleeds() } else if points.isEmpty { Baseline().frame(height: 40) } else {
                 Chart {
                     ForEach(points) { p in
                         AreaMark(x: .value("Time", p.start.date), yStart: .value("None", floor), yEnd: .value("bpm", p.bpm), series: .value("Part", p.stretch))
@@ -474,6 +477,7 @@ struct PulseCard: View {
     @Environment(\.tones) private var tones
     @State private var touched: Date?
 
+    private struct Shown: Equatable { let span: ClosedRange<Date>, points: [PulsePoint], workouts: [ClosedRange<Date>], marks: [String], color: Color }
     private var isDay: Bool { span.upperBound.timeIntervalSince(span.lowerBound) > 72_000 }
     private var picked: PulsePoint? {
         touched.flatMap { t in points.min { abs(Double($0.start) - t.timeIntervalSince1970) < abs(Double($1.start) - t.timeIntervalSince1970) } }
@@ -492,7 +496,8 @@ struct PulseCard: View {
         let low = points.map(\.bpm).min() ?? 40, high = points.map(\.bpm).max() ?? 180, picked = picked
         Card {
             Headline(value: picked.map { "\($0.bpm.digits(0)) bpm" } ?? "\(low.digits(0)) – \(high.digits(0)) bpm", caption: picked.map { p in [p.start.clockTime, doing(p.start.date)].compactMap { $0 }.joined(separator: " · ") } ?? "", isWide: true)
-            Chart {
+            let ground = max(0, low - 10), roof = high + 10, color = tones(.heart), hours: AxisMarkValues = isDay ? .stride(by: .hour, count: 6) : .automatic(desiredCount: 4), format: Date.FormatStyle = isDay ? .inApp.hour() : .inApp.hour().minute()
+            Still(Shown(span: span, points: points, workouts: workouts, marks: marks.map(\.id), color: color)) { Chart {
                 ForEach(workouts, id: \.lowerBound) { RectangleMark(xStart: .value("Start", $0.lowerBound), xEnd: .value("End", $0.upperBound)).foregroundStyle(Color.primary.opacity(0.08)).cornerRadius(4) }
                 ForEach(points) { point in
                     AreaMark(x: .value("Time", point.start.date), yStart: .value("None", max(0, low - 10)), yEnd: .value("bpm", point.bpm), series: .value("Part", point.stretch))
@@ -503,14 +508,20 @@ struct PulseCard: View {
                 ForEach(marks.filter { $0.isInChart && span.contains($0.at) }) { m in
                     PointMark(x: .value("Time", m.at), y: .value("bpm", max(0, low - 10) + 5)).symbol { Image(systemName: m.icon).font(.system(size: 12)).foregroundStyle(Color.soft) }.accessibilityLabel(m.name)
                 }
+            }
+            .chartXScale(domain: span).chartYScale(domain: ground...roof).chartXAxis { AxisMarks(values: hours) { _ in AxisValueLabel(format: format) } }.chartYAxis(.hidden) }.equatable()
+            .overlay { Chart {
+                RuleMark(x: .value("Time", span.lowerBound)).foregroundStyle(.clear)
                 if let picked {
                     RuleMark(x: .value("Time", picked.start.date)).foregroundStyle(Color.primary.opacity(0.25)).lineStyle(StrokeStyle(lineWidth: 1))
                     PointMark(x: .value("Time", picked.start.date), y: .value("bpm", picked.bpm)).foregroundStyle(tones(.heart)).symbolSize(60)
                 }
             }
-            .chartXScale(domain: span).chartYScale(domain: max(0, low - 10)...high + 10)
-            .chartXAxis { AxisMarks(values: isDay ? .stride(by: .hour, count: 6) : .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: isDay ? .inApp.hour() : .inApp.hour().minute()) } }
-            .chartYAxis(.hidden).chartXSelection(value: $touched).keepsSwipes()
+            .chartXScale(domain: span).chartYScale(domain: ground...roof)
+            // The same axis once more without being seen, so that both have the same room.
+            .chartXAxis { AxisMarks(values: hours) { _ in AxisValueLabel(format: format).foregroundStyle(.clear) } }
+            .chartYAxis(.hidden).chartXSelection(value: $touched).accessibilityHidden(true) }
+            .keepsSwipes()
             .frame(height: 140).bleedsAside()
         }
     }

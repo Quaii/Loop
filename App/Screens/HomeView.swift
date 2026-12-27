@@ -39,6 +39,9 @@ struct HomeView: View {
             }
             .scenicPage(mood, isHome: true) { header }
             .withoutNavigationBar()
+            #if DEBUG
+            .task { await Smooth.steps("days", count: 8, every: 0.6) { i in withAnimation(.quick) { day = Calendar.current.date(byAdding: .day, value: i < 4 ? -1 : 1, to: day) ?? day } } }
+            #endif
             .navigationDestination(item: $sidePage) { $0.page }
             .task(id: phase) { if phase == .active, scene == .weather { await Weather.shared.refresh() } }
         }

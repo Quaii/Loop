@@ -13,18 +13,26 @@ struct CardFlow: Layout {
             if all[i][Small.self], let last = out.last, last.count < columns, all[last[0]][Small.self] { out[out.count - 1].append(i) } else { out.append([i]) }
         }
     }
-    private func size(_ row: [Int], _ all: Subviews, _ width: CGFloat) -> CGSize {
-        let own = (width - spacing * CGFloat(row.count - 1)) / CGFloat(row.count)
-        return CGSize(width: own, height: row.map { all[$0].sizeThatFits(.init(width: own, height: nil)).height }.max() ?? 0)
+    /// The heights of the rows by width. SwiftUI asks several times for each layout, and measuring a page full of cards is what costs the most when the day changes.
+    struct Measured { var rows: [[Int]] = [], heights: [CGFloat: [CGFloat]] = [:] }
+    func makeCache(subviews: Subviews) -> Measured { Measured(rows: rows(subviews)) }
+    func updateCache(_ cache: inout Measured, subviews: Subviews) { cache = makeCache(subviews: subviews) }
+
+    private func own(_ row: [Int], _ width: CGFloat) -> CGFloat { (width - spacing * CGFloat(row.count - 1)) / CGFloat(row.count) }
+    private func heights(_ width: CGFloat, _ all: Subviews, _ cache: inout Measured) -> [CGFloat] {
+        if let known = cache.heights[width] { return known }
+        let new = cache.rows.map { row in row.map { all[$0].sizeThatFits(.init(width: own(row, width), height: nil)).height }.max() ?? 0 }
+        cache.heights[width] = new
+        return new
     }
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 340, rows = rows(subviews)
-        return CGSize(width: width, height: rows.map { size($0, subviews, width).height }.reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0)))
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Measured) -> CGSize {
+        let width = proposal.width ?? 340, heights = heights(width, subviews, &cache)
+        return CGSize(width: width, height: heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0)))
     }
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Measured) {
         var y = bounds.minY
-        for row in rows(subviews) {
-            let s = size(row, subviews, bounds.width)
+        for (row, height) in zip(cache.rows, heights(bounds.width, subviews, &cache)) {
+            let s = CGSize(width: own(row, bounds.width), height: height)
             for (n, i) in row.enumerated() { subviews[i].place(at: CGPoint(x: bounds.minX + CGFloat(n) * (s.width + spacing), y: y), proposal: .init(s)) }
             y += s.height + spacing
         }

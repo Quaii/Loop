@@ -76,6 +76,7 @@ struct Shell: View {
         .task { await beginTour() }
         .task { await prepare() }
         #if DEBUG
+        .task { await Smooth.scroll() }
         // Pulls the panel up and down by itself and says how evenly it went: -lifts YES
         .task { if UserDefaults.standard.bool(forKey: "lifts") { guard await wait(6) else { return }; let f = Frames(); for n in 0..<8 { for i in 1...24 { raise(CGFloat(n % 2 == 0 ? i : -i) * 5); guard await wait(0.008) else { return } }; drop(speed: n % 2 == 0 ? 500 : -500); guard await wait(0.6) else { return } }; f.end() } }
         // Swipes quickly back and forth by itself, each time before the last page has come to rest: -swipes YES
@@ -293,7 +294,7 @@ struct Shell: View {
         let today = Calendar.current.startOfDay(for: .now), day = Model.shared.days[today].map({ $0.isRunning() || $0.daily.recovery == nil }) ?? true ? Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today : today
         switch name {
         case "age": BodyAgePage(); case "fitness": FitnessPage(); case "hrv": VariabilityPage(); case "ecg": HeartTracePage(); case "journal": JournalPage(); case "cycle": CyclePage(); case "weight": WeightPage(); case "drinks": DrinksPage(); case "blood": BloodPage()
-        case "week": WeekPage(); case "goals": GoalsPage(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "bandhealth": BandHealthPage(); case "import": HistoryPage(); case "credits": CreditsPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": LookPage(); case "city": CityPage(); case "notices": NoticesPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "vital": VitalPage(vital: .resting, day: day); case "health": HealthPage(day: day); case "settings": SettingsPage(); case "band": BandPage()
+        case "week": WeekPage(); case "goals": GoalsPage(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "bandhealth": BandHealthPage(); case "import": HistoryPage(); case "credits": CreditsPage(); case "licenses": LicensesPage(); case "bandhealth": BandHealthPage(); case "vibrations": VibrationsPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": LookPage(); case "city": CityPage(); case "notices": NoticesPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "vital": VitalPage(vital: .resting, day: day); case "health": HealthPage(day: day); case "settings": SettingsPage(); case "band": BandPage()
         case "training": TrainingPage(); case "sleep": ScorePage(score: .sleep, day: day); case "recovery": ScorePage(score: .recovery, day: day); case "strain": ScorePage(score: .strain, day: day); case "need": NeedPage(); case "clock": ClockPage(); case "trial": TrialPage(); case "pause": PausePage(); case "typed": TypedLog(); case "day": TimeOfDayPage(day: day); case "chat": CoachPage(); case "talk": CoachPage().onAppear { Model.shared.coach.open(.init(lines: [.init(isMine: true, text: "Why is my recovery low?"), .init(isMine: false, text: "Your HRV was 48 ms, a bit under your usual 54. You also slept 40 minutes less than you needed."), .init(isMine: false, text: "Here is how it went lately.", charts: [CoachChart(value: "hrv", days: 60)]), .init(isMine: true, text: "And today?"), .init(isMine: false, text: "")])) }; case "sports": SportChoice(sport: .constant("running"))
         case "route": Opened(back: 2); case "lift": Opened(back: 3)
         default: LiveOpened()
@@ -303,13 +304,3 @@ struct Shell: View {
     private struct LiveOpened: View { @Environment(Model.self) private var model; var body: some View { LiveWorkoutPage().onAppear { model.startWorkout("strength", intervals: Intervals(isOn: true)) } } }
     #endif
 }
-
-#if DEBUG
-/// Measures how long the app needs for each frame.
-@MainActor final class Frames: NSObject {
-    private var link: CADisplayLink?, last: CFTimeInterval = 0, all: [Double] = []
-    override init() { super.init(); link = CADisplayLink(target: self, selector: #selector(tick)); link?.preferredFrameRateRange = .init(minimum: 60, maximum: 120, preferred: 120); link?.add(to: .main, forMode: .common) }
-    @objc private func tick(_ l: CADisplayLink) { let now = CACurrentMediaTime(); if last > 0 { all.append((now - last) * 1000) }; last = now }
-    func end() { link?.invalidate(); let s = all.sorted(); print("FRAMES", s.count, "median", s[s.count / 2], "p99", s[s.count * 99 / 100], "longest", s.last ?? 0, "over 25 ms", s.filter { $0 > 25 }.count) }
-}
-#endif
