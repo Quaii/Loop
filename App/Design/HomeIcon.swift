@@ -28,12 +28,16 @@ struct HomeIconPicker: View {
 
     var body: some View {
         SettingsSection {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 10) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 14) {
                 ForEach(HomeIcon.allCases, id: \.self) { icon in
                     Button { current = icon; Task { await icon.use(); current = .current } } label: {
+                        VStack(spacing: 5) {
+                        Text(verbatim: icon.name).font(.caption2.weight(icon == current ? .semibold : .medium)).foregroundStyle(icon == current ? .primary : Color.soft).lineLimit(1).minimumScaleFactor(0.65)
                         Image("Picture" + (icon.file ?? "AppIcon")).resizable().frame(width: 52, height: 52).clipShape(.rect(cornerRadius: 12.2, style: .continuous))
                             .overlay { RoundedRectangle(cornerRadius: 12.2, style: .continuous).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
-                            .padding(4).overlay { if icon == current { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.primary, lineWidth: 2) } }.frame(maxWidth: .infinity).contentShape(.rect)
+                            .padding(4).overlay { if icon == current { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.primary, lineWidth: 2) } }
+                        }
+                        .frame(maxWidth: .infinity).contentShape(.rect)
                     }
                     .buttonStyle(CardPress()).accessibilityLabel(Text(verbatim: icon.name)).accessibilityAddTraits(icon == current ? .isSelected : [])
                 }

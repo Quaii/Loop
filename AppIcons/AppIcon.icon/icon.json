@@ -16,29 +16,6 @@
     {
       "layers": [
         {
-          "name": "dot",
-          "image-name": "dot.svg",
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.13333,0.70588,0.33333,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:0.23922,0.86275,0.43137,1.00000"
-              }
-            },
-            {
-              "appearance": "tinted",
-              "value": {
-                "solid": "gray:0.62000,1.00000"
-              }
-            }
-          ]
-        },
-        {
           "name": "loop",
           "image-name": "loop.svg",
           "fill-specializations": [

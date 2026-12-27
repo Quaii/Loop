@@ -13,13 +13,38 @@ extension DayRecord {
 
 /// One day at a glance: the three scores on top, then the cards the person wants to see. Without a recording the page is the same, only without values.
 struct DayPage: View {
-    let day: Date, record: DayRecord, isEmpty: Bool
+    let day: Date, record: DayRecord, isEmpty: Bool, isShown: Bool, stage: DayStage
+    @Environment(Model.self) private var model
+    @State private var pulse: [PulsePoint]?
+    private let editing = HomeEditing.shared
+
+    var body: some View {
+        // Coming into view must not draw it again, so the page below doesn't hear of it.
+        DayContent(day: day, record: record, isEmpty: isEmpty, pulse: pulse, limit: isShown ? DayStage.all : stage.cards, stage: stage).equatable()
+            .sheet(isPresented: Binding { isShown && editing.isAdding } set: { editing.isAdding = $0 }) { AddCards(cards: DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse ?? [], isLoading: pulse == nil, model: model)).environment(model) }
+            .task(id: record) { pulse = isEmpty ? [] : await model.pulse(on: day); await model.coach.makeLine(model) }
+    }
+}
+
+private struct DayContent: View, Equatable {
+    let day: Date, record: DayRecord, isEmpty: Bool, pulse: [PulsePoint]?
+    /// How many cards are there already. A page out of sight gets them one by one.
+    let limit: Int, stage: DayStage
     @Environment(Model.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(HiddenCards.key) private var hidden = HiddenCards()
     @AppStorage(CardOrder.key) private var order = CardOrder()
-    @State private var pulse: [PulsePoint]?
     private let editing = HomeEditing.shared
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.day == b.day && a.limit == b.limit && a.isEmpty == b.isEmpty && a.pulse == b.pulse && a.record == b.record }
+
+    /// The cards to show, as far as the page has been built.
+    private func shown(_ cards: DayCards) -> [HomeCard] {
+        var out: [HomeCard] = []
+        for c in order.all where !hidden.contains(c) && (editing.isOn || cards.has(c)) { if out.count == limit { return out }; out.append(c) }
+        stage.total = out.count
+        return out
+    }
 
     var body: some View {
         let cards = DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse ?? [], isLoading: pulse == nil, model: model)
@@ -31,7 +56,7 @@ struct DayPage: View {
             }
             .padding(.bottom, 12).allowsHitTesting(!editing.isOn)
             CardFlow(columns: typeSize.isAccessibilitySize ? 1 : 2) {
-                ForEach(order.all.filter { !hidden.contains($0) && (editing.isOn || cards.has($0)) }) { card in
+                ForEach(shown(cards)) { card in
                     Group {
                         // Without a link nothing can open when the finger that pressed long is lifted.
                         if editing.isOn { EditableCard(card: card) { CardFace(card: card, cards: cards) } }
@@ -46,8 +71,6 @@ struct DayPage: View {
             }
             .buttonStyle(.plain).padding(.top, 4)
         }
-        .sheet(isPresented: Binding { editing.isAdding } set: { editing.isAdding = $0 }) { AddCards(cards: cards).environment(model) }
-        .task(id: record) { pulse = isEmpty ? [] : await model.pulse(on: day); await model.coach.makeLine(model) }
     }
 }
 

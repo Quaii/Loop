@@ -21,8 +21,8 @@ import Vault
 
     private static let bookmark = "backupFolder"
     private nonisolated static let prefix = "Loop auto ", formerPrefix = "Pulse auto ", kept = 3
-    /// What a backup of this app ends in, with a password or without. The app tells them apart by what is inside. Before 0.17 they were called .zip and .pulsebackup.
-    private nonisolated static let ending = "loopbackup", endings = [ending, "zip", "pulsebackup"]
+    /// What a backup of this app ends in, with a password or without. The app tells them apart by what is inside. Before 0.19 they were called .loopbackup, before 0.17 .zip and .pulsebackup.
+    private nonisolated static let ending = "loop", endings = [ending, "loopbackup", "zip", "pulsebackup"]
     /// The date in the name of a copy this app made by itself, also under the name the app had before. Nil for any other file.
     private nonisolated static func moment(_ file: URL) -> String? {
         let name = file.deletingPathExtension().lastPathComponent

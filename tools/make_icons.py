@@ -64,8 +64,8 @@ def flame(x, y, w, h):
     return f'M{p(.5,1)}C{p(.77,1)} {p(.94,.85)} {p(.94,.64)}C{p(.94,.48)} {p(.87,.40)} {p(.83,.27)}C{p(.80,.35)} {p(.75,.41)} {p(.68,.40)}C{p(.70,.25)} {p(.60,.13)} {p(.45,.07)}C{p(.47,.23)} {p(.30,.29)} {p(.19,.42)}C{p(.10,.51)} {p(.06,.57)} {p(.06,.66)}C{p(.06,.86)} {p(.23,1)} {p(.5,1)}Z'
 
 def icons():
-    yield 'Loop', (PAPER, INK), [part('dot', path(circle(*dot, 72)), '#22B455', '#3DDC6E', 0.62), part('loop', path(line(base, 104)), INK, PAPER)]
-    yield 'Fine', (PAPER, INK), [part('dot', path(circle(*dot, 40)), INK, PAPER), part('loop', path(line(base, 26)), INK, PAPER)]
+    yield 'Loop', (PAPER, INK), [part('loop', path(line(base, 104)), INK, PAPER)]
+    yield 'Fine', (PAPER, INK), [part('loop', path(line(base, 26)), INK, PAPER)]
     near = sized(base, 1.72, (560, 500), (512, 520))
     yield 'Close', (INK, INK), [part('loop', path(line(near, 176)), PAPER)]
     wide = even(sized(base, 1.08), 9)

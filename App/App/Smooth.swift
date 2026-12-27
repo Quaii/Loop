@@ -4,11 +4,13 @@ import UIKit
 
 /// Measures how long the app needs for each frame.
 @MainActor final class Frames: NSObject {
-    private var link: CADisplayLink?, last: CFTimeInterval = 0, all: [Double] = []
+    private var link: CADisplayLink?, last: CFTimeInterval = 0, all: [Double] = [], slow: [String] = []
+    /// When something was last done, to see how long after it the slow frames come.
+    var acted = CACurrentMediaTime()
     var each: (Int) -> Void = { _ in }
     override init() { super.init(); link = CADisplayLink(target: self, selector: #selector(tick)); link?.preferredFrameRateRange = .init(minimum: 60, maximum: 120, preferred: 120); link?.add(to: .main, forMode: .common) }
-    @objc private func tick(_ l: CADisplayLink) { let now = CACurrentMediaTime(); if last > 0 { all.append((now - last) * 1000) }; last = now; each(all.count) }
-    func end(_ name: String = "") { link?.invalidate(); let s = all.sorted(); guard !s.isEmpty else { return }; print("FRAMES", name, s.count, "median", Int(s[s.count / 2]), "p95", Int(s[s.count * 95 / 100]), "longest", Int(s.last ?? 0), "over 25 ms", s.filter { $0 > 25 }.count) }
+    @objc private func tick(_ l: CADisplayLink) { let now = CACurrentMediaTime(); if last > 0 { all.append((now - last) * 1000); if now - last > 0.025 { slow.append("\(Int((now - acted) * 1000)):\(Int((now - last) * 1000))") } }; last = now; each(all.count) }
+    func end(_ name: String = "") { link?.invalidate(); let s = all.sorted(); guard !s.isEmpty else { return }; print("FRAMES", name, s.count, "median", Int(s[s.count / 2]), "p95", Int(s[s.count * 95 / 100]), "longest", Int(s.last ?? 0), "over 25 ms", s.filter { $0 > 25 }.count, "at", slow.joined(separator: " ")) }
 }
 
 /// Moves a page by itself and says how evenly that went: -smooth scroll|days|charts|touch
@@ -36,7 +38,7 @@ import UIKit
         guard what == name else { return }
         try? await Task.sleep(for: .seconds(6))
         let f = Frames()
-        for i in 0..<count { act(i); try? await Task.sleep(for: .seconds(every)) }
+        for i in 0..<count { f.acted = CACurrentMediaTime(); act(i); try? await Task.sleep(for: .seconds(every)) }
         f.end(name)
     }
 }

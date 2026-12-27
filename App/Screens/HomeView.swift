@@ -40,7 +40,7 @@ struct HomeView: View {
             .scenicPage(mood, isHome: true) { header }
             .withoutNavigationBar()
             #if DEBUG
-            .task { await Smooth.steps("days", count: 8, every: 0.6) { i in withAnimation(.quick) { day = Calendar.current.date(byAdding: .day, value: i < 4 ? -1 : 1, to: day) ?? day } } }
+            .task { await Smooth.steps("days", count: 8, every: UserDefaults.standard.object(forKey: "pace") == nil ? 0.6 : UserDefaults.standard.double(forKey: "pace")) { i in withAnimation(.quick) { day = Calendar.current.date(byAdding: .day, value: i < 4 ? -1 : 1, to: day) ?? day } } }
             #endif
             .navigationDestination(item: $sidePage) { $0.page }
             .task(id: phase) { if phase == .active, scene == .weather { await Weather.shared.refresh() } }
@@ -67,7 +67,7 @@ struct HomeView: View {
     @ViewBuilder private var content: some View {
         if let problem = model.problem { Card { Text(problem).font(.subheadline).foregroundStyle(.red) } }
         if model.source == .opening { ProgressView().frame(maxWidth: .infinity).padding(.top, 60) }
-        else { DayPage(day: day, record: model.days[day] ?? .empty(Model.key(day)), isEmpty: model.days[day] == nil).id(day) }
+        else { DaysNear(day: day) }
     }
 }
 

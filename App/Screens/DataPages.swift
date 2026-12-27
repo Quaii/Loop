@@ -90,7 +90,7 @@ struct NoopImport: View {
 
 /// The card that reads a backup of this app, also part of the introduction.
 struct LoopImport: View {
-    var body: some View { SettingsSection { RestoreRows(name: "Loop backup") } footer: { Text("A .loopbackup file you saved before, also from another iPhone. It adds to what is here and deletes nothing.") } }
+    var body: some View { SettingsSection { RestoreRows(name: "Loop backup") } footer: { Text("A .loop file you saved before, also from another iPhone. It adds to what is here and deletes nothing.") } }
 }
 
 /// Picks a backup of this app, asks for its password if it has one, and says how it went.
