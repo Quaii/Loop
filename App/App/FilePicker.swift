@@ -2,9 +2,9 @@ import UIKit
 import UniformTypeIdentifiers
 
 extension UTType {
-    /// A backup of the NOOP app, and a Loop backup with a password. Info.plist tells iOS about both, which is what makes the filter work.
+    /// A backup of the NOOP app, and one of this app. Info.plist tells iOS about both, which is what makes the filter work.
     static let noopBackup = UTType(filenameExtension: "noopbak") ?? UTType(importedAs: "local.pulse.noopbak")
-    static let lockedBackup = UTType(filenameExtension: "pulsebackup") ?? UTType(exportedAs: "local.pulse.backup")
+    static let loopBackup = UTType(filenameExtension: "loopbackup") ?? UTType(exportedAs: "local.pulse.backup")
 }
 
 /// Apple's file picker, shown directly. Two of SwiftUI's own on one page get mixed up, and then the wrong kinds of files can be picked.

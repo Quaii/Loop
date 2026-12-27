@@ -3358,6 +3358,77 @@
         }
       }
     },
+    "A .loopbackup file you saved before, also from another iPhone. It adds to what is here and deletes nothing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A .loopbackup file you saved before, also from another iPhone. It adds to what is here and deletes nothing."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine .loopbackup-Datei, die du vorher gesichert hast, auch von einem anderen iPhone. Sie ergänzt, was hier ist, und löscht nichts."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier .loopbackup que vous avez enregistré auparavant, même depuis un autre iPhone. Il complète ce qui est ici et ne supprime rien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo .loopbackup que guardaste antes, también desde otro iPhone. Se añade a lo que hay aquí y no borra nada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um arquivo .loopbackup que você salvou antes, também de outro iPhone. Ele se soma ao que está aqui e não apaga nada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik .loopbackup zapisany wcześniej, także z innego iPhone'a. Uzupełnia to, co tu jest, i niczego nie usuwa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл .loopbackup, сохранённый ранее, в том числе на другом iPhone. Он дополняет то, что здесь есть, и ничего не удаляет."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف ‎.loopbackup حفظته من قبل، حتى من iPhone آخر. يُضيف إلى ما هو موجود هنا ولا يحذف شيئًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前保存的 .loopbackup 文件，也可以来自另一部 iPhone。它会补充这里的内容，不会删除任何东西。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前に保存した.loopbackupファイル。別のiPhoneのものでも使えます。今ある内容に追加され、何も削除されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전에 저장한 .loopbackup 파일입니다. 다른 iPhone에서 저장한 것도 됩니다. 여기 있는 내용에 추가되며 아무것도 삭제되지 않습니다."
+          }
+        }
+      }
+    },
     "A WHOOP 4.0 doesn't count steps, so they are estimated from how much your arm moves. How much that is worth is learned from the steps your iPhone counts. It takes three days on which you carry both.": {
       "extractionState": "manual",
       "localizations": {
@@ -41410,6 +41481,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loop"
+          }
+        }
+      }
+    },
+    "Loop backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop backup"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop-Backup"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde Loop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia de Loop"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup do Loop"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopia Loop"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервная копия Loop"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخة Loop الاحتياطية"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 备份"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopのバックアップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 백업"
           }
         }
       }

@@ -20,7 +20,9 @@ import Vault
     }
 
     private static let bookmark = "backupFolder"
-    private nonisolated static let prefix = "Loop auto ", formerPrefix = "Pulse auto ", kept = 3, locked = "pulsebackup"
+    private nonisolated static let prefix = "Loop auto ", formerPrefix = "Pulse auto ", kept = 3
+    /// What a backup of this app ends in, with a password or without. The app tells them apart by what is inside. Before 0.17 they were called .zip and .pulsebackup.
+    private nonisolated static let ending = "loopbackup", endings = [ending, "zip", "pulsebackup"]
     /// The date in the name of a copy this app made by itself, also under the name the app had before. Nil for any other file.
     private nonisolated static func moment(_ file: URL) -> String? {
         let name = file.deletingPathExtension().lastPathComponent
@@ -71,7 +73,7 @@ import Vault
                 if FileManager.default.fileExists(atPath: to.path) { try FileManager.default.removeItem(at: to) }
                 try FileManager.default.copyItem(at: file, to: to)
                 // Only copies this app made by itself are ever deleted, and only once the new one is there.
-                let old = try FileManager.default.contentsOfDirectory(at: target, includingPropertiesForKeys: nil).filter { Self.moment($0) != nil && ["zip", Self.locked].contains($0.pathExtension) }
+                let old = try FileManager.default.contentsOfDirectory(at: target, includingPropertiesForKeys: nil).filter { Self.moment($0) != nil && Self.endings.contains($0.pathExtension) }
                 for u in old.sorted(by: { Self.moment($0) ?? "" > Self.moment($1) ?? "" }).dropFirst(Self.kept) { try? FileManager.default.removeItem(at: u) }
             }.value
             if isOld { UserDefaults.standard.set(try? target.bookmarkData(), forKey: Self.bookmark) }
@@ -106,7 +108,8 @@ import Vault
         guard let password else { return file }
         // The open one is gone before anything is handed on.
         defer { try? FileManager.default.removeItem(at: file) }
-        let safe = file.deletingPathExtension().appendingPathExtension(locked)
+        let safe = dir.appending(path: "locked").appendingPathComponent(name)
+        try FileManager.default.createDirectory(at: safe.deletingLastPathComponent(), withIntermediateDirectories: true)
         try BackupLock.lock(file, to: safe, password: password)
         return safe
     }

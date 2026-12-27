@@ -21,24 +21,26 @@ struct Shell: View {
     @State private var goID = UUID()
     @Namespace private var space
     @State private var isOpen = false
-    /// How far a finger has pulled the panel from where it rests.
-    @State private var pulled: CGFloat = 0
+    /// How far everything is pulled aside, from 0 to 1, and where it was when a finger took hold of it.
+    @State private var aside = Glide()
+    @State private var asideFrom: CGFloat?
     @State private var screen: CGFloat = 390
     /// The room the phone needs at the top and bottom. Asking the window for it while drawing would make SwiftUI wait for itself and stop.
     @State private var edges = EdgeInsets()
     /// A page picked in the sidebar opens on top of the part that is in front.
     @State private var sidePages: [Part: SidePage] = [:]
     /// All parts lie side by side on one strip.
-    @State private var strip = Strip()
+    @State private var strip = Glide()
     /// Where the strip was when a finger took hold of it. Nil while none does.
     @State private var heldAt: CGFloat?
     /// The part the bar shows.
     @State private var shown = Part.today
     /// How far a part that was tapped in the bar has come in over the one before.
     @State private var fade = 1.0
-    /// The panel with everything that can be added, and how far a finger has pulled it from where it rests.
+    /// The panel with everything that can be added, and how far the page is lifted off it, from 0 to 1.
     @State private var isAdding = false
-    @State private var lifted: CGFloat = 0
+    @State private var lift = Glide()
+    @State private var liftFrom: CGFloat?
     /// Goes back by itself, also when iOS takes the finger away without a word, as it does for a call or Control Center.
     @GestureState private var isLifting = false
     /// What the app is showing about itself right now, and where the finger is that shows it.
@@ -49,38 +51,35 @@ struct Shell: View {
     @Environment(\.accessibilityReduceMotion) private var isStill
     @AppStorage(QuickAdds.key) private var quickAdds = QuickAdds()
     private var panelHeight: CGFloat { AddPanel.height(quickAdds.all.count) }
-    private var added: CGFloat { min(max((isAdding ? 1 : 0) + lifted, 0), 1) }
 
     private var width: CGFloat { min(320, screen * 0.8) }
-    private var shift: CGFloat { min(max((isOpen ? width : 0) + pulled, 0), width) }
-    private var opened: CGFloat { shift / width }
-    private var corner: CGFloat { 38 * min(opened * 4, 1) }
     private var side: CGFloat { direction == .rightToLeft ? -1 : 1 }
 
     var body: some View {
         ZStack(alignment: .leading) {
             Color.frame.ignoresSafeArea()
-            Sidebar { sidePages[part] = $0; move(open: false) }.frame(width: width).offset(x: (opened - 1) * 60).accessibilityHidden(!isOpen)
+            Sidebar { sidePages[part] = $0; move(open: false) }.frame(width: width).offset(x: -60).modifier(Moved(by: aside, x: 60)).accessibilityHidden(!isOpen)
             VStack(spacing: 0) {
                 panel.zIndex(1)
                 bar
             }
             .background(Color.frame.ignoresSafeArea())
-            .overlay { if opened > 0 { Color.clear.contentShape(.rect).onTapGesture { move(open: false) } } }
-            .offset(x: shift).accessibilityHidden(isOpen)
+            .overlay { if isOpen { Color.clear.contentShape(.rect).onTapGesture { move(open: false) } } }
+            .modifier(Moved(by: aside, x: width)).accessibilityHidden(isOpen)
         }
         // Pages with a text field make room for the keyboard themselves.
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .background {
-            SidebarSwipe(isOpen: isOpen, isFirst: part == .today, isLast: part == Part.allCases.last, isAdding: isAdding, isTouring: tour != nil, side: side) { pulled = $0 } ended: { distance, speed in
-                move(open: (isOpen ? width : 0) + distance + speed * 0.15 > width / 2)
-            } turned: { turn($0) } landed: { land($0, speed: $1) } lifted: { lift(-$0) } dropped: { drop(-$0, speed: -$1) }
+            SidebarSwipe(isOpen: isOpen, isFirst: part == .today, isLast: part == Part.allCases.last, isAdding: isAdding, isTouring: tour != nil, side: side) { pull($0) } ended: { move(open: aside.place + $1 * 0.15 / width > 0.5, speed: $1) } turned: { turn($0) } landed: { land($0, speed: $1) } lifted: { raise(-$0) } dropped: { drop(speed: -$1) }
         }
         .overlay { if let tour { TourView(step: tour, finger: finger, isTouching: isTouching) { tourOn(to: tour.next) } skip: { tourOn(to: nil) }.transition(.opacity) } }
         .task { await beginTour() }
+        .task { await prepare() }
         #if DEBUG
+        // Pulls the panel up and down by itself and says how evenly it went: -lifts YES
+        .task { if UserDefaults.standard.bool(forKey: "lifts") { guard await wait(6) else { return }; let f = Frames(); for n in 0..<8 { for i in 1...24 { raise(CGFloat(n % 2 == 0 ? i : -i) * 5); guard await wait(0.008) else { return } }; drop(speed: n % 2 == 0 ? 500 : -500); guard await wait(0.6) else { return } }; f.end() } }
         // Swipes quickly back and forth by itself, each time before the last page has come to rest: -swipes YES
-        .task { if UserDefaults.standard.bool(forKey: "swipes") { guard await wait(3) else { return }; for way in [-1, -1, -1, 1, 1, 1, -1, 1, -1, -1, 1, 1, -1, -1, -1, 1, 1, 1] as [CGFloat] { for i in 1...4 { turn(way * CGFloat(i) * 32); guard await wait(0.016) else { return } }; land(way * 128, speed: way * 1_600); guard await wait(0.07) else { return } } } }
+        .task { if UserDefaults.standard.bool(forKey: "swipes") { guard await wait(5) else { return }; let f = Frames(); defer { f.end() }; for way in [-1, -1, -1, 1, 1, 1, -1, 1, -1, -1, 1, 1, -1, -1, -1, 1, 1, 1] as [CGFloat] { for i in 1...4 { turn(way * CGFloat(i) * 32); guard await wait(0.016) else { return } }; land(way * 128, speed: way * 1_600); guard await wait(0.07) else { return } } } }
         // Goes through the parts by itself, to look at how one turns into the next: -goes YES
         .task { if UserDefaults.standard.bool(forKey: "goes") { for p in [Part.trends, .training, .coach, .today, .trends, .training] { guard await wait(p == .trends ? 5 : 1.5) else { return }; go(p) } } }
         #endif
@@ -89,7 +88,7 @@ struct Shell: View {
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { edges = $0 }
         .haptic(.impact(weight: .light), trigger: isOpen).haptic(.impact(weight: .light), trigger: isAdding)
         #if DEBUG
-        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true }; if UserDefaults.standard.bool(forKey: "adding") { isAdding = true }; lifted = UserDefaults.standard.double(forKey: "lifted"); if UserDefaults.standard.bool(forKey: "arranging") { HomeEditing.shared.isOn = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePages[part] = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "trends": go(.trends); case "coach": go(.coach); case "training": go(.training); default: break } } }
+        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true; aside.hold(at: 1) }; if UserDefaults.standard.bool(forKey: "adding") { isAdding = true; lift.hold(at: 1) }; if let p = UserDefaults.standard.object(forKey: "lifted") as? String { lift.hold(at: CGFloat(Double(p) ?? 0)) }; if UserDefaults.standard.bool(forKey: "arranging") { HomeEditing.shared.isOn = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePages[part] = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "trends": go(.trends); case "coach": go(.coach); case "training": go(.training); default: break } } }
         #endif
         #if DEBUG
         .fullScreenCover(isPresented: .constant(UserDefaults.standard.string(forKey: "page") != nil && model.source == .sample)) { NavigationStack { Self.page(UserDefaults.standard.string(forKey: "page") ?? "") }.environment(model) }
@@ -97,8 +96,8 @@ struct Shell: View {
         .fullScreenCover(isPresented: Binding { model.training.isPresented } set: { model.training.isPresented = $0 }) { LiveWorkoutPage().environment(model) }
         .haptic(.selection, trigger: part)
         // After a pull that ended as it should there is nothing left to do here.
-        .onChange(of: isLifting) { if !isLifting, lifted != 0, tour == nil { add(added > 0.5) } }
-        .onChange(of: phase) { if phase != .active, lifted != 0, tour == nil { add(isAdding) } }
+        .onChange(of: isLifting) { if !isLifting, liftFrom != nil { drop(speed: 0) } }
+        .onChange(of: phase) { if phase != .active, tour == nil { liftFrom = nil; asideFrom = nil; lift.hold(at: isAdding ? 1 : 0); aside.hold(at: isOpen ? 1 : 0) } }
         .onChange(of: model.opensCoach, initial: true) { if model.opensCoach { model.opensCoach = false; move(open: false); go(.coach) } }
         .modifier(OlderQuestion())
         .environment(\.lastMood, Score.recovery.mood(model.days[lastNight].flatMap(Score.recovery.value)))
@@ -111,14 +110,12 @@ struct Shell: View {
             held(.coach) { NavigationStack { CoachPage().navigationDestination(item: side(.coach)) { $0.page } } }
             held(.training) { NavigationStack { TrainingPage().navigationDestination(item: side(.training)) { $0.page } } }
         }
-        // The page goes along a little while the frame below it opens.
-        .offset(y: added * -36)
-        .overlay { if added > 0 { Color.black.opacity(0.28 * added).ignoresSafeArea().contentShape(.rect).onTapGesture { add(false) }.gesture(pulling).accessibilityLabel("Close").accessibilityAddTraits(.isButton) } }
-        .clipShape(PanelShape(up: edges.top, top: corner, cut: panelHeight * added))
-        .overlay(alignment: .bottom) { AddPanel(part: added) { add(false) }.allowsHitTesting(isAdding).accessibilityHidden(!isAdding).opacity(added > 0 ? 1 : 0)
-            // Only what the page has uncovered so far. Otherwise it would lie on top of the page.
-            .mask(alignment: .bottom) { Rectangle().frame(height: panelHeight * added + 200).padding(.horizontal, -40).offset(y: 200) } }
-        .overlay(alignment: .bottom) { grabber.offset(y: 15 - panelHeight * added) }
+        // The page itself stands still while its edge goes up. Moving it as well would push it below the clock, and iOS would lay out every page anew for each frame.
+        .overlay { Color.black.ignoresSafeArea().contentShape(.rect).onTapGesture { add(false) }.gesture(pulling).accessibilityLabel("Close").accessibilityAddTraits(.isButton).modifier(Dimming(by: lift)) }
+        .overlay(alignment: .bottom) { LowerFrame(height: panelHeight).modifier(Moved(by: lift, y: -panelHeight)) }
+        .modifier(PageTop(aside: aside, up: edges.top))
+        .overlay(alignment: .bottom) { AddPanel { add(false) }.allowsHitTesting(isAdding).accessibilityHidden(!isAdding).modifier(Uncovered(lift: lift, height: panelHeight)) }
+        .overlay(alignment: .bottom) { grabber.offset(y: 15).modifier(Moved(by: lift, y: -panelHeight)) }
     }
 
     /// The handle lies right on the lower edge of the page and goes with it, so what a finger takes hold of is what moves.
@@ -128,7 +125,7 @@ struct Shell: View {
     }
     /// Pulls the lower edge of the page up and down.
     private var pulling: some Gesture {
-        DragGesture(minimumDistance: 6, coordinateSpace: .global).updating($isLifting) { _, on, _ in on = true }.onChanged { lift(-$0.translation.height) }.onEnded { drop(-$0.translation.height, speed: -$0.velocity.height) }
+        DragGesture(minimumDistance: 6, coordinateSpace: .global).updating($isLifting) { _, on, _ in on = true }.onChanged { raise(-$0.translation.height) }.onEnded { drop(speed: -$0.velocity.height) }
     }
 
     /// The bar in the frame below the page. A swipe up on it, or sideways, pulls up everything that can be added. The handle on the edge above says so.
@@ -155,14 +152,20 @@ struct Shell: View {
         }
         .padding(.top, 14).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .contentShape(.rect)
-        .highPriorityGesture(DragGesture(minimumDistance: 14, coordinateSpace: .global).updating($isLifting) { _, on, _ in on = true }.onChanged { lift(way($0.translation)) }.onEnded { drop(way($0.translation), speed: way($0.velocity)) })
+        .highPriorityGesture(DragGesture(minimumDistance: 14, coordinateSpace: .global).updating($isLifting) { _, on, _ in on = true }.onChanged { raise(way($0.translation)) }.onEnded { drop(speed: way($0.velocity)) })
     }
     /// How far a finger on the bar pulls the panel. Closed it follows a swipe up and one to either side, open only up and down.
     private func way(_ s: CGSize) -> CGFloat { isAdding || abs(s.height) > abs(s.width) ? -s.height : abs(s.width) }
 
-    private func add(_ open: Bool) { withAnimation(.move) { isAdding = open; lifted = 0 } }
-    private func lift(_ distance: CGFloat) { lifted = distance / panelHeight }
-    private func drop(_ distance: CGFloat, speed: CGFloat) { add((isAdding ? 1 : 0) + (distance + speed * 0.15) / panelHeight > 0.5) }
+    private func add(_ open: Bool, speed: CGFloat = 0) { liftFrom = nil; isAdding = open; lift.slide(to: open ? 1 : 0, speed: speed / panelHeight) }
+    /// Takes hold of the page wherever it is, also while it still moves. Past the end it follows less and less.
+    private func raise(_ distance: CGFloat) {
+        // The first few points only told that it is a swipe. Without them nothing jumps.
+        if liftFrom == nil { liftFrom = lift.place - distance / panelHeight }
+        lift.hold(at: Self.firm((liftFrom ?? 0) + distance / panelHeight))
+    }
+    private func drop(speed: CGFloat) { add(lift.place + speed * 0.15 / panelHeight > 0.5, speed: speed) }
+    private static func firm(_ p: CGFloat) -> CGFloat { p > 1 ? 1 + 0.12 * (1 - exp(1 - p)) : max(p, 0) }
     /// The line at the bottom of phones without a home button leaves more room than the bar needs.
     private var hasIndicator: Bool { edges.bottom > 20 }
 
@@ -171,6 +174,16 @@ struct Shell: View {
         if seen.contains(p) || part == p { page().environment(\.isInFront, part == p).opacity(part == p ? fade : 1).zIndex(part == p ? 1 : 0).modifier(OnStrip(strip: strip, place: p.place, width: screen, isStill: p == leaving)).allowsHitTesting(part == p).accessibilityHidden(part != p) }
     }
     private func side(_ p: Part) -> Binding<SidePage?> { Binding { sidePages[p] } set: { sidePages[p] = $0 } }
+
+    /// Makes the other parts while nothing moves, so that the first swipe to them doesn't have to wait for it.
+    private func prepare() async {
+        while model.source == .opening { guard await wait(0.3) else { return } }
+        for p in Part.allCases {
+            guard await wait(0.6) else { return }
+            while heldAt != nil || strip.isMoving || lift.isMoving || aside.isMoving { guard await wait(0.3) else { return } }
+            seen.insert(p)
+        }
+    }
 
     // MARK: The tour
 
@@ -217,9 +230,9 @@ struct Shell: View {
     /// Moves the real app, not a picture of it.
     private func pose(_ step: TourStep, _ isShown: Bool) {
         switch step {
-        case .menu: pulled = isShown ? width : 0
+        case .menu: aside.slide(to: isShown ? 1 : 0, duration: isShown ? 0.95 : 0.7)
         case .parts: shown = isShown ? .trends : .today; strip.slide(to: isShown ? 1 : 0, duration: isShown ? 0.95 : 0.7)
-        case .add: lifted = isShown ? 1 : 0
+        case .add: lift.slide(to: isShown ? 1 : 0, duration: isShown ? 0.95 : 0.7)
         case .cards: HomeEditing.shared.isOn = isShown
         }
     }
@@ -265,7 +278,11 @@ struct Shell: View {
         DispatchQueue.main.async { withAnimation(.quick, completionCriteria: .removed) { fade = 1 } completion: { if goID == id { leaving = nil } } }
     }
 
-    private func move(open: Bool) { withAnimation(.move) { isOpen = open; pulled = 0 } }
+    private func move(open: Bool, speed: CGFloat = 0) { asideFrom = nil; isOpen = open; aside.slide(to: open ? 1 : 0, speed: speed / width) }
+    private func pull(_ distance: CGFloat) {
+        if asideFrom == nil { asideFrom = aside.place }
+        aside.hold(at: Self.firm((asideFrom ?? 0) + distance / width))
+    }
 
     /// The latest day with values of a night that is over.
     private var lastNight: Date { model.days.filter { !$0.value.isRunning() && $0.value.daily.restingHr != nil }.keys.max() ?? Calendar.current.startOfDay(for: .now) }
@@ -287,17 +304,12 @@ struct Shell: View {
     #endif
 }
 
-/// The page with its round corners. The upper ones appear when it is pulled aside. It reaches up behind the clock, past the view's own frame.
-private struct PanelShape: Shape {
-    /// The status bar, which the panel lies behind.
-    var up: CGFloat = 0
-    var top: CGFloat
-    /// How much of it the frame covers from below.
-    var cut: CGFloat = 0
-    var animatableData: AnimatablePair<CGFloat, CGFloat> { get { .init(top, cut) } set { top = newValue.first; cut = newValue.second } }
-    func path(in rect: CGRect) -> Path {
-        UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: 38, bottomTrailingRadius: 38, topTrailingRadius: top, style: .continuous)
-            .path(in: CGRect(x: rect.minX, y: rect.minY - up, width: rect.width, height: rect.height + up - cut))
-    }
+#if DEBUG
+/// Measures how long the app needs for each frame.
+@MainActor final class Frames: NSObject {
+    private var link: CADisplayLink?, last: CFTimeInterval = 0, all: [Double] = []
+    override init() { super.init(); link = CADisplayLink(target: self, selector: #selector(tick)); link?.preferredFrameRateRange = .init(minimum: 60, maximum: 120, preferred: 120); link?.add(to: .main, forMode: .common) }
+    @objc private func tick(_ l: CADisplayLink) { let now = CACurrentMediaTime(); if last > 0 { all.append((now - last) * 1000) }; last = now }
+    func end() { link?.invalidate(); let s = all.sorted(); print("FRAMES", s.count, "median", s[s.count / 2], "p99", s[s.count * 99 / 100], "longest", s.last ?? 0, "over 25 ms", s.filter { $0 > 25 }.count) }
 }
-
+#endif

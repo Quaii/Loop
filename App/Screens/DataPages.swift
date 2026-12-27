@@ -10,6 +10,7 @@ struct HistoryPage: View {
     var body: some View {
         let report = model.tuning.report
         SettingsForm(Text("Import")) {
+            LoopImport()
             HistoryImport()
             NoopImport()
             if !model.tuning.whoop.isEmpty {
@@ -87,6 +88,51 @@ struct NoopImport: View {
     }
 }
 
+/// The card that reads a backup of this app, also part of the introduction.
+struct LoopImport: View {
+    var body: some View { SettingsSection { RestoreRows(name: "Loop backup") } footer: { Text("A .loopbackup file you saved before, also from another iPhone. It adds to what is here and deletes nothing.") } }
+}
+
+/// Picks a backup of this app, asks for its password if it has one, and says how it went.
+private struct RestoreRows: View {
+    let name: LocalizedStringKey
+    @Environment(Model.self) private var model
+    @State private var words: String?
+    @State private var word = ""
+    @State private var waiting: URL?
+    @State private var isAsking = false
+
+    var body: some View {
+        Group {
+            if model.files.isWorking { HStack(spacing: 10) { ProgressView(); Text("One moment") } } else { Button(name, action: pick) }
+            if let words { Text(words) }
+        }
+        #if DEBUG
+        .task { if UserDefaults.standard.bool(forKey: "picksLoop") { try? await Task.sleep(for: .seconds(1)); pick() } }
+        #endif
+        .alert("This backup is locked", isPresented: $isAsking) {
+            SecureField("Password", text: $word)
+            Button("Open") { let w = word; word = ""; if let url = waiting { Task { await read(url, w) } } }
+            Button("Cancel", role: .cancel) { word = ""; drop() }
+        }
+    }
+
+    private func pick() {
+        Task {
+            // Backups from before version 0.17 end in .zip.
+            guard let url = await FilePicker.pick([.loopBackup, .zip]) else { return }
+            words = nil; drop(); waiting = url
+            if model.files.isLocked(url), model.files.password == nil { word = ""; isAsking = true } else { await read(url, nil) }
+        }
+    }
+    private func read(_ url: URL, _ password: String?) async {
+        words = await model.restore(file: url, password: password)
+        if words == tr("That isn't the right password.") { word = ""; isAsking = true } else { drop() }
+    }
+    /// The picker handed over a copy. Nobody needs it any more.
+    private func drop() { if let waiting { try? FileManager.default.removeItem(at: waiting) }; waiting = nil }
+}
+
 /// Where copies of everything are kept.
 struct BackupPage: View {
     @Environment(Model.self) private var model
@@ -95,8 +141,6 @@ struct BackupPage: View {
     @State private var words: String?
     @State private var isLocking = false
     @State private var word = ""
-    @State private var waiting: URL?
-    @State private var isAsking = false
     @State private var undoes = false
     @State private var isUndoing = false
 
@@ -108,11 +152,8 @@ struct BackupPage: View {
                 Toggle("Lock with a password", isOn: Binding { files.password != nil } set: { on in if on { word = ""; isLocking = true } else { files.set(password: nil) } }).switchTint()
             } footer: { Text(files.password == nil ? "Without a password anyone who has the file can read it. This counts for saved files and the daily copies, not for the Mac." : "New files can only be opened with your password. If you forget it, nobody can open them again.") }
             SettingsSection {
-                if files.isWorking { HStack(spacing: 10) { ProgressView(); Text("One moment") } }
-                else {
-                    Button("Save a file") { Task { words = nil; file = await model.makeFile(); isSaving = file != nil } }
-                    Button("Restore from a file") { restore() }
-                }
+                if !files.isWorking { Button("Save a file") { Task { words = nil; file = await model.makeFile(); isSaving = file != nil } } }
+                RestoreRows(name: "Restore from a file")
                 if let words = words ?? files.trouble { Text(words) }
             } footer: { Text("One file with everything: recordings, results, entries and settings. Restoring adds to what is here and deletes nothing.") }
             if let at = model.goesBack {
@@ -136,25 +177,9 @@ struct BackupPage: View {
             Button("Lock") { let w = word; word = ""; if w.count >= 6 { files.set(password: w) } else { words = tr("Take at least six characters.") } }
             Button("Cancel", role: .cancel) { word = "" }
         } message: { Text("Write it down. Without it the files can't be opened, not even by the app.") }
-        .alert("This backup is locked", isPresented: $isAsking) {
-            SecureField("Password", text: $word)
-            Button("Open") { let w = word; word = ""; if let url = waiting { Task { words = await model.restore(file: url, password: w) } } }
-            Button("Cancel", role: .cancel) { word = "" }
-        }
     }
 
     private func pickFolder() { Task { if let url = await FilePicker.pick([.folder], copies: false) { await model.chooseFolder(url) } } }
-
-    private func restore() {
-        let files = model.files
-        Task {
-            words = nil
-            guard let url = await FilePicker.pick([.zip, .lockedBackup]) else { return }
-            if files.isLocked(url), files.password == nil { waiting = url; word = ""; isAsking = true; return }
-            words = await model.restore(file: url)
-            if files.isLocked(url), words == tr("That isn't the right password.") { waiting = url; word = ""; isAsking = true }
-        }
-    }
 }
 
 /// The backup on the person's own Mac.

@@ -57,6 +57,7 @@ struct OnboardingView: View {
         case .history:
             fitting {
                 heading(tr("Bring your history"), tr("With what you already have, recovery works from the first day."))
+                LoopImport()
                 HistoryImport()
                 NoopImport()
                 SettingsSection { PageLink { MacPage() } label: { Text("Restore from my Mac") } } footer: { Text("If you used Loop on another iPhone before.") }

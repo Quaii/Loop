@@ -39,8 +39,6 @@ struct QuickAdds: RawRepresentable, Equatable {
 /// Everything that can be started or entered. It lies in the frame below the page and is uncovered when the page is pulled up, the way the sidebar is when it is pulled aside.
 struct AddPanel: View {
     static func height(_ count: Int) -> CGFloat { count > 4 ? 278 : 176 }
-    /// How far it is uncovered, from 0 to 1.
-    let part: CGFloat
     let close: () -> Void
     @Environment(Model.self) private var model
     @AppStorage(QuickAdds.key) private var picked = QuickAdds()
@@ -54,14 +52,14 @@ struct AddPanel: View {
         VStack(spacing: 14) {
             VStack(spacing: 16) {
                 ForEach(Array(stride(from: 0, to: all.count, by: 4)), id: \.self) { from in
-                    HStack(alignment: .top, spacing: 6) { ForEach(Array(all[from..<min(from + 4, all.count)].enumerated()), id: \.element) { n, one in item(from + n) { button(one) } } }
+                    HStack(alignment: .top, spacing: 6) { ForEach(Array(all[from..<min(from + 4, all.count)])) { one in button(one) } }
                 }
             }
             HStack(spacing: 18) {
                 LogLine(last: $last)
                 Button { isEditing = true } label: { Text("Edit").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).frame(minWidth: 44, minHeight: 34).contentShape(.rect) }.buttonStyle(.plain)
             }
-            .padding(.horizontal, 8).opacity(part)
+            .padding(.horizontal, 8)
         }
         .padding(.horizontal, 16).padding(.top, 20).frame(height: Self.height(all.count), alignment: .top).dynamicTypeSize(...DynamicTypeSize.xLarge)
         .haptic(.success, trigger: count)
@@ -94,11 +92,6 @@ struct AddPanel: View {
         }
     }
 
-    /// One after the other they rise into their places, and follow the finger while it pulls.
-    private func item(_ i: Int, @ViewBuilder _ content: () -> some View) -> some View {
-        let own = min(max(part * 1.7 - CGFloat(i) * 0.09, 0), 1)
-        return content().opacity(own).scaleEffect(0.7 + 0.3 * own).offset(y: (1 - own) * 34)
-    }
     private func closable(@ViewBuilder _ content: () -> some View) -> some View { NavigationStack { content().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { page = nil } } } } }
 }
 
