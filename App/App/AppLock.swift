@@ -12,7 +12,7 @@ import UIKit
     /// Only covered, because the app isn't in front. That needs nobody's face.
     private(set) var isResting = false
     @ObservationIgnored private var window: UIWindow?
-    @ObservationIgnored private var watch: (any NSObjectProtocol)?
+    @ObservationIgnored private var watch: [any NSObjectProtocol] = []
     /// Closed as well when the app has just been started.
     @ObservationIgnored private var isClosed = AppLock.isOn
 
@@ -25,19 +25,31 @@ import UIKit
         if UserDefaults.standard.bool(forKey: "rests") { isClosed = false }
         #endif
         if isClosed { cover() }
-        guard watch == nil else { return }
-        // Told by iOS directly and not by way of a view, which only hears of it with the next update.
-        watch = NotificationCenter.default.addObserver(forName: UIScene.willDeactivateNotification, object: nil, queue: nil) { _ in MainActor.assumeIsolated { AppLock.shared.rest() } }
+        guard watch.isEmpty else { return }
+        // Told by iOS directly and not by way of a view, which only hears of it with the next update. More than one sign, because any of them can be the first.
+        let leaving = [UIScene.willDeactivateNotification, UIApplication.willResignActiveNotification, UIScene.didEnterBackgroundNotification]
+        watch = leaving.map { NotificationCenter.default.addObserver(forName: $0, object: nil, queue: nil) { _ in MainActor.assumeIsolated { AppLock.shared.rest() } } }
     }
     func close() { guard Self.isOn else { return }; isClosed = true; asks = true; isResting = false; cover() }
 
     /// iOS tells this the moment the app switcher comes up, before the app is really left. The cover has to be there at once, or the content can be seen in it.
     /// The question for the face takes the app out of the front as well, also the one in the settings.
-    func rest() { guard Self.isOn, !isClosed, !isAsking else { return }; isResting = true; cover() }
+    func rest() {
+        guard Self.isOn, !isAsking else { return }
+        if !isClosed { isResting = true }
+        cover()
+    }
+
+    /// Whether the app is really in front, asked of iOS itself.
+    private var isInFront: Bool { UIApplication.shared.applicationState == .active }
 
     func open(byHand: Bool = false) {
         // Never really left: nothing to ask for.
-        if isResting, !isClosed { return uncover() }
+        if isResting, !isClosed {
+            // On the way to the app switcher the app can be active again for a moment. The cover only leaves when it stays in front.
+            Task { try? await Task.sleep(for: .milliseconds(150)); if isResting, !isClosed, isInFront { uncover() } }
+            return
+        }
         guard isClosed, asks || byHand else { return }
         asks = false
         guard Self.isOn else { return uncover() }
@@ -62,7 +74,10 @@ import UIKit
         let w = UIWindow(windowScene: scene)
         w.windowLevel = .alert + 1
         w.overrideUserInterfaceStyle = .dark
-        w.rootViewController = UIHostingController(rootView: LockedView())
+        let page = UIHostingController(rootView: LockedView())
+        // Black by itself, before anything has been drawn on it.
+        w.backgroundColor = .black; page.view.backgroundColor = .black; w.isOpaque = true
+        w.rootViewController = page
         w.isHidden = false
         // Drawn now and not with the next frame: iOS may take its picture before that.
         w.layoutIfNeeded(); CATransaction.flush()
