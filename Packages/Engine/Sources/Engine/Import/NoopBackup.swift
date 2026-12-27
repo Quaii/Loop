@@ -99,11 +99,13 @@ final class NoopBackup {
         try read("hrSample", ["bpm"]) { r, t in if let b = r.int(1), (0...250).contains(b) { s.hr.append(HRSample(ts: t, bpm: b)) } }
         // `ord` is the order in which the band sent the beats of a second.
         let hasOrder = db.columns("rrInterval").contains("ord")
-        try read("rrInterval", ["rrMs", "srcChannel", "tsSuspect"], hasOrder ? "ORDER BY ts, ord, rowid" : "ORDER BY ts, rowid") { r, t in
+        var stored = IndexSet()   // The beats that come from the band's memory, not from the live heart rate.
+        try read("rrInterval", ["rrMs", "srcChannel", "tsSuspect", "transport"], hasOrder ? "ORDER BY ts, ord, rowid" : "ORDER BY ts, rowid") { r, t in
             guard let ms = r.int(1), (200...3_000).contains(ms), r.int(3) != 1 else { return }
             let channel = r.int(2).flatMap(RRSourceChannel.init(rawValue:))
             // Before NOOP named its sources, the beats of a WHOOP 5 were kept in two units, with nothing to tell them apart.
             if band.family == .whoop5, channel?.isWhoop5Transport != true { return }
+            if r.int(2) == 8 || r.int(2) == nil && [nil, 2].contains(r.int(4)) { stored.insert(s.rr.count) }
             s.rr.append(RRInterval(ts: t, rrMs: ms, srcChannel: channel))
         }
         try read("gravitySample", ["x", "y", "z", "dynAccel"]) { r, t in if let x = r.number(1), let y = r.number(2), let z = r.number(3) { s.gravity.append(GravitySample(ts: t, x: x, y: y, z: z, dynAccel: r.number(4))) } }
@@ -113,9 +115,29 @@ final class NoopBackup {
         try read("stepSample", ["counter", "activityClass"]) { r, t in if let v = r.int(1) { s.steps.append(StepSample(ts: t, counter: v, activityClass: r.int(2))) } }
         try read("sleepStateSample", ["state", "rawByte"]) { r, t in if let v = r.int(1) { s.sleepState.append(SleepStateSample(ts: t, state: v, rawByte: r.int(2))) } }
         try read("battery", ["soc", "mv", "charging"]) { r, t in s.battery.append(BatterySample(ts: t, soc: r.number(1), mv: r.int(2), charging: r.int(3).map { $0 != 0 })) }
+        if band.family == .whoop4 { Self.leaveOutStandIns(&s, stored: stored) }
         // Of the events only these matter for a day: when the band was taken off and put on.
         try read("event", ["kind"], "AND kind LIKE 'WRIST_O%' ORDER BY ts") { r, t in if let k = r.text(1) { s.events.append(WhoopEvent(ts: t, kind: k, payload: [:])) } }
         return s
+    }
+
+    /// Where a WHOOP 4.0 has no beat to report it writes exactly 333, 500 or 2400 ms (`Whoop4RRStandIn`). NOOP keeps those as beats, which spoils the HRV.
+    /// The bit that marks them isn't in a backup, so as in NOOP Forge's `Whoop4RRStandInRepair` the heart rate of the same second has to speak clearly against
+    /// the value, and the value has to pile up, which real beats don't do: they spread over the milliseconds around it.
+    static func leaveOutStandIns(_ s: inout Streams, stored: IndexSet) {
+        let pulse = Dictionary(s.hr.map { ($0.ts, $0.bpm) }) { a, _ in a }, records = Set(s.resp.map(\.ts))
+        var gone = IndexSet()
+        for value in Whoop4RRStandIn.valuesMs {
+            func speaksAgainst(_ bpm: Int) -> Bool { value == 333 ? bpm < 150 : value == 500 ? bpm < 100 : bpm > 30 }
+            let near = stored.filter { i in
+                let r = s.rr[i]
+                return abs(r.rrMs - value) <= 20 && records.contains(r.ts) && pulse[r.ts].map { $0 > 0 && speaksAgainst($0) } == true
+            }
+            let counts = Dictionary(grouping: near) { s.rr[$0].rrMs }.mapValues(\.count), here = counts[value] ?? 0
+            guard here >= 20, here >= 10 * (counts.filter { $0.key != value }.values.max() ?? 0) else { continue }
+            for i in near where s.rr[i].rrMs == value { gone.insert(i) }
+        }
+        if !gone.isEmpty { s.rr = s.rr.enumerated().filter { !gone.contains($0.offset) }.map(\.element) }
     }
 
     // MARK: Results

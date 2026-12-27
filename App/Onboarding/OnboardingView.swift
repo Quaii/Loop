@@ -38,10 +38,10 @@ struct OnboardingView: View {
     @ViewBuilder private var content: some View {
         switch step {
         case .welcome:
-            page(tr("Your body, on your iPhone"), tr("Sleep, recovery and strain, straight from your WHOOP. Loop is fully independent of the WHOOP app and of WHOOP's servers.")) {
-                VStack(spacing: 34) {
+            page(tr("Your body, on your iPhone"), tr("Sleep, recovery and strain, straight from your WHOOP. Loop is fully independent of the WHOOP app and of WHOOP's servers."), small: tr("Loop is not made by WHOOP and has no connection to it. It is not a medical device.")) {
+                VStack(spacing: 24) {
                     Spacer(minLength: 0)
-                    BandPicture(family: BandPicture.families[1], height: 230).floatsIn(after: 0.1)
+                    BandPicture(family: BandPicture.families[1], height: 200).floatsIn(after: 0.1)
                     Card { RingRow(sleep: 88, recovery: 72, strain: 11.4) }.floatsIn(after: 0.35)
                 }
                 .padding(.bottom, 20)
@@ -146,15 +146,15 @@ struct OnboardingView: View {
         .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 12)
     }
 
-    private func page<Art: View>(_ title: String, _ text: String, @ViewBuilder art: () -> Art) -> some View {
+    private func page<Art: View>(_ title: String, _ text: String, small: String? = nil, @ViewBuilder art: () -> Art) -> some View {
         let picture = art()
         return ViewThatFits(in: .vertical) {
             VStack(alignment: .leading, spacing: 12) {
                 picture.frame(maxWidth: .infinity, maxHeight: .infinity)
-                heading(title, text)
+                heading(title, text, small)
             }
             // With very large text there is no room for the picture.
-            ScrollView { heading(title, text) }
+            ScrollView { heading(title, text, small) }
         }
         .padding(.horizontal, 24).padding(.bottom, 20)
     }
@@ -172,10 +172,11 @@ struct OnboardingView: View {
         }
     }
 
-    private func heading(_ title: String, _ text: String) -> some View {
+    private func heading(_ title: String, _ text: String, _ small: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
             Text(text).font(.body).foregroundStyle(Color.soft)
+            if let small { Text(small).font(.footnote).foregroundStyle(Color.soft) }
         }
         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
     }

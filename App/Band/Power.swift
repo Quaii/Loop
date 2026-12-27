@@ -82,7 +82,7 @@ struct AbilitiesPage: View {
             SettingsSection("Good to know") {
                 Text("The band sends blood oxygen only as raw light values that nobody outside WHOOP can turn into percent. Days imported from WHOOP have it.")
                 Text("From firmware 50.43 on, a band keeps its recordings from other apps. Don't update the band in the WHOOP app if you want to use it here.")
-                Text("One band talks to one app at a time. While the WHOOP app is connected, nothing arrives here.")
+                Text("One band talks to one app at a time. While WHOOP, NOOP or a similar app is connected, nothing arrives here.")
                 Text("All values are estimates for everyday life and not a medical check.")
             }
         }

@@ -19,7 +19,7 @@ whoop-formulas: https://github.com/majcheradam/whoop-formulas
 Weather data by Open-Meteo.com: https://open-meteo.com
   License: CC BY 4.0. Asked for only after a city was picked.
 
-The pictures of the bands belong to WHOOP, Inc. and are not covered by the license above.
+The pictures of the bands and of the battery pack belong to WHOOP, Inc. and are not covered by the license above.
 
 Protocol facts, without code, come from:
   johnmiddleton12/my-whoop: https://github.com/johnmiddleton12/my-whoop (WHOOP 4.0)

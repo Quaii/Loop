@@ -64,7 +64,7 @@ struct BandFinder: View {
         default: break
         }
         if let band = strap.paired { return isConnected ? tr("\(BandPage.kind(band)) connected") : tr("\(BandPage.kind(band)) found") }
-        return strap.mustChoose ? tr("Which one is yours?") : strap.isHeld ? tr("The WHOOP app has it") : tr("Looking for your band")
+        return strap.mustChoose ? tr("Which one is yours?") : strap.isHeld ? tr("Another app has it") : tr("Looking for your band")
     }
 
     private var text: String {
@@ -75,6 +75,6 @@ struct BandFinder: View {
         }
         if strap.paired != nil { return isConnected ? tr("From now on it sends everything by itself.") : tr("Keep it close. Tap Pair if your iPhone asks.") }
         return strap.mustChoose ? tr("There are several bands around you. The closest is on top.")
-            : strap.isHeld ? tr("Your band is still connected to the WHOOP app. Close that app and it goes on here by itself.") : tr("The app sees by itself which one you have and connects it.")
+            : strap.isHeld ? tr("Your band is still connected to WHOOP, NOOP or a similar app. Close that app and it goes on here by itself.") : tr("The app sees by itself which one you have and connects it.")
     }
 }

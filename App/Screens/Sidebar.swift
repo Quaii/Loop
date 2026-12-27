@@ -69,7 +69,7 @@ struct Sidebar: View {
         return BandButton { go(.band) } label: { isRed in
             HStack(spacing: 14) {
                 if let band = strap.paired {
-                    BandPicture(family: band.family, height: 30).frame(width: 28)
+                    BandPicture(hasPack: strap.state == .connected && band.facts.hasPack(), family: band.family, height: 30).frame(width: 28)
                     Text("Band")
                     Spacer(minLength: 8)
                     Group {

@@ -37,6 +37,25 @@ final class NoopTests: XCTestCase {
         return url
     }
 
+    func testStandInsOfAWhoop4AreLeftOut() {
+        var s = Streams()
+        for t in 0..<400 {
+            s.hr.append(HRSample(ts: t, bpm: t < 300 ? 62 : 121)); s.resp.append(RespSample(ts: t, raw: 1))
+            // At 62 bpm half a second is no beat, at 121 it is. A few real beats lie around it.
+            s.rr.append(RRInterval(ts: t, rrMs: t >= 300 ? 500 : t % 10 == 0 ? 500 : t == 55 ? 505 : 960 + t % 17))
+        }
+        var all = s, live = s
+        NoopBackup.leaveOutStandIns(&all, stored: IndexSet(s.rr.indices))
+        XCTAssertEqual(all.rr.count, 370); XCTAssertFalse(all.rr.contains { $0.ts < 300 && $0.rrMs == 500 }); XCTAssertTrue(all.rr.contains { $0.rrMs == 505 })
+        XCTAssertEqual(all.rr.filter { $0.ts >= 300 }.count, 100)
+        NoopBackup.leaveOutStandIns(&live, stored: IndexSet())
+        XCTAssertEqual(live.rr, s.rr)
+        // Without a pile on one value they stay.
+        var few = Streams(); few.hr = s.hr; few.resp = s.resp; few.rr = (0..<200).map { RRInterval(ts: $0, rrMs: $0 % 20 == 0 ? 500 : 950) }
+        NoopBackup.leaveOutStandIns(&few, stored: IndexSet(few.rr.indices))
+        XCTAssertEqual(few.rr.count, 200)
+    }
+
     func testABackupBringsRecordingsResultsAndChanges() async throws {
         let day = Vault.day(Int(Date().timeIntervalSince1970)) - 3, ahead = Health.offset(day * 86_400), old = Vault.key(day - 100), night = (day - 100) * 86_400 - ahead - 3_600
         // Among them a beat that NOOP marked as wrong, and one from before it named its sources.

@@ -123,7 +123,7 @@ private struct BandCard: View {
     var body: some View {
         let band = model.strap.paired
         HStack(spacing: 13) {
-            BandPicture(family: band?.family ?? BandPicture.families[1], height: 58).frame(width: 60)
+            BandPicture(hasPack: model.strap.state == .connected && band?.facts.hasPack() == true, family: band?.family ?? BandPicture.families[1], height: 58).frame(width: 60)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: isRed ? tr("Bluetooth is off") : band?.name ?? tr("Connect a band")).font(.headline).foregroundStyle(isRed ? AnyShapeStyle(Color.softRed) : AnyShapeStyle(.primary)).contentTransition(.opacity)
                 if band == nil { Text(verbatim: "WHOOP 4.0, 5.0, MG").font(.subheadline).foregroundStyle(Color.soft) }

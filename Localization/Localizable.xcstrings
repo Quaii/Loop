@@ -7334,6 +7334,77 @@
         }
       }
     },
+    "Another app has it": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another app has it"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine andere App hat es"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre app l'utilise"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra app la tiene"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro app está com ela"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma ją inna aplikacja"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Он занят другим приложением"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيق آخر متصل به"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他 App 正在使用"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のアプリが使用中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 앱이 사용 중"
+          }
+        }
+      }
+    },
     "Answers come from %@": {
       "extractionState": "manual",
       "localizations": {
@@ -47662,6 +47733,77 @@
         }
       }
     },
+    "One band talks to one app at a time. While WHOOP, NOOP or a similar app is connected, nothing arrives here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One band talks to one app at a time. While WHOOP, NOOP or a similar app is connected, nothing arrives here."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Band spricht immer nur mit einer App. Solange WHOOP, NOOP oder eine ähnliche App verbunden ist, kommt hier nichts an."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bracelet ne parle qu'à une app à la fois. Tant que WHOOP, NOOP ou une app semblable est connectée, rien n'arrive ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pulsera habla con una sola app a la vez. Mientras WHOOP, NOOP o una app parecida esté conectada, aquí no llega nada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma pulseira fala com um app por vez. Enquanto o WHOOP, o NOOP ou um app parecido estiver conectado, nada chega aqui."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opaska rozmawia naraz tylko z jedną aplikacją. Dopóki połączona jest WHOOP, NOOP lub podobna aplikacja, nic tu nie dociera."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браслет общается только с одним приложением. Пока подключено WHOOP, NOOP или похожее приложение, сюда ничего не приходит."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتواصل السوار مع تطبيق واحد فقط في كل مرة. ما دام WHOOP أو NOOP أو تطبيق مشابه متصلاً، لا يصل شيء إلى هنا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一条手环一次只能与一个 App 通信。只要 WHOOP、NOOP 或类似的 App 还连着，这里就收不到数据。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドは一度に一つのアプリとしか通信できません。WHOOP や NOOP などのアプリが接続している間は、ここには何も届きません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드는 한 번에 한 앱하고만 통신해요. WHOOP, NOOP 또는 비슷한 앱이 연결되어 있는 동안에는 여기에 아무것도 오지 않아요."
+          }
+        }
+      }
+    },
     "One band talks to one app at a time. While the WHOOP app is connected, nothing arrives here.": {
       "extractionState": "manual",
       "localizations": {
@@ -82519,6 +82661,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "이번 주 하루 평균 부하를 최근 4주와 비교합니다. 급격한 증가는 몸이 가장 견디기 어렵습니다."
+          }
+        }
+      }
+    },
+    "Your band is still connected to WHOOP, NOOP or a similar app. Close that app and it goes on here by itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your band is still connected to WHOOP, NOOP or a similar app. Close that app and it goes on here by itself."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Band ist noch mit WHOOP, NOOP oder einer ähnlichen App verbunden. Schließ diese App, dann geht es hier von selbst weiter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre bracelet est encore connecté à WHOOP, NOOP ou à une app semblable. Fermez-la et la suite se fait ici toute seule."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu pulsera sigue conectada a WHOOP, NOOP o una app parecida. Cierra esa app y aquí seguirá sola."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua pulseira ainda está conectada ao WHOOP, ao NOOP ou a um app parecido. Feche esse app e tudo continua aqui sozinho."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja opaska jest nadal połączona z WHOOP, NOOP lub podobną aplikacją. Zamknij ją, a tutaj wszystko ruszy samo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браслет всё ещё подключён к WHOOP, NOOP или похожему приложению. Закройте его, и здесь всё продолжится само."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يزال سوارك متصلاً بتطبيق WHOOP أو NOOP أو تطبيق مشابه. أغلق ذلك التطبيق وسيستمر الأمر هنا تلقائيًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的手环仍连接着 WHOOP、NOOP 或类似的 App。关闭那个 App，这里就会自动继续。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドはまだ WHOOP や NOOP などのアプリに接続されています。そのアプリを閉じると、ここで自動的に続きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드가 아직 WHOOP, NOOP 또는 비슷한 앱에 연결되어 있어요. 그 앱을 닫으면 여기서 저절로 이어져요."
           }
         }
       }

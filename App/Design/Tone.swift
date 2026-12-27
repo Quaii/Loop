@@ -101,6 +101,7 @@ struct Landscape: View {
                     if !isHome { Color(UIColor { UIColor(white: 0, alpha: $0.userInterfaceStyle == .dark ? 0.22 : 0) }) }
                 }
                 .frame(width: size.width, height: size.height).clipped()
+                .background { PageBacking(color: c.high) }
             }
         }
         .background(Color.homePage)

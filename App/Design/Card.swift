@@ -13,6 +13,8 @@ extension Color {
 extension Color {
     /// What the pages lie on. The bar below them and the sidebar have the same color, so that they are one surface.
     static let frame = Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
+    /// The handle on the edge between the page and the frame. Solid, because it lies on both.
+    static let grabber = Color(UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.52 : 0.62, alpha: 1) })
 }
 
 /// The few cards that carry a sky of their own. Their text is always light.

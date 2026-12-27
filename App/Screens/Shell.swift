@@ -14,6 +14,9 @@ struct Shell: View {
     @Environment(\.layoutDirection) private var direction
     @State private var part = Part.today
     @State private var seen: Set<Part> = [.today]
+    /// The part that was in front before. It stays whole below the new one until that covers it, so that nothing shines through while they change.
+    @State private var leaving: Part?
+    @State private var goID = UUID()
     @Namespace private var space
     @State private var isOpen = false
     /// How far a finger has pulled the panel from where it rests.
@@ -53,7 +56,7 @@ struct Shell: View {
             Color.frame.ignoresSafeArea()
             Sidebar { sidePages[part] = $0; move(open: false) }.frame(width: width).offset(x: (opened - 1) * 60).accessibilityHidden(!isOpen)
             VStack(spacing: 0) {
-                panel
+                panel.zIndex(1)
                 bar
             }
             .background(Color.frame.ignoresSafeArea())
@@ -69,6 +72,10 @@ struct Shell: View {
         }
         .overlay { if let tour { TourView(step: tour, finger: finger, isTouching: isTouching) { tourOn(to: tour.next) } skip: { tourOn(to: nil) }.transition(.opacity) } }
         .task { await beginTour() }
+        #if DEBUG
+        // Goes through the parts by itself, to look at how one turns into the next: -goes YES
+        .task { if UserDefaults.standard.bool(forKey: "goes") { for p in [Part.trends, .training, .coach, .today, .trends, .training] { guard await wait(p == .trends ? 5 : 1.5) else { return }; go(p) } } }
+        #endif
         .task(id: tour) { if let tour { await show(tour) } }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screen = $0 }
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { edges = $0 }
@@ -93,16 +100,25 @@ struct Shell: View {
         }
         // The page goes along a little while the frame below it opens.
         .offset(y: added * -36)
-        .overlay { if added > 0 { Color.black.opacity(0.28 * added).ignoresSafeArea().onTapGesture { add(false) }.accessibilityLabel("Close").accessibilityAddTraits(.isButton) } }
+        .overlay { if added > 0 { Color.black.opacity(0.28 * added).ignoresSafeArea().contentShape(.rect).onTapGesture { add(false) }.gesture(pulling).accessibilityLabel("Close").accessibilityAddTraits(.isButton) } }
         .clipShape(PanelShape(up: edges.top, top: corner, cut: panelHeight * added))
         .overlay(alignment: .bottom) { AddPanel(part: added) { add(false) }.allowsHitTesting(isAdding).accessibilityHidden(!isAdding).opacity(added > 0 ? 1 : 0) }
+        .overlay(alignment: .bottom) { grabber.offset(y: 15 - panelHeight * added) }
     }
 
-    /// The bar in the frame below the page. A swipe up on it, or sideways, pulls up everything that can be added. The small handle says so.
+    /// The handle lies right on the lower edge of the page and goes with it, so what a finger takes hold of is what moves.
+    private var grabber: some View {
+        Button { add(!isAdding) } label: { Capsule().fill(Color.grabber).frame(width: 38, height: 5).frame(width: 120, height: 30).contentShape(.rect) }
+            .buttonStyle(.plain).highPriorityGesture(pulling).accessibilityLabel(isAdding ? "Close" : "Add")
+    }
+    /// Pulls the lower edge of the page up and down.
+    private var pulling: some Gesture {
+        DragGesture(minimumDistance: 6, coordinateSpace: .global).onChanged { lift(-$0.translation.height) }.onEnded { drop(-$0.translation.height, speed: -$0.velocity.height) }
+    }
+
+    /// The bar in the frame below the page. A swipe up on it, or sideways, pulls up everything that can be added. The handle on the edge above says so.
     private var bar: some View {
         VStack(spacing: 0) {
-            Button { add(!isAdding) } label: { Capsule().fill(Color.primary.opacity(0.2)).frame(width: 34, height: 4).frame(width: 110, height: 16).contentShape(.rect) }
-                .buttonStyle(.plain).accessibilityLabel(isAdding ? "Close" : "Add")
             HStack(spacing: 0) {
                 ForEach(Part.allCases, id: \.self) { p in
                     Button { go(p) } label: {
@@ -122,7 +138,7 @@ struct Shell: View {
             }
             .padding(.horizontal, 16)
         }
-        .padding(.top, 2).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.top, 14).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .contentShape(.rect)
         .highPriorityGesture(DragGesture(minimumDistance: 14, coordinateSpace: .global).onChanged { lift(way($0.translation)) }.onEnded { drop(way($0.translation), speed: way($0.velocity)) })
     }
@@ -137,7 +153,7 @@ struct Shell: View {
 
     /// Each part is made when it is first needed and then stays as it was left.
     @ViewBuilder private func held(_ p: Part, @ViewBuilder _ page: () -> some View) -> some View {
-        if seen.contains(p) || part == p { page().environment(\.isInFront, part == p).opacity(part == p || coming == p ? 1 : 0).offset(x: place(of: p)).allowsHitTesting(part == p).accessibilityHidden(part != p) }
+        if seen.contains(p) || part == p { page().environment(\.isInFront, part == p).opacity(part == p || coming == p || leaving == p ? 1 : 0).zIndex(part == p ? 1 : 0).offset(x: place(of: p)).allowsHitTesting(part == p).accessibilityHidden(part != p) }
     }
     private var shown: Part { landing ?? part }
     private func side(_ p: Part) -> Binding<SidePage?> { Binding { sidePages[p] } set: { sidePages[p] = $0 } }
@@ -232,8 +248,10 @@ struct Shell: View {
         settle()
         if isAdding { add(false) }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        seen.insert(p)
-        withAnimation(.quick) { part = p }
+        guard p != part else { return }
+        let id = UUID()
+        goID = id; seen.insert(p); leaving = part
+        withAnimation(.quick, completionCriteria: .removed) { part = p } completion: { if goID == id { leaving = nil } }
     }
 
     private func move(open: Bool) { withAnimation(.move) { isOpen = open; pulled = 0 } }

@@ -8,6 +8,27 @@ extension View {
     }
 }
 
+/// While a page slides in, iOS rounds its corners and shows what lies behind all pages, which is plain white or black.
+/// This gives it the color of the page, so that no light corner flashes up.
+struct PageBacking: UIViewControllerRepresentable {
+    let color: Color
+    func makeUIViewController(context: Context) -> Painter { Painter() }
+    func updateUIViewController(_ painter: Painter, context: Context) { painter.color = UIColor(color) }
+
+    final class Painter: UIViewController {
+        var color = UIColor.clear { didSet { paint() } }
+        override func loadView() { view = UIView(); view.isUserInteractionEnabled = false; view.backgroundColor = .clear }
+        override func didMove(toParent parent: UIViewController?) { super.didMove(toParent: parent); paint() }
+        override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); paint() }
+        private func paint() {
+            guard let pages = navigationController else { return }
+            pages.view.backgroundColor = color
+            var one = parent
+            while let here = one, here !== pages { here.view.backgroundColor = color; one = here.parent }
+        }
+    }
+}
+
 private struct BarRemover: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> Watcher { Watcher() }
     func updateUIViewController(_ watcher: Watcher, context: Context) { watcher.check() }

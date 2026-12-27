@@ -52,9 +52,9 @@ struct BandPage: View {
             let hasPack = isNear && facts.hasPack()
             HStack(spacing: 10) {
                 charge("Battery", facts.charging == true ? "bolt.fill" : "battery.75percent", facts.battery, facts.charging == true ? tr("Charging") : model.batteryEnds.map { tr("until \($0.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))") } ?? "")
-                charge("Battery pack", "battery.100percent.bolt", hasPack ? facts.pack : nil, hasPack ? tr("Attached") : tr("Not attached"))
+                if hasPack { charge("Battery pack", "battery.100percent.bolt", facts.pack, tr("Attached")).transition(.scale(scale: 0.9).combined(with: .opacity)) }
             }
-            .fixedSize(horizontal: false, vertical: true)
+            .fixedSize(horizontal: false, vertical: true).animation(.move, value: hasPack)
             HeartTile()
             HStack(spacing: 10) {
                 if strap.state == .refused { action("Try again", "arrow.clockwise") { strap.retry() } }

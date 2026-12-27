@@ -13,7 +13,7 @@ Loop is an independent, unofficial project. It is not affiliated with, endorsed 
 - `Packages/Link/Sources/Link/Clock` holds three unchanged files from NOOP Forge's `StrandCore`: `StrapClockExchange.swift`, `StrapClockVerdict.swift` and `ClockPolicy.swift`.
 - `Packages/Engine/Sources/Engine/Stress.swift` is written new, but its curve and the two edges between low, medium and high follow NOOP Forge's `DaytimeStress.swift`.
 - The two recorded frames in `Packages/Link/Tests/LinkTests/Records.swift` come from NOOP Forge's test captures.
-- The pictures of the bands in `App/Band/Bands.xcassets` belong to WHOOP, Inc. They are **not** covered by this project's license and are only for private builds. Replace them with your own photos before passing the app on.
+- The pictures of the bands and of the battery pack in `App/Band/Bands.xcassets` belong to WHOOP, Inc. They are **not** covered by this project's license and are only for private builds. Replace them with your own photos before passing the app on.
 - Everything else (`App`, `Mac`, `Packages/Handoff`, the rest of `Packages/Link`, the rest of `Packages/Engine`, the rest of `Packages/Vault`) was written for Loop. The look comes from Plocal.
 
 The people whose work is in the parts taken over are credited below, in the words of NOOP Forge's own file.
