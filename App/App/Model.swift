@@ -96,8 +96,11 @@ import WidgetKit
 
     func start() async {
         guard source == .opening, shown == nil else { return }
+        // Before anything that takes time, because a new workout may begin while the data is read. One may even run already, begun from the band.
+        let left = training.session == nil ? Training.takeLeftOver() : nil
         if showsSample { await showSample() } else { await showOwn() }
-        if let s = Training.takeLeftOver() { await save(s) }
+        await training.tidyOutside()
+        if let left { await save(left) }
         await takeWaiting()
         // Something may have been left over when the app was stopped.
         calculate()
@@ -372,7 +375,7 @@ import WidgetKit
     }
 
     /// The person is back in the app.
-    func wake() { ownStrap.wake(); calculate(); Task { await countSteps(); if source != .opening { await takeWaiting() } } }
+    func wake() { ownStrap.wake(); training.showOutside(); calculate(); Task { await countSteps(); if source != .opening { await takeWaiting() } } }
 
     /// Lets the phone's own step count teach what the motion of a WHOOP 4.0 is worth.
     func countSteps() async {

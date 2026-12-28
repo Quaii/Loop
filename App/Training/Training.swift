@@ -93,12 +93,35 @@ enum RestTimer {
         strap.keepsLive = true
         if route { locate() }
         WorkoutControl.act = { [weak self] act in switch act { case .pause: self?.pause(); case .lap: self?.lap(); case .longer: self?.restLonger(); case .skip: self?.endRest(false) } }
-        if ActivityAuthorizationInfo().areActivitiesEnabled {
-            activity = try? Activity.request(attributes: WorkoutAttributes(name: Sports.name(sport), icon: Sports.icon(sport), language: AppLanguage.current.locale.identifier), content: .init(state: state, staleDate: nil))
-        }
+        showOutside()
         clock = Task { [weak self] in while !Task.isCancelled { self?.tick(); try? await Task.sleep(for: .seconds(0.5)) } }
         isPresented = true
         keep()
+    }
+
+    // MARK: Lock Screen and Dynamic Island
+
+    private static var refusal: String?
+    /// Why nothing would show outside of the app.
+    static var trouble: String? {
+        let parts = Bundle.main.builtInPlugInsURL.flatMap { try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil) } ?? []
+        if !parts.contains(where: { $0.pathExtension == "appex" }) { return tr("The Lock Screen and the Dynamic Island stay empty, because the app was installed without its extensions. Install it again and keep them.") }
+        if !ActivityAuthorizationInfo().areActivitiesEnabled { return tr("Live Activities are turned off for Loop. Turn them on in the Settings app.") }
+        return refusal.map { tr("iOS didn't show the workout on the Lock Screen: \($0)") }
+    }
+
+    /// iOS refuses this while the app isn't on screen, as after a double tap on the band. So it is tried again as soon as the app is opened.
+    func showOutside() {
+        guard let sport = session?.sport, activity == nil, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        do {
+            activity = try Activity.request(attributes: WorkoutAttributes(name: Sports.name(sport), icon: Sports.icon(sport), language: AppLanguage.current.locale.identifier), content: .init(state: state, staleDate: nil))
+            Self.refusal = nil
+        } catch ActivityAuthorizationError.visibility {} catch { Self.refusal = error.localizedDescription }
+    }
+
+    /// Takes away what a stopped app left on the Lock Screen, but not the workout that runs now.
+    func tidyOutside() async {
+        for a in Activity<WorkoutAttributes>.activities where a.id != activity?.id { await a.end(nil, dismissalPolicy: .immediate) }
     }
 
     func pause() {
@@ -161,7 +184,6 @@ enum RestTimer {
 
     /// A workout the app was stopped in. The band has recorded it, so only its frame is needed.
     static func takeLeftOver() -> Session? {
-        Task { for a in Activity<WorkoutAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) } }
         defer { UserDefaults.standard.removeObject(forKey: draft) }
         guard let s = UserDefaults.standard.data(forKey: draft).flatMap({ try? JSONDecoder().decode(Session.self, from: $0) }), s.end - s.start > 120 else { return nil }
         return s

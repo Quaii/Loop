@@ -42905,6 +42905,77 @@
         }
       }
     },
+    "Live Activities are turned off for Loop. Turn them on in the Settings app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activities are turned off for Loop. Turn them on in the Settings app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-Aktivitäten sind für Loop ausgeschaltet. Schalte sie in der App „Einstellungen“ ein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les activités en direct sont désactivées pour Loop. Activez-les dans l’app Réglages."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las actividades en directo están desactivadas para Loop. Actívalas en la app Ajustes."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As Atividades ao Vivo estão desativadas para o Loop. Ative no app Ajustes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktywności na żywo są wyłączone dla Loop. Włącz je w aplikacji Ustawienia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эфир активности выключен для Loop. Включите его в приложении «Настройки»."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأنشطة المباشرة متوقفة لتطبيق Loop. شغّلها في تطبيق الإعدادات."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 的实时活动已关闭。请在“设置”App 中打开。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopのライブアクティビティがオフです。「設定」Appでオンにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop의 실시간 현황이 꺼져 있습니다. 설정 앱에서 켜세요."
+          }
+        }
+      }
+    },
     "Live heart rate": {
       "extractionState": "manual",
       "localizations": {
@@ -73222,6 +73293,77 @@
         }
       }
     },
+    "The Lock Screen and the Dynamic Island stay empty, because the app was installed without its extensions. Install it again and keep them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Lock Screen and the Dynamic Island stay empty, because the app was installed without its extensions. Install it again and keep them."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperrbildschirm und Dynamic Island bleiben leer, weil die App ohne ihre Erweiterungen installiert wurde. Installiere sie noch einmal und behalte sie dabei."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’écran verrouillé et la Dynamic Island restent vides, car l’app a été installée sans ses extensions. Réinstallez-la en les gardant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pantalla bloqueada y la Dynamic Island quedan vacías porque la app se instaló sin sus extensiones. Instálala de nuevo y consérvalas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Tela Bloqueada e a Dynamic Island ficam vazias porque o app foi instalado sem as extensões. Instale de novo e mantenha-as."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekran blokady i Dynamic Island pozostają puste, bo aplikację zainstalowano bez rozszerzeń. Zainstaluj ją ponownie i zachowaj je."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экран блокировки и Dynamic Island остаются пустыми, потому что приложение установлено без расширений. Установите его снова, сохранив их."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى شاشة القفل وDynamic Island فارغتين لأن التطبيق ثُبّت دون ملحقاته. ثبّته مجددًا مع الإبقاء عليها."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定屏幕和灵动岛没有内容，因为安装 App 时未包含其扩展。请重新安装并保留扩展。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appが拡張機能なしでインストールされたため、ロック画面とDynamic Islandには何も表示されません。拡張機能を残して入れ直してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱이 확장 프로그램 없이 설치되어 잠금 화면과 Dynamic Island가 비어 있습니다. 확장 프로그램을 유지한 채 다시 설치하세요."
+          }
+        }
+      }
+    },
     "The Mac gave an answer the app doesn't know. Use the same version on both.": {
       "extractionState": "manual",
       "localizations": {
@@ -96506,6 +96648,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "젊어지는 중"
+          }
+        }
+      }
+    },
+    "iOS didn't show the workout on the Lock Screen: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS didn't show the workout on the Lock Screen: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS hat das Training nicht auf dem Sperrbildschirm gezeigt: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS n’a pas affiché l’entraînement sur l’écran verrouillé : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS no mostró el entrenamiento en la pantalla bloqueada: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O iOS não mostrou o treino na Tela Bloqueada: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS nie pokazał treningu na ekranie blokady: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS не показала тренировку на экране блокировки: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعرض iOS التمرين على شاشة القفل: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 没有在锁定屏幕上显示训练：%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOSがワークアウトをロック画面に表示しませんでした：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS가 잠금 화면에 운동을 표시하지 않았습니다: %@"
           }
         }
       }

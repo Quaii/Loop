@@ -38,6 +38,7 @@ struct StartWorkoutPage: View {
                     Toggle("Vibrate when the zone changes", isOn: $zones).switchTint()
                 } footer: { if sport == "strength", rest == RestTimer.byPulse { Text("The band vibrates when your pulse is halfway back to rest, after five minutes at the latest.") } else if zones { Text("Differently for a higher and a lower zone. How is set on the band's page under Vibrations.") } }
                 if model.strap.state != .connected { Note("Without a connected band there is no heart rate now. If you wear it, it sends the workout later.") }
+                if let t = Training.trouble { Note("\(t)") }
             }
             .haptic(.selection, trigger: sport)
             .onAppear { if usual.isEmpty { usual = model.usualSports(7) } }

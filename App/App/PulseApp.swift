@@ -18,7 +18,13 @@ import SwiftUI
                 .environment(\.locale, language.locale).environment(\.layoutDirection, language.layoutDirection)
                 .tint(.plain).scrollIndicators(.hidden)
                 .background { ThemeSetter(theme: theme) }
-                .task { await model.start() }
+                .task {
+                    #if DEBUG
+                    // A workout that begins before anything is loaded, as from Control Center.
+                    if UserDefaults.standard.bool(forKey: "early") { model.startWorkout("running") }
+                    #endif
+                    await model.start()
+                }
                 .onOpenURL { model.keeper.offered = Pairing(link: $0) }
                 .onChange(of: phase) {
                     if phase == .active { model.wake(); Task { await HomeIcon.tidy() } }
