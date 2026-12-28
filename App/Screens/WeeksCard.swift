@@ -16,11 +16,20 @@ struct WeeksCard: View {
         self.title = title; self.day = day; self.tone = tone; self.usual = usual; self.value = value; self.text = text
     }
 
-    var body: some View {
-        // Five weeks that include the day the page is about, also when that is long ago.
+    /// One value makes no line. Whoever puts a name or a choice above the card asks first.
+    static func hasLine(_ model: Model, _ day: Date?, _ value: @escaping (DayRecord) -> Double?) -> Bool {
+        let span = span(day)
+        return model.days.lazy.filter { span.contains($0.key) && value($0.value) != nil }.prefix(2).count > 1
+    }
+    /// Five weeks that include the day the page is about, also when that is long ago.
+    private static func span(_ day: Date?) -> ClosedRange<Date> {
         let today = Calendar.current.startOfDay(for: .now), last = min(today, Calendar.current.date(byAdding: .day, value: 17, to: day ?? today) ?? today)
-        let first = Calendar.current.date(byAdding: .day, value: -34, to: last) ?? last
-        let all = model.days.filter { $0.key >= first && $0.key <= last }.compactMap { day, record in value(record).map { FlowChart.Point(at: day, value: $0) } }.sorted { $0.at < $1.at }
+        return (Calendar.current.date(byAdding: .day, value: -34, to: last) ?? last)...last
+    }
+
+    var body: some View {
+        let span = Self.span(day)
+        let all = model.days.filter { span.contains($0.key) }.compactMap { day, record in value(record).map { FlowChart.Point(at: day, value: $0) } }.sorted { $0.at < $1.at }
         let picked = touched.flatMap { t in all.min { abs($0.at.timeIntervalSince(t)) < abs($1.at.timeIntervalSince(t)) } }
         if all.count > 1 {
             Part(title) {

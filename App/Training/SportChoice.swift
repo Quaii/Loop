@@ -57,7 +57,7 @@ struct SportChoice: View {
 
     var body: some View {
         let words = search.trimmingCharacters(in: .whitespaces)
-        SettingsForm(Text("Sport"), mood: .sea) {
+        SettingsForm(Text("Sport")) {
             if words.isEmpty { ForEach(Sports.groups.indices, id: \.self) { i in Part(Sports.groups[i].name) { grid(Sports.groups[i].ids) } } }
             else { grid(Sports.all.map(\.id).filter { Sports.name($0).localizedCaseInsensitiveContains(words) }) }
         }

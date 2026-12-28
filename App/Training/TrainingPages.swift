@@ -17,7 +17,7 @@ struct StartWorkoutPage: View {
 
     var body: some View {
         NavigationStack {
-            SettingsForm(Text("Start a workout"), mood: .sea) {
+            SettingsForm(Text("Start a workout")) {
                 SportGrid {
                     // A sport picked from the whole list takes the first place, so that it can be seen.
                     let usual = usual.contains(sport) ? usual : [sport] + usual.dropLast()
@@ -88,7 +88,7 @@ struct LiveWorkoutPage: View {
                 }
                 .lineLimit(1).padding(.horizontal, 16).padding(.bottom, 24)
             }
-            .scenicPage(.sea) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar).cardRows()
+            .scenicPage { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar).cardRows()
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button { t.isPresented = false } label: { Image(systemName: "chevron.down") }.accessibilityLabel("Close") } }
             .bottomBar {
                 // Always within reach, and never under the round buttons.
@@ -161,7 +161,7 @@ private struct AddSet: View {
         let done = model.training.sets.filter { $0.exercise == exercise }.count
         let names = Lifts.all + Set(model.entries.flatMap { e -> [String] in if case .workout(let s) = e.content { s.sets.map(\.exercise) } else { [] } }).subtracting(Lifts.all).sorted()
         NavigationStack {
-            SettingsForm(Text("Add a set"), mood: .sea) {
+            SettingsForm(Text("Add a set")) {
                 SettingsSection {
                     RowPicker("Exercise", selection: $exercise) { ForEach(names, id: \.self) { Text(verbatim: Lifts.name($0)).tag($0) }; Text("Your own").tag("") }
                     if exercise.isEmpty { TextField("Name", text: $own) }

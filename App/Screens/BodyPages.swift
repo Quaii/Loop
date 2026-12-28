@@ -11,63 +11,78 @@ extension Model {
     var load: TrainingLoad? { TrainingLoad(Dictionary(days.values.compactMap { r in r.daily.strain.map { (r.day, $0) } }, uniquingKeysWith: { $1 }), on: Self.key(.now)) }
 }
 
-/// Soft light that drifts slowly inside a circle, with fine marks around it. It stands still when the person asked for less motion.
-/// As long as the age isn't known it is an empty circle.
+/// A soft shape that never quite settles, lit from its edge, with fine dust drifting outwards in it. The calmer the shape, the younger the body.
+/// It stands still when the person asked for less motion. As long as the age isn't known it is an empty circle.
 struct AgeOrb: View {
     let age: Double?, own: Double
     var size: CGFloat = 250
     @Environment(\.accessibilityReduceMotion) private var isStill
     @Environment(\.isColorful) private var isColorful
+    @Environment(\.colorScheme) private var scheme
+    @State private var isSeen = true
 
-    private var tints: [Color] {
-        guard isColorful else { return [Color(white: 0.72), Color(white: 0.55), Color(white: 0.85)] }
-        return (age ?? own) <= own ? [Color(dark: 0x7FB8A4, light: 0x8CC4B0), Color(dark: 0x6E9FC0, light: 0x8FB9D6), Color(dark: 0xC9DDB0, light: 0xD8E7C0)]
-                          : [Color(dark: 0xD9A27C, light: 0xE6B592), Color(dark: 0xC47F74, light: 0xDB9C91), Color(dark: 0xE8CF9F, light: 0xF1DDB4)]
+    private var isLarge: Bool { size > 180 }
+    /// From the top of the shape to its bottom.
+    private var light: (top: Color, bottom: Color) {
+        guard isColorful else { return (Color(white: 0.85), Color(white: 0.55)) }
+        let off = (age ?? own) - own
+        return off < -0.5 ? (Color(dark: 0x9BF0C8, light: 0x5CC79A), Color(dark: 0x3FB6C9, light: 0x3E9FC4)) : off <= 0.5 ? (Color(dark: 0x8FD6F2, light: 0x58AEDC), Color(dark: 0x6F86E8, light: 0x6A7FD8)) : (Color(dark: 0xFFD08A, light: 0xEFA64C), Color(dark: 0xF0805E, light: 0xDE6B4E))
     }
 
     var body: some View {
         ZStack {
-            marks
-            if age == nil { Circle().fill(Color.primary.opacity(0.08)).frame(width: size * 0.78, height: size * 0.78) } else {
-                TimelineView(.animation(minimumInterval: 1 / 60, paused: isStill)) { time in
-                    let t = isStill ? 4 : time.date.timeIntervalSinceReferenceDate
-                    light(t).scaleEffect(1 + 0.018 * sin(t * 0.7))
+            if age == nil { Circle().fill(Color.primary.opacity(0.08)).padding(size * 0.1) } else {
+                TimelineView(.animation(minimumInterval: 1 / 60, paused: isStill || !isSeen)) { time in
+                    let t = isStill ? 4 : time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 100_000)
+                    // Larger than its place, so that the glow isn't cut off.
+                    Canvas { c, s in draw(&c, s, t) }.frame(width: size * 1.5, height: size * 1.5)
                 }
-                .frame(width: size * 0.78, height: size * 0.78)
+                .frame(width: size, height: size)
             }
             VStack(spacing: 0) {
-                Text(verbatim: age?.digits(1) ?? "–").font(.system(size: size * 0.24, weight: .semibold, design: .rounded)).monospacedDigit().contentTransition(.numericText())
-                Text("Body age").font(size < 230 ? .footnote.weight(.medium) : .subheadline.weight(.medium)).opacity(0.85)
+                Text(verbatim: age?.digits(1) ?? "–").font(.system(size: size * (isLarge ? 0.22 : 0.25), weight: .semibold)).monospacedDigit().contentTransition(.numericText())
+                if isLarge { Text("Body age").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft) }
             }
-            .foregroundStyle(age == nil ? Color.primary : Color(white: 0.1)).lineLimit(1)
+            .lineLimit(1)
         }
         .frame(width: size, height: size).accessibilityElement(children: .combine)
+        .onAppear { isSeen = true }.onDisappear { isSeen = false }
     }
 
-    private func light(_ t: Double) -> some View {
-        Canvas { c, s in
-            c.fill(Path(CGRect(origin: .zero, size: s)), with: .color(tints[2]))
-            c.addFilter(.blur(radius: s.width * 0.13))
-            for i in 0..<5 {
-                let a = t * (0.11 + 0.03 * Double(i)) + Double(i) * 1.9, far = s.width * (0.2 + 0.07 * sin(t * 0.17 + Double(i)))
-                let r = s.width * (0.24 + 0.04 * Double(i % 3)), x = s.width / 2 + cos(a) * far, y = s.height / 2 + sin(a * 0.9) * far
-                c.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)), with: .color(tints[i % 3].opacity(0.85)))
+    private func draw(_ c: inout GraphicsContext, _ s: CGSize, _ t: Double) {
+        let middle = CGPoint(x: s.width / 2, y: s.height / 2), r = size * 0.4, light = light
+        // Older than the calendar makes it a little more restless.
+        let unrest = 0.022 + 0.02 * min(max(((age ?? own) - own) / 8 + 0.4, 0), 1)
+        let shape = Self.shape(middle, r, unrest, t), box = CGRect(x: middle.x - r, y: middle.y - r, width: 2 * r, height: 2 * r)
+        let wash = GraphicsContext.Shading.linearGradient(Gradient(colors: [light.top, light.bottom]), startPoint: CGPoint(x: box.midX, y: box.minY), endPoint: CGPoint(x: box.midX, y: box.maxY))
+        c.drawLayer { g in g.opacity = 0.55 + 0.1 * sin(t * 0.6); g.addFilter(.blur(radius: r * 0.2)); g.stroke(shape, with: wash, lineWidth: r * 0.2) }
+        c.drawLayer { g in
+            g.clip(to: shape)
+            g.fill(shape, with: wash)
+            // The inside is deep and clears towards the edge. Its middle wanders, so that the light on the edge does too.
+            let well = CGPoint(x: middle.x + cos(t * 0.31) * r * 0.09, y: middle.y + sin(t * 0.23) * r * 0.09), deep = scheme == .dark ? Color(white: 0.05) : .white
+            g.fill(Path(box.insetBy(dx: -r * 0.3, dy: -r * 0.3)), with: .radialGradient(Gradient(stops: [.init(color: deep.opacity(0.94), location: 0), .init(color: deep.opacity(0.88), location: 0.5), .init(color: deep.opacity(0.45), location: 0.8), .init(color: deep.opacity(0), location: 1)]), center: well, startRadius: 0, endRadius: r * 1.06))
+            for i in 0..<(isLarge ? 110 : 54) {
+                let n = Double(i), way = (t * (0.035 + 0.02 * Self.chance(n)) + Self.chance(n + 0.5)).truncatingRemainder(dividingBy: 1), a = n * 2.39996 + t * 0.06
+                let far = r * (0.3 + 0.75 * way), d = size * (0.004 + 0.004 * Self.chance(n + 0.25))
+                g.fill(Path(ellipseIn: CGRect(x: middle.x + cos(a) * far - d, y: middle.y + sin(a) * far - d, width: 2 * d, height: 2 * d)), with: .color((scheme == .dark ? Color.white : light.bottom).opacity(0.6 * sin(.pi * way))))
             }
-            let glow = s.width * 0.28
-            c.fill(Path(ellipseIn: CGRect(x: s.width * 0.16, y: s.height * 0.08, width: glow * 1.5, height: glow)), with: .color(.white.opacity(0.4)))
         }
-        .clipShape(.circle)
+        c.stroke(shape, with: wash, lineWidth: max(size * 0.008, 1.2))
     }
 
-    /// Ten years to each side of the real age, which is at the top.
-    private var marks: some View {
-        let part = age.map { min(max(($0 - own) / 10, -1), 1) } ?? 0
-        return ZStack {
-            ForEach(-30...30, id: \.self) { i in
-                let place = Double(i) / 30, isIn = age == nil ? false : part < 0 ? place <= 0 && place >= part : place >= 0 && place <= part
-                Capsule().fill(isIn ? AnyShapeStyle(tints[1]) : AnyShapeStyle(Color.primary.opacity(i % 15 == 0 ? 0.45 : 0.18)))
-                    .frame(width: 2, height: i % 15 == 0 ? 13 : 8).offset(y: -size / 2 + 7).rotationEffect(.degrees(place * 130))
+    /// A number from 0 to 1 that is always the same for a speck.
+    private static func chance(_ n: Double) -> Double { let v = sin(n * 12.9898) * 43_758.5453; return v - v.rounded(.down) }
+
+    /// A circle that three slow waves run around, each at its own pace, so that it never repeats.
+    private static func shape(_ m: CGPoint, _ r: CGFloat, _ unrest: Double, _ t: Double) -> Path {
+        Path { p in
+            for i in 0..<120 {
+                let a = Double(i) / 120 * 2 * .pi, wave = 0.9 * sin(2 * a + t * 0.42) + 0.8 * sin(3 * a - t * 0.56 + 1.3) + 0.4 * sin(5 * a + t * 0.83 + 2.1), far = r * (1 + unrest * wave)
+                let q = CGPoint(x: m.x + cos(a) * far, y: m.y + sin(a) * far)
+                if i == 0 { p.move(to: q) } else { p.addLine(to: q) }
             }
+            p.closeSubpath()
         }
     }
 }
@@ -77,7 +92,7 @@ struct BodyAgePage: View {
 
     var body: some View {
         let f = model.fitness, own = model.person.age()
-        SettingsForm(Text("Body age"), mood: (f?.age ?? own) <= own ? .sage : .sand) {
+        SettingsForm(Text("Body age")) {
             if let f, let age = f.age {
                 VStack(spacing: 14) {
                     AgeOrb(age: age, own: own)
@@ -158,7 +173,7 @@ struct LoadPage: View {
     @Environment(Model.self) private var model
     @Environment(\.tones) private var tones
     var body: some View {
-        SettingsForm(Text("Training load"), mood: .sea) {
+        SettingsForm(Text("Training load")) {
             if let load = model.load {
                 let top = max(load.week, load.month, 1) * 1.15
                 VStack(spacing: 10) {
@@ -186,7 +201,7 @@ struct FitnessPage: View {
 
     var body: some View {
         let f = model.fitness
-        SettingsForm(Text("Fitness"), mood: .sea) {
+        SettingsForm(Text("Fitness")) {
             if f == nil { Empty(icon: "figure.run", title: "Not enough days yet", text: "Wear the band for about two weeks, also at night.") }
             if let f {
                 VStack(spacing: 10) {
@@ -246,7 +261,7 @@ struct VariabilityPage: View {
 
     var body: some View {
         let strap = model.strap
-        SettingsForm(Text("Measure HRV"), mood: .sage) {
+        SettingsForm(Text("Measure HRV")) {
             TimelineView(.periodic(from: .now, by: 0.5)) { time in
                 let gone = began.map { min(time.date.timeIntervalSince($0), Self.length) } ?? 0
                 ZStack {
@@ -301,7 +316,7 @@ struct HeartTracePage: View {
     var body: some View {
         let strap = model.strap, trace = strap.trace, isBusy = trace.map { !$0.isOver } ?? false
         let canRecord = strap.state == .connected && (model.showsSample || strap.paired?.model?.uppercased().contains("MG") == true)
-        SettingsForm(Text("ECG"), mood: .clay) {
+        SettingsForm(Text("ECG")) {
             if let trace {
                 switch trace {
                 case .preparing: SettingsSection { HStack(spacing: 10) { ProgressView(); Text("One moment") } }
@@ -321,7 +336,7 @@ struct HeartTracePage: View {
             if !earlier.isEmpty {
                 SettingsSection("Earlier") {
                     ForEach(earlier, id: \.id) { e in
-                        PageLink { SettingsForm(Text("ECG"), mood: .clay) { TraceCard(trace: e.trace, at: e.at); RemoveButton(id: e.id) } } label: {
+                        PageLink { SettingsForm(Text("ECG")) { TraceCard(trace: e.trace, at: e.at); RemoveButton(id: e.id) } } label: {
                             LabeledContent { Text(verbatim: e.at.formatted(.inApp.day().month(.abbreviated).hour().minute())) } label: { Text(TraceCard.name(e.trace.result)) }.lineLimit(1).minimumScaleFactor(0.75)
                         }
                     }
@@ -421,6 +436,6 @@ struct TraceTried: View {
         func bump(_ at: Double, _ wide: Double, _ high: Double) -> Double { high * exp(-pow((t - at) / wide, 2)) }
         return Int(bump(0.12, 0.025, 120) + bump(0.235, 0.01, -110) + bump(0.26, 0.012, 1_000) + bump(0.29, 0.012, -220) + bump(0.5, 0.045, 240) + 12 * sin(Double(i) / 40))
     })
-    var body: some View { SettingsForm(Text("ECG"), mood: .sage) { TraceCard(trace: Self.trace, at: .now) } }
+    var body: some View { SettingsForm(Text("ECG")) { TraceCard(trace: Self.trace, at: .now) } }
 }
 #endif

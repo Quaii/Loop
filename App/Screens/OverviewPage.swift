@@ -84,7 +84,7 @@ struct OverviewPage: View {
     }
 
     var body: some View {
-        SettingsForm(Text("Look back"), mood: .sage) {
+        SettingsForm(Text("Look back")) {
             VStack(spacing: 10) {
                 large
                 QuickRow {

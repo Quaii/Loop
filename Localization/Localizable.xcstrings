@@ -17203,6 +17203,77 @@
         }
       }
     },
+    "Cards on Home follow your finger, and many can also be flat.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards on Home follow your finger, and many can also be flat."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karten auf der Startseite folgen deinem Finger, und viele gibt es auch flach."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les cartes de l'accueil suivent votre doigt, et beaucoup peuvent aussi être plates."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las tarjetas de Inicio siguen tu dedo y muchas también pueden ser bajas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os cartões do Início seguem o seu dedo, e muitos também podem ser baixos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karty na ekranie głównym podążają za palcem, a wiele z nich może być też niskich."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карточки на главной следуют за пальцем, и многие можно сделать низкими."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتبع بطاقات الرئيسية إصبعك، ويمكن لكثير منها أن تكون منخفضة أيضًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主页卡片会跟随手指移动，许多卡片还可设为扁平。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームのカードが指についてきます。多くは低い形にもできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 카드가 손가락을 따라 움직이고, 낮은 크기로도 만들 수 있습니다."
+          }
+        }
+      }
+    },
     "Careful with updates": {
       "extractionState": "manual",
       "localizations": {
@@ -29269,6 +29340,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "다섯 번"
+          }
+        }
+      }
+    },
+    "Flat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flach"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plate"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plana"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixa"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niska"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Низкая"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منخفضة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扁平"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低め"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "낮게"
           }
         }
       }
@@ -69672,6 +69814,77 @@
         }
       }
     },
+    "Sleep, Training and Body show more at first glance.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep, Training and Body show more at first glance."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf, Training und Körper zeigen mehr auf den ersten Blick."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sommeil, Entraînement et Corps montrent plus de choses d'un coup d'œil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sueño, Entreno y Cuerpo muestran más de un vistazo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sono, Treino e Corpo mostram mais à primeira vista."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen, Trening i Ciało pokazują więcej na pierwszy rzut oka."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Сон», «Тренировки» и «Тело» показывают больше с первого взгляда."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرض صفحات النوم والتدريب والجسم المزيد من النظرة الأولى."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠、训练和身体页面一眼就能看到更多。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠、トレーニング、からだがひと目でもっと見えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수면, 운동, 신체 페이지가 한눈에 더 많이 보여 줍니다."
+          }
+        }
+      }
+    },
     "Sleep, recovery and strain, straight from your WHOOP. Loop is fully independent of the WHOOP app and of WHOOP's servers.": {
       "extractionState": "manual",
       "localizations": {
@@ -97784,6 +97997,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 신체"
+          }
+        }
+      }
+    },
+    "Your body age has a new, softly moving look.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your body age has a new, softly moving look."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Körperalter hat ein neues, sanft bewegtes Aussehen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre âge corporel a une nouvelle apparence, doucement animée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu edad corporal tiene un aspecto nuevo que se mueve suavemente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sua idade corporal tem um visual novo, em movimento suave."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiek twojego ciała ma nowy, łagodnie poruszający się wygląd."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возраст тела выглядит по-новому и мягко движется."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لعمر جسمك مظهر جديد يتحرك بنعومة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身体年龄有了轻柔流动的新外观。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "からだ年齢が、やわらかく動く新しい見た目になりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신체 나이가 부드럽게 움직이는 새 모습이 되었습니다."
           }
         }
       }

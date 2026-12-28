@@ -1,10 +1,14 @@
 import SwiftUI
 
+/// Where the cards of a layout stand, for a finger that carries one of them.
+final class CardSlots: @unchecked Sendable { var ids: [HomeCard] = [], frames: [CGRect] = [], width: CGFloat = 0 }
+
 /// Cards below each other. Small ones that follow each other stand in pairs; one that is left over takes the whole width.
 /// Where each card has a size of its own, a small one always stays small, and the next small one moves up beside it.
 /// All of them are children of one layout, so that a card can glide to any other place.
 struct CardFlow: Layout {
     var spacing: CGFloat = 10, columns = 2, keepsSizes = false
+    var slots: CardSlots?
 
     private struct Small: LayoutValueKey { static let defaultValue = false }
     static func mark(_ view: some View, small: Bool) -> some View { view.layoutValue(key: Small.self, value: small) }
@@ -41,12 +45,17 @@ struct CardFlow: Layout {
         return CGSize(width: width, height: heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0)))
     }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Measured) {
-        var y = bounds.minY
+        var y = bounds.minY, frames = [CGRect](repeating: .zero, count: subviews.count)
         for (row, height) in zip(cache.rows, heights(bounds.width, subviews, &cache)) {
             let s = CGSize(width: own(row, bounds.width, subviews), height: height)
-            for (n, i) in row.enumerated() { subviews[i].place(at: CGPoint(x: bounds.minX + CGFloat(n) * (s.width + spacing), y: y), proposal: .init(s)) }
+            for (n, i) in row.enumerated() {
+                let p = CGPoint(x: bounds.minX + CGFloat(n) * (s.width + spacing), y: y)
+                subviews[i].place(at: p, proposal: .init(s))
+                frames[i] = CGRect(x: p.x - bounds.minX, y: p.y - bounds.minY, width: s.width, height: s.height)
+            }
             y += s.height + spacing
         }
+        slots?.frames = frames; slots?.width = bounds.width
     }
 }
 

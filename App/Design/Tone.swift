@@ -145,11 +145,10 @@ struct Landscape: View {
     }
 }
 
-/// What lies behind a page further in: its own color while the background follows the scores, or the same as everywhere.
-private struct PageLandscape: View {
-    let own: Mood?
+/// What lies behind a page further in: the same as everywhere, so that opening one changes nothing behind it.
+struct PageLandscape: View {
     @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
-    var body: some View { Landscape(mood: scene.mood(own ?? SharedScene.shared.mood)) }
+    var body: some View { Landscape(mood: scene.mood(SharedScene.shared.mood)) }
 }
 
 private extension Color {
@@ -175,7 +174,7 @@ extension [Gradient.Stop] {
 extension View {
     /// The first pages of the four parts have nothing of their own behind them: the landscape there belongs to all four.
     /// Like `pinnedHeader`, for a page that isn't one plain color: what scrolls away fades out itself, so nothing has to be painted over it.
-    func scenicPage<Header: View>(_ mood: Mood? = nil, isFirst: Bool = false, @ViewBuilder header: () -> Header) -> some View {
+    func scenicPage<Header: View>(isFirst: Bool = false, @ViewBuilder header: () -> Header) -> some View {
         let header = header()
         return softTop().scrollIndicators(.hidden)
             .mask {
@@ -194,7 +193,7 @@ extension View {
                 }
             }
             .topBar { header.frame(maxWidth: .infinity) }
-            .background { if isFirst { SeeThrough() } else { PageLandscape(own: mood) } }
+            .background { if isFirst { SeeThrough() } else { PageLandscape() } }
     }
 }
 #endif

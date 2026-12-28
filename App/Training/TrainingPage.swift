@@ -53,14 +53,12 @@ struct Flame: View {
 struct TrainingPage: View {
     @Environment(Model.self) private var model
     @State private var day = Calendar.current.startOfDay(for: .now)
-    @State private var shown = Date.now
     @State private var isStarting = false
     @State private var pulse: [PulsePoint]?
 
     var body: some View {
         let workouts = model.workouts(on: day), trained = Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty })
-        SettingsForm(tr("Training"), small: shown.formatted(.inApp.month(.wide).year()), mood: .sea) { Flame() } content: {
-            HomeCalendar(used: trained, selection: $day, named: $shown).padding(.bottom, -18)
+        SettingsForm(tr("Training")) { Flame(); DayBar(day: $day, used: Set(model.days.keys).union(trained)) } content: {
             // First the day, which fills itself. A workout is only a part of it.
             if model.days[day] == nil { StrainTop(day: day) } else { NavigationLink { ScorePage(score: .strain, day: day) } label: { StrainTop(day: day) }.buttonStyle(CardPress()) }
             VStack(spacing: 10) {
@@ -102,18 +100,15 @@ private struct StrainTop: View {
     @Environment(Model.self) private var model
     var body: some View {
         let record = model.days[day], strain = record.flatMap(Score.strain.value), plan = model.plan(on: day), isToday = Calendar.current.isDateInToday(day)
-        VStack(spacing: 14) {
-            BigRing(score: .strain, value: strain, size: 172, goal: plan?.part)
-            VStack(spacing: 4) {
-                Text(verbatim: record == nil && !isToday ? tr("No results for this day.") : Score.word(.strain, strain, isRunning: false)).font(.title3.weight(.semibold))
-                if let plan {
-                    let goal = "\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))"
-                    Text(verbatim: plan.kind == .rest ? tr("Rest until you feel well again") : tr("Goal: \(goal)") + " · " + plan.standing(strain ?? 0, isToday: isToday)).font(.subheadline).foregroundStyle(Color.soft).monospacedDigit()
-                }
+        CircleTop { BigRing(score: .strain, value: strain, size: 104, goal: plan?.part) } words: {
+            Text(verbatim: record == nil && !isToday ? tr("No results for this day.") : Score.word(.strain, strain, isRunning: false)).font(.title2.weight(.semibold))
+            if let plan {
+                let goal = "\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))"
+                Text(verbatim: plan.kind == .rest ? tr("Rest until you feel well again") : tr("Goal: \(goal)")).font(.subheadline).foregroundStyle(Color.soft).monospacedDigit()
+                let standing = plan.standing(strain ?? 0, isToday: isToday)
+                if !standing.isEmpty { Text(verbatim: standing).font(.subheadline).foregroundStyle(Color.soft).monospacedDigit() }
             }
-            .minimumScaleFactor(0.7)
         }
-        .lineLimit(1).frame(maxWidth: .infinity).padding(.top, 8).contentShape(.rect).accessibilityElement(children: .combine)
     }
 }
 

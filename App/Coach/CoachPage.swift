@@ -31,7 +31,7 @@ struct CoachPage: View {
                 .onChange(of: coach.lines) { reader.scrollTo("end", anchor: .bottom) }
             }
             .scrollDismissesKeyboard(.interactively)
-            .scenicPage(.dusk) { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar)
+            .scenicPage { Color.clear.frame(height: 0) }.toolbarBackground(.hidden, for: .navigationBar)
             .overlay { if coach.lines.isEmpty { if service == .none { setUp } else if !isTyping { hello } } }
             .modifier(PageTitle(title: Text("Coach")))
             .toolbar {
@@ -173,7 +173,7 @@ private struct TalksPage: View {
             }
             .onDelete { for i in $0.map({ model.coach.talks[$0] }) { model.coach.remove(i) } }
         }
-        .listStyle(.plain).scrollContentBackground(.hidden).background { Landscape(mood: .dusk) }.toolbarBackground(.hidden, for: .navigationBar).overlay { if model.coach.talks.isEmpty { Empty(icon: "bubble.left", title: "No talks yet", text: "They stay on this iPhone and in your backups.") } }
+        .listStyle(.plain).scrollContentBackground(.hidden).background { PageLandscape() }.toolbarBackground(.hidden, for: .navigationBar).overlay { if model.coach.talks.isEmpty { Empty(icon: "bubble.left", title: "No talks yet", text: "They stay on this iPhone and in your backups.") } }
         .modifier(PageTitle(title: Text("Earlier talks")))
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
     }
@@ -185,7 +185,7 @@ private struct SentPage: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         let sent = Array(model.coach.sent.enumerated().reversed())
-        SettingsForm(Text("What was sent"), mood: .dusk) {
+        SettingsForm(Text("What was sent")) {
             if sent.isEmpty { Empty(icon: "eye", title: "Nothing was sent", text: "Since the app was opened. Answers made on this iPhone never show up here.") }
             ForEach(sent, id: \.offset) { _, s in
                 SettingsSection { Text(verbatim: s.text).font(.caption2.monospaced()).foregroundStyle(Color.soft).textSelection(.enabled).environment(\.layoutDirection, .leftToRight) } header: { Text(verbatim: "\(s.to), \(s.at.formatted(.inApp.hour().minute()))") }

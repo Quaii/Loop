@@ -22,6 +22,7 @@ struct DayPage: View {
         // Coming into view must not draw it again, so the page below doesn't hear of it.
         DayContent(day: day, record: record, isEmpty: isEmpty, pulse: pulse, limit: isShown ? DayStage.all : stage.cards, stage: stage).equatable()
             .sheet(isPresented: Binding { isShown && editing.isAdding } set: { editing.isAdding = $0 }) { AddCards(cards: DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse ?? [], isLoading: pulse == nil, model: model)).environment(model) }
+            .onChange(of: isShown, initial: true) { if isShown { editing.front = day } }
             .task(id: record) { pulse = isEmpty ? [] : await model.pulse(on: day); await model.coach.makeLine(model) }
     }
 }
@@ -31,21 +32,9 @@ private struct DayContent: View, Equatable {
     /// How many cards are there already. A page out of sight gets them one by one.
     let limit: Int, stage: DayStage
     @Environment(Model.self) private var model
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @AppStorage(HiddenCards.key) private var hidden = HiddenCards()
-    @AppStorage(CardOrder.key) private var order = CardOrder()
-    @AppStorage(CardSizes.key) private var sizes = CardSizes()
     private let editing = HomeEditing.shared
 
     nonisolated static func == (a: Self, b: Self) -> Bool { a.day == b.day && a.limit == b.limit && a.isEmpty == b.isEmpty && a.pulse == b.pulse && a.record == b.record }
-
-    /// The cards to show, as far as the page has been built.
-    private func shown(_ cards: DayCards) -> [HomeCard] {
-        var out: [HomeCard] = []
-        for c in order.all where !hidden.contains(c) && (editing.isOn || cards.has(c)) { if out.count == limit { return out }; out.append(c) }
-        stage.total = out.count
-        return out
-    }
 
     var body: some View {
         let cards = DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse ?? [], isLoading: pulse == nil, model: model)
@@ -56,17 +45,7 @@ private struct DayContent: View, Equatable {
                 else if !model.days.isEmpty, !Calendar.current.isDateInToday(day) { Text("No results for this day.").font(.headline).lineLimit(1).minimumScaleFactor(0.7) }
             }
             .padding(.bottom, 12).allowsHitTesting(!editing.isOn)
-            CardFlow(columns: typeSize.isAccessibilitySize ? 1 : 2, keepsSizes: true) {
-                ForEach(shown(cards)) { card in
-                    Group {
-                        // Without a link nothing can open when the finger that pressed long is lifted.
-                        if editing.isOn { EditableCard(card: card) { CardFace(card: card, cards: cards, size: sizes[card]) } }
-                        else { CardLink(card: card, cards: cards, size: sizes[card]).simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in editing.begin() }) }
-                    }
-                    .isSmallCard(sizes[card] == .small)
-                }
-            }
-            .haptic(.impact(weight: .medium), trigger: editing.isOn)
+            CardBoard(cards: cards, limit: limit, stage: stage)
             Button { if editing.isOn { editing.isAdding = true } else { editing.begin() } } label: {
                 Text(editing.isOn ? "Add cards" : "Edit Home").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).padding(.horizontal, 16).frame(height: 44).contentShape(.capsule)
             }
@@ -195,6 +174,10 @@ private struct SleepTile: View {
     @Environment(\.tones) private var tones
 
     var body: some View {
+        if size == .low { LowTile("Sleep", "moon.fill", night?.asleep.hoursAndMinutes ?? "–") { if let night, !night.pieces.isEmpty { SmallNight(night: night, height: 40) } else { Baseline().frame(height: 30) } } } else { full }
+    }
+
+    private var full: some View {
         Tile("Sleep", "moon.fill", detail: size == .small ? "" : night.map { "\($0.start.clockTime) – \($0.end.clockTime)" } ?? "") {
             Headline(value: night?.asleep.hoursAndMinutes ?? "–", caption: size == .small ? "" : need.map { tr("of \(($0 * 60).hoursAndMinutes) needed") } ?? "", isWide: true, font: .title2)
             if size == .small { Spacer(minLength: 0) }
@@ -255,6 +238,13 @@ private struct SmallCard: View {
 
     var body: some View {
         let now = Self.value(card, record), range = card.vital.flatMap { model.range($0, before: day) }, isUsual = now.flatMap { n in card.vital.flatMap { v in range.map { v.isUsual(n, $0) } } } ?? true
+        if size == .low {
+            LowTile(card.name, card.icon, now.map(text) ?? "–", mark: isUsual ? nil : now.flatMap { n in range.map { n > $0.upperBound } }) { picture(days.map { model.days[$0].flatMap { Self.value(card, $0) } }).frame(height: 36).environment(\.layoutDirection, .leftToRight) }
+        } else { full(now, range, isUsual) }
+    }
+    private var days: [Date] { (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0 - 6, to: day) } }
+
+    private func full(_ now: Double?, _ range: ClosedRange<Double>?, _ isUsual: Bool) -> some View {
         Tile(card.name, card.icon) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Figure(now.map(text) ?? "–", font: .title2, unit: .footnote)
@@ -274,7 +264,7 @@ private struct SmallCard: View {
     }
 
     @ViewBuilder private var week: some View {
-        let dates = (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0 - 6, to: day) }, week = dates.map { model.days[$0].flatMap { Self.value(card, $0) } }
+        let dates = days, week = dates.map { model.days[$0].flatMap { Self.value(card, $0) } }
         let isOfTheDay = card == .stress && record.stress != nil || card == .zones && record.zones?.count == 6
         // One value makes no line and no comparison. The card is just lower then.
         if isOfTheDay || week.count(where: { $0 != nil }) != 1 {
@@ -356,9 +346,14 @@ private struct WeekTile: View {
             Tile("Recovery", "calendar") {
                 Headline(value: average, caption: known.isEmpty ? "" : tr("on average"), isWide: true, font: .title2)
                 Spacer(minLength: 0)
-                HStack(alignment: .bottom, spacing: 5) { ForEach(days.indices, id: \.self) { i in RoundedRectangle(cornerRadius: 3).fill(values[i].map(tones.recovery) ?? Color.primary.opacity(0.14)).frame(height: max(3, 32 * (values[i] ?? 0) / 100)) } }.frame(height: 32, alignment: .bottom)
+                small(days, values)
             }
-        } else { full(days, values, known) }
+        } else if size == .low { LowTile("Recovery this week", "calendar", average) { small(days, values) } }
+        else { full(days, values, known) }
+    }
+
+    private func small(_ days: [Date], _ values: [Double?]) -> some View {
+        HStack(alignment: .bottom, spacing: 5) { ForEach(days.indices, id: \.self) { i in RoundedRectangle(cornerRadius: 3).fill(values[i].map(tones.recovery) ?? Color.primary.opacity(0.14)).frame(height: max(3, 32 * (values[i] ?? 0) / 100)) } }.frame(height: 32, alignment: .bottom)
     }
 
     private func full(_ days: [Date], _ values: [Double?], _ known: [Double]) -> some View {
@@ -398,29 +393,59 @@ private struct PulseTile: View {
     }
 
     var body: some View {
+        let value = points.isEmpty ? "–" : "\((points.map(\.bpm).min() ?? 0).digits(0)) – \((points.map(\.bpm).max() ?? 0).digits(0)) bpm"
+        if size == .low { LowTile("Heart rate", "heart.fill", value) { if points.isEmpty { Baseline().frame(height: 30).opacity(isLoading ? 0 : 1) } else { chart.frame(height: 40) } } }
+        else {
+            Tile("Heart rate", "heart.fill", detail: points.isEmpty || size == .small ? "" : tr("Lowest and highest")) {
+                Figure(value, font: .title2, unit: .footnote)
+                if size == .small { Spacer(minLength: 0) }
+                if isLoading { Color.clear.frame(height: size.chart(84)).bleeds() } else if points.isEmpty { Baseline().frame(height: 40) } else { chart.frame(height: size.chart(84)).bleeds() }
+            }
+        }
+    }
+
+    private var chart: some View {
         let low = points.map(\.bpm).min() ?? 40, high = points.map(\.bpm).max() ?? 180, room = high - low, floor = low - room * 0.35, color = tones(.heart)
         // The line goes from one edge of the card to the other.
         let first = points.first?.start.date ?? day, last = max(points.last?.start.date ?? day, first.addingTimeInterval(1)), span = last.timeIntervalSince(first)
-        Tile("Heart rate", "heart.fill", detail: points.isEmpty || size == .small ? "" : tr("Lowest and highest")) {
-            Figure(points.isEmpty ? "–" : "\(low.digits(0)) – \(high.digits(0)) bpm", font: .title2, unit: .footnote)
-            if size == .small { Spacer(minLength: 0) }
-            if isLoading { Color.clear.frame(height: size.chart(84)).bleeds() } else if points.isEmpty { Baseline().frame(height: 40) } else {
-                Chart {
-                    ForEach(points) { p in
-                        AreaMark(x: .value("Time", p.start.date), yStart: .value("None", floor), yEnd: .value("bpm", p.bpm), series: .value("Part", p.stretch))
-                            .foregroundStyle(LinearGradient(colors: [color.opacity(0.3), color.opacity(0)], startPoint: .top, endPoint: .bottom))
-                        LineMark(x: .value("Time", p.start.date), y: .value("bpm", p.bpm), series: .value("Part", p.stretch))
-                            .foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
-                    }
-                    ForEach(size == .small ? [] : signs(span), id: \.mark.id) { s in
-                        PointMark(x: .value("Time", s.mark.at), y: .value("bpm", s.bpm)).symbolSize(0)
-                            .annotation(position: .top, spacing: 5, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { Image(systemName: s.mark.icon).font(.system(size: 11, weight: .medium)).foregroundStyle(Color.soft) }
-                    }
-                }
-                .chartXScale(domain: first...last).chartYScale(domain: floor...high + room * 0.3)
-                .chartXAxis(.hidden).chartYAxis(.hidden).frame(height: size.chart(84)).bleeds().environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+        return Chart {
+            ForEach(points) { p in
+                AreaMark(x: .value("Time", p.start.date), yStart: .value("None", floor), yEnd: .value("bpm", p.bpm), series: .value("Part", p.stretch))
+                    .foregroundStyle(LinearGradient(colors: [color.opacity(0.3), color.opacity(0)], startPoint: .top, endPoint: .bottom))
+                LineMark(x: .value("Time", p.start.date), y: .value("bpm", p.bpm), series: .value("Part", p.stretch))
+                    .foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
+            }
+            ForEach([.small, .low].contains(size) ? [] : signs(span), id: \.mark.id) { s in
+                PointMark(x: .value("Time", s.mark.at), y: .value("bpm", s.bpm)).symbolSize(0)
+                    .annotation(position: .top, spacing: 5, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { Image(systemName: s.mark.icon).font(.system(size: 11, weight: .medium)).foregroundStyle(Color.soft) }
             }
         }
+        .chartXScale(domain: first...last).chartYScale(domain: floor...high + room * 0.3)
+        .chartXAxis(.hidden).chartYAxis(.hidden).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+    }
+}
+
+/// The lowest a card can be: its value at the front, and its picture beside it.
+struct LowTile<Picture: View>: View {
+    let name: LocalizedStringKey, icon: String, value: String
+    /// Set when the value isn't as usual: whether it is higher.
+    var mark: Bool?
+    @ViewBuilder let picture: Picture
+    init(_ name: LocalizedStringKey, _ icon: String, _ value: String, mark: Bool? = nil, @ViewBuilder picture: () -> Picture) { self.name = name; self.icon = icon; self.value = value; self.mark = mark; self.picture = picture() }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) { Image(systemName: icon).foregroundStyle(Color.soft).accessibilityHidden(true); Text(name) }.font(.subheadline.weight(.semibold)).minimumScaleFactor(0.7)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Figure(value, font: .title3, unit: .footnote)
+                    if let mark { Image(systemName: mark ? "arrow.up" : "arrow.down").font(.footnote.weight(.bold)).foregroundStyle(.orange).accessibilityLabel(mark ? "Higher than usual" : "Lower than usual") }
+                }
+            }
+            .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+            picture.frame(maxWidth: .infinity).accessibilityHidden(true)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, maxHeight: .infinity).cardSurface().accessibilityElement(children: .combine)
     }
 }
 

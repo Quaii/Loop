@@ -5,13 +5,11 @@ import SwiftUI
 /// A settings page. Its title is large at the top and moves into the bar once it has been scrolled away.
 struct SettingsForm<Content: View>: View {
     var title: Text?
-    /// What lies behind the page while the background follows the scores. Without one it is the same as on Home.
-    let mood: Mood?
     /// The first page of a part has a large header like Home, in place of the bar.
     var header: AnyView?
     let content: Content
 
-    init(_ title: Text? = nil, mood: Mood? = nil, @ViewBuilder content: () -> Content) { self.title = title; self.mood = mood; self.content = content() }
+    init(_ title: Text? = nil, @ViewBuilder content: () -> Content) { self.title = title; self.content = content() }
 
     var body: some View {
         #if os(iOS)
@@ -28,7 +26,7 @@ struct SettingsForm<Content: View>: View {
         .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "atEnd") ? .bottom : .top)
         #endif
         // Rows fade into the page below the bar, as they do on Home.
-        .scenicPage(mood, isFirst: header != nil) { if let header { header } else { Color.clear.frame(height: 0) } }
+        .scenicPage(isFirst: header != nil) { if let header { header } else { Color.clear.frame(height: 0) } }
         .cardRows()
         .modifier(PageBar(title: title, isHidden: header != nil))
         #else
@@ -40,8 +38,8 @@ struct SettingsForm<Content: View>: View {
 #if os(iOS)
 extension SettingsForm {
     /// With the large words at the top left and something small at the right, in the same places as on Home.
-    init(_ large: String, small: String, mood: Mood? = nil, @ViewBuilder end: () -> some View = { EmptyView() }, @ViewBuilder content: () -> Content) {
-        self.init(nil, mood: mood, content: content)
+    init(_ large: String, small: String = "", @ViewBuilder end: () -> some View = { EmptyView() }, @ViewBuilder content: () -> Content) {
+        self.init(nil, content: content)
         header = AnyView(HStack(spacing: 8) { HeaderWords(small: small, large: large).accessibilityAddTraits(.isHeader); Spacer(minLength: 8); end() }
             .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.vertical, 4))
     }

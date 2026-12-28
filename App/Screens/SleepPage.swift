@@ -8,15 +8,13 @@ struct SleepPage: View {
     @Binding var isAtRoot: Bool
     @Environment(Model.self) private var model
     @State private var day = Calendar.current.startOfDay(for: .now)
-    @State private var shown = Date.now
 
     var body: some View {
-        SettingsForm(tr("Sleep"), small: shown.formatted(.inApp.month(.wide).year()), mood: .dusk) {
-            HomeCalendar(used: Set(model.days.filter { $0.value.night != nil || $0.value.daily.totalSleepMin != nil }.keys), selection: $day, named: $shown).padding(.bottom, -18)
+        SettingsForm(tr("Sleep")) { DayBar(day: $day, used: Set(model.days.filter { $0.value.night != nil || $0.value.daily.totalSleepMin != nil }.keys)) } content: {
             SleepDay(day: day)
         }
         // A ring or a card on Home brings its day along.
-        .onChange(of: model.opensSleep, initial: true) { if let d = model.opensSleep { day = d; shown = d; model.opensSleep = nil } }
+        .onChange(of: model.opensSleep, initial: true) { if let d = model.opensSleep { day = d; model.opensSleep = nil } }
         .onAppear { isAtRoot = true }.onDisappear { isAtRoot = false }
     }
 }
@@ -61,13 +59,15 @@ struct SleepDay: View {
             NapRows(naps: NightCourse.naps(r))
             if !pulse.isEmpty { Part("Heart rate") { PulseCard(span: night.start.date...night.end.date, points: pulse, workouts: []) } }
         }
-        Part("Last five weeks") {
+        let hours: (DayRecord) -> Double? = { $0.daily.totalSleepMin.map { $0 / 60 } }, score: (DayRecord) -> Double? = { Score.sleep.value($0) }
+        let hasHours = WeeksCard.hasLine(model, day, hours), hasScore = WeeksCard.hasLine(model, day, score)
+        if hasHours || hasScore { Part("Last five weeks") {
             VStack(spacing: 10) {
-                Picker("Last five weeks", selection: $showsScore) { Text("Time asleep").tag(false); Text("Sleep score").tag(true) }.pickerStyle(.segmented).labelsHidden()
-                if showsScore { WeeksCard(nil, day: day, tone: .sleep, value: { Score.sleep.value($0) }) { "\($0.digits(0)) %" } }
-                else { WeeksCard(nil, day: day, tone: .sleep, value: { $0.daily.totalSleepMin.map { $0 / 60 } }) { ($0 * 60).hoursAndMinutes } }
+                if hasHours, hasScore { Picker("Last five weeks", selection: $showsScore) { Text("Time asleep").tag(false); Text("Sleep score").tag(true) }.pickerStyle(.segmented).labelsHidden() }
+                if hasScore, showsScore || !hasHours { WeeksCard(nil, day: day, tone: .sleep, value: score) { "\($0.digits(0)) %" } }
+                else { WeeksCard(nil, day: day, tone: .sleep, value: hours) { ($0 * 60).hoursAndMinutes } }
             }
-        }
+        } }
         QuickRow {
             QuickTile("Details", "list.bullet", .stress) { SleepDetails(day: day) }
             QuickTile("Body clock", "clock.fill", .strain) { ClockPage() }
@@ -112,36 +112,41 @@ private struct TonightRows: View {
     }
 }
 
+/// What a page begins with: a circle as it is on Home, and beside it what it says.
+struct CircleTop<Round: View, Words: View>: View {
+    @ViewBuilder let circle: Round
+    @ViewBuilder let words: Words
+    var body: some View {
+        HStack(spacing: 18) {
+            circle
+            VStack(alignment: .leading, spacing: 3) { words }.lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 4).padding(.bottom, -8).contentShape(.rect).accessibilityElement(children: .combine)
+    }
+}
+
 /// The ring of a score with what it says in words.
 struct ScoreTop: View {
     let score: Score, day: Date, record: DayRecord
     @Environment(Model.self) private var model
 
     var body: some View {
-        let value = score.value(record)
-        VStack(spacing: 16) {
-            BigRing(score: score, value: value, size: 172, goal: score == .strain ? model.plan(on: day)?.part : nil)
-            VStack(spacing: 4) {
-                Text(verbatim: Score.word(score, value, isRunning: score != .stress && record.isRunning())).font(.title3.weight(.semibold)).minimumScaleFactor(0.7)
-                Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)
-                if score == .strain, let plan = model.plan(on: day), plan.kind != .rest { Text("Goal: \("\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))")").font(.subheadline).foregroundStyle(Color.soft).monospacedDigit() }
-                if let why = model.reason(score, on: day) { Text(verbatim: why).font(.footnote).foregroundStyle(Color.soft).lineLimit(3).multilineTextAlignment(.center).padding(.top, 4) }
-            }
+        let value = score.value(record), plan = score == .strain ? model.plan(on: day) : nil
+        CircleTop { BigRing(score: score, value: value, size: 104, goal: plan?.part) } words: {
+            Text(verbatim: Score.word(score, value, isRunning: score != .stress && record.isRunning())).font(.title2.weight(.semibold))
+            Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)
+            if let plan, plan.kind != .rest { Text("Goal: \("\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))")").font(.subheadline).foregroundStyle(Color.soft).monospacedDigit() }
+            if let why = model.reason(score, on: day) { Text(verbatim: why).font(.footnote).foregroundStyle(Color.soft).lineLimit(3) }
         }
-        .lineLimit(1).frame(maxWidth: .infinity).padding(.top, 8).accessibilityElement(children: .combine)
     }
 }
 
 struct NoResults: View {
     let score: Score, day: Date
     var body: some View {
-        VStack(spacing: 16) {
-            BigRing(score: score, value: nil, size: 172)
-            VStack(spacing: 4) {
-                Text("No results for this day.").font(.title3.weight(.semibold))
-                Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)
-            }
+        CircleTop { BigRing(score: score, value: nil, size: 104) } words: {
+            Text("No results for this day.").font(.title3.weight(.semibold))
+            Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)
         }
-        .lineLimit(1).frame(maxWidth: .infinity).padding(.top, 8)
     }
 }

@@ -8,6 +8,8 @@ final class FingerWatch: UIGestureRecognizer {
     /// How far a finger may move for it to be a tap.
     private static let most: CGFloat = 9
     private(set) static var isTap = true
+    /// Something else uses the finger, so no button below it may count it.
+    static func claim() { isTap = false }
     private static weak var one: FingerWatch?
     private var down = CGPoint.zero
 

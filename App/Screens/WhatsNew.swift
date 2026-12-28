@@ -8,6 +8,9 @@ struct Release: Identifiable {
 
     @MainActor static var all: [Release] { [
         Release(version: "0.29", notes: [
+            Note(icon: "hand.draw.fill", tone: .stress, text: tr("Cards on Home follow your finger, and many can also be flat.")),
+            Note(icon: "rectangle.grid.2x2.fill", tone: .sleep, text: tr("Sleep, Training and Body show more at first glance.")),
+            Note(icon: "circle.dotted", tone: .heart, text: tr("Your body age has a new, softly moving look.")),
             Note(icon: "app.fill", tone: .strain, text: tr("Appearance marks the app icon you picked.")),
             Note(icon: "photo.fill", tone: .health, text: tr("The pictures on Import and Credits are there at once."))]),
         Release(version: "0.28", notes: [

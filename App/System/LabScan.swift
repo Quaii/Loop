@@ -67,7 +67,7 @@ struct CheckBlood: View {
 
     var body: some View {
         NavigationStack {
-            SettingsForm(Text("Check the values"), mood: .clay) {
+            SettingsForm(Text("Check the values")) {
                 SettingsSection { DatePicker("Day", selection: $at, in: ...Date.now, displayedComponents: .date) } footer: { Text("The day the blood was taken.") }
                 if values.count == found.count {
                     SettingsSection {

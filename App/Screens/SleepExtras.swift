@@ -142,7 +142,7 @@ struct NeedPage: View {
         let today = Calendar.current.startOfDay(for: .now), f = model.formulas, r = model.days[today], tonight = model.tonight(today)
         let debt = SleepDebt(Array(model.days.values), until: Model.key(today), formulas: f), learned = model.learnedNeed
         let strain = f.need(strain: r?.daily.strain.map(Scale.strain), debt: 0, naps: 0) - f.need(strain: nil, debt: 0, naps: 0)
-        SettingsForm(Text("Sleep need"), mood: .dusk) {
+        SettingsForm(Text("Sleep need")) {
             if let tonight {
                 VStack(alignment: .leading, spacing: 2) { Figure((tonight.needHours * 60).hoursAndMinutes, font: .system(size: 44), unit: .title); Text("needed tonight").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft) }.padding(.horizontal, 6).padding(.bottom, -8)
             }
@@ -234,7 +234,7 @@ struct ClockPage: View {
 
     var body: some View {
         let clock = model.bodyClock
-        SettingsForm(Text("Body clock"), mood: .dusk) {
+        SettingsForm(Text("Body clock")) {
             if let clock {
                 ClockDial(clock: clock).frame(maxWidth: .infinity).padding(.top, 6)
                 VStack(spacing: 10) {
@@ -272,7 +272,7 @@ struct PausePage: View {
     @Environment(Model.self) private var model
     var body: some View {
         let today = Model.key(.now), past = (model.wishes.pauses ?? []).filter { $0.last != nil }.reversed()
-        SettingsForm(Text("Ill or night shift"), mood: .clay) {
+        SettingsForm(Text("Ill or night shift")) {
             SettingsSection {
                 ForEach([Pause.Kind?.none, .ill, .nights], id: \.self) { k in ChoiceRow(isPicked: model.wishes.pause(on: today) == k) { model.change { $0.setPause(k, on: today) } } label: { Text(Self.name(k)) } }
             } footer: { Text("While you are ill, your days don't change what counts as usual, and the plan says rest. With night shifts, irregular times cost no points and messages also come during the day.") }
@@ -290,7 +290,7 @@ struct HabitPage: View {
     @Environment(Model.self) private var model
     var body: some View {
         let recovery = model.influences().first { $0.habit == habit }
-        SettingsForm(Text(verbatim: Habits.name(habit)), mood: .dusk) {
+        SettingsForm(Text(verbatim: Habits.name(habit))) {
             SettingsSection {
                 row("Recovery", recovery) { $0.digits(0) + " %" }
                 row("Time asleep", model.influences { $0.daily.totalSleepMin }.first { $0.habit == habit }) { $0.hoursAndMinutes }
@@ -314,7 +314,7 @@ struct TrialPage: View {
 
     var body: some View {
         let today = Model.key(.now)
-        SettingsForm(Text("Try out a habit"), mood: .dusk) {
+        SettingsForm(Text("Try out a habit")) {
             if let t = model.wishes.trial {
                 let said = model.answers, i = Vault.day(key: today).flatMap { d in Vault.day(key: t.first).map { d - $0 } } ?? 0
                 SettingsSection {

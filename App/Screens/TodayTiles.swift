@@ -129,16 +129,22 @@ struct EnergyTile: View {
     var size = CardSize.medium
     @Environment(\.tones) private var tones
     var body: some View {
+        if size == .low { LowTile("Energy left", "battery.75percent", "\(energy.now.digits(0)) %") { chart.frame(height: 40) } } else { full }
+    }
+    private var chart: some View {
         let color = tones(.health)
-        Tile("Energy left", "battery.75percent", detail: size == .small ? "" : tr("Estimated")) {
-            Figure("\(energy.now.digits(0)) %", font: .title2, unit: .footnote)
-            if size == .small { Spacer(minLength: 0) }
-            Chart(energy.points) { p in
+        return Chart(energy.points) { p in
                 AreaMark(x: .value("Time", p.at.date), y: .value("%", p.level)).foregroundStyle(LinearGradient(colors: [color.opacity(0.3), color.opacity(0)], startPoint: .top, endPoint: .bottom))
                 LineMark(x: .value("Time", p.at.date), y: .value("%", p.level)).foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
             }
             // From getting up to now, over the whole card.
-            .chartXScale(domain: (energy.points.first?.at.date ?? day)...max(energy.points.last?.at.date ?? day, (energy.points.first?.at.date ?? day) + 1)).chartYScale(domain: 0...105).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: size.chart(64)).bleeds().accessibilityHidden(true)
+            .chartXScale(domain: (energy.points.first?.at.date ?? day)...max(energy.points.last?.at.date ?? day, (energy.points.first?.at.date ?? day) + 1)).chartYScale(domain: 0...105).chartXAxis(.hidden).chartYAxis(.hidden).accessibilityHidden(true)
+    }
+    private var full: some View {
+        Tile("Energy left", "battery.75percent", detail: size == .small ? "" : tr("Estimated")) {
+            Figure("\(energy.now.digits(0)) %", font: .title2, unit: .footnote)
+            if size == .small { Spacer(minLength: 0) }
+            chart.frame(height: size.chart(64)).bleeds()
         }
     }
 }
@@ -150,11 +156,19 @@ struct PaceTile: View {
     @Environment(\.tones) private var tones
     var body: some View {
         let isToday = Calendar.current.isDateInToday(day), c = Calendar.current.dateComponents([.hour, .minute], from: .now), minute = isToday ? (c.hour ?? 0) * 60 + (c.minute ?? 0) : 1_439
-        let now = Double(pace.today.last ?? 0), off = now - pace.usual(at: minute), color = tones(.steps), top = max(Double(pace.usual.last ?? 0), now, 1), floor = -top * 0.25
+        let now = Double(pace.today.last ?? 0), off = now - pace.usual(at: minute)
+        if size == .low { LowTile("Steps", "figure.walk", now.digits(0)) { chart.frame(height: 40) } } else {
         Tile(size == .small ? "Steps" : "Steps compared to usual", "figure.walk") {
             Headline(value: now.digits(0), caption: size == .small ? "" : abs(off) < 150 ? tr("as usual by now") : off > 0 ? tr("\(off.digits(0)) more than usual by now") : tr("\((-off).digits(0)) fewer than usual by now"), isWide: true, font: .title2)
             if size == .small { Spacer(minLength: 0) }
-            Chart {
+            chart.frame(height: size.chart(76)).bleeds()
+        }
+        }
+    }
+
+    private var chart: some View {
+        let now = Double(pace.today.last ?? 0), color = tones(.steps), top = max(Double(pace.usual.last ?? 0), now, 1), floor = -top * 0.25
+        return Chart {
                 ForEach(0..<25, id: \.self) { h in
                     LineMark(x: .value("Hour", h), y: .value("Steps", h == 0 ? 0 : pace.usual[h - 1]), series: .value("Day", "usual")).interpolationMethod(.monotone).foregroundStyle(Color.primary.opacity(0.22)).lineStyle(StrokeStyle(lineWidth: 1.75, lineCap: .round))
                 }
@@ -164,8 +178,7 @@ struct PaceTile: View {
                     LineMark(x: .value("Hour", h), y: .value("Steps", steps), series: .value("Day", "today")).interpolationMethod(.monotone).foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
                 }
             }
-            .chartXScale(domain: 0...24).chartYScale(domain: floor...top * 1.06).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: size.chart(76)).bleeds().environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
-        }
+            .chartXScale(domain: 0...24).chartYScale(domain: floor...top * 1.06).chartXAxis(.hidden).chartYAxis(.hidden).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
     }
 }
 
@@ -211,7 +224,7 @@ struct TimeOfDayPage: View {
     @State private var pulse: [PulsePoint] = []
     var body: some View {
         let marks = model.marks(on: day)
-        SettingsForm(Text(verbatim: day.formatted(.inApp.weekday(.wide).day().month(.wide))), mood: .sand) {
+        SettingsForm(Text(verbatim: day.formatted(.inApp.weekday(.wide).day().month(.wide)))) {
             if !pulse.isEmpty { PulseCard(span: day...day.addingTimeInterval(86_400), points: pulse, workouts: model.days[day]?.workouts.map(\.span) ?? [], marks: marks) }
             if marks.isEmpty { Empty(icon: "list.bullet", title: "Nothing yet", text: "Nights, workouts, drinks and notes show up here in the order they happen.") }
             else { SettingsSection { ForEach(marks) { MarkRow(mark: $0) } } }
@@ -425,7 +438,7 @@ struct TypedLog: View {
         // A comma in a number is no comma between two things.
         let clean = typed.replacingOccurrences(of: #"(\d),(\d)"#, with: "$1.$2", options: .regularExpression), found = Said.read(clean, habits: model.wishes.habits)
         NavigationStack {
-            SettingsForm(Text("Write it down"), mood: .dusk) {
+            SettingsForm(Text("Write it down")) {
                 SettingsSection { TextField("2 coffees, 500 ml water, sauna", text: $typed, axis: .vertical).lineLimit(1...4).focused($isTyping) } footer: { Text("Drinks, weight, mood and the habits of your journal are recognized. Everything else becomes a note.") }
                 if !found.isEmpty {
                     SettingsSection("Understood") { ForEach(found.indices, id: \.self) { i in HStack { Text(verbatim: Said.name(found[i])); Spacer(minLength: 6); if case .note = found[i] { Text("Note").foregroundStyle(Color.soft) } }.lineLimit(1) } }

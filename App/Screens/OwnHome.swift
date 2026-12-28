@@ -25,17 +25,17 @@ enum HomeCard: String, CaseIterable, Identifiable {
         }
     }
     /// What a card can be made to. Where more room would show nothing more, there is no larger one.
-    var sizes: [CardSize] { switch self { case .coach: [.medium]; case .plan, .log, .workouts, .tonight: [.small, .medium]; default: CardSize.allCases } }
+    var sizes: [CardSize] { switch self { case .coach: [.medium]; case .plan, .log, .workouts, .tonight: [.small, .medium]; case .timeline: [.small, .medium, .large]; default: CardSize.allCases } }
     var usualSize: CardSize { Self.values.contains(self) ? .small : .medium }
     var vital: Vital? { switch self { case .variability: .variability; case .resting: .resting; case .breathing: .breathing; case .warmth: .warmth; case .oxygen: .oxygen; default: nil } }
 }
 
-/// As on the Home Screen: half as wide as the page, as wide as the page, or also tall.
+/// As on the Home Screen: half as wide as the page, or as wide as the page and low, usual or tall.
 enum CardSize: String, CaseIterable {
-    case small, medium, large
-    var name: LocalizedStringKey { switch self { case .small: "Small"; case .medium: "Medium"; case .large: "Large" } }
+    case small, low, medium, large
+    var name: LocalizedStringKey { switch self { case .small: "Small"; case .low: "Flat"; case .medium: "Medium"; case .large: "Large" } }
     /// The height for a chart that runs to the edges of its card.
-    func chart(_ medium: CGFloat) -> CGFloat { switch self { case .small: 46; case .medium: medium; case .large: 170 } }
+    func chart(_ medium: CGFloat) -> CGFloat { switch self { case .small: 46; case .low: 40; case .medium: medium; case .large: 170 } }
 }
 
 /// The sizes that aren't the usual ones, as they are saved: "sleep:small,heart:large".
@@ -250,14 +250,14 @@ struct HeaderWords: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(verbatim: large).font(.title.bold())
-            HStack(spacing: 5) {
+            if !small.isEmpty || weather && scene == .weather { HStack(spacing: 5) {
                 if !small.isEmpty { Text(verbatim: small) }
                 if weather, scene == .weather, let now = Weather.shared.current {
                     if !small.isEmpty { Text(verbatim: "·") }
                     Image(systemName: Landscape.sky.icon).imageScale(.small); Text(verbatim: Units.warmth(now.celsius))
                 }
             }
-            .font(.subheadline.weight(.medium)).foregroundStyle(Color.soft)
+            .font(.subheadline.weight(.medium)).foregroundStyle(Color.soft) }
         }
         .lineLimit(1).minimumScaleFactor(0.6).accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
     }

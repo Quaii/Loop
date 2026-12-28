@@ -9,7 +9,7 @@ struct CoachSettings: View {
     @State private var ready: Set<CoachService> = []
 
     var body: some View {
-        SettingsForm(Text("Coach"), mood: .dusk) {
+        SettingsForm(Text("Coach")) {
             if CoachService.hasApple {
                 SettingsSection { Toggle(isOn: Binding { service == .apple } set: { service = $0 ? .apple : .none }) { words("Apple Intelligence", tr("Free and private")) { SolidIcon(name: "sparkles", size: 38) } }.switchTint() }
             }
@@ -84,7 +84,7 @@ private struct CoachAccountPage: View {
     private var isReady: Bool { switch service { case .chatgpt: plan?.tokens != nil; case .grok: grok != nil || !account.key.isEmpty; case .custom: !account.address.isEmpty; default: !account.key.isEmpty } }
 
     var body: some View {
-        SettingsForm(Text(verbatim: service.name), mood: .dusk) {
+        SettingsForm(Text(verbatim: service.name)) {
             ServiceLogo(service: service, size: 72).frame(maxWidth: .infinity)
             if service == .chatgpt { planCard }
             if service == .grok { grokCard }
@@ -199,7 +199,7 @@ private struct SentWithEach: View {
     let service: CoachService
     @Environment(Model.self) private var model
     var body: some View {
-        SettingsForm(Text("What is sent"), mood: .dusk) {
+        SettingsForm(Text("What is sent")) {
             SettingsSection { Text(verbatim: Coach.summary(model)).font(.caption2.monospaced()).foregroundStyle(Color.soft).environment(\.layoutDirection, .leftToRight) } footer: { Text("This goes to \(service.name) with each question and the talk so far. If the coach looks things up, older days follow.") }
         }
     }
@@ -220,7 +220,7 @@ private struct CoachModels: View {
 
     var body: some View {
         let words = query.lowercased().split(separator: " "), matching = found.filter { m in words.allSatisfy { "\(m.title ?? "") \(m.id)".lowercased().contains($0) } }
-        SettingsForm(Text("Model"), mood: .dusk) {
+        SettingsForm(Text("Model")) {
             if found.count > 12 { SettingsSection { TextField("Search models", text: $query).submitLabel(.done) } }
             SettingsSection {
                 ForEach(matching.prefix(Self.most)) { m in ChoiceRow(isPicked: m.id == name) { name = m.id; dismiss() } label: { Text(verbatim: m.title ?? m.id).lineLimit(1).truncationMode(.middle) } }

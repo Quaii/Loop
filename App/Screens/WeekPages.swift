@@ -24,7 +24,7 @@ struct ComparePage: View {
 
     var body: some View {
         let dots = dots, k = Kinship(dots.map { ($0.x, $0.y) })
-        SettingsForm(Text("Compare"), mood: .dusk) {
+        SettingsForm(Text("Compare")) {
             if one == two, !isNext { pickers; Note("Pick two different values.") }
             else if let k {
                 VStack(spacing: 10) {
@@ -106,7 +106,7 @@ struct GoalsPage: View {
 
     var body: some View {
         let today = Calendar.current.startOfDay(for: .now), goals = model.wishes.goals.filter { $0.kind != .protein }, open = Wishes.Goal.Kind.offered.filter { k in !goals.contains { $0.kind == k } }
-        SettingsForm(Text("Goals"), mood: .sage) {
+        SettingsForm(Text("Goals")) {
             if !goals.isEmpty {
                 SettingsSection {
                     ForEach(goals) { g in
@@ -203,7 +203,7 @@ struct WeekPage: View {
 
     var body: some View {
         let r = report
-        SettingsForm(Text("Report"), mood: .dusk) {
+        SettingsForm(Text("Report")) {
             Picker("Report", selection: $isMonth) { Text("Week").tag(false); Text("Month").tag(true) }.pickerStyle(.segmented).labelsHidden().onChange(of: isMonth) { back = 0 }
             HStack {
                 step("chevron.backward", "Earlier") { back += 1 }.disabled(back > 51)

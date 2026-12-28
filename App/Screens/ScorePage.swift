@@ -13,7 +13,7 @@ struct ScorePage: View {
     @State private var pulse: [PulsePoint] = []
 
     var body: some View {
-        SettingsForm(Text(score.name), mood: score.mood(model.days[day].flatMap(score.value))) {
+        SettingsForm(Text(score.name)) {
             if score == .sleep { HomeCalendar(used: Set(model.days.keys), selection: $day).padding(.bottom, -18) }
             if let r = model.days[day], score != .sleep {
                 ScoreTop(score: score, day: day, record: r)
@@ -80,7 +80,7 @@ struct SleepDetails: View {
     let day: Date
     @Environment(Model.self) private var model
     var body: some View {
-        SettingsForm(Text("Details"), mood: .dusk) {
+        SettingsForm(Text("Details")) {
             if let r = model.days[day] {
                 ValueRows(title: "Stages", day: day, record: r, rows: [
                     .init("Awake", stage: .wake, text: \.hoursAndMinutes) { NightCourse($0).flatMap { $0.pieces.isEmpty ? nil : $0.minutes(.wake) } },
@@ -121,10 +121,10 @@ struct WorkoutPage: View {
     @State private var pulse: [PulsePoint] = []
 
     var body: some View {
-        SettingsForm(Text(verbatim: workout.name), mood: .sea) {
+        SettingsForm(Text(verbatim: workout.name)) {
             if let strain = workout.strain {
                 VStack(spacing: 16) {
-                    BigRing(score: .strain, value: Scale.strain(strain), size: 172, name: Text("Strain"))
+                    BigRing(score: .strain, value: Scale.strain(strain), size: 132, name: Text("Strain"))
                     Text(verbatim: "\(workout.span.lowerBound.formatted(.inApp.weekday(.wide).day().month(.wide))), \(workout.startTs.clockTime) – \(workout.endTs.clockTime)").font(.subheadline).foregroundStyle(Color.soft).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity).padding(.top, 8).accessibilityElement(children: .combine)

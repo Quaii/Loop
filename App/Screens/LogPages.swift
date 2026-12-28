@@ -87,7 +87,7 @@ struct WeightPage: View {
 
     var body: some View {
         let all = model.entries.compactMap { e -> (id: UUID, at: Date, kg: Double, fat: Double?)? in if case .weight(let kg, let fat) = e.content { (e.id, e.date, kg, fat) } else { nil } }
-        SettingsForm(Text("Weight"), mood: .sand) {
+        SettingsForm(Text("Weight")) {
             SettingsSection {
                 NumberRow(name: "Weight", unit: Mass.unit, value: $weight)
                 NumberRow(name: "Body fat", unit: "%", value: $fat)
@@ -131,7 +131,7 @@ struct DrinksPage: View {
     var body: some View {
         let start = Calendar.current.startOfDay(for: .now), water = Double(model.water(on: .now)), goal = model.wishes.goals.first { $0.kind == .water }?.target
         let days = (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0 - 6, to: start) }, body = model.caffeine(at: .now)
-        SettingsForm(Text("Drinks"), mood: .sand) {
+        SettingsForm(Text("Drinks")) {
             VStack(spacing: 10) {
                 Tile("Water", "drop.fill", detail: tr("Last 7 days")) {
                     HStack(alignment: .bottom, spacing: 20) {
@@ -194,7 +194,7 @@ struct JournalPage: View {
 
     var body: some View {
         let habits = model.wishes.habits, open = habits.filter { answer($0) == nil }
-        SettingsForm(Text("Journal"), mood: .dusk) {
+        SettingsForm(Text("Journal")) {
             HomeCalendar(used: written, selection: $day).padding(.bottom, -18)
             VStack(spacing: 10) {
                 Tile("How was your day?", "sun.max.fill") {
@@ -307,7 +307,7 @@ private struct HabitChoice: View {
 
     var body: some View {
         let picked = model.wishes.habits
-        SettingsForm(Text("Questions"), mood: .dusk) {
+        SettingsForm(Text("Questions")) {
             SettingsSection {
                 ForEach(Habits.all.map(\.id) + picked.filter { h in !Habits.all.contains { $0.id == h } }, id: \.self) { h in
                     ChoiceRow(isPicked: picked.contains(h)) { change { if picked.contains(h) { $0.habits.removeAll { $0 == h } } else { $0.habits.append(h) } } } label: { HStack(spacing: 12) { Image(systemName: Habits.icon(h)).foregroundStyle(Color.soft).frame(width: 26); Text(verbatim: Habits.name(h)) }.lineLimit(1) }
@@ -339,7 +339,7 @@ struct CyclePage: View {
         let c = cycle, today = Self.number(.now)
         let warmth = Dictionary(model.days.values.compactMap { r in r.isRunning() ? nil : r.daily.skinTempC.flatMap { t in Vault.day(key: r.day).map { ($0, t) } } }, uniquingKeysWith: { $1 })
         let next = CycleWarmth.next(warmth, cycle: c, today: today), rise = CycleWarmth.rises(warmth).last.flatMap { r in today - r < 20 ? r : nil }
-        SettingsForm(Text("Cycle"), mood: .clay) {
+        SettingsForm(Text("Cycle")) {
             if let c, let n = c.day(today) {
                 VStack(alignment: .leading, spacing: 4) {
                     Figure(tr("Day \(n)"), font: .system(size: 44), unit: .title)
@@ -400,7 +400,7 @@ struct BloodPage: View {
     var body: some View {
         let all = model.entries.compactMap { e -> (entry: Entry, value: BloodValue)? in if case .blood(let v) = e.content { (e, v) } else { nil } }
         let groups = Dictionary(grouping: all, by: \.value.marker).sorted { Blood.name($0.key) < Blood.name($1.key) }
-        SettingsForm(Text("Blood tests"), mood: .clay) {
+        SettingsForm(Text("Blood tests")) {
             if groups.isEmpty { Empty(icon: "testtube.2", title: "No values yet", text: "Enter them from your lab report, with the range it gives.") }
             else {
                 SettingsSection {
@@ -458,7 +458,7 @@ private struct BloodValuePage: View {
     @Environment(Model.self) private var model
     var body: some View {
         let all = model.entries.compactMap { e -> (id: UUID, at: Date, v: BloodValue)? in if case .blood(let v) = e.content, v.marker == marker { (e.id, e.date, v) } else { nil } }
-        SettingsForm(Text(verbatim: Blood.name(marker)), mood: .clay) {
+        SettingsForm(Text(verbatim: Blood.name(marker))) {
             if let first = all.first?.v {
                 SettingsSection {
                     LabeledContent("Latest") { Text(verbatim: "\(first.value.formatted()) \(first.unit)").monospacedDigit() }
@@ -483,7 +483,7 @@ private struct AddBlood: View {
 
     var body: some View {
         NavigationStack {
-            SettingsForm(Text("Add a value"), mood: .clay) {
+            SettingsForm(Text("Add a value")) {
                 SettingsSection {
                     RowPicker("Value", selection: $marker) { ForEach(Blood.all, id: \.id) { Text(verbatim: Blood.name($0.id)).tag($0.id) } }.onChange(of: marker) { unit = Blood.all.first { $0.id == marker }?.unit ?? "" }
                     NumberRow(name: "Result", unit: "", value: $value)
