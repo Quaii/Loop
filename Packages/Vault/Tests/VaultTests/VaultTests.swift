@@ -112,6 +112,54 @@ final class VaultTests: XCTestCase {
         XCTAssertEqual(s.hr, Self.sample.hr); XCTAssertEqual(s.rr, Self.sample.rr); XCTAssertEqual(s.gravity.count, 2_880)
     }
 
+    func testOldDaysAreLookedAtOnlyOnce() async throws {
+        let v = try Vault(folder: dir), later = start + 200 * 86_400
+        try await v.add(Self.sample, from: "A")
+        _ = try await v.tidy(now: start + 3 * 86_400)
+        let big = try Data(contentsOf: url("day"))
+        _ = try await v.tidy(now: later)
+        let small = try Data(contentsOf: url("day"))
+        // Rubbish of the same size isn't noticed, because nobody opens the file: neither the next day nor after a new start.
+        try Data(count: small.count).write(to: url("day"))
+        _ = try await v.tidy(now: later + 86_400)
+        let anew = try Vault(folder: dir)
+        _ = try await anew.tidy(now: later + 86_400)
+        let a = await v.problems, b = await anew.problems
+        XCTAssertTrue(a.isEmpty); XCTAssertTrue(b.isEmpty)
+        // A whole day from a backup in its place is thinned again.
+        try big.write(to: url("day"))
+        let back = try await Vault(folder: dir).tidy(now: later + 86_400)
+        XCTAssertEqual(back.thinned, 1)
+    }
+
+    func testNoMoreFilesAreOpenedThanAllowed() async throws {
+        let v = try Vault(folder: dir), later = start + 400 * 86_400
+        for d in 0..<5 { try await v.add(Simulated.day(Vault.day(start) + d), from: "A") }
+        var sealed = 0, passes = 0
+        while passes < 20 { let t = try await v.tidy(now: later, looks: 2); XCTAssertLessThanOrEqual(t.sealed + t.thinned, 2); if t.sealed + t.thinned == 0 { break }; sealed += t.sealed; passes += 1 }
+        XCTAssertEqual(sealed, 5); XCTAssertEqual(passes, 3)
+        // What the band sends late still gets packed on the same day.
+        try await v.add(piece(20_000, 20_999), from: "A")
+        let late = try await v.tidy(now: later)
+        XCTAssertEqual(late.sealed, 1)
+    }
+
+    func testResultsAreWrittenTogether() async throws {
+        let r = try Results(folder: dir)
+        func day(_ n: Int, _ score: Double) -> DayRecord { let k = String(format: "2026-03-%02d", n); return DayRecord(day: k, origin: .band, recipe: 1, daily: DailyMetric(day: k, totalSleepMin: 400, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil, restingHr: nil, avgHrv: nil, recovery: score, strain: nil, exerciseCount: nil)) }
+        try await r.save([day(1, 50)])
+        try await r.save([day(2, 60)], later: true); try await r.save([day(3, 70)], later: true)
+        let waiting = try await Results(folder: dir).all().count, known = await r.all().count
+        XCTAssertEqual(waiting, 1); XCTAssertEqual(known, 3)
+        try await r.flush()
+        let after = try await Results(folder: dir).all().map(\.daily.recovery)
+        XCTAssertEqual(after, [50, 60, 70])
+        // The version before lies beside it and takes over when the file breaks.
+        try Data("broken".utf8).write(to: dir.appendingPathComponent("results/2026-03.json"))
+        let before = try await Results(folder: dir).all().count
+        XCTAssertEqual(before, 1)
+    }
+
     // MARK: Damage
 
     func testAWriteCutShortLosesOnlyItself() async throws {

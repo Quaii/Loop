@@ -25,6 +25,8 @@ public actor Health {
     var families: [String: String] = [:]
     /// Days with recordings that are not calculated yet. Kept on disk, because the app can be stopped in between.
     var unscored: Set<Int> = []
+    /// Calculated, but not on the disk yet. They still count as unscored there.
+    var unsaved: Set<Int> = []
     /// What a band had recorded before it was connected here, and what the person said about it.
     public internal(set) var claims: [String: Claim] = [:]
 

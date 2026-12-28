@@ -10,6 +10,12 @@ import WhoopProtocol
 public actor Vault {
     public nonisolated let folder: URL
     public private(set) var problems: [Problem] = []
+    /// Old days that are thinned already, with the size of their file. A file of another size came from somewhere else and is looked at again.
+    private var thin: [String: Int]?
+    /// Files that can't be read whole. Looked at once each time the app runs.
+    private var broken: Set<String> = []
+    /// The day on which everything was in order. Nothing gets old enough before the next one.
+    private var restsOn: Int?
 
     public struct Problem: Equatable, Sendable {
         public let file: String
@@ -47,6 +53,7 @@ public actor Vault {
             let fm = FileManager.default
             let isNew = !fm.fileExists(atPath: url.path)
             if isNew {
+                restsOn = nil
                 try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
                 guard fm.createFile(atPath: url.path, contents: nil) else { throw CocoaError(.fileWriteUnknown) }
             }
@@ -92,34 +99,59 @@ public actor Vault {
     // MARK: Keeping it small
 
     /// Packs finished days and thins old ones. Safe to stop at any point: every file is replaced whole.
-    public func tidy(now: Int = Int(Date().timeIntervalSince1970), limit: Int = .max) throws -> Tidied {
-        var done = Tidied()
+    /// - Parameter looks: how many files may be opened at most, so that a long history never holds up a sync.
+    public func tidy(now: Int = Int(Date().timeIntervalSince1970), limit: Int = .max, looks: Int = .max) throws -> Tidied {
+        var done = Tidied(), looked = 0
         let today = Self.day(now)
-        for f in files() where done.sealed + done.thinned < limit {
-            guard let (band, day) = place(f) else { continue }
+        guard restsOn != today else { return done }
+        let before = thin ?? readThin()
+        var known = before
+        defer { thin = known; if known != before { writeThin(known) } }
+        for f in files() {
+            guard done.sealed + done.thinned < limit, looked < looks else { return done }
+            guard let (band, day) = place(f), !broken.contains(f.path) else { continue }
             let age = today - day
             if f.pathExtension == "log", age >= Self.sealAfterDays {
+                looked += 1
                 let r = load(band, day, Part.all)
                 if !r.damage.isEmpty { try setAside(band, day); done.kept.append(Self.key(day)) }
                 let s = age >= Self.thinAfterDays ? Recording.thinned(r.streams) : Recording.finished(r.streams)
-                guard !s.isEmpty else { continue }
+                guard !s.isEmpty else { broken.insert(f.path); continue }
                 try write(s, to: file(band, day, "day"))
                 try FileManager.default.removeItem(at: f)
+                if age >= Self.thinAfterDays { let packed = file(band, day, "day"); known[name(packed)] = Self.size(packed) }
                 done.sealed += 1
             } else if f.pathExtension == "day", age >= Self.thinAfterDays {
-                guard let d = try? Data(contentsOf: f) else { continue }
+                guard known[name(f)] != Self.size(f) else { continue }
+                looked += 1
+                guard let d = try? Data(contentsOf: f) else { broken.insert(f.path); continue }
                 // Cheap look first: a thinned day has at most one motion row per half minute.
                 let m = Recording.read(d, [.motion, .extra5, .extra4, .breath])
                 guard m.streams.gravity.count > 2_880 || !m.streams.v18Aux.isEmpty || !m.streams.whoop4Aux.isEmpty
-                        || !m.streams.resp.isEmpty else { continue }
+                        || !m.streams.resp.isEmpty else {
+                    if m.damage.isEmpty { known[name(f)] = Self.size(f) } else { broken.insert(f.path) }
+                    continue
+                }
                 let r = Recording.read(d)
-                guard r.damage.isEmpty else { for w in r.damage { note(f, w) }; continue }
+                guard r.damage.isEmpty else { for w in r.damage { note(f, w) }; broken.insert(f.path); continue }
                 try write(Recording.thinned(r.streams), to: f)
+                known[name(f)] = Self.size(f)
                 done.thinned += 1
             }
         }
+        restsOn = today
         return done
     }
+
+    // Only a note to save work. Without it everything is looked at once more.
+    private var thinList: URL { folder.appendingPathComponent("thinned") }
+    private func readThin() -> [String: Int] {
+        let lines = ((try? String(contentsOf: thinList, encoding: .utf8)) ?? "").split(separator: "\n").map { $0.split(separator: " ") }
+        return Dictionary(lines.compactMap { l in l.count == 2 ? Int(l[1]).map { (String(l[0]), $0) } : nil }, uniquingKeysWith: { $1 })
+    }
+    private func writeThin(_ all: [String: Int]) { try? Data(all.sorted { $0.key < $1.key }.map { "\($0) \($1)" }.joined(separator: "\n").utf8).write(to: thinList, options: .atomic) }
+    /// Asked anew each time. A URL remembers the size from before a change.
+    private static func size(_ f: URL) -> Int { (try? FileManager.default.attributesOfItem(atPath: f.path))?[.size] as? Int ?? -1 }
 
     /// Writes a finished day and only believes it once it reads back complete.
     private func write(_ s: Streams, to url: URL) throws {
@@ -164,6 +196,7 @@ public actor Vault {
 
     /// Adds a day file from a backup or the Mac. What is here already stays; what is missing or broken is filled in.
     public func take(_ data: Data, band: String, day: Int) throws {
+        restsOn = nil; broken = []
         let r = Recording.read(data)
         guard !r.streams.isEmpty else { throw Damaged("nothing readable in the copy of \(Self.key(day))") }
         let here = load(band, day, Part.all)

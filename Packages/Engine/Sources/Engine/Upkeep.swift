@@ -72,19 +72,25 @@ extension Health {
         while left > 0, let d = unscored.min() {
             left -= 1
             // Taken off here first, so that recordings arriving during the calculation mark it again. On disk it stays until the result is saved.
-            unscored.remove(d)
+            unscored.remove(d); unsaved.insert(d)
             if d <= today, let r = await score(d) {
                 let old = await results.day(r.day)
-                try await results.save([r])
+                try await results.save([r], later: true)
                 // The day before ends where this night begins, and this one builds on it.
                 if person.countsFromMidnight != true, let from = r.night?.lowerBound, from != old?.night?.lowerBound, await results.day(Vault.key(d - 1))?.origin == .band { try mark([d - 1, d]) }
                 if old != r { changed.append(r) }
             }
-            try note()
             await Task.yield()
         }
+        // All at once: the days mostly lie in the same file.
+        if !unsaved.isEmpty {
+            let done = unsaved
+            try await results.flush()
+            unsaved.subtract(done)
+            try note()
+        }
         // A little at a time, so that it never holds anything up.
-        _ = try? await vault.tidy(now: now, limit: 3)
+        _ = try? await vault.tidy(now: now, limit: 3, looks: 12)
         return changed
     }
 
@@ -189,7 +195,7 @@ extension Health {
         try note()
     }
 
-    private func note() throws { try Data(unscored.sorted().map(String.init).joined(separator: " ").utf8).write(to: folder.appendingPathComponent("unscored"), options: .atomic) }
+    private func note() throws { try Data(unscored.union(unsaved).sorted().map(String.init).joined(separator: " ").utf8).write(to: folder.appendingPathComponent("unscored"), options: .atomic) }
 
     /// How far the phone's place is ahead of UTC at a time.
     public static func offset(_ t: Int) -> Int { TimeZone.current.secondsFromGMT(for: Date(timeIntervalSince1970: Double(t))) }

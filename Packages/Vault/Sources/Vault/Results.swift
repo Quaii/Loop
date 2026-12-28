@@ -61,6 +61,10 @@ private extension DayRecord.Origin {
 public actor Results {
     public nonisolated let folder: URL
     private var months: [String: [String: DayRecord]] = [:]
+    /// Changed, but not on the disk yet.
+    private var waiting: Set<String> = []
+    /// Files that are known to be whole, so that they needn't be read before each change.
+    private var whole: Set<String> = []
     public private(set) var problems: [Vault.Problem] = []
 
     public init(folder: URL) throws {
@@ -81,7 +85,7 @@ public actor Results {
 
     /// After the files were replaced.
     public func readAgain() {
-        months = [:]
+        months = [:]; waiting = []; whole = []
         for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasSuffix(".json") && !name.contains("before") { months[String(name.prefix(7))] = try? Self.open(folder.appendingPathComponent(name)) }
     }
 
@@ -90,8 +94,9 @@ public actor Results {
 
     /// Saves days. A day that already has scores is never replaced by one without: a new version of the app, a
     /// band still sending or thinned recordings must not be able to empty the past.
+    /// - Parameter later: only kept in mind until `flush`, for several days in a row that lie in the same file.
     @discardableResult
-    public func save(_ days: [DayRecord]) throws -> Int {
+    public func save(_ days: [DayRecord], later: Bool = false) throws -> Int {
         var touched: Set<String> = [], n = 0
         for d in days {
             let m = String(d.day.prefix(7))
@@ -103,18 +108,27 @@ public actor Results {
             months[m, default: [:]][d.day] = d
             touched.insert(m); n += 1
         }
-        for m in touched { try write(m) }
+        waiting.formUnion(touched)
+        if !later { try flush() }
         return n
     }
+
+    public func flush() throws { for m in waiting.sorted() { try write(m); waiting.remove(m) } }
 
     private func write(_ m: String) throws {
         let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
         let body = try e.encode((months[m] ?? [:]).values.sorted { $0.day < $1.day })
         let now = folder.appendingPathComponent("\(m).json")
-        if (try? Self.open(now)) != nil {
-            try Disk.replace(folder.appendingPathComponent("\(m).before.json"), with: Data(contentsOf: now))
+        if whole.contains(m) || (try? Self.open(now)) != nil {
+            // Cloned instead of written once more, and swapped in whole.
+            let before = folder.appendingPathComponent("\(m).before.json"), temp = before.appendingPathExtension("writing")
+            try? FileManager.default.removeItem(at: temp)
+            try FileManager.default.copyItem(at: now, to: temp)
+            guard rename(temp.path, before.path) == 0 else { throw CocoaError(.fileWriteUnknown) }
         }
+        whole.remove(m)
         try Disk.replace(now, with: Data("PLSR1 \(hex(fingerprint(body)))\n".utf8) + body)
+        whole.insert(m)
     }
 
     static func open(_ url: URL) throws -> [String: DayRecord] { try parse(Data(contentsOf: url)) }

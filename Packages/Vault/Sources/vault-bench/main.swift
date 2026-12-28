@@ -24,3 +24,22 @@ _ = await time("reading that day back while still a log") { await v.read("band",
 _ = try await time("packing it") { try await v.tidy(now: (today + 3) * 86_400) }
 _ = await time("reading the finished day") { await v.read("band", from: today * 86_400, to: today * 86_400 + 86_399) }
 _ = await time("reading only its heart rate") { await v.read("band", from: today * 86_400, to: today * 86_400 + 86_399, [.heart]) }
+
+// Five years on disk: looking after them must not cost more every year. What a pass reads is counted by the system.
+func read() -> UInt64 { var i = rusage_info_v4(); _ = withUnsafeMutablePointer(to: &i) { $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(getpid(), RUSAGE_INFO_V4, $0) } }; return i.ri_billed_energy + i.ri_instructions }
+let old = dir.appendingPathComponent("years"), last = today + 3, bytes = [true: small, false: full]
+var total = 0
+for back in 2..<(5 * 365) {
+    let d = last - back, isOld = back >= Vault.thinAfterDays, k = Vault.key(d), f = old.appendingPathComponent("recordings/band/\(k.prefix(4))/\(k).day")
+    try FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try bytes[isOld]!.write(to: f); total += bytes[isOld]!.count
+}
+print("five years on disk:", total / 1_000_000, "MB")
+let years = try Vault(folder: old)
+func pass(_ what: String, _ v: Vault, _ day: Int) async throws { let a = read(); try await time(what) { _ = try await v.tidy(now: day * 86_400 + 40_000, limit: 3, looks: 12) }; print("   work of the processor: \((read() - a) / 1_000_000) million steps") }
+try await pass("five years, first look", years, last)
+try await pass("five years, next sync", years, last)
+for _ in 0..<200 { _ = try await years.tidy(now: last * 86_400 + 40_000, limit: 3, looks: 12) }
+try await pass("five years, all looked at", years, last)
+try await pass("five years, the day after", years, last + 1)
+try await pass("five years, app started anew", Vault(folder: old), last + 1)
