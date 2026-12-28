@@ -120,7 +120,7 @@ struct ScoreTop: View {
     var body: some View {
         let value = score.value(record)
         VStack(spacing: 16) {
-            BigRing(score: score, value: value, size: 172)
+            BigRing(score: score, value: value, size: 172, goal: score == .strain ? model.plan(on: day)?.part : nil)
             VStack(spacing: 4) {
                 Text(verbatim: Score.word(score, value, isRunning: score != .stress && record.isRunning())).font(.title3.weight(.semibold)).minimumScaleFactor(0.7)
                 Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)

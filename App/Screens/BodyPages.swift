@@ -6,36 +6,40 @@ import Vault
 
 extension Model {
     /// The fitness of the last weeks. Nil until enough days are known.
-    var fitness: Fitness? { Fitness(days.values.filter { !$0.isRunning() }.sorted { $0.day < $1.day }, on: Self.key(.now), person: person) }
+    var fitness: Fitness? { fitness(on: .now) }
+    func fitness(on day: Date) -> Fitness? { Fitness(days.values.filter { !$0.isRunning() }.sorted { $0.day < $1.day }, on: Self.key(day), person: person) }
     var load: TrainingLoad? { TrainingLoad(Dictionary(days.values.compactMap { r in r.daily.strain.map { (r.day, $0) } }, uniquingKeysWith: { $1 }), on: Self.key(.now)) }
 }
 
 /// Soft light that drifts slowly inside a circle, with fine marks around it. It stands still when the person asked for less motion.
+/// As long as the age isn't known it is an empty circle.
 struct AgeOrb: View {
-    let age: Double, own: Double
+    let age: Double?, own: Double
     var size: CGFloat = 250
     @Environment(\.accessibilityReduceMotion) private var isStill
     @Environment(\.isColorful) private var isColorful
 
     private var tints: [Color] {
         guard isColorful else { return [Color(white: 0.72), Color(white: 0.55), Color(white: 0.85)] }
-        return age <= own ? [Color(dark: 0x7FB8A4, light: 0x8CC4B0), Color(dark: 0x6E9FC0, light: 0x8FB9D6), Color(dark: 0xC9DDB0, light: 0xD8E7C0)]
+        return (age ?? own) <= own ? [Color(dark: 0x7FB8A4, light: 0x8CC4B0), Color(dark: 0x6E9FC0, light: 0x8FB9D6), Color(dark: 0xC9DDB0, light: 0xD8E7C0)]
                           : [Color(dark: 0xD9A27C, light: 0xE6B592), Color(dark: 0xC47F74, light: 0xDB9C91), Color(dark: 0xE8CF9F, light: 0xF1DDB4)]
     }
 
     var body: some View {
         ZStack {
             marks
-            TimelineView(.animation(minimumInterval: 1 / 60, paused: isStill)) { time in
-                let t = isStill ? 4 : time.date.timeIntervalSinceReferenceDate
-                light(t).scaleEffect(1 + 0.018 * sin(t * 0.7))
+            if age == nil { Circle().fill(Color.primary.opacity(0.08)).frame(width: size * 0.78, height: size * 0.78) } else {
+                TimelineView(.animation(minimumInterval: 1 / 60, paused: isStill)) { time in
+                    let t = isStill ? 4 : time.date.timeIntervalSinceReferenceDate
+                    light(t).scaleEffect(1 + 0.018 * sin(t * 0.7))
+                }
+                .frame(width: size * 0.78, height: size * 0.78)
             }
-            .frame(width: size * 0.78, height: size * 0.78)
             VStack(spacing: 0) {
-                Text(verbatim: age.digits(1)).font(.system(size: size * 0.24, weight: .semibold, design: .rounded)).monospacedDigit()
-                Text("Body age").font(.subheadline.weight(.medium)).opacity(0.85)
+                Text(verbatim: age?.digits(1) ?? "–").font(.system(size: size * 0.24, weight: .semibold, design: .rounded)).monospacedDigit().contentTransition(.numericText())
+                Text("Body age").font(size < 230 ? .footnote.weight(.medium) : .subheadline.weight(.medium)).opacity(0.85)
             }
-            .foregroundStyle(Color(white: 0.1)).lineLimit(1)
+            .foregroundStyle(age == nil ? Color.primary : Color(white: 0.1)).lineLimit(1)
         }
         .frame(width: size, height: size).accessibilityElement(children: .combine)
     }
@@ -57,10 +61,10 @@ struct AgeOrb: View {
 
     /// Ten years to each side of the real age, which is at the top.
     private var marks: some View {
-        let part = min(max((age - own) / 10, -1), 1)
+        let part = age.map { min(max(($0 - own) / 10, -1), 1) } ?? 0
         return ZStack {
             ForEach(-30...30, id: \.self) { i in
-                let place = Double(i) / 30, isIn = part < 0 ? place <= 0 && place >= part : place >= 0 && place <= part
+                let place = Double(i) / 30, isIn = age == nil ? false : part < 0 ? place <= 0 && place >= part : place >= 0 && place <= part
                 Capsule().fill(isIn ? AnyShapeStyle(tints[1]) : AnyShapeStyle(Color.primary.opacity(i % 15 == 0 ? 0.45 : 0.18)))
                     .frame(width: 2, height: i % 15 == 0 ? 13 : 8).offset(y: -size / 2 + 7).rotationEffect(.degrees(place * 130))
             }

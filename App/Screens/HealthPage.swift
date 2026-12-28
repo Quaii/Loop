@@ -90,6 +90,7 @@ struct BodyPage: View {
         let vitals = Vital.allCases.filter { v in v != .oxygen || r.flatMap(v.value) != nil }, outside = summary?.outside ?? [], words = words(summary, day)
         SettingsForm(tr("Body"), small: shown.formatted(.inApp.month(.wide).year()), mood: .sage) {
             HomeCalendar(used: nights, selection: Binding { day } set: { picked = $0 == latest ? nil : $0 }, named: $shown).padding(.bottom, -18)
+            NavigationLink { BodyAgePage() } label: { AgeTop(day: day) }.buttonStyle(CardPress())
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: words.large).font(.title2.weight(.semibold))
                 if !words.small.isEmpty { Text(verbatim: words.small).font(.subheadline).foregroundStyle(Color.soft) }
@@ -104,7 +105,6 @@ struct BodyPage: View {
             VStack(spacing: 10) {
                 StressOf(picked: picked)
                 Weeks(day: day)
-                NavigationLink { BodyAgePage() } label: { AgeTile() }.buttonStyle(CardPress())
                 QuickRow {
                     QuickTile("HRV", "waveform.path.ecg", .health) { VariabilityPage() }
                     if hasTrace { QuickTile("ECG", "bolt.heart.fill", .heart) { HeartTracePage() } }
@@ -215,11 +215,18 @@ struct BodyMore: View {
     }
 }
 
-private struct AgeTile: View {
+/// What the page begins with: the body age of the weeks up to the day.
+private struct AgeTop: View {
+    let day: Date
     @Environment(Model.self) private var model
     var body: some View {
-        let own = model.person.age(), age = model.fitness?.age
-        Tile("Body age", "hourglass") { Headline(value: age.map { $0.digits(1) } ?? "–", caption: age.map { BodyAgePage.words($0 - own) } ?? tr("After about two weeks"), isWide: true, font: .title2) }
+        let own = model.person.age(on: day), age = model.fitness(on: day)?.age
+        // The marks leave the bottom of the circle open, so the words may move up into it.
+        VStack(spacing: -8) {
+            AgeOrb(age: age, own: own, size: 214)
+            Text(verbatim: age.map { BodyAgePage.words($0 - own) } ?? tr("After about two weeks")).font(.title3.weight(.semibold)).minimumScaleFactor(0.7)
+        }
+        .lineLimit(1).frame(maxWidth: .infinity).contentShape(.rect).animation(.move, value: age).accessibilityElement(children: .combine)
     }
 }
 

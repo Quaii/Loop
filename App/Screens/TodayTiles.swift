@@ -77,7 +77,7 @@ struct PlanTile: View {
     var body: some View {
         if let plan = model.plan(on: day) {
             let isToday = Calendar.current.isDateInToday(day), strain = Score.strain.value(record) ?? 0
-            Tile("Strain goal", "target", detail: standing(plan, strain, isToday)) {
+            Tile("Strain goal", "target", detail: plan.standing(strain, isToday: isToday)) {
                 if plan.kind == .rest { Text("Rest until you feel well again").font(.headline).lineLimit(1).minimumScaleFactor(0.65) }
                 else {
                     Headline(value: strain.digits(1), caption: tr("of \("\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))") recommended"), isWide: true, font: .title2)
@@ -86,13 +86,17 @@ struct PlanTile: View {
             }
         }
     }
+}
 
-    private func standing(_ p: DayPlan, _ strain: Double, _ isToday: Bool) -> String {
-        if p.kind == .rest { return "" }
-        if strain > p.target.upperBound { return tr("Above the goal") }
-        if strain >= p.target.lowerBound { return tr("Reached") }
-        return isToday ? tr("\(p.left(strain).digits(1)) to go") : tr("Below the goal")
+extension DayPlan {
+    func standing(_ strain: Double, isToday: Bool) -> String {
+        if kind == .rest { return "" }
+        if strain > target.upperBound { return tr("Above the goal") }
+        if strain >= target.lowerBound { return tr("Reached") }
+        return isToday ? tr("\(left(strain).digits(1)) to go") : tr("Below the goal")
     }
+    /// Where the goal lies on a ring that goes up to 21.
+    var part: ClosedRange<Double>? { kind == .rest ? nil : target.lowerBound / 21...target.upperBound / 21 }
 }
 
 extension DayPlan.Kind { var name: String { switch self { case .rest: tr("Rest"); case .easy: tr("Take it easy"); case .steady: tr("Steady"); case .hard: tr("Ready for more") } } }

@@ -182,7 +182,10 @@ extension View {
                 GeometryReader { space in
                     VStack(spacing: 0) {
                         // Under the title only a hint of what scrolls away is left, so that the words stay readable.
-                        LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: .black.opacity(0.16), location: 0.66), .init(color: .black.opacity(0.65), location: 0.88), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom).frame(height: space.safeAreaInsets.top)
+                        // The large headers have a small second line at their very end, so there the page only comes back below it.
+                        LinearGradient(stops: isFirst ? [.init(color: .clear, location: 0.4), .init(color: .black.opacity(0.05), location: 0.7), .init(color: .black.opacity(0.12), location: 0.86), .init(color: .black.opacity(0.55), location: 0.94), .init(color: .black, location: 1)]
+                                       : [.init(color: .clear, location: 0.3), .init(color: .black.opacity(0.16), location: 0.66), .init(color: .black.opacity(0.65), location: 0.88), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom)
+                            .frame(height: space.safeAreaInsets.top + (isFirst ? 14 : 0))
                         Color.black
                         // Cards also fade out softly before the bar below the page.
                         LinearGradient(stops: .eased, startPoint: .top, endPoint: .bottom).frame(height: 76)

@@ -81,12 +81,15 @@ extension Double {
 struct BigRing: View {
     let score: Score, value: Double?
     var size: CGFloat = 164, name: Text?
+    /// The part of the ring to reach, from 0 to 1.
+    var goal: ClosedRange<Double>?
     @Environment(\.tones) private var tones
 
     var body: some View {
         let ring = score.ring(value, tones: tones), width = size * 0.085, part = min(max(ring.part ?? 0, 0), 1)
         ZStack {
             Circle().stroke(Color.primary.opacity(0.12), lineWidth: width)
+            if let goal { Circle().trim(from: goal.lowerBound, to: min(goal.upperBound, 1)).stroke(Color.primary.opacity(0.2), lineWidth: width).rotationEffect(.degrees(-90)) }
             if part > 0.002 {
                 Circle().trim(from: 0, to: part)
                     .stroke(AngularGradient(colors: [ring.color.opacity(0.45), ring.color], center: .center, startAngle: .zero, endAngle: .degrees(360 * part)), style: StrokeStyle(lineWidth: width, lineCap: .butt))

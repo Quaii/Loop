@@ -61,18 +61,18 @@ struct TrainingPage: View {
         let workouts = model.workouts(on: day), trained = Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty })
         SettingsForm(tr("Training"), small: shown.formatted(.inApp.month(.wide).year()), mood: .sea) { Flame() } content: {
             HomeCalendar(used: trained, selection: $day, named: $shown).padding(.bottom, -18)
+            // First the day, which fills itself. A workout is only a part of it.
+            if model.days[day] == nil { StrainTop(day: day) } else { NavigationLink { ScorePage(score: .strain, day: day) } label: { StrainTop(day: day) }.buttonStyle(CardPress()) }
             VStack(spacing: 10) {
-                // First the day, which fills itself. A workout is only a part of it.
+                if Calendar.current.isDateInToday(day) { start }
                 if let r = model.days[day] {
                     let cards = DayCards(day: day, record: r, isEmpty: false, pulse: pulse ?? [], isLoading: pulse == nil, model: model)
-                    NavigationLink { ScorePage(score: .strain, day: day) } label: { if model.plan(on: day) != nil { PlanTile(day: day, record: r) } else { StrainTile(record: r) } }.buttonStyle(CardPress())
                     if cards.has(.heart) { CardLink(card: .heart, cards: cards) }
                     CardFlow { ForEach([HomeCard.zones, .steps].filter(cards.has)) { CardLink(card: $0, cards: cards).isSmallCard() } }
                 }
                 ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isPlain: true) }.buttonStyle(CardPress()) }
                 if let r = model.days[day], let w = workouts.first(where: { AskWorkout.isOpen($0, r) }) { AskWorkout(workout: w, record: r).id(w.startTs) }
                 if workouts.isEmpty, !Calendar.current.isDateInToday(day) { Text("No workout on this day.").font(.subheadline).foregroundStyle(Color.soft).frame(maxWidth: .infinity).padding(.vertical, 6) }
-                if Calendar.current.isDateInToday(day) { start }
                 CardFlow {
                     if let load = model.load { NavigationLink { LoadPage() } label: { LoadTile(load: load) }.buttonStyle(CardPress()).isSmallCard() }
                     WeekOfTraining(day: day).isSmallCard()
@@ -96,16 +96,24 @@ struct TrainingPage: View {
 
 private struct PulseOf: Equatable { let day: Date, record: DayRecord? }
 
-/// The strain alone, as long as there is no goal for the day.
-private struct StrainTile: View {
-    let record: DayRecord
-    @Environment(\.tones) private var tones
+/// What the page begins with: how far the day has come on the way to its goal.
+private struct StrainTop: View {
+    let day: Date
+    @Environment(Model.self) private var model
     var body: some View {
-        let strain = Score.strain.value(record)
-        Tile("Strain", "flame.fill") {
-            Figure(strain?.digits(1) ?? "–", font: .title2)
-            Gauge(part: (strain ?? 0) / 21, color: tones(.strain)).padding(.vertical, 4)
+        let record = model.days[day], strain = record.flatMap(Score.strain.value), plan = model.plan(on: day), isToday = Calendar.current.isDateInToday(day)
+        VStack(spacing: 14) {
+            BigRing(score: .strain, value: strain, size: 172, goal: plan?.part)
+            VStack(spacing: 4) {
+                Text(verbatim: record == nil && !isToday ? tr("No results for this day.") : Score.word(.strain, strain, isRunning: false)).font(.title3.weight(.semibold))
+                if let plan {
+                    let goal = "\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))"
+                    Text(verbatim: plan.kind == .rest ? tr("Rest until you feel well again") : tr("Goal: \(goal)") + " · " + plan.standing(strain ?? 0, isToday: isToday)).font(.subheadline).foregroundStyle(Color.soft).monospacedDigit()
+                }
+            }
+            .minimumScaleFactor(0.7)
         }
+        .lineLimit(1).frame(maxWidth: .infinity).padding(.top, 8).contentShape(.rect).accessibilityElement(children: .combine)
     }
 }
 
