@@ -29,7 +29,9 @@ enum QuickAdd: String, CaseIterable, Identifiable {
 /// What the person has put into the panel, in their order.
 struct QuickAdds: RawRepresentable, Equatable {
     static let key = "quickAdds", most = 8
-    var rawValue = "workout,water,coffee,journal,coach"
+    /// What it began with up to version 0.22.
+    static let before = "workout,water,coffee,journal,coach"
+    var rawValue = "workout,journal,weight,alarm"
     var all: [QuickAdd] {
         get { rawValue.split(separator: ",").compactMap { QuickAdd(rawValue: String($0)) } }
         set { rawValue = newValue.map(\.rawValue).joined(separator: ",") }

@@ -131,7 +131,7 @@ struct CardFace: View {
 }
 
 /// A card with the page behind it.
-private struct CardLink: View {
+struct CardLink: View {
     let card: HomeCard, cards: DayCards
 
     var body: some View {

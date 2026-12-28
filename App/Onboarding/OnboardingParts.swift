@@ -117,7 +117,8 @@ struct FocusPicker: View {
 
     private func take(_ chosen: Set<Focus>) {
         picked = Focus.allCases.filter(chosen.contains).map(\.rawValue).joined(separator: ",")
+        if chosen.isEmpty { hidden = .standard; return }
         let shown = chosen.reduce(Focus.always) { $0.union($1.cards) }
-        for card in HomeCard.allCases { hidden.set(card, hidden: !chosen.isEmpty && !shown.contains(card)) }
+        for card in HomeCard.allCases { hidden.set(card, hidden: !shown.contains(card)) }
     }
 }

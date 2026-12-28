@@ -39,6 +39,28 @@ struct HiddenCards: RawRepresentable {
     }
 }
 
+extension HiddenCards: Equatable {
+    /// What Home starts with: the night, the day and what comes next. Everything else waits under "Add cards".
+    static let start: Set<HomeCard> = Focus.always.union([.steps, .stress, .workouts, .tonight])
+    static let standard = HiddenCards(rawValue: HomeCard.allCases.filter { !start.contains($0) }.map(\.rawValue).joined(separator: ","))
+    private static let known = "knownCards"
+
+    /// Before anything is drawn. Whoever has used the app already keeps their Home and their menu as they are, and a card that comes with a later version waits until it is added.
+    static func begin(_ store: UserDefaults = .standard) {
+        let all = HomeCard.allCases.map(\.rawValue)
+        if let seen = store.string(forKey: known).map({ Set($0.split(separator: ",").map(String.init)) }) {
+            let new = HomeCard.allCases.filter { !seen.contains($0.rawValue) }
+            if new.isEmpty { return }
+            var hidden = HiddenCards(rawValue: store.string(forKey: key) ?? "")
+            for card in new { hidden.set(card, hidden: true) }
+            store.set(hidden.rawValue, forKey: key)
+        } else if store.bool(forKey: "introduced") {
+            if store.string(forKey: QuickAdds.key) == nil { store.set(QuickAdds.before, forKey: QuickAdds.key) }
+        } else { store.set(standard.rawValue, forKey: key) }
+        store.set(all.joined(separator: ","), forKey: known)
+    }
+}
+
 /// The order of the cards as it is saved. Cards that came with a later version stand where they usually do.
 struct CardOrder: RawRepresentable {
     static let key = "cardOrder"

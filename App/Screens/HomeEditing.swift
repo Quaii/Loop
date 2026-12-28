@@ -90,7 +90,7 @@ struct AddCards: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Reset") { withAnimation(.move) { hidden = HiddenCards(); order = CardOrder() } }.disabled(hidden.rawValue.isEmpty && order.rawValue.isEmpty) }
+                ToolbarItem(placement: .cancellationAction) { Button("Reset") { withAnimation(.move) { hidden = .standard; order = CardOrder() } }.disabled(hidden == .standard && order.rawValue.isEmpty) }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }

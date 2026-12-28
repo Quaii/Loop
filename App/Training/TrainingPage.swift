@@ -55,17 +55,24 @@ struct TrainingPage: View {
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var shown = Date.now
     @State private var isStarting = false
+    @State private var pulse: [PulsePoint]?
 
     var body: some View {
         let workouts = model.workouts(on: day), trained = Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty })
         SettingsForm(tr("Training"), small: shown.formatted(.inApp.month(.wide).year()), mood: .sea) { Flame() } content: {
             HomeCalendar(used: trained, selection: $day, named: $shown).padding(.bottom, -18)
             VStack(spacing: 10) {
-                if let r = model.days[day] { NavigationLink { ScorePage(score: .strain, day: day) } label: { PlanTile(day: day, record: r) }.buttonStyle(CardPress()) }
-                if Calendar.current.isDateInToday(day) { start }
+                // First the day, which fills itself. A workout is only a part of it.
+                if let r = model.days[day] {
+                    let cards = DayCards(day: day, record: r, isEmpty: false, pulse: pulse ?? [], isLoading: pulse == nil, model: model)
+                    NavigationLink { ScorePage(score: .strain, day: day) } label: { if model.plan(on: day) != nil { PlanTile(day: day, record: r) } else { StrainTile(record: r) } }.buttonStyle(CardPress())
+                    if cards.has(.heart) { CardLink(card: .heart, cards: cards) }
+                    CardFlow { ForEach([HomeCard.zones, .steps].filter(cards.has)) { CardLink(card: $0, cards: cards).isSmallCard() } }
+                }
                 ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isPlain: true) }.buttonStyle(CardPress()) }
                 if let r = model.days[day], let w = workouts.first(where: { AskWorkout.isOpen($0, r) }) { AskWorkout(workout: w, record: r).id(w.startTs) }
                 if workouts.isEmpty, !Calendar.current.isDateInToday(day) { Text("No workout on this day.").font(.subheadline).foregroundStyle(Color.soft).frame(maxWidth: .infinity).padding(.vertical, 6) }
+                if Calendar.current.isDateInToday(day) { start }
                 CardFlow {
                     if let load = model.load { NavigationLink { LoadPage() } label: { LoadTile(load: load) }.buttonStyle(CardPress()).isSmallCard() }
                     WeekOfTraining(day: day).isSmallCard()
@@ -76,12 +83,29 @@ struct TrainingPage: View {
                 HalfYear()
             }
         }
+        .task(id: PulseOf(day: day, record: model.days[day])) { pulse = await model.pulse(on: day) }
+        .onChange(of: day) { pulse = nil }
         .sheet(isPresented: $isStarting) { StartWorkoutPage().environment(model) }
     }
 
     private var start: some View {
         let sport = model.training.session?.sport
         return MainButton(sport == nil ? "Start a workout" : "Back to the workout", sport.map(Sports.icon) ?? "play.fill") { if sport == nil { isStarting = true } else { model.training.isPresented = true } }
+    }
+}
+
+private struct PulseOf: Equatable { let day: Date, record: DayRecord? }
+
+/// The strain alone, as long as there is no goal for the day.
+private struct StrainTile: View {
+    let record: DayRecord
+    @Environment(\.tones) private var tones
+    var body: some View {
+        let strain = Score.strain.value(record)
+        Tile("Strain", "flame.fill") {
+            Figure(strain?.digits(1) ?? "–", font: .title2)
+            Gauge(part: (strain ?? 0) / 21, color: tones(.strain)).padding(.vertical, 4)
+        }
     }
 }
 

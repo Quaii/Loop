@@ -10,6 +10,8 @@ import SwiftUI
     @AppStorage("introduced") private var introduced = false
     @Environment(\.scenePhase) private var phase
 
+    init() { HiddenCards.begin() }
+
     var body: some Scene {
         WindowGroup {
             Group { if introduced { Shell().transition(.opacity) } else { OnboardingView { withAnimation(.fade) { introduced = true } }.transition(.opacity) } }
