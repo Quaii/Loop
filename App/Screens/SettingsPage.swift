@@ -97,6 +97,7 @@ struct NoticesPage: View {
                 Toggle("Band battery low", isOn: $battery).switchTint().onChange(of: battery) { ask($battery) }
                 Toggle("Unusual values", isOn: $unusual).switchTint().onChange(of: unusual) { ask($unusual) }
             } footer: { Text("The battery message also comes in the evening when the band won't last through the night. Unusual values come up when several point the way they often do before an illness. This is not a medical check.") }
+            CardSettings()
         }
     }
 

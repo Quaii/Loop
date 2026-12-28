@@ -4,7 +4,7 @@ import WidgetKit
 
 @main struct PulseWidgets: WidgetBundle {
     var body: some Widget {
-        ScoresWidget(); SleepWidget(); BedWidget(); HeartWidget(); NightWidget(); DayPulseWidget(); DialWidget(); WorkoutActivity()
+        ScoresWidget(); SleepWidget(); BedWidget(); HeartWidget(); NightWidget(); DayPulseWidget(); DialWidget(); WorkoutActivity(); CardActivity()
         if #available(iOS 18, *) { WaterControl(); CoffeeControl(); StartControl(); CoachControl() }
     }
 }
@@ -314,6 +314,82 @@ struct WorkoutActivity: Widget {
                 }
             }
             .buttonStyle(.bordered).tint(.primary)
+        }
+    }
+}
+
+// MARK: Syncing, bed and the alarm on the Lock Screen
+
+struct CardActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: CardAttributes.self) { c in
+            let look = CardLook(c)
+            VStack(spacing: 12) {
+                HStack(spacing: 8) {
+                    Image(systemName: look.icon).foregroundStyle(look.color); Text(look.title)
+                    Spacer(minLength: 8)
+                    look.value.font(.title2.weight(.semibold))
+                }
+                .font(.headline)
+                look.below
+            }
+            .lineLimit(1).padding(16).environment(\.locale, c.attributes.language.map(Locale.init) ?? .current)
+        } dynamicIsland: { c in
+            let look = CardLook(c), locale = c.attributes.language.map(Locale.init) ?? .current
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading, priority: 1) { Label { Text(look.title) } icon: { Image(systemName: look.icon).foregroundStyle(look.color) }.font(.headline).lineLimit(1).minimumScaleFactor(0.7).dynamicIsland(verticalPlacement: .belowIfTooWide).environment(\.locale, locale) }
+                DynamicIslandExpandedRegion(.trailing) { look.value.font(.headline).environment(\.locale, locale) }
+                DynamicIslandExpandedRegion(.bottom) { look.below.environment(\.locale, locale) }
+            } compactLeading: { Image(systemName: look.icon).foregroundStyle(look.color) } compactTrailing: { look.small.environment(\.locale, locale) } minimal: { Image(systemName: look.icon).foregroundStyle(look.color) }
+        }
+    }
+}
+
+private struct CardLook {
+    let kind: CardAttributes.Kind, state: CardAttributes.ContentState, isOld: Bool
+    init(_ c: ActivityViewContext<CardAttributes>) { kind = c.attributes.kind; state = c.state; isOld = c.isStale }
+
+    /// Runs towards a time that is still ahead. iOS draws it again as soon as that is over.
+    private var goal: Date? { state.until.flatMap { !isOld && $0 > .now && (kind == .bed || state.isSnoozed) ? $0 : nil } }
+
+    var icon: String {
+        switch kind { case .sync: state.isDone ? "checkmark" : "arrow.triangle.2.circlepath"; case .bed: "moon.zzz.fill"; case .alarm: goal == nil ? "alarm.fill" : "zzz" }
+    }
+    var color: Color { switch kind { case .sync: .green; case .bed: Color(red: 0.62, green: 0.55, blue: 1); case .alarm: .orange } }
+    var title: LocalizedStringKey {
+        switch kind {
+        case .sync: state.isDone ? "Synced" : isOld ? "Waiting for the band" : "Syncing"
+        case .bed: "Time for bed"
+        case .alarm: goal == nil ? "Time to get up" : "Snoozed"
+        }
+    }
+    private var share: Double {
+        guard let a = state.from, let b = state.until, a < .now else { return 0 }
+        return min(max(b.timeIntervalSince(a) / Date.now.timeIntervalSince(a), 0), 1)
+    }
+    private func countdown(_ end: Date) -> some View { Text(timerInterval: Date.now...max(end, .now), countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) }
+
+    @ViewBuilder var value: some View {
+        if kind == .sync { if !state.isDone { Text(share, format: .percent.precision(.fractionLength(0))).monospacedDigit() } }
+        else if let goal { countdown(goal).frame(maxWidth: 90, alignment: .trailing) }
+        else if let u = state.until { Text(u, style: .time) }
+    }
+    @ViewBuilder var small: some View {
+        if kind == .sync { if state.isDone { EmptyView() } else { Text(share, format: .percent.precision(.fractionLength(0))).monospacedDigit() } }
+        else if let goal { countdown(goal).frame(maxWidth: 46) }
+        else if let u = state.until { Text(u, style: .time).minimumScaleFactor(0.7) }
+    }
+    @ViewBuilder var below: some View {
+        switch kind {
+        case .sync: if !state.isDone { ProgressView(value: share).tint(color) }
+        case .bed:
+            if let u = state.until {
+                if let goal, let from = state.from, from < goal { ProgressView(timerInterval: from...goal, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }.tint(color) }
+                HStack { Text("In bed by"); Spacer(minLength: 8); Text(u, style: .time).monospacedDigit() }.font(.subheadline).foregroundStyle(.secondary)
+            }
+        case .alarm:
+            if goal != nil, let u = state.until { HStack { Text("Alarm"); Spacer(minLength: 8); Text(u, style: .time).monospacedDigit() }.font(.subheadline).foregroundStyle(.secondary) }
+            else if state.snooze != nil { Button(intent: SnoozeIntent()) { Text("Snooze").font(.headline).frame(maxWidth: .infinity) }.buttonStyle(.bordered).tint(.primary) }
         }
     }
 }

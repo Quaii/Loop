@@ -46,12 +46,30 @@ struct WorkoutAttributes: ActivityAttributes {
     let name: String, icon: String, language: String?
 }
 
+/// Syncing, the time until bed and the alarm.
+struct CardAttributes: ActivityAttributes {
+    enum Kind: String, Codable { case sync, bed, alarm }
+    struct ContentState: Codable, Hashable {
+        /// Bed: when the countdown began and when it ends. Alarm: when it rings. Syncing: from where the band began and how far it is.
+        var from: Date?, until: Date?
+        var isSnoozed = false, snooze: Int?, isDone = false
+    }
+    let kind: Kind, begins: Date, language: String?
+}
+
+struct SnoozeIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Snooze"
+    static var isDiscoverable = false
+    func perform() async throws -> some IntentResult { await MainActor.run { WorkoutControl.snooze() }; return .result() }
+}
+
 /// The buttons on the Lock Screen. They run inside the app, which sets what they do.
 enum WorkoutControl {
     enum Act { case pause, lap, longer, skip }
     @MainActor static var act: (Act) -> Void = { _ in }
     @MainActor static var begin: () async -> Void = {}
     @MainActor static var coach: () -> Void = {}
+    @MainActor static var snooze: () -> Void = {}
 }
 
 struct PauseWorkoutIntent: LiveActivityIntent {

@@ -105,7 +105,7 @@ import WhoopProtocol
     }
 
     private func changed(_ s: Sync) {
-        sync = s
+        sync = s; Cards.sync(s)
         if case .done(let at) = s { UserDefaults.standard.set(at, forKey: Self.syncKey) }
         if case .running = s {} else { arrived() }
     }

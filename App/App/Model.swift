@@ -89,6 +89,7 @@ import WidgetKit
             startWorkout(sport, route: Sports.isOutside(sport) && UserDefaults.standard.object(forKey: "recordsRoute") as? Bool ?? true)
         }
         WorkoutControl.coach = { [weak self] in self?.opensCoach = true }
+        WorkoutControl.snooze = { [weak self] in self?.snooze(); if let a = WakeAlarm.saved { Cards.alarm(a) } }
         WakeMessages.shared.begin()
         own?.forgetCopy(); goesBack = own?.goesBack
         ownStrap.start(alarm: WakeAlarm.saved.map { $0.next() })
@@ -99,7 +100,7 @@ import WidgetKit
         // Before anything that takes time, because a new workout may begin while the data is read. One may even run already, begun from the band.
         let left = training.session == nil ? Training.takeLeftOver() : nil
         if showsSample { await showSample() } else { await showOwn() }
-        await training.tidyOutside()
+        await training.tidyOutside(); Cards.tidy()
         if let left { await save(left) }
         await takeWaiting()
         // Something may have been left over when the app was stopped.
@@ -234,15 +235,16 @@ import WidgetKit
 
     private func tell(_ own: Health) async {
         let start = Calendar.current.startOfDay(for: .now), wishes = await own.wishes
+        if let a = WakeAlarm.saved { Cards.alarm(a) }
         Notices.atAnyHour = wishes.pause(on: Self.key(start)) == .nights
-        guard let today = await own.results.day(Self.key(start)) else { if !Bedtime.saved.isAutomatic { Notices.bed(nil) }; return }
+        guard let today = await own.results.day(Self.key(start)) else { if !Bedtime.saved.isAutomatic { Notices.bed(nil) }; Cards.bed(nil); return }
         await Notices.morning(today)
         let from = Self.key(Calendar.current.date(byAdding: .day, value: -28, to: start) ?? start)
         let earlier = await own.days().filter { $0.day >= from && $0.day < today.day }.sorted { $0.day < $1.day }
         // Somebody who said that they are ill knows it already.
         if wishes.pause(on: today.day) != .ill { Notices.unusual(today, before: earlier, cycle: await own.cycle()) }
         let bed = tonight(today, earlier, start)?.bed
-        Notices.bed(bed)
+        Notices.bed(bed); Cards.bed(bed)
         // Both once a day, and only while it is still news.
         if !showsSample, today.stillAsleep != true, let plan = plan(on: start), plan.kind != .rest, let strain = Score.strain.value(today), strain >= plan.target.lowerBound { once(.goal, today.day) }
         if let bed, (0..<2_700).contains(Date.now.timeIntervalSince(bed)), today.stillAsleep != true { once(.bed, today.day) }
@@ -351,6 +353,7 @@ import WidgetKit
         ownStrap.setNextAlarm(a)
         Notices.wake(a)
         SecondTry.set(a)
+        Cards.alarm(a)
     }
 
     func importWhoop(_ url: URL) async throws -> Int {
@@ -375,7 +378,7 @@ import WidgetKit
     }
 
     /// The person is back in the app.
-    func wake() { ownStrap.wake(); training.showOutside(); calculate(); Task { await countSteps(); if source != .opening { await takeWaiting() } } }
+    func wake() { ownStrap.wake(); training.showOutside(); planMessages(); calculate(); Task { await countSteps(); if source != .opening { await takeWaiting() } } }
 
     /// Lets the phone's own step count teach what the motion of a WHOOP 4.0 is worth.
     func countSteps() async {

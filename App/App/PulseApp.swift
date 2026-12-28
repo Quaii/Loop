@@ -22,6 +22,7 @@ import SwiftUI
                     #if DEBUG
                     // A workout that begins before anything is loaded, as from Control Center.
                     if UserDefaults.standard.bool(forKey: "early") { model.startWorkout("running") }
+                    if let c = UserDefaults.standard.string(forKey: "card") { Cards.trial(c) }
                     #endif
                     await model.start()
                 }
