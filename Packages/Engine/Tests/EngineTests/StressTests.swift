@@ -52,4 +52,16 @@ final class StressTests: XCTestCase {
         XCTAssertEqual(wake.timeIntervalSince(t.bed), t.needHours * 3_600 / 0.9, accuracy: 1)
         XCTAssertEqual(Tonight.usualWake([25_000, 26_000, 40_000]), 26_000); XCTAssertNil(Tonight.usualWake([1]))
     }
+
+    func testWhereAValueGoes() throws {
+        func nights(_ n: Int, _ v: (Int) -> Int?) -> [DayRecord] { (0..<n).map { i in DayRecord(day: Vault.key(i), origin: .band, recipe: 3, daily: DailyMetric(day: Vault.key(i), totalSleepMin: 420, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil, restingHr: v(i), avgHrv: nil, recovery: nil, strain: nil, exerciseCount: nil)) } }
+        XCTAssertNil(Vital.resting.trend(nights(7) { _ in 50 })); XCTAssertNil(Vital.variability.trend(nights(28) { _ in 50 }))
+        let falls = try XCTUnwrap(Vital.resting.trend(nights(28) { $0 < 14 ? 56 : 51 }))
+        XCTAssertEqual(falls.from, 56); XCTAssertEqual(falls.to, 51); XCTAssertEqual(falls.way, -1); XCTAssertEqual(falls.line.count, 28); XCTAssertEqual(falls.line.last, 51)
+        XCTAssertEqual(Vital.resting.trend(nights(28) { 50 + $0 / 4 })?.way, 1)
+        // One bad night, and nights that only go up and down, are no direction. Nights without a value don't count.
+        XCTAssertEqual(Vital.resting.trend(nights(28) { $0 == 27 ? 58 : 50 })?.way, 0)
+        XCTAssertEqual(Vital.resting.trend(nights(28) { 50 + $0 % 3 })?.way, 0)
+        XCTAssertNil(Vital.resting.trend(nights(28) { $0 % 4 == 0 ? 50 : nil }))
+    }
 }

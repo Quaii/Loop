@@ -30,73 +30,187 @@ extension Vital {
 
 /// How many values of a night are where they usually are.
 struct HealthSummary {
-    let measured: Int, outside: [Vital], isKnown: Bool
+    let measured: Int, compared: Int, outside: [Vital]
+    /// Only when every value has a usual range can all of them be as usual.
+    var isKnown: Bool { measured > 0 && compared == measured }
 
     @MainActor init(_ r: DayRecord, day: Date, model: Model) {
         let all = r.isRunning() ? [] : Vital.allCases.filter { $0.value(r) != nil }
         let ranges = all.compactMap { v in model.range(v, before: day).map { (v, $0) } }
-        measured = all.count; isKnown = !ranges.isEmpty
-        outside = ranges.filter { v, range in !range.contains(v.value(r)!) }.map(\.0)
+        measured = all.count; compared = ranges.count
+        outside = ranges.filter { v, range in !v.isUsual(v.value(r)!, range) }.map(\.0)
     }
 }
 
-/// The part about the body: whether last night's values are as usual, the stress of today, and what changes slowly.
+extension Vital {
+    var fullName: String {
+        switch self { case .variability: tr("Heart rate variability"); case .resting: tr("Resting heart rate"); case .breathing: tr("Breaths per minute"); case .oxygen: tr("Blood oxygen"); case .warmth: tr("Skin temperature") }
+    }
+    /// By the numbers as they are shown: 45 isn't outside of 45 to 51 because the limit is really 45.4.
+    func isUsual(_ v: Double, _ range: ClosedRange<Double>) -> Bool { range.contains(v) || [range.lowerBound, range.upperBound].contains { text($0) == text(v) } }
+    /// How far a value is from the average, with its sign. Empty when nothing of it is left after rounding.
+    func off(_ v: Double, _ range: ClosedRange<Double>) -> String {
+        let d = (v - (range.lowerBound + range.upperBound) / 2) * (self == .warmth && Units.isImperial(Units.warmth) ? 1.8 : 1), places = self == .breathing || self == .warmth ? 1 : 0
+        let text = abs(d).digits(places)
+        return text == 0.0.digits(places) ? "" : (d > 0 ? "+" : "−") + text
+    }
+}
+
+private extension Model {
+    /// For how many nights in a row, up to this one, a value has been off to the same side.
+    func nightsOff(_ v: Vital, until day: Date) -> Int {
+        func side(_ d: Date) -> Int {
+            guard let r = days[d], !r.isRunning(), let now = v.value(r), let range = range(v, before: d), !v.isUsual(now, range) else { return 0 }
+            return now > range.upperBound ? 1 : -1
+        }
+        let first = side(day)
+        guard first != 0 else { return 0 }
+        return 1 + (1..<14).prefix { i in Calendar.current.date(byAdding: .day, value: -i, to: day).map(side) == first }.count
+    }
+
+    /// The nights of the four weeks up to a day.
+    func fourWeeks(until day: Date) -> [DayRecord] {
+        let from = Calendar.current.date(byAdding: .day, value: -27, to: day) ?? day
+        return days.filter { from <= $0.key && $0.key <= day && !$0.value.isRunning() }.sorted { $0.key < $1.key }.map(\.value)
+    }
+}
+
+/// The part about the body: whether the values of a night are as usual, the stress of the day, and where things go over weeks.
 struct BodyPage: View {
     @Environment(Model.self) private var model
+    /// Until a day is picked it is the latest night, and a new one takes its place.
+    @State private var picked: Date?
+    @State private var shown = Date.now
 
     var body: some View {
-        // The latest day with values of a night that is over.
-        let day = model.days.filter { !$0.value.isRunning() && $0.value.daily.restingHr != nil }.keys.max() ?? Calendar.current.startOfDay(for: .now)
-        let r = model.days[day].flatMap { $0.isRunning() ? nil : $0 }, summary = r.map { HealthSummary($0, day: day, model: model) }
-        let known = Vital.allCases.filter { v in r.map { v.value($0) != nil } ?? (v != .oxygen) }, outside = summary?.outside ?? []
-        SettingsForm(tr("Body"), small: day.formatted(.inApp.weekday(.wide).day().month(.wide)), mood: .sage) {
-            Text(verbatim: words(summary)).font(.title2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 6).padding(.top, 4).padding(.bottom, -14)
-            SettingsSection {
-                ForEach(known.filter(outside.contains) + known.filter { !outside.contains($0) }) { v in
-                    let now = r.flatMap(v.value)
-                    if now == nil { VitalRow(vital: v, now: nil, range: nil) } else { PageLink { VitalPage(vital: v, day: day) } label: { VitalRow(vital: v, now: now, range: model.range(v, before: day)) } }
-                }
-            } footer: { Text("Measured while you sleep. The marked part is where your values lay on about 19 of 20 nights in the last four weeks. This is not a medical check.") }
-            CardFlow {
-                StressNow()
-                NavigationLink { BodyAgePage() } label: { AgeTile() }.buttonStyle(CardPress()).isSmallCard()
-                NavigationLink { WeightPage() } label: { WeightTile() }.buttonStyle(CardPress()).isSmallCard()
+        let nights = Set(model.days.filter { !$0.value.isRunning() && $0.value.daily.restingHr != nil }.keys)
+        let latest = nights.max() ?? Calendar.current.startOfDay(for: .now), day = picked ?? latest
+        let r = model.days[day].flatMap { n in n.isRunning() || Vital.allCases.allSatisfy { v in v.value(n) == nil } ? nil : n }, summary = r.map { HealthSummary($0, day: day, model: model) }
+        // Nobody but WHOOP can work out blood oxygen, so it is only there when an import brought it.
+        let vitals = Vital.allCases.filter { v in v != .oxygen || r.flatMap(v.value) != nil }, outside = summary?.outside ?? [], words = words(summary, day)
+        SettingsForm(tr("Body"), small: shown.formatted(.inApp.month(.wide).year()), mood: .sage) {
+            HomeCalendar(used: nights, selection: Binding { day } set: { picked = $0 == latest ? nil : $0 }, named: $shown).padding(.bottom, -18)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: words.large).font(.title2.weight(.semibold))
+                if !words.small.isEmpty { Text(verbatim: words.small).font(.subheadline).foregroundStyle(Color.soft) }
             }
-            HabitRows()
-            Part("Measure") {
+            .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 6).padding(.bottom, -14).accessibilityElement(children: .combine)
+            SettingsSection {
+                ForEach(vitals.filter(outside.contains) + vitals.filter { !outside.contains($0) }) { v in
+                    let now = r.flatMap(v.value), row = VitalRow(vital: v, now: now, range: model.range(v, before: day), record: r)
+                    if now == nil { row } else { PageLink { VitalPage(vital: v, day: day) } label: { row } }
+                }
+            } footer: { Text("Measured while you sleep. The marked part is where about 19 of 20 nights lay in the last four weeks. The small number is how far you are from your average. This is not a medical check.") }
+            VStack(spacing: 10) {
+                StressOf(picked: picked)
+                Weeks(day: day)
+                NavigationLink { BodyAgePage() } label: { AgeTile() }.buttonStyle(CardPress())
                 QuickRow {
                     QuickTile("HRV", "waveform.path.ecg", .health) { VariabilityPage() }
-                    QuickTile("ECG", "bolt.heart.fill", .heart) { HeartTracePage() }
-                    QuickTile("Blood tests", "testtube.2", .stress) { BloodPage() }
+                    if hasTrace { QuickTile("ECG", "bolt.heart.fill", .heart) { HeartTracePage() } }
+                    if model.wishes.tracksCycle { QuickTile("Cycle", "circle.dotted.circle", .heart) { CyclePage() } }
+                    QuickTile("More", "ellipsis", .plain) { BodyMore() }
                 }
-            }
-            SettingsSection {
-                if model.wishes.tracksCycle || model.person.sex != "male" { PageRow("Cycle", "circle.dotted.circle") { CyclePage() } }
-                PageRow("Ill or night shift", "bed.double") { PausePage() }
             }
         }
     }
 
-    private func words(_ s: HealthSummary?) -> String {
-        guard let s else { return tr("No night yet") }
-        guard s.isKnown else { return tr("Last night") }
-        return s.outside.isEmpty ? tr("All as usual") : s.outside.count == 1 ? tr("One value is unusual") : tr("\(s.outside.count) values are unusual")
+    /// Only the MG can record one. Those that are there stay reachable with any band.
+    private var hasTrace: Bool {
+        model.strap.paired?.model?.uppercased().contains("MG") == true || model.entries.contains { if case .heart = $0.content { true } else { false } }
+    }
+
+    /// One value off for one night happens to everyone about once a week, just by chance. It is named, but nothing is made of it.
+    private func words(_ s: HealthSummary?, _ day: Date) -> (large: String, small: String) {
+        guard let s, let r = model.days[day] else { return (Calendar.current.isDateInToday(day) || model.days.isEmpty ? tr("No night yet") : tr("No results for this day."), "") }
+        if s.outside.count > 1 { return (tr("\(s.outside.count) values are unusual"), s.outside.map(\.shortName).formatted(.list(type: .and).locale(AppLanguage.current.locale))) }
+        if let v = s.outside.first, let now = v.value(r), let range = model.range(v, before: day) {
+            let nights = model.nightsOff(v, until: day), isUp = now > range.upperBound
+            return (isUp ? tr("\(v.fullName): a bit higher") : tr("\(v.fullName): a bit lower"), nights > 1 ? tr("\(nights) nights in a row") : tr("A single night like this is nothing special."))
+        }
+        if s.compared == 0 { return (tr("Getting to know you"), tr("Your usual range is known after five nights")) }
+        return s.isKnown ? (tr("All as usual"), "") : (tr("As usual so far"), tr("\(s.compared) of \(s.measured) values can be compared"))
     }
 }
 
-/// The stress of today so far, or of the last day that has one.
-private struct StressNow: View {
+/// The stress of the day with the time at each level. Without a picked day it is today's, or yesterday's as long as today has none.
+private struct StressOf: View {
+    let picked: Date?
     @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
     var body: some View {
-        let today = Calendar.current.startOfDay(for: .now), day = model.days[today]?.stress != nil ? today : Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
+        let today = Calendar.current.startOfDay(for: .now), yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
+        let day = picked ?? (model.days[today]?.stress != nil ? today : yesterday)
         if let s = model.days[day]?.stress {
             NavigationLink { ScorePage(score: .stress, day: day) } label: {
-                Tile("Stress", "bolt.fill", detail: day == today ? tr("Today") : tr("Yesterday")) {
+                Tile("Stress", "bolt.fill", detail: day == today ? tr("Today") : day == yesterday ? tr("Yesterday") : day.formatted(.inApp.day().month(.abbreviated))) {
                     Headline(value: s.average.digits(1), caption: tr("on average"), isWide: true, font: .title2)
                     StressBars(day: day, stress: s, step: 3).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 56).accessibilityHidden(true)
+                    HStack(spacing: 10) { part(tr("Low"), s.low, 0.4); part(tr("Medium"), s.medium, 0.7); part(tr("High"), s.high, 1) }.padding(.top, 6)
                 }
             }
             .buttonStyle(CardPress())
+        }
+    }
+    private func part(_ name: String, _ minutes: Int, _ strength: Double) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 5) { Circle().fill(tones(.stress).opacity(strength)).frame(width: 7, height: 7); Text(verbatim: name).foregroundStyle(Color.soft) }.font(.footnote)
+            Text(verbatim: Double(minutes).hoursAndMinutes).font(.subheadline.weight(.semibold)).monospacedDigit()
+        }
+        .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
+    }
+}
+
+/// Where each value has gone in the four weeks up to the day.
+private struct Weeks: View {
+    let day: Date
+    @Environment(Model.self) private var model
+    @Environment(\.tones) private var tones
+    var body: some View {
+        let nights = model.fourWeeks(until: day), all = Vital.allCases.compactMap { v in v.trend(nights).map { (vital: v, trend: $0) } }
+        if !all.isEmpty {
+            Tile("Last 4 weeks", "chart.line.uptrend.xyaxis") {
+                VStack(spacing: 4) {
+                    ForEach(all, id: \.vital) { v, t in
+                        NavigationLink { VitalPage(vital: v, day: day) } label: {
+                            HStack(spacing: 12) {
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(v.name).font(.subheadline.weight(.medium))
+                                    HStack(spacing: 5) {
+                                        Image(systemName: t.way > 0 ? "arrow.up.right" : t.way < 0 ? "arrow.down.right" : "arrow.right").fontWeight(.semibold).accessibilityLabel(t.way > 0 ? Text("Rising") : t.way < 0 ? Text("Falling") : Text("Steady"))
+                                        Text(verbatim: t.way == 0 ? v.text(t.to) : "\u{2066}\(v.text(t.from, unit: false)) → \(v.text(t.to))\u{2069}").monospacedDigit()
+                                    }
+                                    .font(.footnote).foregroundStyle(Color.soft)
+                                }
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                Spacer(minLength: 0)
+                                let color = tones(v == .resting ? .heart : .health)
+                                WeekLine(values: t.line, color: color, end: color).frame(width: 104, height: 28).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+                            }
+                            .frame(minHeight: 46).contentShape(.rect)
+                        }
+                        .buttonStyle(CardPress()).accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(.top, 2)
+            }
+        }
+    }
+}
+
+/// What has to be entered by hand, and what not everybody needs.
+struct BodyMore: View {
+    @Environment(Model.self) private var model
+    var body: some View {
+        SettingsForm(Text("More"), mood: .sage) {
+            VStack(spacing: 10) {
+                NavigationLink { WeightPage() } label: { WeightTile() }.buttonStyle(CardPress())
+                QuickRow {
+                    QuickTile("Blood tests", "testtube.2", .stress) { BloodPage() }
+                    if !model.wishes.tracksCycle, model.person.sex != "male" { QuickTile("Cycle", "circle.dotted.circle", .heart) { CyclePage() } }
+                    QuickTile("Ill or night shift", "bed.double.fill", .sleep) { PausePage() }
+                }
+            }
         }
     }
 }
@@ -105,7 +219,7 @@ private struct AgeTile: View {
     @Environment(Model.self) private var model
     var body: some View {
         let own = model.person.age(), age = model.fitness?.age
-        Tile("Body age", "hourglass") { Headline(value: age.map { $0.digits(1) } ?? "–", caption: age.map { BodyAgePage.words($0 - own) } ?? tr("After about two weeks"), font: .title2) }
+        Tile("Body age", "hourglass") { Headline(value: age.map { $0.digits(1) } ?? "–", caption: age.map { BodyAgePage.words($0 - own) } ?? tr("After about two weeks"), isWide: true, font: .title2) }
     }
 }
 
@@ -113,29 +227,7 @@ private struct WeightTile: View {
     @Environment(Model.self) private var model
     var body: some View {
         let last = model.entries.compactMap { e -> (at: Date, kg: Double)? in if case .weight(let kg, _) = e.content { (e.date, kg) } else { nil } }.max { $0.at < $1.at }
-        Tile("Weight", "scalemass.fill") { Headline(value: last.map { Mass.text($0.kg) } ?? "–", caption: last.map { $0.at.formatted(.inApp.day().month(.abbreviated)) } ?? tr("Not entered yet"), font: .title2) }
-    }
-}
-
-/// What the journal says about the person's recovery. Only there once something is clear.
-private struct HabitRows: View {
-    @Environment(Model.self) private var model
-    var body: some View {
-        let clear = model.influences().filter(\.isClear).prefix(4)
-        if !clear.isEmpty {
-            SettingsSection {
-                ForEach(Array(clear)) { i in
-                    PageLink { HabitPage(habit: i.habit) } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: Habits.icon(i.habit)).foregroundStyle(Color.soft).frame(width: 26).accessibilityHidden(true)
-                            Text(verbatim: Habits.name(i.habit)); Spacer(minLength: 6)
-                            Text(verbatim: "\(i.points > 0 ? "+" : "−")\(abs(i.points).digits(0)) %").fontWeight(.semibold).monospacedDigit()
-                        }
-                        .lineLimit(1).minimumScaleFactor(0.75)
-                    }
-                }
-            } header: { Text("Habits and your recovery") } footer: { Text("From your journal: how recovery differs the night after. It shows what goes together, not what causes it.") }
-        }
+        Tile("Weight", "scalemass.fill") { Headline(value: last.map { Mass.text($0.kg) } ?? "–", caption: last.map { $0.at.formatted(.inApp.day().month(.abbreviated)) } ?? tr("Not entered yet"), isWide: true, font: .title2) }
     }
 }
 
@@ -161,7 +253,7 @@ struct VitalPage: View {
             }
             .padding(.horizontal, 6).padding(.bottom, -14).accessibilityElement(children: .combine)
             VStack(spacing: 10) {
-                if let now { SettingsSection { VitalRow(vital: vital, now: now, range: range, isAlone: true) } }
+                if let now { SettingsSection { VitalRow(vital: vital, now: now, range: range, record: model.days[day], isAlone: true) } }
                 WeeksCard(nil, day: day, tone: tone, usual: range, value: { $0.isRunning() ? nil : vital.value($0) }) { vital.text($0) }
                 SpanTiles(day: day, value: { $0.isRunning() ? nil : vital.value($0) }) { vital.text($0) }
             }
@@ -201,13 +293,20 @@ extension Vital {
 
 private struct VitalRow: View {
     let vital: Vital, now: Double?, range: ClosedRange<Double>?
+    /// The night it belongs to. It says why a value is missing and where it came from.
+    var record: DayRecord?
     /// On the page of the value its name and number are above already.
     var isAlone = false
     @Environment(\.tones) private var tones
 
     private var word: String {
-        guard let range, let now else { return tr("Your usual range is known after five nights") }
-        return range.contains(now) ? tr("As usual") : now > range.upperBound ? tr("Higher than usual") : tr("Lower than usual")
+        guard let now else { return record == nil ? "" : record?.origin == .band ? tr("Too few clean readings that night") : tr("Not part of the import") }
+        guard let range else { return tr("Your usual range is known after five nights") }
+        return vital.isUsual(now, range) ? tr("As usual") : now > range.upperBound ? tr("Higher than usual") : tr("Lower than usual")
+    }
+    private var extras: String {
+        guard let now else { return "" }
+        return [range.map { vital.off(now, $0) } ?? "", record.map { $0.origin == .band ? "" : tr("Imported") } ?? ""].filter { !$0.isEmpty }.map { " · " + $0 }.joined()
     }
 
     var body: some View {
@@ -223,10 +322,10 @@ private struct VitalRow: View {
             }
             if let range, let now { bar(range, now) }
             HStack(spacing: 6) {
-                if let range, let now, !range.contains(now) { Image(systemName: now > range.upperBound ? "arrow.up" : "arrow.down").foregroundStyle(.orange).fontWeight(.bold).accessibilityHidden(true) }
-                Text(word)
+                if let range, let now, !vital.isUsual(now, range) { Image(systemName: now > range.upperBound ? "arrow.up" : "arrow.down").foregroundStyle(.orange).fontWeight(.bold).accessibilityHidden(true) }
+                Text(verbatim: word + extras).monospacedDigit()
                 Spacer(minLength: 6)
-                if let range { Text(verbatim: "\(vital.text(range.lowerBound, unit: false)) – \(vital.text(range.upperBound, unit: false))").monospacedDigit() }
+                if let range, now != nil { Text(verbatim: "\(vital.text(range.lowerBound, unit: false)) – \(vital.text(range.upperBound, unit: false))").monospacedDigit() }
             }
             .font(.footnote).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.75)
         }
@@ -240,7 +339,7 @@ private struct VitalRow: View {
             Capsule().fill(Color.primary.opacity(0.08)).frame(height: 8)
                 .overlay { Capsule().fill(tones.isOn ? tones(.health).opacity(0.4) : Color.primary.opacity(0.2)).frame(width: space.size.width / 2) }
                 .overlay(alignment: .leading) {
-                    Circle().fill(range.contains(now) ? tones(.health) : .orange).frame(width: 14, height: 14)
+                    Circle().fill(vital.isUsual(now, range) ? tones(.health) : .orange).frame(width: 14, height: 14)
                         .offset(x: space.size.width * place - 7)
                 }
                 .frame(height: 14)

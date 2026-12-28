@@ -235,7 +235,7 @@ private struct SmallCard: View {
     }
 
     var body: some View {
-        let now = Self.value(card, record), range = card.vital.flatMap { model.range($0, before: day) }, isUsual = now.map { range?.contains($0) ?? true } ?? true
+        let now = Self.value(card, record), range = card.vital.flatMap { model.range($0, before: day) }, isUsual = now.flatMap { n in card.vital.flatMap { v in range.map { v.isUsual(n, $0) } } } ?? true
         Tile(card.name, card.icon) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Figure(now.map(text) ?? "–", font: .title2, unit: .footnote)

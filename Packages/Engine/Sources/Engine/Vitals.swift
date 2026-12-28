@@ -27,6 +27,24 @@ public enum Vital: CaseIterable, Identifiable, Sendable {
         let half = max(2 * spread, least)
         return mean - half...mean + half
     }
+
+    /// Where a value has gone over some weeks: the first nights against the last ones, up to a week of each.
+    public struct Trend: Equatable, Sendable {
+        public let from: Double, to: Double
+        /// 1 up, -1 down, 0 when the change is no more than what nights differ by anyway.
+        public let way: Int
+        /// The mean of each night and the six before it, so that the line shows the way and not every single night.
+        public let line: [Double]
+    }
+
+    /// Nil until there are eight nights.
+    public func trend(_ nights: [DayRecord]) -> Trend? {
+        let v = nights.compactMap(value), n = min(7, v.count / 2)
+        guard n >= 4 else { return nil }
+        func mean(_ s: ArraySlice<Double>) -> Double { s.reduce(0, +) / Double(s.count) }
+        let from = mean(v.prefix(n)), to = mean(v.suffix(n)), change = to - from
+        return Trend(from: from, to: to, way: abs(change) < least / 2 ? 0 : change > 0 ? 1 : -1, line: v.indices.map { mean(v[max(0, $0 - 6)...$0]) })
+    }
 }
 
 /// How much sleep the coming night should bring, and when it has to begin for that.

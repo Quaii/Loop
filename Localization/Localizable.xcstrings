@@ -1776,6 +1776,148 @@
         }
       }
     },
+    "%@: a bit higher": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: a bit higher"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: etwas höher"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : un peu plus haut"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: algo más alto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: um pouco mais alto"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: trochę wyżej"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: немного выше"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: أعلى قليلًا"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：略高"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：やや高め"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: 조금 높음"
+          }
+        }
+      }
+    },
+    "%@: a bit lower": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: a bit lower"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: etwas niedriger"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : un peu plus bas"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: algo más bajo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: um pouco mais baixo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: trochę niżej"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: немного ниже"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: أدنى قليلًا"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：略低"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：やや低め"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: 조금 낮음"
+          }
+        }
+      }
+    },
     "%lld bpm": {
       "extractionState": "manual",
       "localizations": {
@@ -2364,6 +2506,77 @@
         }
       }
     },
+    "%lld nights in a row": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nights in a row"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Nächte in Folge"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nuits de suite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld noches seguidas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld noites seguidas"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noce z rzędu: %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ночей подряд: %lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليالٍ متتالية: %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连续 %lld 晚"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld晩連続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld일 밤 연속"
+          }
+        }
+      }
+    },
     "%lld of %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -2431,6 +2644,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld / %lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld values can be compared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld values can be compared"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld von %lld Werten lassen sich vergleichen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld valeurs sur %lld peuvent être comparées"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se pueden comparar %lld de %lld valores"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld valores podem ser comparados"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do porównania: %lld z %lld wartości"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можно сравнить: %lld из %lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن مقارنة %lld من %lld قيم"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld 项数值可以比较"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld 個の値を比較できます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld개 값을 비교할 수 있음"
           }
         }
       }
@@ -4206,6 +4490,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "한 날과 안 한 날이 각각 4일이 되면 결과가 나옵니다."
+          }
+        }
+      }
+    },
+    "A single night like this is nothing special.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A single night like this is nothing special."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine einzelne Nacht wie diese ist nichts Besonderes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une seule nuit comme celle-ci n’a rien de particulier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola noche así no es nada especial."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma única noite assim não é nada de mais."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedna taka noc to nic szczególnego."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одна такая ночь — ничего особенного."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلة واحدة كهذه أمر عادي."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有一晚这样很正常。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一晩だけなら特別なことではありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하룻밤 정도는 특별한 일이 아닙니다."
           }
         }
       }
@@ -9460,6 +9815,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "평소와 같음"
+          }
+        }
+      }
+    },
+    "As usual so far": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As usual so far"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisher wie gewohnt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme d’habitude jusqu’ici"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como siempre por ahora"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como de costume até agora"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na razie jak zwykle"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока всё как обычно"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كالمعتاد حتى الآن"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前一切如常"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今のところいつも通り"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금까지는 평소와 같음"
           }
         }
       }
@@ -26859,6 +27285,77 @@
         }
       }
     },
+    "Falling": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falling"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fallend"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En baisse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajando"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caindo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снижается"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انخفاض"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下降"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下降中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하락 중"
+          }
+        }
+      }
+    },
     "Fat": {
       "extractionState": "manual",
       "localizations": {
@@ -30121,6 +30618,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "체력 키우기"
+          }
+        }
+      }
+    },
+    "Getting to know you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting to know you"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop lernt dich kennen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop apprend à vous connaître"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop te está conociendo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop está conhecendo você"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop cię poznaje"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop узнаёт тебя"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتعرّف Loop عليك"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 正在了解你"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopがあなたを学習中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop가 알아가는 중"
           }
         }
       }
@@ -36795,6 +37363,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "기록 가져오기"
+          }
+        }
+      }
+    },
+    "Imported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaimportowane"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировано"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مستورد"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已导入"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インポート済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가져옴"
           }
         }
       }
@@ -46313,73 +46952,73 @@
         }
       }
     },
-    "Measured while you sleep. The marked part is where your values lay on about 19 of 20 nights in the last four weeks. This is not a medical check.": {
+    "Measured while you sleep. The marked part is where about 19 of 20 nights lay in the last four weeks. The small number is how far you are from your average. This is not a medical check.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Measured while you sleep. The marked part is where your values lay on about 19 of 20 nights in the last four weeks. This is not a medical check."
+            "value": "Measured while you sleep. The marked part is where about 19 of 20 nights lay in the last four weeks. The small number is how far you are from your average. This is not a medical check."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemessen, während du schläfst. Im markierten Bereich lagen deine Werte in etwa 19 von 20 Nächten der letzten vier Wochen. Das ist keine medizinische Untersuchung."
+            "value": "Gemessen, während du schläfst. Im markierten Bereich lagen in den letzten vier Wochen etwa 19 von 20 Nächten. Die kleine Zahl zeigt, wie weit du von deinem Durchschnitt entfernt bist. Das ist keine medizinische Untersuchung."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mesuré pendant votre sommeil. La partie marquée montre où se situaient vos valeurs environ 19 nuits sur 20 ces quatre dernières semaines. Ce n’est pas un examen médical."
+            "value": "Mesuré pendant votre sommeil. La zone marquée est celle où se situaient environ 19 nuits sur 20 ces quatre dernières semaines. Le petit nombre indique l’écart avec votre moyenne. Ce n’est pas un examen médical."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Medido mientras duermes. La parte marcada es donde estuvieron tus valores unas 19 de cada 20 noches en las últimas cuatro semanas. No es una revisión médica."
+            "value": "Medido mientras duermes. La zona marcada es donde estuvieron unas 19 de cada 20 noches en las últimas cuatro semanas. El número pequeño indica cuánto te alejas de tu media. No es una revisión médica."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Medido enquanto você dorme. A parte marcada é onde seus valores ficaram em cerca de 19 de 20 noites nas últimas quatro semanas. Isto não é um exame médico."
+            "value": "Medido enquanto você dorme. A parte marcada é onde ficaram cerca de 19 de cada 20 noites nas últimas quatro semanas. O número pequeno mostra a distância da sua média. Isto não é um exame médico."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mierzone podczas snu. Zaznaczona część pokazuje, gdzie wartości mieściły się w około 19 na 20 nocy w ostatnich czterech tygodniach. To nie jest badanie lekarskie."
+            "value": "Mierzone podczas snu. W zaznaczonej części mieściło się około 19 z 20 nocy z ostatnich czterech tygodni. Mała liczba pokazuje, jak daleko jesteś od swojej średniej. To nie jest badanie lekarskie."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Измеряется во время сна. Выделенная часть показывает, где были ваши значения примерно в 19 из 20 ночей за последние четыре недели. Это не медицинское обследование."
+            "value": "Измеряется во время сна. В отмеченной части лежали примерно 19 из 20 ночей за последние четыре недели. Маленькое число показывает отклонение от твоего среднего. Это не медицинское обследование."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تُقاس أثناء نومك. الجزء المميّز هو حيث كانت قيمك في نحو 19 من كل 20 ليلة خلال الأسابيع الأربعة الماضية. هذا ليس فحصًا طبيًا."
+            "value": "تُقاس أثناء نومك. الجزء المحدد هو ما وقعت فيه نحو 19 من كل 20 ليلة في الأسابيع الأربعة الأخيرة. الرقم الصغير يبيّن بُعدك عن متوسطك. هذا ليس فحصًا طبيًا."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在你睡眠时测量。标出部分是过去四周里约 20 晚中有 19 晚的数值范围。这不是医疗检查。"
+            "value": "在你睡觉时测量。标出的部分是最近四周约 20 晚中 19 晚所在的范围。小数字表示你与自己平均值的差距。这不是医学检查。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "睡眠中に測定します。色の付いた部分は、過去4週間の約20晩のうち19晩の値が収まった範囲です。医療上の検査ではありません。"
+            "value": "睡眠中に測定されます。印の付いた部分は、過去4週間の20晩のうち約19晩が収まった範囲です。小さな数字は平均との差です。医療検査ではありません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "수면 중에 측정합니다. 표시된 부분은 지난 4주 동안 약 20일 밤 중 19일 밤의 값이 있던 범위입니다. 의료 검사가 아닙니다."
+            "value": "자는 동안 측정됩니다. 표시된 부분은 지난 4주 동안 20일 중 약 19일 밤이 속한 범위입니다. 작은 숫자는 평균과의 차이입니다. 의학적 검사가 아닙니다."
           }
         }
       }
@@ -52277,6 +52916,77 @@
         }
       }
     },
+    "Not part of the import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not part of the import"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Import nicht enthalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Absent de l’import"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No está en la importación"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não está na importação"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak w imporcie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет в импорте"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير موجود في الاستيراد"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入数据中没有"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インポートに含まれていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가져온 데이터에 없음"
+          }
+        }
+      }
+    },
     "Not possible": {
       "extractionState": "manual",
       "localizations": {
@@ -54545,77 +55255,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "잠시만요"
-          }
-        }
-      }
-    },
-    "One value is unusual": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One value is unusual"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Wert ist ungewöhnlich"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une valeur inhabituelle"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un valor inusual"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um valor fora do comum"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jedna nietypowa wartość"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Одно необычное значение"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قيمة واحدة غير معتادة"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 项数值异常"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1件がいつもと違います"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "평소와 다른 값 1개"
           }
         }
       }
@@ -62426,6 +63065,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "오른쪽 손목"
+          }
+        }
+      }
+    },
+    "Rising": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rising"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steigend"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En hausse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subiendo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subindo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rośnie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Растёт"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في ارتفاع"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上升"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上昇中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상승 중"
           }
         }
       }
@@ -82448,6 +83158,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "깨끗한 심박이 너무 적습니다. 팔을 움직이지 말고 밴드를 조금 더 조이세요."
+          }
+        }
+      }
+    },
+    "Too few clean readings that night": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too few clean readings that night"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu wenige saubere Messungen in der Nacht"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop peu de mesures nettes cette nuit-là"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy pocas mediciones limpias esa noche"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poucas medições limpas nessa noite"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za mało czystych pomiarów tej nocy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слишком мало чистых измерений той ночью"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءات واضحة قليلة جدًا تلك الليلة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当晚有效读数太少"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その夜は正確な測定が少なすぎます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그날 밤 깨끗한 측정값이 너무 적음"
           }
         }
       }
