@@ -14,6 +14,7 @@ struct SettingsPage: View {
     var body: some View {
         SettingsForm(Text("Settings")) {
             VStack(spacing: 14) {
+                UpdateCard()
                 BandButton { opensBand = true } label: { BandCard(isRed: $0) }.buttonStyle(CardPress())
                 SettingsSection {
                     row("Profile", "person.fill", .sleep, name.isEmpty ? nil : Text(verbatim: name)) { ProfilePage() }
@@ -36,6 +37,7 @@ struct SettingsPage: View {
                 #endif
                 SettingsSection {
                     Button { Task { await model.showOwn() }; UserDefaults.standard.removeObject(forKey: OnboardingView.key); UserDefaults.standard.removeObject(forKey: TourView.key); introduced = false } label: { HStack(spacing: 14) { RowIcon("hand.wave.fill", .stress); Text("Show the introduction") } }.choiceRow()
+                    row("What's new", "sparkles", .stress, Text(verbatim: Release.current)) { WhatsNewPage() }
                     row("Credits", "info.circle.fill", nil) { CreditsPage() }
                 }
             }

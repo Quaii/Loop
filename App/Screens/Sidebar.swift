@@ -50,6 +50,12 @@ struct Sidebar: View {
             }
             .scrollBounceBehavior(.basedOnSize).padding(.top, 6)
             line
+            if Updates.shared.available != nil {
+                Link(destination: Updates.page) {
+                    HStack(spacing: 14) { Image(systemName: "arrow.down.circle.fill").font(.title3).foregroundStyle(tones(.health)).frame(width: 28).accessibilityHidden(true); Text("Update available"); Spacer(minLength: 0) }
+                        .padding(.horizontal, 20).frame(minHeight: 50).contentShape(.rect)
+                }
+            }
             band
             row("Settings", "gearshape.fill", .settings, nil)
         }

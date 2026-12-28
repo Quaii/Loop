@@ -5,7 +5,7 @@ enum Theme: String, CaseIterable, Identifiable {
     case system, light, dark
     static let key = "theme"
     var id: Self { self }
-    var name: LocalizedStringKey { switch self { case .system: "Automatic"; case .light: "Light"; case .dark: "Dark" } }
+    var name: LocalizedStringKey { switch self { case .system: "Automatic"; case .light: "Bright"; case .dark: "Dark" } }
     var style: UIUserInterfaceStyle { switch self { case .system: .unspecified; case .light: .light; case .dark: .dark } }
 }
 

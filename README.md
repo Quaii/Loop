@@ -163,6 +163,7 @@ xcodegen generate && open Pulse.xcodeproj
 ## Privacy
 
 - **No Loop server, no analytics, no account.**
+- **Looking for updates.** A few times a day at most, while it is open, Loop asks GitHub for the newest version number. Nothing about you is sent.
 - Everything the band measures stays on your iPhone, and on your own Mac if you keep a backup there.
 - Loop goes online for the weather once you pick a city, for the map under a route, and for the coach if you choose a service.
 - Keys and sign-ins are kept in the Keychain.

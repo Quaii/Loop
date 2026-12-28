@@ -14,7 +14,7 @@ import SwiftUI
 
     var body: some Scene {
         WindowGroup {
-            Group { if introduced { Shell().transition(.opacity) } else { OnboardingView { withAnimation(.fade) { introduced = true } }.transition(.opacity) } }
+            Group { if introduced { Shell().transition(.opacity) } else { OnboardingView { UserDefaults.standard.set(Release.current, forKey: Release.seenKey); withAnimation(.fade) { introduced = true } }.transition(.opacity) } }
                 .environment(model)
                 .environment(\.isColorful, colorful)
                 .environment(\.locale, language.locale).environment(\.layoutDirection, language.layoutDirection)
@@ -30,7 +30,7 @@ import SwiftUI
                 }
                 .onOpenURL { model.keeper.offered = Pairing(link: $0) }
                 .onChange(of: phase) {
-                    if phase == .active { model.wake(); Task { await HomeIcon.tidy() } }
+                    if phase == .active { model.wake(); Task { await HomeIcon.tidy(); await Updates.shared.ask() } }
                     if phase == .background { Model.planBackground() }
                 }
         }

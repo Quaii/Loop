@@ -1,0 +1,140 @@
+import SwiftUI
+
+/// What changed in each version, in the app itself, so it needs no connection. A new version adds its entry on top.
+struct Release: Identifiable {
+    struct Note { let icon: String, tone: Tone, text: String }
+    let version: String, notes: [Note]
+    var id: String { version }
+
+    @MainActor static var all: [Release] { [
+        Release(version: "0.28", notes: [
+            Note(icon: "sparkles", tone: .stress, text: tr("After an update, Loop shows what is new. Older versions are in Settings.")),
+            Note(icon: "arrow.down.circle.fill", tone: .health, text: tr("Loop tells you when there is a new version."))]),
+        Release(version: "0.27", notes: [
+            Note(icon: "square.grid.2x2.fill", tone: .strain, text: tr("Cards on Home come in three sizes. Pull their corner while editing.")),
+            Note(icon: "capsule.fill", tone: .heart, text: tr("One value can always stay in the Dynamic Island.")),
+            Note(icon: "square.and.arrow.down.fill", tone: .sleep, text: tr("The import recognises files of eight apps."))]),
+        Release(version: "0.26", notes: [
+            Note(icon: "figure.arms.open", tone: .health, text: tr("Body begins with your body age.")),
+            Note(icon: "figure.run", tone: .strain, text: tr("Training begins with the strain ring and its goal."))]),
+        Release(version: "0.25", notes: [
+            Note(icon: "moon.fill", tone: .sleep, text: tr("Nights after a gap in the recording are no longer lost.")),
+            Note(icon: "arrow.triangle.2.circlepath", tone: .health, text: tr("A sync that got stuck ends by itself and tries again.")),
+            Note(icon: "heart.fill", tone: .heart, text: tr("Apple Health keeps its data when saving fails."))]),
+        Release(version: "0.24", notes: [Note(icon: "calendar", tone: .stress, text: tr("Body has a calendar and shows how far each value is from your average."))]),
+        Release(version: "0.23", notes: [Note(icon: "house.fill", tone: .strain, text: tr("Home starts with fewer cards. The rest waits under Add cards."))]),
+        Release(version: "0.22", notes: [Note(icon: "bell.fill", tone: .heart, text: tr("Live activities for syncing, bedtime, alarm and snooze."))]),
+    ] }
+
+    static let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    static func isNewer(_ a: String, than b: String) -> Bool { a.compare(b, options: .numeric) == .orderedDescending }
+
+    /// The version whose news the person has seen.
+    static let seenKey = "seenVersion"
+    /// Everything since then. Nil means an app from before there was a changelog: then only this version counts.
+    @MainActor static func unseen(since seen: String?) -> [Release] {
+        all.filter { r in !isNewer(r.version, than: current) && (seen.map { isNewer(r.version, than: $0) } ?? (r.version == current)) }
+    }
+}
+
+/// Asks the repository on GitHub for its newest release. While that isn't public, or without a connection, nothing is shown.
+@MainActor @Observable final class Updates {
+    static let shared = Updates()
+    static let page = URL(string: "https://github.com/Quaii/Loop/releases/latest")!
+    private static let source = URL(string: "https://api.github.com/repos/Quaii/Loop/releases/latest")!, key = "newestVersion", askedKey = "askedForUpdate"
+
+    private var newest = UserDefaults.standard.string(forKey: key)
+    /// The number of a version newer than this one.
+    var available: String? { newest.flatMap { Release.isNewer($0, than: Release.current) ? $0 : nil } }
+
+    func ask() async {
+        let d = UserDefaults.standard
+        if let last = d.object(forKey: Self.askedKey) as? Date, abs(last.timeIntervalSinceNow) < 6 * 3_600 { return }
+        var q = URLRequest(url: Self.source, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        q.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        guard let (data, response) = try? await URLSession.shared.data(for: q) else { return }
+        d.set(Date.now, forKey: Self.askedKey)
+        struct Answer: Decodable { let tag_name: String }
+        guard (response as? HTTPURLResponse)?.statusCode == 200, let tag = try? JSONDecoder().decode(Answer.self, from: data).tag_name else { return }
+        let v = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+        guard (1...12).contains(v.count), v.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == ".") }) else { return }
+        newest = v; d.set(v, forKey: Self.key)
+    }
+}
+
+/// All versions, the newest first.
+struct WhatsNewPage: View {
+    var body: some View {
+        SettingsForm(Text("What's new")) {
+            VStack(spacing: 10) {
+                UpdateCard()
+                ForEach(Release.all) { ReleaseCard(release: $0) }
+            }
+        }
+    }
+}
+
+/// Only there when a newer version is out.
+struct UpdateCard: View {
+    @Environment(\.tones) private var tones
+    var body: some View {
+        if let v = Updates.shared.available {
+            Link(destination: Updates.page) {
+                HStack(spacing: 14) {
+                    Image(systemName: "arrow.down.circle.fill").font(.system(size: 30)).foregroundStyle(tones(.health)).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Update available").font(.headline)
+                        Text("Version \(v)").font(.subheadline).foregroundStyle(Color.soft)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "arrow.up.forward").font(.caption.weight(.bold)).foregroundStyle(.tertiary).accessibilityHidden(true)
+                }
+                .lineLimit(1).minimumScaleFactor(0.75).padding(16).cardSurface()
+            }
+            .buttonStyle(CardPress()).accessibilityElement(children: .combine)
+        }
+    }
+}
+
+private struct ReleaseCard: View {
+    let release: Release
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Version \(release.version)").font(.headline).accessibilityAddTraits(.isHeader)
+            ForEach(release.notes, id: \.text) { n in
+                HStack(alignment: .firstTextBaseline, spacing: 14) { RowIcon(n.icon, n.tone); Text(verbatim: n.text).font(.subheadline).fixedSize(horizontal: false, vertical: true) }
+            }
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
+    }
+}
+
+/// Shows the news once after an update.
+struct NewsAfterUpdate: ViewModifier {
+    /// Nothing comes up over the tour or a workout.
+    let mayShow: Bool
+    @AppStorage(Release.seenKey) private var seen: String?
+    @State private var news: [Release] = []
+    @State private var isShown = false
+
+    func body(content: Content) -> some View {
+        content
+            .task(id: mayShow) {
+                #if DEBUG
+                // The sample is for pictures. To look at the news there: -showsNews YES
+                if UserDefaults.standard.bool(forKey: "showsSample"), !UserDefaults.standard.bool(forKey: "showsNews") { return }
+                #endif
+                guard mayShow, seen != Release.current else { return }
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                news = Release.unseen(since: seen)
+                if news.isEmpty { seen = Release.current } else { isShown = true }
+            }
+            .sheet(isPresented: $isShown, onDismiss: { seen = Release.current }) {
+                NavigationStack {
+                    SettingsForm(Text("What's new")) { VStack(spacing: 10) { ForEach(news) { ReleaseCard(release: $0) } } }
+                        .safeAreaInset(edge: .bottom) { MainButton("Continue") { isShown = false }.padding(.horizontal, 16).padding(.bottom, 8) }
+                }
+            }
+    }
+}
