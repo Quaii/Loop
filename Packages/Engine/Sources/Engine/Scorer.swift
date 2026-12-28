@@ -82,7 +82,7 @@ public struct Person: Codable, Equatable, Sendable {
 /// never the whole history, so it takes as long after three years as in the first week.
 public enum Scorer {
     /// Raised whenever the calculations change what comes out of them.
-    public static let recipe = 8
+    public static let recipe = 9
     /// A night can begin long before the day it belongs to.
     static let lookback = 30 * 3_600
     /// Results older than this stay as they are, unless the person asks for a new calculation.

@@ -1,5 +1,6 @@
 import Engine
 import Foundation
+import Link
 import UserNotifications
 import Vault
 
@@ -75,12 +76,27 @@ enum Notices {
     /// Once each time the band runs low.
     static func battery(_ level: Double?, charging: Bool) {
         let told = "batteryNoticeTold"
+        // What is no longer true doesn't stay on the Lock Screen.
+        if charging { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["battery", "evening"]) }
+        else if let level, level > 30 { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["battery"]) }
         guard let level else { return }
         if level > 30 || charging { UserDefaults.standard.set(false, forKey: told); return }
         guard level <= 20, UserDefaults.standard.bool(forKey: batteryKey), !UserDefaults.standard.bool(forKey: told) else { return }
         UserDefaults.standard.set(true, forKey: told)
         tell("battery", tr("Charge your band"), tr("Its battery is at \(Int(level.rounded())) %."))
     }
+
+    /// Once for each time nothing arrives for half a day. Gone again as soon as something does.
+    static func quiet(since last: Date?, isNear: Bool, now: Date = .now) {
+        let told = "quietNoticeSince", before = UserDefaults.standard.object(forKey: told) as? Date
+        if let last, let before, last > before { arrived() }
+        guard UserDefaults.standard.bool(forKey: batteryKey), !isNear, let last, Silence.isWorthTelling(since: last, told: before, now: now) else { return }
+        UserDefaults.standard.set(last, forKey: told)
+        tell("quiet", tr("Nothing new from your band"), tr("The last data is from \(last.formatted(.inApp.weekday(.wide).hour().minute())). Keep the band near and open Loop."))
+    }
+
+    /// Something came from the band, so the message that nothing does goes away.
+    static func arrived() { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["quiet"]) }
 
     /// In the evening, when the battery won't last until the person gets up. At eight, or right away when it is later.
     static func evening(_ empty: Date?, until wake: Date?, charging: Bool, now: Date = .now) {

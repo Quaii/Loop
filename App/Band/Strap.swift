@@ -81,7 +81,7 @@ import WhoopProtocol
         handlers.trace = { [weak self] t in Task { @MainActor in self?.trace = t } }
         handlers.stale = { [weak self] s in Task { @MainActor in self?.isStale = s } }
         handlers.step = { [weak self] s in let at = Date.now; Task { @MainActor in self?.record(s, at) } }
-        band = Band(paired: paired, alarm: alarm, handlers: handlers)
+        band = Band(paired: paired, alarm: alarm, synced: lastSync, handlers: handlers)
         band?.setPatient(isPatient)
         setRhythm()
     }
@@ -106,7 +106,7 @@ import WhoopProtocol
 
     private func changed(_ s: Sync) {
         sync = s; Cards.sync(s)
-        if case .done(let at) = s { UserDefaults.standard.set(at, forKey: Self.syncKey) }
+        if case .done(let at) = s { UserDefaults.standard.set(at, forKey: Self.syncKey); Notices.arrived() }
         if case .running = s {} else { arrived() }
     }
 
@@ -150,6 +150,8 @@ import WhoopProtocol
     func wake() { if state == .refused { retry() } else if lastSync.map({ Date.now.timeIntervalSince($0) > 180 }) ?? true { syncNow() } }
     func setRhythm() { band?.setRhythm(WakeAlarm.saved?.isWindow() == true ? 300 : Rhythm.current.seconds(battery: paired?.facts.battery)) }
     func syncNow() { band?.syncNow() }
+    /// For the times iOS wakes the app by itself: only when the chosen time has passed.
+    func syncIfDue() { if lastSync.map({ abs(Date.now.timeIntervalSince($0)) >= Rhythm.current.seconds(battery: paired?.facts.battery) - 60 }) ?? true { syncNow() } }
     func buzz(_ times: Int = 2) { band?.buzz(times) }
     func play(_ e: VibrationEvent) { if let v = Vibrations.shared.pattern(e) { play(v) } }
     /// Plays a rhythm. A new one takes the place of one that still goes on.

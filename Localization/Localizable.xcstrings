@@ -53413,6 +53413,77 @@
         }
       }
     },
+    "Nothing new from your band": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing new from your band"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts Neues von deinem Band"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de nouveau de votre bracelet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada nuevo de tu banda"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada de novo da sua pulseira"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic nowego z opaski"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "От браслета нет новых данных"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا جديد من سوارك"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手环没有新数据"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドから新しいデータがありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드에서 새로운 데이터가 없어요"
+          }
+        }
+      }
+    },
     "Nothing was sent": {
       "extractionState": "manual",
       "localizations": {
@@ -77127,73 +77198,73 @@
         }
       }
     },
-    "The battery message also comes in the evening when the band won't last through the night. Unusual values come up when several point the way they often do before an illness. This is not a medical check.": {
+    "The battery message also comes in the evening when the band won't last through the night. It also tells you when nothing has arrived from the band for half a day. Unusual values come up when several point the way they often do before an illness. This is not a medical check.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The battery message also comes in the evening when the band won't last through the night. Unusual values come up when several point the way they often do before an illness. This is not a medical check."
+            "value": "The battery message also comes in the evening when the band won't last through the night. It also tells you when nothing has arrived from the band for half a day. Unusual values come up when several point the way they often do before an illness. This is not a medical check."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Akku-Nachricht kommt auch abends, wenn das Band nicht durch die Nacht reicht. Ungewöhnliche Werte melden sich, wenn mehrere so ausfallen wie oft vor einer Krankheit. Das ist keine medizinische Prüfung."
+            "value": "Die Akku-Nachricht kommt auch abends, wenn das Band nicht durch die Nacht reicht. Sie sagt dir auch, wenn vom Band seit einem halben Tag nichts angekommen ist. Ungewöhnliche Werte melden sich, wenn mehrere so ausfallen wie oft vor einer Krankheit. Das ist keine medizinische Prüfung."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le message de batterie arrive aussi le soir si le bracelet ne tiendra pas la nuit. Les valeurs inhabituelles sont signalées quand plusieurs évoluent comme souvent avant une maladie. Ce n’est pas un contrôle médical."
+            "value": "Le message de batterie arrive aussi le soir si le bracelet ne tiendra pas la nuit. Il vous prévient aussi quand rien n’est arrivé du bracelet depuis une demi-journée. Les valeurs inhabituelles sont signalées quand plusieurs évoluent comme souvent avant une maladie. Ce n’est pas un contrôle médical."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El aviso de batería también llega por la noche si la banda no va a durar hasta la mañana. Los valores inusuales aparecen cuando varios apuntan como suele pasar antes de una enfermedad. No es una revisión médica."
+            "value": "El aviso de batería también llega por la noche si la banda no va a durar hasta la mañana. También te avisa cuando no llega nada de la banda desde hace medio día. Los valores inusuales aparecen cuando varios apuntan como suele pasar antes de una enfermedad. No es una revisión médica."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O aviso de bateria também chega à noite quando a pulseira não vai durar até de manhã. Valores incomuns aparecem quando vários mudam como costuma ocorrer antes de uma doença. Isto não é um exame médico."
+            "value": "O aviso de bateria também chega à noite quando a pulseira não vai durar até de manhã. Também avisa você quando nada chega da pulseira há meio dia. Valores incomuns aparecem quando vários mudam como costuma ocorrer antes de uma doença. Isto não é um exame médico."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wiadomość o baterii przychodzi też wieczorem, gdy opaska nie wytrzyma nocy. Nietypowe wartości pojawiają się, gdy kilka zmienia się tak, jak często przed chorobą. To nie jest badanie lekarskie."
+            "value": "Wiadomość o baterii przychodzi też wieczorem, gdy opaska nie wytrzyma nocy. Informuje też, gdy od pół dnia nic nie przyszło z opaski. Nietypowe wartości pojawiają się, gdy kilka zmienia się tak, jak często przed chorobą. To nie jest badanie lekarskie."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сообщение о батарее приходит и вечером, если заряда не хватит на ночь. О необычных значениях сообщается, когда несколько меняются так, как часто бывает перед болезнью. Это не медицинская проверка."
+            "value": "Сообщение о батарее приходит и вечером, если заряда не хватит на ночь. Оно также приходит, если от браслета полдня нет данных. О необычных значениях сообщается, когда несколько меняются так, как часто бывает перед болезнью. Это не медицинская проверка."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تصل رسالة البطارية أيضًا مساءً إذا لم يكفِ السوار طوال الليل. وتظهر القيم غير المعتادة عندما تتغير عدة قيم كما يحدث غالبًا قبل المرض. هذا ليس فحصًا طبيًا."
+            "value": "تصل رسالة البطارية أيضًا مساءً إذا لم يكفِ السوار طوال الليل. وتخبرك أيضًا إذا لم يصل شيء من السوار منذ نصف يوم. وتظهر القيم غير المعتادة عندما تتغير عدة قيم كما يحدث غالبًا قبل المرض. هذا ليس فحصًا طبيًا."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "如果手环撑不过夜晚，电量消息也会在晚上发送。当多项数值呈现生病前常见的变化时，会提示异常数值。这不是医学检查。"
+            "value": "如果手环撑不过夜晚，电量消息也会在晚上发送。手环半天没有传来数据时，也会通知你。当多项数值呈现生病前常见的变化时，会提示异常数值。这不是医学检查。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "朝までもたないときは、夜にもバッテリーのお知らせが届きます。体調を崩す前によくある変化が複数重なると、いつもと違う値としてお知らせします。医学的な検査ではありません。"
+            "value": "朝までもたないときは、夜にもバッテリーのお知らせが届きます。半日バンドから何も届かないときにもお知らせします。体調を崩す前によくある変化が複数重なると、いつもと違う値としてお知らせします。医学的な検査ではありません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "밴드가 밤새 버티지 못할 때는 저녁에도 배터리 알림이 옵니다. 여러 수치가 아프기 전에 흔한 방향으로 바뀌면 평소와 다른 수치로 알립니다. 의료 검사가 아닙니다."
+            "value": "밴드가 밤새 버티지 못할 때는 저녁에도 배터리 알림이 옵니다. 반나절 동안 밴드에서 아무것도 오지 않을 때도 알려 줍니다. 여러 수치가 아프기 전에 흔한 방향으로 바뀌면 평소와 다른 수치로 알립니다. 의료 검사가 아닙니다."
           }
         }
       }
@@ -78117,6 +78188,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 iPhone에서 키가 삭제됩니다."
+          }
+        }
+      }
+    },
+    "The last data is from %@. Keep the band near and open Loop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last data is from %@. Keep the band near and open Loop."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Daten: %@. Halte das Band in die Nähe und öffne Loop."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernières données : %@. Gardez le bracelet à proximité et ouvrez Loop."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos datos: %@. Ten la banda cerca y abre Loop."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos dados: %@. Mantenha a pulseira por perto e abra o Loop."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnie dane: %@. Trzymaj opaskę blisko i otwórz Loop."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние данные: %@. Держите браслет рядом и откройте Loop."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر البيانات: %@. أبقِ السوار قريبًا وافتح Loop."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近的数据：%@。请让手环靠近手机并打开 Loop。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後のデータ：%@。バンドを近くに置いてLoopを開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막 데이터: %@. 밴드를 가까이 두고 Loop을 여세요."
           }
         }
       }

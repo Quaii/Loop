@@ -167,7 +167,7 @@ import WidgetKit
     func background() async {
         Self.planBackground()
         guard let own else { return }
-        ownStrap.syncNow()
+        ownStrap.syncIfDue()
         // iOS gives half a minute. The rest is done the next time, or as soon as the app is opened.
         _ = try? await own.update(most: 2)
         renewAlarm()
@@ -177,6 +177,15 @@ import WidgetKit
         await appleHealth.sync(own)
         await keeper.backUpIfDue(own)
         await files.copyIfDue(own)
+        await watchSilence(own)
+    }
+
+    /// Whether the band has said nothing for long. While it is near or Bluetooth is off, there is nothing to say about it.
+    private func watchSilence(_ own: Health) async {
+        guard ownStrap.paired != nil else { return }
+        for _ in 0..<10 where ownStrap.state != .connected && ownStrap.state != .off { try? await Task.sleep(for: .milliseconds(500)) }
+        let last = [await own.lastRecord(), ownStrap.lastSync].compactMap { $0 }.max()
+        Notices.quiet(since: last, isNear: ownStrap.state == .connected || ownStrap.state == .off || ownStrap.state == .none)
     }
 
     private func watchBattery(_ level: Double?, _ charging: Bool) {

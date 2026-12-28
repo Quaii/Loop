@@ -467,10 +467,15 @@ public enum SleepStager {
     /// True when HR stays in the sleep band (≤ baseline × hrSleepBandMult) across (a, b], used to
     /// decide whether a pure gravity gap is a real wake or just a dropout. With no baseline or no
     /// HR in the interval, the answer is false (cannot vouch for the gap → treat as a real break).
+    ///
+    /// Nor does HR vouch when it is itself silent for longer than `sparseBridgeGapMin`: `b` is the first sample AFTER
+    /// the gap, so a total dropout still leaves one beat in `(a, b]`, and that one used to stand for any number of hours
+    /// (NOOP #3007). Shorter dropouts are judged as before.
     static func hrSleepBandAcross(_ a: Int, _ b: Int, hr: [HRSample], baseline: Double?) -> Bool {
         guard let baseline = baseline else { return false }
         let seg = hr.filter { $0.ts > a && $0.ts <= b }
         if seg.isEmpty { return false }
+        if largestGapS([a] + seg.map { $0.ts } + [b]) > Double(sparseBridgeGapMin * 60) { return false }
         // MEDIAN, not mean (#1657). `confirmSleepWithHR` below already documents why the mean is the
         // wrong statistic here — "a real sleep night carries brief arousal / wake HR spikes (observed to
         // ~190 bpm)" that drag it above the band — and uses the median for exactly that reason. This gate

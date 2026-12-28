@@ -72,6 +72,8 @@ public struct Session {
     enum Phase: Equatable { case new, bonding, subscribing, greeting, ready }
     /// The strap sends on its own when it is done with a part. Longer silence means it stopped.
     static let silence = 60.0, retry = 900.0
+    /// How long an alarm waits for a round of history to end before it goes to the band all the same.
+    static let alarmWaits = 60.0
     /// Rounds in a row, each up to a few hours of data. More than two weeks fit in no band.
     static let mostRounds = 60
 
@@ -84,6 +86,14 @@ public struct Session {
     private var device = 0, wall = 0, oldest: Int?, newest: Int?
     /// When the next round of history is asked for, and until when an answer has to come.
     private var next: Double?, quiet: Double?
+    /// When the last transfer reached the present, also one of an earlier connection.
+    private var synced: Double?
+    /// The time in `next` when it only follows the rhythm, and not a wish or a second try.
+    private var regular: Double?
+    /// Somebody asked for a transfer before the conversation was open.
+    private var isWanted = false
+    /// Until when a new alarm waits for the round of history that is running.
+    private var armBy: Double?
     private var frames: [[UInt8]] = [], number = 0, waiting: (number: Int, end: [UInt8], trim: UInt32, rows: Int, last: Int?)?, complete = false
     private var rounds = 0, rows = 0, last: Int?, trim: UInt32?, before: UInt32?
     /// The wake time to keep on the band: nil leaves the band's own alone, `.some(nil)` clears it.
@@ -101,13 +111,13 @@ public struct Session {
     }
     private var tracing: Tracing?
 
-    public init(family: DeviceFamily, facts: Facts = Facts(), alarm: Date?? = nil, rhythm: Double = 900) {
-        self.rhythm = max(rhythm, 300)
+    public init(family: DeviceFamily, facts: Facts = Facts(), alarm: Date?? = nil, rhythm: Double = 900, synced: Double? = nil, isWanted: Bool = false) {
+        self.rhythm = max(rhythm, 300); self.synced = synced; self.isWanted = isWanted
         self.family = family; self.facts = facts; self.alarm = alarm
     }
 
     /// When `tick` wants to be called.
-    public var wakeAt: Double? { (tracing == nil ? [clock.wakeAt, next, quiet] : [clock.wakeAt, tracing?.gate?.deadline ?? tracing?.until]).compactMap { $0 }.min() }
+    public var wakeAt: Double? { (tracing == nil ? [clock.wakeAt, next, quiet, armBy] : [clock.wakeAt, tracing?.gate?.deadline ?? tracing?.until, armBy]).compactMap { $0 }.min() }
 
     // MARK: Events
 
@@ -150,7 +160,8 @@ public struct Session {
         guard f.count > at + 2 else { return [] }
         if tracing != nil { trace(f, now) }
         let type = f[at], history = [47, 48, 49, 50, 52, 56].contains(type)
-        if history, quiet != nil, waiting == nil { quiet = now + Self.silence }
+        // A WHOOP 4.0 also tells of events while it hands over nothing. They must not keep a stuck transfer open (NOOP #2816).
+        if history, !(family == .whoop4 && type == 48), quiet != nil, waiting == nil { quiet = now + Self.silence }
         let p = parseFrame(f, family: family)
         if history, quiet != nil {
             switch classifyHistoricalMeta(p) {
@@ -179,6 +190,7 @@ public struct Session {
             // What came is saved. The band sends the rest again.
             if rows > 0, rounds < Self.mostRounds { next = now + 5 } else { sync = .failed(.silent); rounds = 0; next = now + min(rhythm, Self.retry) }
         }
+        if let a = armBy, quiet == nil || a <= now { armBy = nil; arm(now) }
         if let t = tracing {
             if let g = t.gate, g.deadline <= now { answered(false, now) }
             else if t.gate == nil, t.end == nil, t.until <= now { stop(.failed(.noTouch), now) }
@@ -206,14 +218,17 @@ public struct Session {
     // MARK: Wishes
 
     public mutating func syncNow(now: Double) -> [Act] {
-        guard phase == .ready, quiet == nil, tracing == nil else { return [] }
+        guard phase == .ready else { isWanted = true; return [] }
+        guard quiet == nil, tracing == nil else { return [] }
         next = now
         return tick(now: now)
     }
 
     public mutating func setRhythm(_ seconds: Double, now: Double) -> [Act] {
         rhythm = max(seconds, 300)
-        if let n = next, n > now + rhythm { next = now + rhythm }
+        if let n = next {
+            if n == regular, let synced { next = max(now, synced + rhythm); regular = next } else if n > now + rhythm { next = now + rhythm }
+        }
         return take() + tick(now: now)
     }
 
@@ -226,7 +241,8 @@ public struct Session {
 
     public mutating func setAlarm(_ at: Date?, now: Double) -> [Act] {
         alarm = .some(at)
-        if phase == .ready { arm(now) }
+        // In the middle of a transfer it could get in the way of the history.
+        if phase == .ready { if quiet != nil { armBy = armBy ?? now + Self.alarmWaits } else { arm(now) } }
         return take()
     }
 
@@ -326,7 +342,10 @@ public struct Session {
             for c in EcgControlPlan.cleanup { if let command = Command(rawValue: c.opcode) { send(command, c.payload, confirmed: true) } }
             note { $0.isTracing = nil }
         }
-        next = now + StrapClockExchange.offloadDelay
+        // Coming back into reach is no reason to ask for history before it is due.
+        let soon = now + StrapClockExchange.offloadDelay
+        if !isWanted, let synced, synced <= now, synced + rhythm > soon { next = synced + rhythm; regular = next } else { next = soon }
+        isWanted = false
     }
 
     private mutating func apply(_ out: StrapClockExchange.Output, _ now: Double) {
@@ -394,7 +413,7 @@ public struct Session {
         let behind = last.map { now - Double($0) > 60 } ?? false
         if rows > 0, trim != before, behind, rounds < Self.mostRounds { next = now + 0.5; return }
         rounds = 0
-        next = now + rhythm
+        next = now + rhythm; regular = next; synced = now
         sync = .done(Date(timeIntervalSince1970: now))
     }
 

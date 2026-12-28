@@ -84,10 +84,13 @@ public final class Band: NSObject, @unchecked Sendable {
     private var write: CBCharacteristic?, channels: [CBCharacteristic] = [], open: Set<CBUUID> = [], parts: [CBUUID: Reassembler] = [:]
     private var found: [UUID: (Found, CBPeripheral)] = [:], searching = false, searches = 0, refusals = 0, timer: DispatchWorkItem?
     private var alarm: Date??, rhythm = 900.0, live = false, rateChannel: CBCharacteristic?, unsent: [[UInt8]] = [], told: [CBUUID: String] = [:], taps: [Int] = [], isTracing = false
+    /// When a transfer last reached the present, and whether one is wished for as soon as there is a connection.
+    private var synced: Double?, isWanted = false
     private var state = State.none { didSet { if state != oldValue { handlers.state(state) } } }
 
     /// Creating it asks for Bluetooth, so do that when the person wants a band.
-    public init(paired: Paired?, alarm: Date??, handlers: Handlers) {
+    public init(paired: Paired?, alarm: Date??, synced: Date? = nil, handlers: Handlers) {
+        self.synced = paired == nil ? nil : synced?.timeIntervalSince1970
         self.paired = paired; self.alarm = alarm; self.handlers = handlers
         super.init()
         var options: [String: Any] = [CBCentralManagerOptionShowPowerAlertKey: false]
@@ -114,7 +117,7 @@ public final class Band: NSObject, @unchecked Sendable {
         queue.async {
             guard let (f, p) = self.found[id] else { return }
             self.searching = false; self.central.stopScan(); self.refusals = 0
-            self.letGo()
+            self.letGo(); self.synced = nil
             self.paired = self.paired(for: f)
             self.connect(p)
         }
@@ -137,7 +140,7 @@ public final class Band: NSObject, @unchecked Sendable {
     /// Tries again after the band turned this phone down.
     public func retry() { queue.async { self.refusals = 0; self.reconnect() } }
 
-    public func syncNow() { queue.async { self.run { $0.syncNow(now: $1) } } }
+    public func syncNow() { queue.async { if self.session == nil { self.isWanted = true }; self.run { $0.syncNow(now: $1) } } }
     /// How many seconds lie between two rounds of history.
     public func setRhythm(_ seconds: Double) { queue.async { guard self.rhythm != seconds else { return }; self.rhythm = seconds; self.run { $0.setRhythm(seconds, now: $1) } } }
     public func buzz(_ times: Int = 2) { queue.async { self.run { $0.buzz(times, now: $1) } } }
@@ -156,15 +159,22 @@ public final class Band: NSObject, @unchecked Sendable {
 
     // MARK: Inside, always on `queue`
 
+    /// Whether a message has everything its first byte announces, and no half beat at the end. One that was cut off says nothing reliable.
+    private static func isWhole(_ b: [UInt8]) -> Bool {
+        guard let flags = b.first else { return false }
+        let fixed = 2 + (flags & 1 == 0 ? 0 : 1) + (flags & 8 == 0 ? 0 : 2)
+        return b.count >= fixed && (flags & 16 == 0 || (b.count - fixed) % 2 == 0)
+    }
+
     static func pulse(_ b: [UInt8]) -> Int? {
-        guard b.count > 1, b[0] & 1 == 0 || b.count > 2 else { return nil }
+        guard isWhole(b) else { return nil }
         let v = b[0] & 1 == 0 ? Int(b[1]) : Int(b[1]) | Int(b[2]) << 8
         return 25...240 ~= v ? v : nil
     }
 
     /// The same message also has the times between the beats. The standard counts in 1024ths of a second, but a WHOOP 5.0 sends milliseconds.
     static func beats(_ b: [UInt8], _ family: DeviceFamily?) -> [Double] {
-        guard let flags = b.first, flags & 16 != 0 else { return [] }
+        guard isWhole(b), let flags = b.first, flags & 16 != 0 else { return [] }
         let from = 1 + (flags & 1 == 0 ? 1 : 2) + (flags & 8 == 0 ? 0 : 2)
         guard b.count >= from + 2 else { return [] }
         return stride(from: from, to: b.count - 1, by: 2).map { Double(Int(b[$0]) | Int(b[$0 + 1]) << 8) * (family == .whoop5 ? 1 : 1_000 / 1_024) }.filter { 250...2_500 ~= $0 }
@@ -226,7 +236,8 @@ public final class Band: NSObject, @unchecked Sendable {
     private func ended() {
         connection += 1
         timer?.cancel(); timer = nil
-        if case .running = session?.sync { handlers.sync(.idle) }
+        // What was cut off goes on right after the next connection.
+        if case .running = session?.sync { synced = nil; handlers.sync(.idle) }
         if isTracing { isTracing = false; handlers.trace(.failed(.lost)) }
         session = nil; write = nil; channels = []; open = []; parts = [:]; rateChannel = nil; unsent = []; told = [:]; later = []; hasRefused = false
     }
@@ -271,7 +282,7 @@ public final class Band: NSObject, @unchecked Sendable {
             // Named after the phone's number only until the band tells its own, and only before anything is stored.
             handlers.paired(paired!)
         case let .sync(s):
-            if case .done = s { refusals = 0 }
+            if case let .done(at) = s { refusals = 0; synced = at.timeIntervalSince1970 }
             handlers.sync(s)
         case let .tap(t): if !taps.contains(t) { taps.append(t); taps = taps.suffix(20); handlers.tapped() }
         case let .trace(t): isTracing = !t.isOver; handlers.trace(t)
@@ -380,7 +391,8 @@ extension Band: CBCentralManagerDelegate, CBPeripheralDelegate {
             channels = all.filter { $0.uuid != write?.uuid && $0.properties.contains(.notify) }
             channels.forEach { parts[$0.uuid] = Reassembler(family: family) }
             guard write != nil, session == nil else { return }
-            session = Session(family: family, facts: paired?.facts ?? Facts(), alarm: alarm, rhythm: rhythm)
+            session = Session(family: family, facts: paired?.facts ?? Facts(), alarm: alarm, rhythm: rhythm, synced: synced, isWanted: isWanted)
+            isWanted = false
             if live { run { $0.setLive(true, now: $1) } }
             report("First message, \(family.rawValue)")
             run { $0.start(now: $1) }

@@ -240,4 +240,82 @@ final class SessionTests: XCTestCase {
         _ = s.setRhythm(60, now: 3); XCTAssertEqual(s.rhythm, 300)
         XCTAssertLessThan(s.wakeAt ?? .infinity, 303)
     }
+
+    /// How often the band was asked for history.
+    private func asks(_ b: FakeBand) -> Int { b.heard.filter { $0 == 22 }.count }
+
+    func testComingBackIntoReachWaitsUntilHistoryIsDue() {
+        for family in DeviceFamily.allCases {
+            now = 1_790_000_000
+            let b = FakeBand(family, stored: Array(1_789_999_000..<1_789_999_100), clock: 1_790_000_000)
+            // Ten minutes after the last transfer, with half an hour between two.
+            var s = Session(family: family, rhythm: 1_800, synced: now - 600)
+            run(&s, b, s.start(now: now), until: now + 1_100); XCTAssertEqual(asks(b), 0, "\(family)")
+            run(&s, b, [], until: now + 200); XCTAssertGreaterThan(asks(b), 0, "\(family)"); XCTAssertEqual(b.stored, [])
+        }
+        func soon(_ make: () -> Session) -> Int {
+            now = 1_790_000_000
+            let b = FakeBand(.whoop5, stored: Array(1_789_999_000..<1_789_999_100), clock: 1_790_000_000)
+            var s = make(); run(&s, b, s.start(now: now), until: now + 30); return asks(b)
+        }
+        // Long ago, never, a clock that was set back, and a wish from before the connection: all right away.
+        XCTAssertGreaterThan(soon { Session(family: .whoop5, rhythm: 1_800, synced: now - 2_000) }, 0)
+        XCTAssertGreaterThan(soon { Session(family: .whoop5, rhythm: 1_800) }, 0)
+        XCTAssertGreaterThan(soon { Session(family: .whoop5, rhythm: 1_800, synced: 1_790_050_000) }, 0)
+        XCTAssertGreaterThan(soon { Session(family: .whoop5, rhythm: 1_800, synced: 1_789_999_900, isWanted: true) }, 0)
+        XCTAssertGreaterThan(soon { var s = Session(family: .whoop5, rhythm: 1_800, synced: 1_789_999_900); _ = s.syncNow(now: 1_790_000_000); return s }, 0)
+    }
+
+    func testALongerRhythmAlsoMovesWhatWasPlanned() {
+        let b = FakeBand(.whoop5, stored: [], clock: 1_790_000_000)
+        var s = Session(family: .whoop5, rhythm: 900)
+        run(&s, b, s.start(now: now), until: now + 60)
+        let first = asks(b)
+        run(&s, b, s.setRhythm(3_600, now: now), until: now + 3_000); XCTAssertEqual(asks(b), first)
+        run(&s, b, [], until: now + 700); XCTAssertGreaterThan(asks(b), first)
+    }
+
+    func testAnAlarmWaitsForTheHistoryButNotForLong() {
+        let b = FakeBand(.whoop5, stored: Array(1_789_999_000..<1_789_999_990), clock: 1_790_000_000)
+        b.silentAfter = 1
+        var s = Session(family: .whoop5)
+        run(&s, b, s.start(now: now), until: now + 5)
+        guard case .running = s.sync else { return XCTFail("\(s.sync)") }
+        func isAlarm(_ a: Act) -> Bool { if case let .write(f, _) = a { f.count > 10 && f[10] == Command.setAlarm.rawValue } else { false } }
+        XCTAssertFalse(s.setAlarm(Date(timeIntervalSince1970: now + 9_000), now: now).contains(where: isAlarm))
+        XCTAssertFalse(s.tick(now: now + 20).contains(where: isAlarm))
+        XCTAssertTrue(s.tick(now: now + 61).contains(where: isAlarm))
+        // Without a transfer it goes out at once.
+        var free = Session(family: .whoop5, synced: 1_789_999_990)
+        run(&free, FakeBand(.whoop5, stored: [], clock: 1_790_000_000), free.start(now: now), until: now + 1)
+        XCTAssertTrue(free.setAlarm(Date(timeIntervalSince1970: now + 9_000), now: now).contains(where: isAlarm))
+    }
+
+    func testSilenceIsNamedOnceAndNotAtNight() {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!
+        func at(_ h: Double) -> Date { Date(timeIntervalSince1970: 1_790_035_200 + h * 3_600) }
+        let zero = c.component(.hour, from: at(0)), noon = Double(12 - zero)
+        func tells(_ gap: Double, told: Date? = nil, hour: Double = 0) -> Bool { let n = at(noon + hour); return Silence.isWorthTelling(since: n.addingTimeInterval(-gap * 3_600), told: told, now: n, calendar: c) }
+        XCTAssertFalse(tells(11.9)); XCTAssertTrue(tells(12)); XCTAssertFalse(tells(20, hour: 11)); XCTAssertFalse(tells(20, hour: -6))
+        XCTAssertFalse(tells(20, told: at(noon - 20))); XCTAssertTrue(tells(20, told: at(noon - 90)))
+    }
+
+    func testEventsDoNotKeepAStuckTransferOpen() {
+        let b = FakeBand(.whoop4, stored: Array(1_789_999_000..<1_789_999_100), clock: 1_790_000_000)
+        b.silentAfter = 0
+        var s = Session(family: .whoop4)
+        run(&s, b, s.start(now: now), until: now + 5)
+        guard case .running = s.sync else { return XCTFail("\(s.sync)") }
+        for _ in 0..<6 { now += 15; _ = s.received(b.wrap(48, 0, 3, [0, 0, 0, 0, 0, 0, 0, 0]), now: now); _ = s.tick(now: now) }
+        XCTAssertEqual(s.sync, .failed(.silent))
+        // And the next try works again.
+        b.silentAfter = .max
+        run(&s, b, s.syncNow(now: now), until: now + 30); XCTAssertEqual(b.stored, [])
+    }
+
+    func testAPulseThatWasCutOffIsNotTaken() {
+        XCTAssertNil(Band.pulse([0x08, 72])); XCTAssertNil(Band.pulse([0x01, 72])); XCTAssertNil(Band.pulse([0x10, 72, 0, 4, 255]))
+        XCTAssertEqual(Band.beats([0x10, 72, 0, 4, 255], .whoop5), [])
+        XCTAssertEqual(Band.pulse([0x08, 72, 1, 0]), 72); XCTAssertEqual(Band.pulse([0x10, 72]), 72); XCTAssertEqual(Band.pulse([0x10, 72, 0, 4]), 72)
+    }
 }

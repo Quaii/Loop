@@ -25,7 +25,17 @@ struct BandPage: View {
         }
         .onChange(of: phase, initial: true) { strap.setLive(phase == .active) }
         .onChange(of: strap.paired == nil, initial: true) { if strap.paired == nil { isFinding = true } }
-        .onChange(of: strap.state) { if strap.state == .connected { Task { try? await Task.sleep(for: .seconds(1.5)); withAnimation(.fade) { isFinding = false }; strap.setLive(true) } } }
+        // Ends with the page, so that the pulse can't be switched on again after somebody has left.
+        .task(id: strap.state) {
+            guard strap.state == .connected else { return }
+            if isFinding {
+                do { try await Task.sleep(for: .seconds(1.5)) } catch { return }
+                withAnimation(.fade) { isFinding = false }
+                // The part that finds a band switches the pulse off when it has faded away.
+                do { try await Task.sleep(for: .seconds(0.8)) } catch { return }
+            }
+            if phase == .active, !Task.isCancelled { strap.setLive(true) }
+        }
         .onAppear { strap.setPatient(true) }
         .onDisappear { strap.setPatient(false); strap.setLive(false); strap.stopSearching() }
     }

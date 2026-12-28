@@ -1,4 +1,5 @@
 import CoreLocation
+import CryptoKit
 import Engine
 import HealthKit
 import Observation
@@ -52,7 +53,7 @@ import Vault
         for r in await health.days() where r.origin == .band && r.day >= first && !r.isRunning() {
             let isOver = r.day < today
             // What a day looked like when it was written. It is only written again when it changed.
-            let look = "\(isOver)|\(r.night.map { "\($0)" } ?? "")|\(r.daily.restingHr ?? 0)|\(r.daily.avgHrv ?? 0)|\(r.workouts.map { "\($0.startTs)-\($0.endTs)-\($0.sport)" })"
+            let look = Self.look(r, isOver)
             guard done[r.day] != look else { continue }
             try await write(r, isOver, entries, health)
             done[r.day] = look
@@ -65,9 +66,40 @@ import Vault
         }
     }
 
+    /// Everything of a day that is written, in short.
+    private static func look(_ r: DayRecord, _ isOver: Bool) -> String {
+        func n(_ v: Double?) -> String { v.map { String(Int(($0 * 100).rounded())) } ?? "-" }
+        let d = r.daily
+        var parts = ["\(isOver)", r.night.map { "\($0)" } ?? "", "\(d.restingHr ?? 0)", n(d.avgSdnn), n(d.respRateBpm), n(d.spo2Pct)]
+        parts += NightCourse(r)?.pieces.map { "\($0.start)-\($0.end)-\($0.stage)" } ?? []
+        parts += NightCourse.naps(r).map { "\($0.time)" }
+        parts += r.workouts.map { "\($0.startTs)-\($0.endTs)-\($0.sport)-\(n($0.energyKcal))" }
+        // The heart rate itself is only written for a day that is over. When it was corrected, these change with it.
+        if isOver { parts += [n(d.activeKcalEst), "\(d.energyCoverageSeconds ?? 0)"] }
+        return SHA256.hash(data: Data(parts.joined(separator: "|").utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// What was written before stays until the new values are saved, so nothing is lost when saving fails.
     private func write(_ r: DayRecord, _ isOver: Bool, _ entries: [Entry], _ health: Health) async throws {
-        let mark = [Self.mark: r.day], mine = HKQuery.predicateForObjects(withMetadataKey: Self.mark, allowedValues: [r.day])
-        for t in Self.written where may(t) && t != HKSeriesType.workoutRoute() { _ = try? await store.deleteObjects(of: t, predicate: mine) }
+        var new: [HKObject] = []
+        do { try await write(r, isOver, entries, health, &new) } catch {
+            if !new.isEmpty { try? await store.delete(new) }
+            throw error
+        }
+        try await forget(r.day, except: new)
+    }
+
+    /// Deletes what was written about a day before.
+    private func forget(_ day: String, except new: [HKObject]) async throws {
+        let mine = HKQuery.predicateForObjects(withMetadataKey: Self.mark, allowedValues: [day])
+        let old = new.isEmpty ? mine : NSCompoundPredicate(andPredicateWithSubpredicates: [mine, NSCompoundPredicate(notPredicateWithSubpredicate: HKQuery.predicateForObjects(with: Set(new.map(\.uuid))))])
+        for t in Self.written where may(t) && t != HKSeriesType.workoutRoute() {
+            do { _ = try await store.deleteObjects(of: t, predicate: old) } catch let e as HKError where e.code == .errorNoData {}
+        }
+    }
+
+    private func write(_ r: DayRecord, _ isOver: Bool, _ entries: [Entry], _ health: Health, _ new: inout [HKObject]) async throws {
+        let mark = [Self.mark: r.day]
         var all: [HKSample] = []
         func add(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit, _ v: Double?, _ from: Date, _ to: Date) {
             guard let v, may(Self.quantity(id)) else { return }
@@ -88,20 +120,23 @@ import Vault
             for nap in NightCourse.naps(r) { all.append(HKCategorySample(type: HKCategoryType(.sleepAnalysis), value: HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue, start: nap.time.lowerBound.date, end: nap.time.upperBound.date, metadata: mark)) }
         }
         if isOver, let day = Vault.day(key: r.day) {
-            let start = day * 86_400 - Health.offset(day * 86_400)
-            for p in await health.pulse(from: start, to: start + 86_399) { add(.heartRate, Self.bpm, p.bpm, p.start.date, (p.start + 299).date) }
+            // Not always 24 hours: twice a year the clock is changed.
+            let start = day * 86_400 - Health.offset(day * 86_400), end = (day + 1) * 86_400 - Health.offset((day + 1) * 86_400)
+            for p in await health.pulse(from: start, to: end - 1) { add(.heartRate, Self.bpm, p.bpm, p.start.date, (p.start + 299).date) }
         }
-        if !all.isEmpty { try await store.save(all) }
+        if !all.isEmpty { try await store.save(all); new += all }
         guard may(.workoutType()) else { return }
         for w in r.workouts where w.endTs > w.startTs && w.endTs.date < .now {
             let c = HKWorkoutConfiguration()
             c.activityType = Self.kinds[w.sport] ?? .other
             let b = HKWorkoutBuilder(healthStore: store, configuration: c, device: nil)
             try await b.beginCollection(at: w.startTs.date)
-            if let k = w.energyKcal, may(Self.quantity(.activeEnergyBurned)) { try await b.addSamples([HKQuantitySample(type: Self.quantity(.activeEnergyBurned), quantity: .init(unit: .kilocalorie(), doubleValue: k), start: w.startTs.date, end: w.endTs.date, metadata: mark)]) }
+            if let k = w.energyKcal, may(Self.quantity(.activeEnergyBurned)) { let energy = HKQuantitySample(type: Self.quantity(.activeEnergyBurned), quantity: .init(unit: .kilocalorie(), doubleValue: k), start: w.startTs.date, end: w.endTs.date, metadata: mark); try await b.addSamples([energy]); new.append(energy) }
             try await b.addMetadata(mark)
             try await b.endCollection(at: w.endTs.date)
-            guard let made = try await b.finishWorkout(), may(HKSeriesType.workoutRoute()) else { continue }
+            guard let made = try await b.finishWorkout() else { continue }
+            new.append(made)
+            guard may(HKSeriesType.workoutRoute()) else { continue }
             let session = entries.lazy.compactMap { e -> Workout? in if case .workout(let s) = e.content, s.start < w.endTs, w.startTs < s.end { s } else { nil } }.first
             if let route = session?.route.flatMap(Route.init(packed:)), route.points.count > 1 {
                 let b = HKWorkoutRouteBuilder(healthStore: store, device: nil)
