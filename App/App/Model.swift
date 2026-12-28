@@ -105,6 +105,7 @@ import WidgetKit
         await takeWaiting()
         // Something may have been left over when the app was stopped.
         calculate()
+        Cards.always(self)
     }
 
     func showOwn() async {
@@ -156,6 +157,7 @@ import WidgetKit
             await watchAlarm(own)
             ownStrap.setRhythm()
             await tell(own)
+            Cards.always(self)
             await feedWidgets(own)
             if await appleHealth.sync(own) { await read(); await weigh() }
             if UIApplication.shared.applicationState == .active { await keeper.backUpIfDue(own); await files.copyIfDue(own) }
@@ -365,29 +367,17 @@ import WidgetKit
         Cards.alarm(a)
     }
 
-    func importWhoop(_ url: URL) async throws -> Int {
-        guard let own else { return 0 }
-        let isOpen = url.startAccessingSecurityScopedResource()
-        defer { if isOpen { url.stopAccessingSecurityScopedResource() } }
-        let n = try await own.importWhoop(url)
-        await showOwn()
-        calculate()
-        return n
-    }
-
-    /// Takes over a backup of the NOOP app. The results come after it, day by day.
-    func importNoop(_ url: URL, progress: @escaping @MainActor (Double) -> Void) async throws -> Health.Taken {
+    /// Takes over a file of another app. The results of recordings come after it, day by day.
+    func importFile(_ url: URL, progress: @escaping @MainActor (Double) -> Void) async throws -> Health.Taken {
         guard let own else { return Health.Taken() }
-        let isOpen = url.startAccessingSecurityScopedResource()
-        defer { if isOpen { url.stopAccessingSecurityScopedResource() } }
-        let taken = try await own.importNoop(url) { part in Task { @MainActor in progress(part) } }
+        let taken = try await own.importFile(url) { part in Task { @MainActor in progress(part) } }
         await showOwn()
         calculate()
         return taken
     }
 
     /// The person is back in the app.
-    func wake() { ownStrap.wake(); training.showOutside(); planMessages(); calculate(); Task { await countSteps(); if source != .opening { await takeWaiting() } } }
+    func wake() { ownStrap.wake(); Cards.always(self); training.showOutside(); planMessages(); calculate(); Task { await countSteps(); if source != .opening { await takeWaiting() } } }
 
     /// Lets the phone's own step count teach what the motion of a WHOOP 4.0 is worth.
     func countSteps() async {

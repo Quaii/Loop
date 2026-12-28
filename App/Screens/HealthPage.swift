@@ -185,7 +185,7 @@ private struct Weeks: View {
                                 .lineLimit(1).minimumScaleFactor(0.7)
                                 Spacer(minLength: 0)
                                 let color = tones(v == .resting ? .heart : .health)
-                                WeekLine(values: t.line, color: color, end: color).frame(width: 104, height: 28).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+                                WeekLine(values: t.line, color: color).frame(width: 104, height: 28).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
                             }
                             .frame(minHeight: 46).contentShape(.rect)
                         }

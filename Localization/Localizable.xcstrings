@@ -8470,6 +8470,77 @@
         }
       }
     },
+    "Always there": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always there"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immer da"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours visible"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siempre visible"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sempre visível"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zawsze widoczne"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всегда на виду"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ظاهر دائمًا"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始终显示"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常に表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "항상 표시"
+          }
+        }
+      }
+    },
     "American football": {
       "extractionState": "manual",
       "localizations": {
@@ -15570,6 +15641,77 @@
         }
       }
     },
+    "By time of day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By time of day"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Tageszeit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selon l’heure"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Según la hora"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conforme a hora"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Według pory dnia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По времени суток"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسب وقت اليوم"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随时段变化"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間帯に合わせる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시간대별"
+          }
+        }
+      }
+    },
     "By weather": {
       "extractionState": "manual",
       "localizations": {
@@ -17412,6 +17554,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "사진 선택"
+          }
+        }
+      }
+    },
+    "Choose another file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another file"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Datei wählen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un autre fichier"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir otro archivo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher outro arquivo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz inny plik"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать другой файл"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر ملفًا آخر"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择其他文件"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のファイルを選ぶ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 파일 선택"
           }
         }
       }
@@ -29912,6 +30125,77 @@
         }
       }
     },
+    "From %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 가져옴"
+          }
+        }
+      }
+    },
     "From firmware 50.43 on, a band keeps its recordings from other apps. Don't update the band in the WHOOP app if you want to use it here.": {
       "extractionState": "manual",
       "localizations": {
@@ -37509,6 +37793,219 @@
         }
       }
     },
+    "In %@, save a backup to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@, save a backup to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichere in %@ ein Backup in Dateien. Aufzeichnungen, Ergebnisse, deine Änderungen, das Tagebuch, Sätze mit Gewichten und Blutwerte werden übernommen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans %@, enregistrez une sauvegarde dans Fichiers. Les enregistrements, les résultats, vos modifications, le journal, les séries avec charges et les valeurs sanguines sont repris."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En %@, guarda una copia en Archivos. Se traen las grabaciones, los resultados, tus cambios, el diario, las series con peso y los valores de sangre."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No %@, salve um backup em Arquivos. Vêm as gravações, os resultados, suas alterações, o diário, as séries com peso e os valores de sangue."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W %@ zapisz kopię w Plikach. Przejdą nagrania, wyniki, twoje zmiany, dziennik, serie z ciężarem i wyniki krwi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В %@ сохраните копию в «Файлы». Перейдут записи, результаты, ваши изменения, дневник, подходы с весом и анализы крови."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في %@، احفظ نسخة احتياطية في الملفات. تُنقل التسجيلات والنتائج وتعديلاتك واليوميات والمجموعات بالأوزان وقيم الدم."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %@ 中把备份存储到“文件”。记录、结果、你的更改、日志、负重组和血液数值都会带过来。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ でバックアップを「ファイル」に保存してください。記録、結果、変更、日記、重量つきのセット、血液の値を引き継ぎます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 백업을 파일 앱에 저장하세요. 기록, 결과, 변경한 내용, 일지, 중량 세트, 혈액 수치를 가져옵니다."
+          }
+        }
+      }
+    },
+    "In Atria, tap the export symbol on the page of the band and save the ZIP to Files. Days, nights, workouts and sets come over, the recorded heart rate doesn't.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Atria, tap the export symbol on the page of the band and save the ZIP to Files. Days, nights, workouts and sets come over, the recorded heart rate doesn't."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe in Atria auf der Seite des Bands auf das Exportsymbol und sichere die ZIP-Datei in Dateien. Tage, Nächte, Trainings und Sätze werden übernommen, der aufgezeichnete Puls nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Atria, touchez l'icône d'export sur la page du bracelet et enregistrez le ZIP dans Fichiers. Les jours, les nuits, les entraînements et les séries sont repris, pas la fréquence cardiaque enregistrée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Atria, toca el icono de exportar en la página de la pulsera y guarda el ZIP en Archivos. Se traen los días, las noches, los entrenamientos y las series, pero no el pulso grabado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Atria, toque no ícone de exportar na página da pulseira e salve o ZIP em Arquivos. Vêm os dias, as noites, os treinos e as séries, mas não a frequência cardíaca gravada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W Atria stuknij ikonę eksportu na stronie opaski i zapisz plik ZIP w Plikach. Przejdą dni, noce, treningi i serie, ale nie nagrane tętno."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В Atria нажмите значок экспорта на странице браслета и сохраните ZIP в «Файлы». Перейдут дни, ночи, тренировки и подходы, но не записанный пульс."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في Atria، المس رمز التصدير في صفحة السوار واحفظ ملف ZIP في الملفات. تُنقل الأيام والليالي والتمارين والمجموعات، لكن ليس النبض المسجّل."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Atria 的手环页面点按导出图标，把 ZIP 存储到“文件”。日期、夜晚、训练和组数会带过来，记录的心率不会。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atria のバンドのページで書き出しアイコンをタップし、ZIP を「ファイル」に保存してください。日、夜、ワークアウト、セットを引き継ぎます。記録された心拍は含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atria의 밴드 페이지에서 내보내기 아이콘을 탭하고 ZIP을 파일 앱에 저장하세요. 날짜, 밤, 운동, 세트를 가져오며 기록된 심박수는 가져오지 않습니다."
+          }
+        }
+      }
+    },
+    "In Edge, export the full database as a .db file. Results, nights, workouts, sets, the journal and lab results come over. Recordings don't, Edge only keeps them for a few days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Edge, export the full database as a .db file. Results, nights, workouts, sets, the journal and lab results come over. Recordings don't, Edge only keeps them for a few days."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportiere in Edge die vollständige Datenbank als .db-Datei. Ergebnisse, Nächte, Trainings, Sätze, das Tagebuch und Laborwerte werden übernommen. Aufzeichnungen nicht, Edge behält sie nur ein paar Tage."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Edge, exportez la base de données complète en fichier .db. Les résultats, les nuits, les entraînements, les séries, le journal et les analyses sont repris. Pas les enregistrements, Edge ne les garde que quelques jours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Edge, exporta la base de datos completa como archivo .db. Se traen los resultados, las noches, los entrenamientos, las series, el diario y los análisis. Las grabaciones no, Edge solo las guarda unos días."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Edge, exporte o banco de dados completo como arquivo .db. Vêm os resultados, as noites, os treinos, as séries, o diário e os exames. As gravações não, o Edge só as guarda por alguns dias."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W Edge wyeksportuj pełną bazę danych jako plik .db. Przejdą wyniki, noce, treningi, serie, dziennik i badania. Nagrania nie, Edge trzyma je tylko kilka dni."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В Edge экспортируйте полную базу данных в файл .db. Перейдут результаты, ночи, тренировки, подходы, дневник и анализы. Записи нет: Edge хранит их лишь несколько дней."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في Edge، صدّر قاعدة البيانات الكاملة كملف .db. تُنقل النتائج والليالي والتمارين والمجموعات واليوميات ونتائج المختبر. أما التسجيلات فلا، لأن Edge يحتفظ بها لأيام قليلة فقط."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Edge 中把完整数据库导出为 .db 文件。结果、夜晚、训练、组数、日志和化验结果会带过来。记录不会，Edge 只保留几天。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edge でデータベース全体を .db ファイルとして書き出してください。結果、夜、ワークアウト、セット、日記、検査値を引き継ぎます。記録は Edge が数日しか保存しないため含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edge에서 전체 데이터베이스를 .db 파일로 내보내세요. 결과, 밤, 운동, 세트, 일지, 검사 결과를 가져옵니다. 기록은 Edge가 며칠만 보관하므로 가져오지 않습니다."
+          }
+        }
+      }
+    },
     "In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results and your changes come over, and the days are calculated anew here.": {
       "extractionState": "manual",
       "localizations": {
@@ -40136,6 +40633,77 @@
         }
       }
     },
+    "Its icon on the import page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its icon on the import page"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Symbol auf der Importseite"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son icône sur la page d'import"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su icono en la página de importación"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ícone na página de importação"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jej ikona na stronie importu"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значок на странице импорта"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيقونته في صفحة الاستيراد"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入页面上的图标"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インポート画面のアイコン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가져오기 페이지의 아이콘"
+          }
+        }
+      }
+    },
     "Journal": {
       "extractionState": "manual",
       "localizations": {
@@ -40984,6 +41552,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "랩"
+          }
+        }
+      }
+    },
+    "Large": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groß"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grand"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grande"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grande"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duży"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Большой"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كبير"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크게"
           }
         }
       }
@@ -45031,6 +45670,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loop는 WHOOP이 만든 앱이 아니며 관련이 없습니다. 의료 기기가 아닙니다."
+          }
+        }
+      }
+    },
+    "Loop sees by itself which app a file is from.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop sees by itself which app a file is from."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop erkennt selbst, aus welcher App eine Datei stammt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop reconnaît tout seul de quelle app vient un fichier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop reconoce solo de qué app viene un archivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Loop reconhece sozinho de qual app vem um arquivo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop sam rozpoznaje, z jakiej aplikacji pochodzi plik."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop сам узнаёт, из какого приложения файл."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتعرّف Loop تلقائيًا على التطبيق الذي جاء منه الملف."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 会自动识别文件来自哪个应用。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どのアプリのファイルかは Loop が自動で見分けます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어떤 앱의 파일인지 Loop이 알아서 알아봅니다."
           }
         }
       }
@@ -55330,6 +56040,77 @@
         }
       }
     },
+    "One value in the Dynamic Island and on the Lock Screen. Workouts, bedtime and the alarm take its place while they run. iOS ends it after eight hours, and opening Loop starts it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One value in the Dynamic Island and on the Lock Screen. Workouts, bedtime and the alarm take its place while they run. iOS ends it after eight hours, and opening Loop starts it again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Wert in der Dynamic Island und auf dem Sperrbildschirm. Training, Schlafenszeit und Wecker nehmen währenddessen seinen Platz ein. iOS beendet ihn nach acht Stunden, beim Öffnen von Loop startet er neu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une valeur dans la Dynamic Island et sur l’écran verrouillé. L’entraînement, l’heure du coucher et le réveil prennent sa place le temps qu’ils durent. iOS l’arrête au bout de huit heures, et ouvrir Loop la relance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un valor en la Dynamic Island y en la pantalla de bloqueo. El entrenamiento, la hora de dormir y la alarma ocupan su lugar mientras duran. iOS lo termina tras ocho horas y vuelve al abrir Loop."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um valor na Dynamic Island e na Tela Bloqueada. O treino, a hora de dormir e o alarme ocupam o lugar dele enquanto duram. O iOS o encerra após oito horas, e ele volta quando você abre o Loop."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedna wartość w Dynamic Island i na ekranie blokady. Trening, pora snu i budzik zajmują jej miejsce, gdy trwają. iOS kończy ją po ośmiu godzinach, a otwarcie Loop uruchamia ją ponownie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одно значение в Dynamic Island и на экране блокировки. Тренировка, время сна и будильник занимают его место, пока идут. iOS убирает его через восемь часов, а при открытии Loop оно появляется снова."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قيمة واحدة في Dynamic Island وعلى شاشة القفل. يحل التمرين ووقت النوم والمنبه محلها أثناء عملها. ينهيها iOS بعد ثماني ساعات، وتعود عند فتح Loop."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在灵动岛和锁定屏幕上显示一个数值。训练、就寝时间和闹钟进行时会取代它。iOS 会在八小时后结束显示，打开 Loop 即可重新开始。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dynamic Islandとロック画面に値を1つ表示します。ワークアウト、就寝時刻、アラームの間はそちらが優先されます。iOSは8時間で終了しますが、Loopを開くと再開します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dynamic Island와 잠금 화면에 값 하나를 표시합니다. 운동, 취침 시간, 알람이 진행되는 동안에는 그것이 대신 표시됩니다. iOS는 8시간 후 종료하며, Loop를 열면 다시 시작됩니다."
+          }
+        }
+      }
+    },
     "One-rep max": {
       "extractionState": "manual",
       "localizations": {
@@ -56320,6 +57101,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "주황색"
+          }
+        }
+      }
+    },
+    "Other apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other apps"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Apps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otras apps"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros apps"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inne aplikacje"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другие приложения"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيقات أخرى"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他应用"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのアプリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 앱"
           }
         }
       }
@@ -66761,6 +67613,77 @@
         }
       }
     },
+    "Size": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Größe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamanho"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmiar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحجم"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大小"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイズ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크기"
+          }
+        }
+      }
+    },
     "Skating": {
       "extractionState": "manual",
       "localizations": {
@@ -68319,6 +69242,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "느리게"
+          }
+        }
+      }
+    },
+    "Small": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klein"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pequeño"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pequeno"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mały"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Маленький"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صغير"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작게"
           }
         }
       }
@@ -76275,6 +77269,77 @@
         }
       }
     },
+    "The band sends its pulse all the time for this, which uses more battery. iOS ends it after eight hours, and opening Loop starts it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The band sends its pulse all the time for this, which uses more battery. iOS ends it after eight hours, and opening Loop starts it again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dafür sendet das Band ständig den Puls, was mehr Akku braucht. iOS beendet die Anzeige nach acht Stunden, beim Öffnen von Loop startet sie neu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour cela, le bracelet envoie le pouls en continu, ce qui consomme plus de batterie. iOS l’arrête au bout de huit heures, et ouvrir Loop le relance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para esto la pulsera envía el pulso todo el tiempo, lo que gasta más batería. iOS lo termina tras ocho horas y vuelve al abrir Loop."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para isso, a pulseira envia o pulso o tempo todo, o que gasta mais bateria. O iOS o encerra após oito horas, e ele volta quando você abre o Loop."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opaska wysyła w tym celu tętno przez cały czas, co zużywa więcej baterii. iOS kończy to po ośmiu godzinach, a otwarcie Loop uruchamia ponownie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для этого браслет постоянно передаёт пульс, что расходует больше заряда. iOS убирает его через восемь часов, а при открытии Loop он появляется снова."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لهذا يرسل السوار النبض طوال الوقت، مما يستهلك بطارية أكثر. ينهيه iOS بعد ثماني ساعات، ويعود عند فتح Loop."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为此手环会持续发送心率，耗电更多。iOS 会在八小时后结束显示，打开 Loop 即可重新开始。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このためにバンドが心拍を常に送信し、バッテリーの消費が増えます。iOSは8時間で終了しますが、Loopを開くと再開します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이를 위해 밴드가 심박수를 계속 전송하므로 배터리를 더 사용합니다. iOS는 8시간 후 종료하며, Loop를 열면 다시 시작됩니다."
+          }
+        }
+      }
+    },
     "The band sends what it recorded by itself whenever it is near, also while the app is closed. Don't swipe the app away, or iOS stops that.": {
       "extractionState": "manual",
       "localizations": {
@@ -80038,6 +81103,77 @@
         }
       }
     },
+    "There is nothing in this file that Loop can use.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is nothing in this file that Loop can use."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In dieser Datei ist nichts, was Loop verwenden kann."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier ne contient rien que Loop puisse utiliser."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este archivo no hay nada que Loop pueda usar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há nada neste arquivo que o Loop possa usar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W tym pliku nie ma nic, czego Loop mógłby użyć."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этом файле нет ничего, что Loop может использовать."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد في هذا الملف ما يمكن لـ Loop استخدامه."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个文件里没有 Loop 能用的内容。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルには Loop で使えるものがありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 파일에는 Loop이 쓸 수 있는 내용이 없습니다."
+          }
+        }
+      }
+    },
     "There is too little heart rate from this day.": {
       "extractionState": "manual",
       "localizations": {
@@ -80247,6 +81383,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 밤에는 깨끗한 심박이 너무 적었습니다. 밴드를 조금 더 조이세요."
+          }
+        }
+      }
+    },
+    "These are only tables. In Edge, export the full database instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These are only tables. In Edge, export the full database instead."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das sind nur Tabellen. Exportiere in Edge stattdessen die vollständige Datenbank."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce ne sont que des tableaux. Dans Edge, exportez plutôt la base de données complète."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto son solo tablas. En Edge, exporta mejor la base de datos completa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto são só tabelas. No Edge, exporte o banco de dados completo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To tylko tabele. W Edge wyeksportuj zamiast tego pełną bazę danych."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это только таблицы. Экспортируйте в Edge полную базу данных."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه جداول فقط. صدّر قاعدة البيانات الكاملة من Edge بدلًا منها."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这只是表格。请在 Edge 中导出完整数据库。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは表だけです。Edge でデータベース全体を書き出してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표만 들어 있습니다. Edge에서 전체 데이터베이스를 내보내세요."
           }
         }
       }
@@ -80890,6 +82097,77 @@
         }
       }
     },
+    "This copy is locked. In Edge, export the database again without a passphrase.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This copy is locked. In Edge, export the database again without a passphrase."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Kopie ist gesperrt. Exportiere die Datenbank in Edge noch einmal ohne Passwort."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette copie est verrouillée. Dans Edge, exportez à nouveau la base de données sans mot de passe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta copia está bloqueada. En Edge, exporta la base de datos otra vez sin contraseña."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cópia está bloqueada. No Edge, exporte o banco de dados de novo sem senha."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta kopia jest zablokowana. Wyeksportuj bazę w Edge jeszcze raz bez hasła."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта копия защищена. Экспортируйте базу в Edge ещё раз без пароля."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه النسخة مقفلة. صدّر قاعدة البيانات من Edge مرة أخرى بدون كلمة مرور."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这份副本已加密。请在 Edge 中不设密码重新导出数据库。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコピーはロックされています。Edge でパスワードなしでもう一度書き出してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사본은 잠겨 있습니다. Edge에서 암호 없이 데이터베이스를 다시 내보내세요."
+          }
+        }
+      }
+    },
     "This could still be chance.": {
       "extractionState": "manual",
       "localizations": {
@@ -81028,6 +82306,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 날은 WHOOP 앱에서 가져온 것입니다. 운동 이름만 바꿀 수 있습니다."
+          }
+        }
+      }
+    },
+    "This file isn't from any of these apps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file isn't from any of these apps."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei stammt aus keiner dieser Apps."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier ne vient d'aucune de ces apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo no es de ninguna de estas apps."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo não é de nenhum desses apps."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten plik nie pochodzi z żadnej z tych aplikacji."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот файл не из этих приложений."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الملف ليس من أيٍّ من هذه التطبيقات."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个文件不是来自这些应用。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのアプリのファイルではありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 앱들의 파일이 아닙니다."
           }
         }
       }

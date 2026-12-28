@@ -21,11 +21,12 @@ struct EditableCard<Face: View>: View {
     @ViewBuilder let face: Face
     @AppStorage(HiddenCards.key) private var hidden = HiddenCards()
     @AppStorage(CardOrder.key) private var order = CardOrder()
+    @AppStorage(CardSizes.key) private var sizes = CardSizes()
     @Environment(\.accessibilityReduceMotion) private var isStill
     private let editing = HomeEditing.shared
 
     var body: some View {
-        let isSmall = HomeCard.small.contains(card), turn = isStill ? 0 : isSmall ? 0.8 : 0.35
+        let isSmall = sizes[card] == .small, turn = isStill ? 0 : isSmall ? 0.8 : 0.35
         face.allowsHitTesting(false).opacity(editing.carried == card ? 0.35 : 1).contentShape(.rect(cornerRadius: 22)).contentShape(.dragPreview, .rect(cornerRadius: 22))
             .onDrag {
                 editing.carried = card
@@ -40,6 +41,7 @@ struct EditableCard<Face: View>: View {
                 }
                 .buttonStyle(.plain).offset(x: -17, y: -17).accessibilityLabel(Text("Remove") + Text(verbatim: " ") + Text(card.name))
             }
+            .overlay(alignment: .bottomTrailing) { if card.sizes.count > 1 { ResizeHandle(card: card, sizes: $sizes) } }
             .phaseAnimator([-1.0, 1.0]) { view, side in view.rotationEffect(.degrees(side * turn)) } animation: { _ in .easeInOut(duration: isSmall ? 0.14 : 0.17) }
             .haptic(.selection, trigger: order.rawValue)
             .accessibilityAction(named: "Move up") { step(-1) }.accessibilityAction(named: "Move down") { step(1) }
@@ -67,11 +69,50 @@ struct EditableCard<Face: View>: View {
     }
 }
 
+/// The curve in the lower corner of a card. Pulled outwards the card grows, pulled inwards it shrinks, and a tap takes the next size.
+private struct ResizeHandle: View {
+    let card: HomeCard
+    @Binding var sizes: CardSizes
+    @Environment(\.layoutDirection) private var direction
+    /// The size the card had when the finger came down.
+    @State private var from: Int?
+    @GestureState private var isHeld = false
+
+    var body: some View {
+        let all = card.sizes, now = all.firstIndex(of: sizes[card]) ?? 0
+        Corner().stroke(Color.primary.opacity(isHeld ? 1 : 0.75), style: StrokeStyle(lineWidth: isHeld ? 6 : 5, lineCap: .round))
+            .frame(width: 22, height: 22).flipsForRightToLeftLayoutDirection(true).padding([.top, .leading], 26).contentShape(.rect)
+            .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).updating($isHeld) { _, held, _ in held = true }
+                .onChanged { g in
+                    let start = from ?? now
+                    if from == nil { from = now }
+                    let way = g.translation.width * (direction == .rightToLeft ? -1 : 1) + g.translation.height
+                    take(all[min(max(start + Int((way / 90).rounded()), 0), all.count - 1)])
+                }
+                .onEnded { g in
+                    if hypot(g.translation.width, g.translation.height) < 8 { take(all[(now + 1) % all.count]) }
+                    from = nil
+                })
+            .onChange(of: isHeld) { if !isHeld { from = nil } }
+            .animation(.quick, value: isHeld).haptic(.impact(weight: .light), trigger: sizes[card])
+            .accessibilityElement().accessibilityLabel(Text("Size") + Text(verbatim: " ") + Text(card.name)).accessibilityValue(Text(sizes[card].name)).accessibilityAddTraits(.isButton)
+            .accessibilityAction { take(all[(now + 1) % all.count]) }
+    }
+
+    private func take(_ size: CardSize) { if sizes[card] != size { withAnimation(.move) { sizes[card] = size } } }
+
+    /// Follows the round corner of the card.
+    private struct Corner: Shape {
+        func path(in r: CGRect) -> Path { Path { $0.addArc(center: r.origin, radius: r.width, startAngle: .degrees(12), endAngle: .degrees(78), clockwise: false) } }
+    }
+}
+
 /// The cards that aren't on Home, as they would look there. A tap puts one on it.
 struct AddCards: View {
     let cards: DayCards
     @AppStorage(HiddenCards.key) private var hidden = HiddenCards()
     @AppStorage(CardOrder.key) private var order = CardOrder()
+    @AppStorage(CardSizes.key) private var sizes = CardSizes()
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -79,18 +120,18 @@ struct AddCards: View {
         NavigationStack {
             SettingsForm(Text("Add cards")) {
                 if open.isEmpty { Empty(icon: "square.grid.2x2", title: "All cards are on Home", text: "Tap the minus on a card to take it away.") }
-                CardFlow {
+                CardFlow(keepsSizes: true) {
                     ForEach(open) { card in
                         Button { withAnimation(.move) { hidden.set(card, hidden: false); order.append(card) } } label: {
-                            CardFace(card: card, cards: cards).allowsHitTesting(false)
+                            CardFace(card: card, cards: cards, size: sizes[card]).allowsHitTesting(false)
                                 .overlay(alignment: .topTrailing) { Image(systemName: "plus").font(.caption.weight(.heavy)).foregroundStyle(Color(.systemBackground)).frame(width: 26, height: 26).background(Color.primary, in: .circle).offset(x: 6, y: -6).accessibilityHidden(true) }
                         }
-                        .buttonStyle(CardPress()).isSmallCard(HomeCard.small.contains(card)).accessibilityElement(children: .ignore).accessibilityLabel(Text(card.name)).accessibilityAddTraits(.isButton)
+                        .buttonStyle(CardPress()).isSmallCard(sizes[card] == .small).accessibilityElement(children: .ignore).accessibilityLabel(Text(card.name)).accessibilityAddTraits(.isButton)
                     }
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Reset") { withAnimation(.move) { hidden = .standard; order = CardOrder() } }.disabled(hidden == .standard && order.rawValue.isEmpty) }
+                ToolbarItem(placement: .cancellationAction) { Button("Reset") { withAnimation(.move) { hidden = .standard; order = CardOrder(); sizes = CardSizes() } }.disabled(hidden == .standard && order.rawValue.isEmpty && sizes.rawValue.isEmpty) }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }

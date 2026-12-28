@@ -159,7 +159,7 @@ struct OverviewPage: View {
                 Image(systemName: m.icon).foregroundStyle(Color.soft).frame(width: 24).accessibilityHidden(true)
                 Text(m.name)
                 Spacer(minLength: 8)
-                WeekLine(values: Self.calm(points.map(\.value)), color: tones(m.tone), end: tones(m.tone)).frame(width: 64, height: 22).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+                WeekLine(values: Self.calm(points.map(\.value)), color: tones(m.tone)).frame(width: 64, height: 22).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
                 Text(verbatim: mean.map(m.text) ?? "–").fontWeight(.semibold).monospacedDigit().frame(width: 84, alignment: .trailing)
             }
             .lineLimit(1).minimumScaleFactor(0.7).contentShape(.rect).accessibilityElement(children: .combine)

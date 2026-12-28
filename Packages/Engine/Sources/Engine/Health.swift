@@ -74,13 +74,14 @@ public actor Health {
         return export.days.count
     }
 
-    public struct Taken: Equatable, Sendable { public var recorded = 0, results = 0, answers = 0, lifts = 0, values = 0; public init() {} }
+    public struct Taken: Equatable, Sendable { public var recorded = 0, results = 0, answers = 0, lifts = 0, values = 0, origin = FileOrigin.whoop; public init() {} }
 
     /// Takes over a backup of the NOOP app: its recordings, its results for days without any, and what the person changed or set there.
     /// Nothing that is here already is replaced. The days are calculated by the next `update`.
     public func importNoop(_ url: URL, progress: @Sendable (Double) -> Void = { _ in }) async throws -> Taken {
         let backup = try NoopBackup(url), results = try backup.results(Self.offset)
-        var taken = Taken(), days = try backup.bands.map { ($0, try backup.days(of: $0)) }
+        var taken = Taken(); taken.origin = backup.origin
+        var days = try backup.bands.map { ($0, try backup.days(of: $0)) }
         days.removeAll { $0.1.isEmpty }
         guard !results.isEmpty || !days.isEmpty || backup.hasNotes(Self.offset) else { throw NoopBackup.Trouble.notABackup }
         try await self.results.save(results)
@@ -89,13 +90,7 @@ public actor Health {
         try write(corrections, "corrections")
         if person == Person() { person = backup.person(person, year: Calendar.current.component(.year, from: Date())); try write(person, "person") }
 
-        let notes = try await self.unknown(backup.notes(Self.offset))
-        try await notebook.add(notes)
-        var asked: [String: Int] = [:]
-        for n in notes { switch n.content { case .habit(let h, _): taken.answers += 1; asked[h, default: 0] += 1; case .workout: taken.lifts += 1; case .blood: taken.values += 1; default: break } }
-        // The journal goes on with the questions the person answered most.
-        let new = asked.filter { $0.value >= 3 && !wishes.habits.contains($0.key) }.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(12).map(\.key)
-        if !new.isEmpty { wishes.habits += new; try write(wishes, "wishes") }
+        try await take(backup.notes(Self.offset), &taken)
 
         let all = days.reduce(0) { $0 + $1.1.count }
         for (band, dates) in days {
@@ -113,6 +108,36 @@ public actor Health {
             }
         }
         return taken
+    }
+
+    /// Takes over a file of any app in `FileOrigin`, except this one's own: that may need a password, see `restore`.
+    public func importFile(_ url: URL, progress: @Sendable (Double) -> Void = { _ in }) async throws -> Taken {
+        guard let from = FileOrigin.of(url), from != .loop else { throw NoopTrouble.notABackup }
+        switch from {
+        case .whoop:
+            var taken = Taken()
+            taken.results = try await importWhoop(url)
+            return taken
+        case .edge, .atria:
+            let past = try from == .edge ? EdgeCopy.read(url, Self.offset) : AtriaExport.read(url, Self.offset)
+            guard !past.days.isEmpty || !past.notes.isEmpty else { throw NoopTrouble.notABackup }
+            var taken = Taken(); taken.origin = from
+            taken.results = past.days.count
+            try await results.save(past.days.values.sorted { $0.day < $1.day })
+            try await take(past.notes, &taken)
+            return taken
+        default: return try await importNoop(url, progress: progress)
+        }
+    }
+
+    private func take(_ all: [Entry], _ taken: inout Taken) async throws {
+        let notes = await unknown(all)
+        try await notebook.add(notes)
+        var asked: [String: Int] = [:]
+        for n in notes { switch n.content { case .habit(let h, _): taken.answers += 1; asked[h, default: 0] += 1; case .workout: taken.lifts += 1; case .blood: taken.values += 1; default: break } }
+        // The journal goes on with the questions the person answered most.
+        let new = asked.filter { $0.value >= 3 && !wishes.habits.contains($0.key) }.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(12).map(\.key)
+        if !new.isEmpty { wishes.habits += new; try write(wishes, "wishes") }
     }
 
     /// Leaves out what is here already, and answers to questions the person has answered here for the same day.

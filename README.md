@@ -135,7 +135,7 @@ Ask about your own numbers in plain words. The coach is off until you choose who
 
 Some parts still need more tries on real hardware, such as snoozing with a double tap, the ECG and the alarm of the 5.0.
 
-A band talks to one app at a time, so close the WHOOP app first. Loop never sends firmware to the band and doesn't unlock a locked one. Older data can be brought in from a WHOOP export or a NOOP backup.
+A band talks to one app at a time, so close the WHOOP app first. Loop never sends firmware to the band and doesn't unlock a locked one. Older data can be brought in from a WHOOP export, a NOOP backup or files of Forge, Aura, Zhoop, Atria and OpenStrap Edge.
 
 ## Download
 

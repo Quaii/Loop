@@ -34,6 +34,7 @@ private struct DayContent: View, Equatable {
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(HiddenCards.key) private var hidden = HiddenCards()
     @AppStorage(CardOrder.key) private var order = CardOrder()
+    @AppStorage(CardSizes.key) private var sizes = CardSizes()
     private let editing = HomeEditing.shared
 
     nonisolated static func == (a: Self, b: Self) -> Bool { a.day == b.day && a.limit == b.limit && a.isEmpty == b.isEmpty && a.pulse == b.pulse && a.record == b.record }
@@ -55,14 +56,14 @@ private struct DayContent: View, Equatable {
                 else if !model.days.isEmpty, !Calendar.current.isDateInToday(day) { Text("No results for this day.").font(.headline).lineLimit(1).minimumScaleFactor(0.7) }
             }
             .padding(.bottom, 12).allowsHitTesting(!editing.isOn)
-            CardFlow(columns: typeSize.isAccessibilitySize ? 1 : 2) {
+            CardFlow(columns: typeSize.isAccessibilitySize ? 1 : 2, keepsSizes: true) {
                 ForEach(shown(cards)) { card in
                     Group {
                         // Without a link nothing can open when the finger that pressed long is lifted.
-                        if editing.isOn { EditableCard(card: card) { CardFace(card: card, cards: cards) } }
-                        else { CardLink(card: card, cards: cards).simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in editing.begin() }) }
+                        if editing.isOn { EditableCard(card: card) { CardFace(card: card, cards: cards, size: sizes[card]) } }
+                        else { CardLink(card: card, cards: cards, size: sizes[card]).simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in editing.begin() }) }
                     }
-                    .isSmallCard(HomeCard.small.contains(card))
+                    .isSmallCard(sizes[card] == .small)
                 }
             }
             .haptic(.impact(weight: .medium), trigger: editing.isOn)
@@ -106,25 +107,26 @@ private struct DayContent: View, Equatable {
 
 /// How a card looks. Without a value for the day only its name stands there, so that it can still be moved.
 struct CardFace: View {
-    let card: HomeCard, cards: DayCards
+    let card: HomeCard, cards: DayCards, size: CardSize
+    init(card: HomeCard, cards: DayCards, size: CardSize? = nil) { self.card = card; self.cards = cards; self.size = size ?? card.usualSize }
 
     var body: some View {
         let day = cards.day, record = cards.record, model = cards.model
-        if !cards.has(card), !HomeCard.small.contains(card) { Tile(card.name, card.icon) { Baseline().frame(height: 30) } }
+        if !cards.has(card), !HomeCard.values.contains(card) { Tile(card.name, card.icon) { Baseline().frame(height: 30) } }
         else {
             switch card {
-            case .plan: PlanTile(day: day, record: record)
+            case .plan: PlanTile(day: day, record: record, isSmall: size == .small)
             case .coach: CoachLine(day: day)
-            case .log: LogTile()
-            case .sleep: SleepTile(night: NightCourse(record), need: record.needHours)
-            case .heart: PulseTile(points: cards.pulse, day: day, marks: model.marks(on: day).filter(\.isInChart), isLoading: cards.isLoading)
-            case .battery: if let e = cards.energy { EnergyTile(day: day, energy: e) }
-            case .pace: if let p = cards.pace { PaceTile(pace: p, day: day) }
-            case .timeline: TimelineTile(marks: model.marks(on: day))
-            case .week: WeekTile(day: day)
-            case .workouts: VStack(spacing: 10) { ForEach(model.workouts(on: day), id: \.startTs) { WorkoutTile(workout: $0) } }
-            case .tonight: if let tonight = model.tonight(day) { TonightTile(tonight: tonight, wake: record.night.map { $0.upperBound.date } ?? day, caffeine: Calendar.current.component(.hour, from: .now) >= 17 ? model.caffeine(at: tonight.bed) : 0, plan: model.plan(on: day), recovery: Score.recovery.value(record)) }
-            default: SmallCard(card: card, day: day, record: record)
+            case .log: LogTile(isSmall: size == .small)
+            case .sleep: SleepTile(night: NightCourse(record), need: record.needHours, size: size)
+            case .heart: PulseTile(points: cards.pulse, day: day, marks: model.marks(on: day).filter(\.isInChart), isLoading: cards.isLoading, size: size)
+            case .battery: if let e = cards.energy { EnergyTile(day: day, energy: e, size: size) }
+            case .pace: if let p = cards.pace { PaceTile(pace: p, day: day, size: size) }
+            case .timeline: TimelineTile(marks: model.marks(on: day), size: size)
+            case .week: WeekTile(day: day, size: size)
+            case .workouts: VStack(spacing: 10) { ForEach(model.workouts(on: day), id: \.startTs) { WorkoutTile(workout: $0, isSmall: size == .small) } }
+            case .tonight: if let tonight = model.tonight(day) { TonightTile(tonight: tonight, wake: record.night.map { $0.upperBound.date } ?? day, caffeine: Calendar.current.component(.hour, from: .now) >= 17 ? model.caffeine(at: tonight.bed) : 0, plan: model.plan(on: day), recovery: Score.recovery.value(record), isSmall: size == .small) }
+            default: SmallCard(card: card, day: day, record: record, size: size)
             }
         }
     }
@@ -132,13 +134,14 @@ struct CardFace: View {
 
 /// A card with the page behind it.
 struct CardLink: View {
-    let card: HomeCard, cards: DayCards
+    let card: HomeCard, cards: DayCards, size: CardSize
+    init(card: HomeCard, cards: DayCards, size: CardSize? = nil) { self.card = card; self.cards = cards; self.size = size ?? card.usualSize }
 
     var body: some View {
-        let face = CardFace(card: card, cards: cards), day = cards.day
+        let face = CardFace(card: card, cards: cards, size: size), day = cards.day
         switch card {
         case .coach, .log: face
-        case .workouts: VStack(spacing: 10) { ForEach(cards.model.workouts(on: day), id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w) }.buttonStyle(CardPress()) } }
+        case .workouts: VStack(spacing: 10) { ForEach(cards.model.workouts(on: day), id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isSmall: size == .small) }.buttonStyle(CardPress()) } }
         case .timeline: link(face) { TimeOfDayPage(day: day) }
         case .tonight: link(face) { NeedPage() }
         case .sleep, .regularity, .missing: Button { cards.model.opensSleep = day } label: { face }.buttonStyle(CardPress())
@@ -188,21 +191,37 @@ private struct Words: View {
 }
 
 private struct SleepTile: View {
-    let night: NightCourse?, need: Double?
+    let night: NightCourse?, need: Double?, size: CardSize
+    @Environment(\.tones) private var tones
 
     var body: some View {
-        Tile("Sleep", "moon.fill", detail: night.map { "\($0.start.clockTime) – \($0.end.clockTime)" } ?? "") {
-            Headline(value: night?.asleep.hoursAndMinutes ?? "–", caption: need.map { tr("of \(($0 * 60).hoursAndMinutes) needed") } ?? "", isWide: true, font: .title2)
-            if let night { if !night.pieces.isEmpty { SmallNight(night: night) } } else { Baseline().frame(height: 40) }
+        Tile("Sleep", "moon.fill", detail: size == .small ? "" : night.map { "\($0.start.clockTime) – \($0.end.clockTime)" } ?? "") {
+            Headline(value: night?.asleep.hoursAndMinutes ?? "–", caption: size == .small ? "" : need.map { tr("of \(($0 * 60).hoursAndMinutes) needed") } ?? "", isWide: true, font: .title2)
+            if size == .small { Spacer(minLength: 0) }
+            if let night {
+                if !night.pieces.isEmpty { SmallNight(night: night, height: size == .small ? 32 : size == .medium ? 64 : 116) }
+                if size == .large, !night.pieces.isEmpty {
+                    HStack(spacing: 8) {
+                        ForEach(NightCourse.Stage.allCases) { s in
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 5) { Circle().fill(s.color(tones)).frame(width: 7, height: 7); Text(verbatim: s.word).foregroundStyle(Color.soft) }.font(.caption)
+                                Text(verbatim: night.minutes(s).hoursAndMinutes).font(.footnote.weight(.semibold)).monospacedDigit()
+                            }
+                            .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .padding(.top, 5)
+                }
+            } else { Baseline().frame(height: 40) }
         }
     }
 }
 
 // MARK: Small cards
 
-/// One value with its name, and its last week drawn right on the card.
+/// One value with its name, and its last week drawn right on the card. The largest shows four weeks where the value has a usual range.
 private struct SmallCard: View {
-    let card: HomeCard, day: Date, record: DayRecord
+    let card: HomeCard, day: Date, record: DayRecord, size: CardSize
     @Environment(Model.self) private var model
     @Environment(\.tones) private var tones
 
@@ -240,18 +259,40 @@ private struct SmallCard: View {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Figure(now.map(text) ?? "–", font: .title2, unit: .footnote)
                 if !isUsual, let now, let range { Image(systemName: now > range.upperBound ? "arrow.up" : "arrow.down").font(.footnote.weight(.bold)).foregroundStyle(.orange).accessibilityLabel(now > range.upperBound ? "Higher than usual" : "Lower than usual") }
+                if size != .small, now != nil, let usual = model.usual(before: day, { Self.value(card, $0) }) { Text("usually \(text(usual))").font(.footnote).foregroundStyle(Color.soft).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7) }
             }
-            Spacer(minLength: 0)
-            picture(isUsual: isUsual).frame(height: 32).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            if size == .large, card.vital != nil || card == .regularity { month(range) } else { week }
         }
     }
 
-    @ViewBuilder private func picture(isUsual: Bool) -> some View {
-        let color = tones(tone), week = (0..<7).map { i in Calendar.current.date(byAdding: .day, value: i - 6, to: day).flatMap { model.days[$0] }.flatMap { Self.value(card, $0) } }
+    @ViewBuilder private func month(_ range: ClosedRange<Double>?) -> some View {
+        let points: [FlowChart.Point] = (0..<28).compactMap { i in
+            guard let d = Calendar.current.date(byAdding: .day, value: i - 27, to: day), let v = model.days[d].flatMap({ Self.value(card, $0) }) else { return nil }
+            return .init(at: d, value: v)
+        }
+        if points.count > 1 { FlowChart(points: points, color: tones(tone), height: 170, usual: range, ends: (points[0].at.formatted(.inApp.day().month(.abbreviated)), points[points.count - 1].at.formatted(.inApp.day().month(.abbreviated))), margin: 14) }
+    }
+
+    @ViewBuilder private var week: some View {
+        let dates = (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0 - 6, to: day) }, week = dates.map { model.days[$0].flatMap { Self.value(card, $0) } }
+        let isOfTheDay = card == .stress && record.stress != nil || card == .zones && record.zones?.count == 6
+        // One value makes no line and no comparison. The card is just lower then.
+        if isOfTheDay || week.count(where: { $0 != nil }) != 1 {
+            Spacer(minLength: 0)
+            picture(week).frame(height: size == .small ? 32 : size == .medium ? 46 : 120).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            if size == .large, card != .stress {
+                let names = card == .zones && isOfTheDay ? (1...5).map(String.init) : dates.map { $0.formatted(.inApp.weekday(.narrow)) }
+                HStack(spacing: 5) { ForEach(names.indices, id: \.self) { Text(verbatim: names[$0]).frame(maxWidth: .infinity) } }.font(.caption).foregroundStyle(Color.soft).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            }
+        }
+    }
+
+    @ViewBuilder private func picture(_ week: [Double?]) -> some View {
+        let color = tones(tone)
         if week.allSatisfy({ $0 == nil }) { Baseline() }
         else if card == .stress, let s = record.stress, !StressBars.bars(s, day: day, step: 5).isEmpty { StressBars(day: day, stress: s, step: 5).chartXAxis(.hidden).chartYAxis(.hidden) }
         else if card == .zones, let zones = record.zones, zones.count == 6 { Bars(values: zones[1...].map(Double.init), color: color, strong: nil) }
-        else if card.vital != nil || card == .regularity { WeekLine(values: week, color: color, end: isUsual ? color : .orange) }
+        else if card.vital != nil || card == .regularity { WeekLine(values: week, color: color).padding(.horizontal, -14) }
         else { Bars(values: week.map { $0 ?? 0 }, color: color, strong: 6) }
     }
 }
@@ -261,25 +302,23 @@ struct Baseline: View {
     var body: some View { VStack { Spacer(minLength: 0); Capsule().fill(Color.primary.opacity(0.14)).frame(height: 2) } }
 }
 
-/// Up to seven nights as a line, right on its card. The dot is the last one.
+/// Up to seven nights as a line, right on its card. A single one makes no line.
 struct WeekLine: View {
-    let values: [Double?], color: Color, end: Color
+    let values: [Double?], color: Color
 
     var body: some View {
         GeometryReader { space in
-            let known = values.compactMap { $0 }, low = known.min() ?? 0, width = max((known.max() ?? 1) - low, 0.001), dot: CGFloat = 8
+            let known = values.compactMap { $0 }, low = known.min() ?? 0, width = max((known.max() ?? 1) - low, 0.001), line: CGFloat = 2
             let points: [CGPoint] = values.indices.compactMap { (i: Int) -> CGPoint? in
                 guard let v = values[i] else { return nil }
-                let y = known.count < 2 ? 0.5 : 1 - (v - low) / width
-                return CGPoint(x: dot / 2 + (space.size.width - dot) * Double(i) / Double(max(values.count - 1, 1)), y: dot / 2 + (space.size.height - dot) * y)
+                return CGPoint(x: space.size.width * Double(i) / Double(max(values.count - 1, 1)), y: line / 2 + (space.size.height - line) * (1 - (v - low) / width))
             }
             Path { p in
-                guard let first = points.first else { return }
+                guard points.count > 1, let first = points.first else { return }
                 p.move(to: first)
                 for (a, b) in zip(points, points.dropFirst()) { let x = (a.x + b.x) / 2; p.addCurve(to: b, control1: CGPoint(x: x, y: a.y), control2: CGPoint(x: x, y: b.y)) }
             }
-            .stroke(LinearGradient(colors: [color.opacity(0.35), color], startPoint: .leading, endPoint: .trailing), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-            if values.last ?? nil != nil, let last = points.last { Circle().fill(end).frame(width: dot, height: dot).position(last) }
+            .stroke(LinearGradient(colors: [color.opacity(0.35), color], startPoint: .leading, endPoint: .trailing), style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
         }
     }
 }
@@ -306,24 +345,36 @@ struct Bars: View {
 
 /// The recovery of the last seven days, each with its weekday.
 private struct WeekTile: View {
-    let day: Date
+    let day: Date, size: CardSize
     @Environment(\.tones) private var tones
     @Environment(Model.self) private var model
 
     var body: some View {
         let days = (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0 - 6, to: day) }, values = days.map { model.days[$0].flatMap(Score.recovery.value) }, known = values.compactMap { $0 }
-        Tile("Recovery this week", "calendar", detail: known.isEmpty ? "" : "\((known.reduce(0, +) / Double(known.count)).digits(0)) % \(tr("on average"))") {
+        let average = known.isEmpty ? "–" : "\((known.reduce(0, +) / Double(known.count)).digits(0)) %"
+        if size == .small {
+            Tile("Recovery", "calendar") {
+                Headline(value: average, caption: known.isEmpty ? "" : tr("on average"), isWide: true, font: .title2)
+                Spacer(minLength: 0)
+                HStack(alignment: .bottom, spacing: 5) { ForEach(days.indices, id: \.self) { i in RoundedRectangle(cornerRadius: 3).fill(values[i].map(tones.recovery) ?? Color.primary.opacity(0.14)).frame(height: max(3, 32 * (values[i] ?? 0) / 100)) } }.frame(height: 32, alignment: .bottom)
+            }
+        } else { full(days, values, known) }
+    }
+
+    private func full(_ days: [Date], _ values: [Double?], _ known: [Double]) -> some View {
+        let bar: CGFloat = size == .large ? 130 : 60
+        return Tile("Recovery this week", "calendar", detail: known.isEmpty ? "" : "\((known.reduce(0, +) / Double(known.count)).digits(0)) % \(tr("on average"))") {
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(days.indices, id: \.self) { i in
                     VStack(spacing: 5) {
                         Text(verbatim: values[i]?.digits(0) ?? "–").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(values[i] == nil ? .secondary : .primary)
-                        RoundedRectangle(cornerRadius: 4).fill(values[i].map(tones.recovery) ?? Color.primary.opacity(0.14)).frame(width: 22, height: max(3, 60 * (values[i] ?? 0) / 100))
+                        RoundedRectangle(cornerRadius: 4).fill(values[i].map(tones.recovery) ?? Color.primary.opacity(0.14)).frame(width: 22, height: max(3, bar * (values[i] ?? 0) / 100))
                         Text(verbatim: days[i].formatted(.inApp.weekday(.narrow))).font(.caption).foregroundStyle(Color.soft)
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
-            .lineLimit(1).frame(height: 102, alignment: .bottom).padding(.top, 2)
+            .lineLimit(1).frame(height: bar + 42, alignment: .bottom).padding(.top, 2)
         }
     }
 }
@@ -331,7 +382,7 @@ private struct WeekTile: View {
 /// The pulse from midnight on. What happened stands right on the line, where it happened.
 private struct PulseTile: View {
     let points: [PulsePoint], day: Date
-    var marks: [Mark] = [], isLoading = false
+    var marks: [Mark] = [], isLoading = false, size = CardSize.medium
     @Environment(\.tones) private var tones
 
     /// What is worth a sign, with the height of the line there. Two that would touch become one: a workout before getting up, and that before a coffee.
@@ -350,9 +401,10 @@ private struct PulseTile: View {
         let low = points.map(\.bpm).min() ?? 40, high = points.map(\.bpm).max() ?? 180, room = high - low, floor = low - room * 0.35, color = tones(.heart)
         // The line goes from one edge of the card to the other.
         let first = points.first?.start.date ?? day, last = max(points.last?.start.date ?? day, first.addingTimeInterval(1)), span = last.timeIntervalSince(first)
-        Tile("Heart rate", "heart.fill", detail: points.isEmpty ? "" : tr("Lowest and highest")) {
+        Tile("Heart rate", "heart.fill", detail: points.isEmpty || size == .small ? "" : tr("Lowest and highest")) {
             Figure(points.isEmpty ? "–" : "\(low.digits(0)) – \(high.digits(0)) bpm", font: .title2, unit: .footnote)
-            if isLoading { Color.clear.frame(height: 84).bleeds() } else if points.isEmpty { Baseline().frame(height: 40) } else {
+            if size == .small { Spacer(minLength: 0) }
+            if isLoading { Color.clear.frame(height: size.chart(84)).bleeds() } else if points.isEmpty { Baseline().frame(height: 40) } else {
                 Chart {
                     ForEach(points) { p in
                         AreaMark(x: .value("Time", p.start.date), yStart: .value("None", floor), yEnd: .value("bpm", p.bpm), series: .value("Part", p.stretch))
@@ -360,13 +412,13 @@ private struct PulseTile: View {
                         LineMark(x: .value("Time", p.start.date), y: .value("bpm", p.bpm), series: .value("Part", p.stretch))
                             .foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
                     }
-                    ForEach(signs(span), id: \.mark.id) { s in
+                    ForEach(size == .small ? [] : signs(span), id: \.mark.id) { s in
                         PointMark(x: .value("Time", s.mark.at), y: .value("bpm", s.bpm)).symbolSize(0)
                             .annotation(position: .top, spacing: 5, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { Image(systemName: s.mark.icon).font(.system(size: 11, weight: .medium)).foregroundStyle(Color.soft) }
                     }
                 }
                 .chartXScale(domain: first...last).chartYScale(domain: floor...high + room * 0.3)
-                .chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 84).bleeds().environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+                .chartXAxis(.hidden).chartYAxis(.hidden).frame(height: size.chart(84)).bleeds().environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
             }
         }
     }
@@ -375,13 +427,14 @@ private struct PulseTile: View {
 struct WorkoutTile: View {
     let workout: WorkoutRow
     /// On the page about training it is one of many and has no sky of its own.
-    var isPlain = false
+    var isPlain = false, isSmall = false
     @Environment(\.tones) private var tones
 
     var body: some View {
-        Tile(Text(verbatim: workout.name), "figure.run", detail: "\(workout.startTs.clockTime) – \(workout.endTs.clockTime)", blend: isPlain ? nil : .water) {
+        Tile(Text(verbatim: workout.name), "figure.run", detail: isSmall ? "" : "\(workout.startTs.clockTime) – \(workout.endTs.clockTime)", blend: isPlain ? nil : .water) {
             let strain = workout.strain.map(Scale.strain)
-            Headline(value: (Double(workout.endTs - workout.startTs) / 60).hoursAndMinutes, caption: strain.map { tr("Strain \($0.digits(1))") } ?? "", isWide: true, font: .title2)
+            Headline(value: (Double(workout.endTs - workout.startTs) / 60).hoursAndMinutes, caption: strain.map { tr("Strain \($0.digits(1))") } ?? "", isWide: !isSmall, font: .title2)
+            if isSmall { Spacer(minLength: 0) }
             if let strain { Gauge(part: strain / 21, color: isPlain ? tones(.strain) : .white, height: 6) }
         }
     }
@@ -390,6 +443,7 @@ struct WorkoutTile: View {
 /// The way of the day from getting up to going to bed. The part still ahead is colored.
 private struct TonightTile: View {
     let tonight: Tonight, wake: Date, caffeine: Double, plan: DayPlan?, recovery: Double?
+    var isSmall = false
     /// Caffeine from eight hours before bed on is mostly gone by then.
     private var lastCoffee: Date { tonight.bed.addingTimeInterval(-8 * 3_600) }
     private enum Hour { case morning, afternoon, evening }
@@ -402,8 +456,8 @@ private struct TonightTile: View {
     var body: some View {
         TimelineView(.everyMinute) { time in
             switch hour(time.date) {
-            case .morning: Tile("This morning", "sun.max.fill", detail: tr("Recovery \(Int((recovery ?? 0).rounded())) %"), blend: .dawn) { Headline(value: plan?.kind.name ?? "", caption: "", font: .title2); line }
-            case .afternoon: Tile("This afternoon", "cup.and.saucer.fill", detail: tr("Bedtime \(tonight.bed.formatted(.inApp.hour().minute()))"), blend: .dawn) { Headline(value: lastCoffee.formatted(.inApp.hour().minute()), caption: tr("Last coffee by"), isWide: true, font: .title2); line }
+            case .morning: Tile("This morning", "sun.max.fill", detail: isSmall ? "" : tr("Recovery \(Int((recovery ?? 0).rounded())) %"), blend: .dawn) { Headline(value: plan?.kind.name ?? "", caption: "", font: .title2); line }
+            case .afternoon: Tile("This afternoon", "cup.and.saucer.fill", detail: isSmall ? "" : tr("Bedtime \(tonight.bed.formatted(.inApp.hour().minute()))"), blend: .dawn) { Headline(value: lastCoffee.formatted(.inApp.hour().minute()), caption: tr("Last coffee by"), isWide: !isSmall, font: .title2); line }
             case .evening: evening(time.date)
             }
         }
@@ -411,15 +465,16 @@ private struct TonightTile: View {
 
     private func evening(_ now: Date) -> some View {
         let left = tonight.bed.timeIntervalSince(now) / 60
-        return Tile("Tonight", "bed.double.fill", detail: "\(tr("Sleep")) \((tonight.needHours * 60).hoursAndMinutes)", blend: .night) {
-            Headline(value: tonight.bed.formatted(.inApp.hour().minute()), caption: left >= 1 ? tr("Bedtime in \(left.hoursAndMinutes)") : tr("In bed by"), isWide: true, font: .title2)
+        return Tile("Tonight", "bed.double.fill", detail: isSmall ? "" : "\(tr("Sleep")) \((tonight.needHours * 60).hoursAndMinutes)", blend: .night) {
+            Headline(value: tonight.bed.formatted(.inApp.hour().minute()), caption: left >= 1 ? tr("Bedtime in \(left.hoursAndMinutes)") : tr("In bed by"), isWide: !isSmall, font: .title2)
             line
-            if caffeine >= 25 { Text("About \(caffeine.digits(0)) mg of caffeine left by then").font(.footnote).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.75) }
+            if caffeine >= 25, !isSmall { Text("About \(caffeine.digits(0)) mg of caffeine left by then").font(.footnote).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.75) }
         }
     }
 
     /// The day from getting up to going to bed.
-    private var line: some View {
+    @ViewBuilder private var line: some View {
+            if isSmall { Spacer(minLength: 0) }
             TimelineView(.everyMinute) { time in
                 let all = tonight.bed.timeIntervalSince(wake), part = all > 0 ? min(max(time.date.timeIntervalSince(wake) / all, 0), 1) : 1
                 GeometryReader { space in

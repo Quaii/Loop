@@ -87,7 +87,7 @@ struct ThemePicker: View {
         private func card(_ values: [Double], _ tone: Tone) -> some View {
             VStack(alignment: .leading, spacing: 9) {
                 Capsule().fill(Color.primary.opacity(0.3)).frame(width: 42, height: 8)
-                WeekLine(values: values, color: tones(tone), end: tones(tone)).frame(height: 30)
+                WeekLine(values: values, color: tones(tone)).frame(height: 30)
             }
             .padding(12).background(Color.homeCard, in: .rect(cornerRadius: 18))
         }

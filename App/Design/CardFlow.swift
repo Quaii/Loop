@@ -1,15 +1,23 @@
 import SwiftUI
 
 /// Cards below each other. Small ones that follow each other stand in pairs; one that is left over takes the whole width.
+/// Where each card has a size of its own, a small one always stays small, and the next small one moves up beside it.
 /// All of them are children of one layout, so that a card can glide to any other place.
 struct CardFlow: Layout {
-    var spacing: CGFloat = 10, columns = 2
+    var spacing: CGFloat = 10, columns = 2, keepsSizes = false
 
     private struct Small: LayoutValueKey { static let defaultValue = false }
     static func mark(_ view: some View, small: Bool) -> some View { view.layoutValue(key: Small.self, value: small) }
 
     private func rows(_ all: Subviews) -> [[Int]] {
-        all.indices.reduce(into: [[Int]]()) { out, i in
+        if keepsSizes {
+            var open: Int?
+            return all.indices.reduce(into: [[Int]]()) { out, i in
+                guard all[i][Small.self], columns > 1 else { out.append([i]); return }
+                if let row = open { out[row].append(i); if out[row].count == columns { open = nil } } else { out.append([i]); open = out.count - 1 }
+            }
+        }
+        return all.indices.reduce(into: [[Int]]()) { out, i in
             if all[i][Small.self], let last = out.last, last.count < columns, all[last[0]][Small.self] { out[out.count - 1].append(i) } else { out.append([i]) }
         }
     }
@@ -18,10 +26,13 @@ struct CardFlow: Layout {
     func makeCache(subviews: Subviews) -> Measured { Measured(rows: rows(subviews)) }
     func updateCache(_ cache: inout Measured, subviews: Subviews) { cache = makeCache(subviews: subviews) }
 
-    private func own(_ row: [Int], _ width: CGFloat) -> CGFloat { (width - spacing * CGFloat(row.count - 1)) / CGFloat(row.count) }
+    private func own(_ row: [Int], _ width: CGFloat, _ all: Subviews) -> CGFloat {
+        let n = CGFloat(keepsSizes && all[row[0]][Small.self] ? columns : row.count)
+        return (width - spacing * (n - 1)) / n
+    }
     private func heights(_ width: CGFloat, _ all: Subviews, _ cache: inout Measured) -> [CGFloat] {
         if let known = cache.heights[width] { return known }
-        let new = cache.rows.map { row in row.map { all[$0].sizeThatFits(.init(width: own(row, width), height: nil)).height }.max() ?? 0 }
+        let new = cache.rows.map { row in row.map { all[$0].sizeThatFits(.init(width: own(row, width, all), height: nil)).height }.max() ?? 0 }
         cache.heights[width] = new
         return new
     }
@@ -32,7 +43,7 @@ struct CardFlow: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Measured) {
         var y = bounds.minY
         for (row, height) in zip(cache.rows, heights(bounds.width, subviews, &cache)) {
-            let s = CGSize(width: own(row, bounds.width), height: height)
+            let s = CGSize(width: own(row, bounds.width, subviews), height: height)
             for (n, i) in row.enumerated() { subviews[i].place(at: CGPoint(x: bounds.minX + CGFloat(n) * (s.width + spacing), y: y), proposal: .init(s)) }
             y += s.height + spacing
         }

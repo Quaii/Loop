@@ -32,6 +32,9 @@ import WhoopProtocol
     @ObservationIgnored var pulsed: (Int) -> Void = { _ in }
     /// During a workout no page may switch the live pulse off.
     @ObservationIgnored var keepsLive = false { didSet { if !keepsLive, oldValue { setLive(false) } } }
+    /// The same while the pulse stays in the Dynamic Island.
+    @ObservationIgnored var keepsPulse = false { didSet { if keepsPulse != oldValue { setLive(keepsPulse) } } }
+    @ObservationIgnored var carried: (Int) -> Void = { _ in }
     @ObservationIgnored var tapped: () -> Void = {}
     @ObservationIgnored var changedFacts: () -> Void = {}
     /// The ECG that is being recorded, or the last one.
@@ -74,7 +77,7 @@ import WhoopProtocol
             state: { [weak self] s in Task { @MainActor in self?.state = s; if s != .connected { self?.beat = nil } } },
             found: { [weak self] f in Task { @MainActor in self?.saw(f) } },
             paired: { [weak self] p in Task { @MainActor in self?.keep(p) } },
-            pulse: { [weak self] b in Task { @MainActor in self?.beat = b; self?.pulsed(b) } },
+            pulse: { [weak self] b in Task { @MainActor in self?.beat = b; self?.pulsed(b); self?.carried(b) } },
             sync: { [weak self] s in Task { @MainActor in self?.changed(s) } })
         handlers.beats = { [weak self] b in Task { @MainActor in self?.beats(b) } }
         handlers.tapped = { [weak self] in Task { @MainActor in self?.tapped() } }
@@ -170,7 +173,7 @@ import WhoopProtocol
     func startTrace(leftWrist: Bool) { trace = .preparing; band?.startTrace(leftWrist: leftWrist) }
     func stopTrace() { band?.stopTrace() }
     func forgetTrace() { trace = nil }
-    func setLive(_ on: Bool) { guard on || !keepsLive else { return }; band?.setLive(on); if !on { beat = nil } }
+    func setLive(_ on: Bool) { guard on || !(keepsLive || keepsPulse) else { return }; band?.setLive(on); if !on { beat = nil } }
 
     func setNextAlarm(_ a: WakeAlarm?) {
         guard let a else { return }
@@ -232,7 +235,7 @@ final class SampleStrap: Strap {
         Task { let g = UIImpactFeedbackGenerator(style: .heavy); for _ in 0..<times { g.impactOccurred(); try? await Task.sleep(for: .seconds(Vibration.beat)) } }
     }
     override func setLive(_ on: Bool) {
-        if !on, keepsLive { return }
+        if !on, keepsLive || keepsPulse { return }
         if on, pulse != nil { return }
         pulse?.cancel(); pulse = nil; beat = nil
         guard on, state == .connected else { return }
@@ -242,7 +245,7 @@ final class SampleStrap: Strap {
                 // During a workout it climbs, so that the zones can be seen.
                 let goal = self?.keepsLive == true ? 148 : 63
                 now = min(max(now + Int.random(in: -2...2) + (goal - now).signum() * (abs(goal - now) > 6 ? 2 : 0), 57), 156)
-                self?.beat = now; self?.pulsed(now)
+                self?.beat = now; self?.pulsed(now); self?.carried(now)
                 self?.beats([60_000 / Double(now) + Double.random(in: -45...45)])
                 try? await Task.sleep(for: .seconds(1.1))
             }

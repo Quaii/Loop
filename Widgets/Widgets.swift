@@ -275,10 +275,10 @@ struct WorkoutActivity: Widget {
             .lineLimit(1).padding(16).environment(\.locale, c.attributes.language.map(Locale.init) ?? .current)
         } dynamicIsland: { c in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { Label(c.attributes.name, systemImage: c.attributes.icon).font(.headline).lineLimit(1) }
-                DynamicIslandExpandedRegion(.trailing) { Clock(state: c.state).font(.headline).multilineTextAlignment(.trailing) }
-                DynamicIslandExpandedRegion(.bottom) { HStack(spacing: 14) { Values(state: c.state); Spacer(minLength: 0); Buttons(state: c.state) } }
-            } compactLeading: { Image(systemName: c.attributes.icon) } compactTrailing: { Text(verbatim: c.state.pulse.map(String.init) ?? "–").monospacedDigit() } minimal: { Text(verbatim: c.state.pulse.map(String.init) ?? "–").monospacedDigit().minimumScaleFactor(0.6) }
+                DynamicIslandExpandedRegion(.leading) { IslandIcon(name: c.attributes.icon, color: .primary) }
+                DynamicIslandExpandedRegion(.trailing) { Clock(state: c.state).modifier(IslandValue()) }
+                DynamicIslandExpandedRegion(.bottom) { HStack(spacing: 14) { Values(state: c.state); Spacer(minLength: 0); Buttons(state: c.state) }.lineLimit(1).padding(.top, 6) }
+            } compactLeading: { Image(systemName: c.attributes.icon) } compactTrailing: { Text(verbatim: c.state.pulse.map(String.init) ?? "–").monospacedDigit() } minimal: { Text(verbatim: c.state.pulse.map(String.init) ?? "–").monospacedDigit().minimumScaleFactor(0.6) }.roomy()
         }
     }
 
@@ -318,6 +318,20 @@ struct WorkoutActivity: Widget {
     }
 }
 
+// MARK: The open Dynamic Island
+
+/// Its ends are as round as it is high, so nothing may stand close to a corner. Beside the camera there is only room for an icon and a value; words go below, over the whole width.
+private extension DynamicIsland {
+    func roomy() -> DynamicIsland { contentMargins(.horizontal, 28, for: .expanded).contentMargins(.top, 16, for: .expanded).contentMargins(.bottom, 22, for: .expanded) }
+}
+private struct IslandIcon: View {
+    let name: String, color: Color
+    var body: some View { Image(systemName: name).font(.title2.weight(.semibold)).foregroundStyle(color).frame(height: 34, alignment: .leading).accessibilityHidden(true) }
+}
+private struct IslandValue: ViewModifier {
+    func body(content: Content) -> some View { content.font(.title2.weight(.semibold)).multilineTextAlignment(.trailing).lineLimit(1).minimumScaleFactor(0.6).frame(height: 34, alignment: .trailing) }
+}
+
 // MARK: Syncing, bed and the alarm on the Lock Screen
 
 struct CardActivity: Widget {
@@ -326,21 +340,28 @@ struct CardActivity: Widget {
             let look = CardLook(c)
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
-                    Image(systemName: look.icon).foregroundStyle(look.color); Text(look.title)
+                    Image(systemName: look.icon).foregroundStyle(look.color); look.title
                     Spacer(minLength: 8)
                     look.value.font(.title2.weight(.semibold))
                 }
                 .font(.headline)
+                if let d = look.detail { d.font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading) }
                 look.below
             }
             .lineLimit(1).padding(16).environment(\.locale, c.attributes.language.map(Locale.init) ?? .current)
         } dynamicIsland: { c in
             let look = CardLook(c), locale = c.attributes.language.map(Locale.init) ?? .current
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading, priority: 1) { Label { Text(look.title) } icon: { Image(systemName: look.icon).foregroundStyle(look.color) }.font(.headline).lineLimit(1).minimumScaleFactor(0.7).dynamicIsland(verticalPlacement: .belowIfTooWide).environment(\.locale, locale) }
-                DynamicIslandExpandedRegion(.trailing) { look.value.font(.headline).environment(\.locale, locale) }
-                DynamicIslandExpandedRegion(.bottom) { look.below.environment(\.locale, locale) }
-            } compactLeading: { Image(systemName: look.icon).foregroundStyle(look.color) } compactTrailing: { look.small.environment(\.locale, locale) } minimal: { Image(systemName: look.icon).foregroundStyle(look.color) }
+                DynamicIslandExpandedRegion(.leading) { IslandIcon(name: look.icon, color: look.color) }
+                DynamicIslandExpandedRegion(.trailing) { look.value.modifier(IslandValue()).environment(\.locale, locale) }
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(spacing: 10) {
+                        HStack(spacing: 8) { look.title.font(.headline); Spacer(minLength: 0); look.detail?.font(.subheadline).foregroundStyle(.secondary) }
+                        look.below
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.75).padding(.top, 4).environment(\.locale, locale)
+                }
+            } compactLeading: { Image(systemName: look.icon).foregroundStyle(look.color) } compactTrailing: { look.small.environment(\.locale, locale) } minimal: { if let v = look.minimal { Text(verbatim: v).monospacedDigit().minimumScaleFactor(0.5) } else { Image(systemName: look.icon).foregroundStyle(look.color) } }.roomy()
         }
     }
 }
@@ -353,11 +374,23 @@ private struct CardLook {
     private var goal: Date? { state.until.flatMap { !isOld && $0 > .now && (kind == .bed || state.isSnoozed) ? $0 : nil } }
 
     var icon: String {
-        switch kind { case .sync: state.isDone ? "checkmark" : "arrow.triangle.2.circlepath"; case .bed: "moon.zzz.fill"; case .alarm: goal == nil ? "alarm.fill" : "zzz" }
+        switch kind { case .sync: state.isDone ? "checkmark" : "arrow.triangle.2.circlepath"; case .bed: "moon.zzz.fill"; case .alarm: goal == nil ? "alarm.fill" : "zzz"; case .always: state.main?.icon ?? "heart.fill" }
     }
-    var color: Color { switch kind { case .sync: .green; case .bed: Color(red: 0.62, green: 0.55, blue: 1); case .alarm: .orange } }
-    var title: LocalizedStringKey {
+    var color: Color { switch kind { case .sync: .green; case .bed: Color(red: 0.62, green: 0.55, blue: 1); case .alarm: .orange; case .always: Self.color(state.main?.tone) } }
+    static func color(_ tone: String?) -> Color {
+        switch tone { case "pulse": .red; case "green": .green; case "yellow": .yellow; case "strain": .blue; case "steps": Color(red: 0.65, green: 0.85, blue: 0.2); case "energy": .teal; case "bed": Color(red: 0.62, green: 0.55, blue: 1); default: .primary }
+    }
+    /// The value where there is only room for one thing.
+    var minimal: String? { kind == .always && state.main?.tone == "pulse" ? state.main?.text : nil }
+    var title: Text { if kind == .always { Text(verbatim: state.main?.name ?? "") } else { Text(name) } }
+    /// Says more than the value beside it, or nothing.
+    var detail: Text? {
+        guard goal != nil, let u = state.until else { return nil }
+        return Text(kind == .bed ? "In bed by" : "Alarm") + Text(verbatim: " ") + Text(u, style: .time)
+    }
+    private var name: LocalizedStringKey {
         switch kind {
+        case .always: ""
         case .sync: state.isDone ? "Synced" : isOld ? "Waiting for the band" : "Syncing"
         case .bed: "Time for bed"
         case .alarm: goal == nil ? "Time to get up" : "Snoozed"
@@ -370,26 +403,36 @@ private struct CardLook {
     private func countdown(_ end: Date) -> some View { Text(timerInterval: Date.now...max(end, .now), countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) }
 
     @ViewBuilder var value: some View {
-        if kind == .sync { if !state.isDone { Text(share, format: .percent.precision(.fractionLength(0))).monospacedDigit() } }
-        else if let goal { countdown(goal).frame(maxWidth: 90, alignment: .trailing) }
-        else if let u = state.until { Text(u, style: .time) }
+        if kind == .always { always }
+        else if kind == .sync { if !state.isDone { Text(share, format: .percent.precision(.fractionLength(0))).monospacedDigit() } }
+        else if let goal { countdown(goal).frame(maxWidth: 96, alignment: .trailing) }
+        else if let u = state.until { Text(u, format: .dateTime.hour().minute()).monospacedDigit() }
     }
     @ViewBuilder var small: some View {
-        if kind == .sync { if state.isDone { EmptyView() } else { Text(share, format: .percent.precision(.fractionLength(0))).monospacedDigit() } }
+        if kind == .always { always.minimumScaleFactor(0.7) }
+        else if kind == .sync { if state.isDone { EmptyView() } else { Text(share, format: .percent.precision(.fractionLength(0))).monospacedDigit() } }
         else if let goal { countdown(goal).frame(maxWidth: 46) }
-        else if let u = state.until { Text(u, style: .time).minimumScaleFactor(0.7) }
+        else if let u = state.until { Text(u, format: .dateTime.hour().minute()).monospacedDigit().fixedSize() }
     }
+    /// An old pulse is no pulse.
+    private var always: some View { Text(verbatim: isOld && state.main?.tone == "pulse" ? "–" : state.main?.text ?? "–").monospacedDigit() }
     @ViewBuilder var below: some View {
         switch kind {
         case .sync: if !state.isDone { ProgressView(value: share).tint(color) }
         case .bed:
-            if let u = state.until {
-                if let goal, let from = state.from, from < goal { ProgressView(timerInterval: from...goal, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }.tint(color) }
-                HStack { Text("In bed by"); Spacer(minLength: 8); Text(u, style: .time).monospacedDigit() }.font(.subheadline).foregroundStyle(.secondary)
+            if let goal, let from = state.from, from < goal { ProgressView(timerInterval: from...goal, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }.tint(color) }
+        case .always:
+            if let others = state.others, !others.isEmpty {
+                HStack(spacing: 10) {
+                    ForEach(others, id: \.name) { v in
+                        HStack(spacing: 5) { Image(systemName: v.icon).imageScale(.small).foregroundStyle(Self.color(v.tone)); Text(verbatim: v.text).fontWeight(.semibold).monospacedDigit() }
+                            .frame(maxWidth: .infinity, alignment: v == others.first ? .leading : v == others.last ? .trailing : .center).accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: "\(v.name) \(v.text)"))
+                    }
+                }
+                .font(.subheadline).lineLimit(1).minimumScaleFactor(0.7)
             }
         case .alarm:
-            if goal != nil, let u = state.until { HStack { Text("Alarm"); Spacer(minLength: 8); Text(u, style: .time).monospacedDigit() }.font(.subheadline).foregroundStyle(.secondary) }
-            else if state.snooze != nil { Button(intent: SnoozeIntent()) { Text("Snooze").font(.headline).frame(maxWidth: .infinity) }.buttonStyle(.bordered).tint(.primary) }
+            if goal == nil, state.snooze != nil { Button(intent: SnoozeIntent()) { Text("Snooze").font(.headline).frame(maxWidth: .infinity) }.buttonStyle(.bordered).tint(.primary) }
         }
     }
 }

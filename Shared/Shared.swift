@@ -46,13 +46,17 @@ struct WorkoutAttributes: ActivityAttributes {
     let name: String, icon: String, language: String?
 }
 
-/// Syncing, the time until bed and the alarm.
+/// Syncing, the time until bed, the alarm, and the value that is always there.
 struct CardAttributes: ActivityAttributes {
-    enum Kind: String, Codable { case sync, bed, alarm }
+    enum Kind: String, Codable { case sync, bed, alarm, always }
+    /// One value with its name in the language of the app.
+    struct Value: Codable, Hashable { var icon: String, name: String, text: String, tone: String }
     struct ContentState: Codable, Hashable {
         /// Bed: when the countdown began and when it ends. Alarm: when it rings. Syncing: from where the band began and how far it is.
         var from: Date?, until: Date?
         var isSnoozed = false, snooze: Int?, isDone = false
+        /// What is always there, and what else there is to know. Optional, because an activity from an older version doesn't have it.
+        var main: Value?, others: [Value]?
     }
     let kind: Kind, begins: Date, language: String?
 }

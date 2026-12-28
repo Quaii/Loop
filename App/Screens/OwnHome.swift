@@ -4,8 +4,8 @@ import SwiftUI
 /// What the person wants on Home, and what it looks like.
 enum HomeCard: String, CaseIterable, Identifiable {
     case sleep, plan, coach, log, variability, resting, breathing, warmth, oxygen, regularity, missing, heart, battery, stress, steps, energy, zones, pace, timeline, week, workouts, tonight
-    /// Half as wide as the page. Two that follow each other lie side by side.
-    static let small: Set<HomeCard> = [.variability, .resting, .breathing, .warmth, .oxygen, .regularity, .missing, .stress, .steps, .energy, .zones]
+    /// One value of the day each. They start out half as wide as the page.
+    static let values: Set<HomeCard> = [.variability, .resting, .breathing, .warmth, .oxygen, .regularity, .missing, .stress, .steps, .energy, .zones]
     var id: Self { self }
 
     var name: LocalizedStringKey {
@@ -24,7 +24,35 @@ enum HomeCard: String, CaseIterable, Identifiable {
         case .zones: "chart.bar.fill"; case .week: "calendar"; case .workouts: "figure.run"; case .tonight: "bed.double.fill"
         }
     }
+    /// What a card can be made to. Where more room would show nothing more, there is no larger one.
+    var sizes: [CardSize] { switch self { case .coach: [.medium]; case .plan, .log, .workouts, .tonight: [.small, .medium]; default: CardSize.allCases } }
+    var usualSize: CardSize { Self.values.contains(self) ? .small : .medium }
     var vital: Vital? { switch self { case .variability: .variability; case .resting: .resting; case .breathing: .breathing; case .warmth: .warmth; case .oxygen: .oxygen; default: nil } }
+}
+
+/// As on the Home Screen: half as wide as the page, as wide as the page, or also tall.
+enum CardSize: String, CaseIterable {
+    case small, medium, large
+    var name: LocalizedStringKey { switch self { case .small: "Small"; case .medium: "Medium"; case .large: "Large" } }
+    /// The height for a chart that runs to the edges of its card.
+    func chart(_ medium: CGFloat) -> CGFloat { switch self { case .small: 46; case .medium: medium; case .large: 170 } }
+}
+
+/// The sizes that aren't the usual ones, as they are saved: "sleep:small,heart:large".
+struct CardSizes: RawRepresentable, Equatable {
+    static let key = "cardSizes"
+    var rawValue = ""
+    subscript(card: HomeCard) -> CardSize {
+        get {
+            let own = rawValue.split(separator: ",").first { $0.hasPrefix(card.rawValue + ":") }.flatMap { CardSize(rawValue: String($0.dropFirst(card.rawValue.count + 1))) }
+            return own.flatMap { card.sizes.contains($0) ? $0 : nil } ?? card.usualSize
+        }
+        set {
+            var all = rawValue.split(separator: ",").map(String.init).filter { !$0.hasPrefix(card.rawValue + ":") }
+            if newValue != card.usualSize { all.append("\(card.rawValue):\(newValue.rawValue)") }
+            rawValue = all.joined(separator: ",")
+        }
+    }
 }
 
 /// The hidden cards as they are saved: their names, with commas between.

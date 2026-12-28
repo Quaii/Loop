@@ -50,7 +50,7 @@ public struct DayRecord: Codable, Equatable, Sendable {
         self.sleeps = sleeps; self.workouts = workouts; self.rest = rest; self.needHours = needHours
     }
 
-    var hasScores: Bool { daily.recovery != nil || daily.avgHrv != nil || daily.totalSleepMin != nil }
+    public var hasScores: Bool { daily.recovery != nil || daily.avgHrv != nil || daily.totalSleepMin != nil }
 }
 
 private extension DayRecord.Origin {

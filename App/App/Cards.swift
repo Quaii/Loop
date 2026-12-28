@@ -1,4 +1,5 @@
 import ActivityKit
+import Engine
 import Link
 import SwiftUI
 
@@ -12,12 +13,14 @@ import SwiftUI
     private static func all(_ k: CardAttributes.Kind) -> [Card] { Card.activities.filter { $0.attributes.kind == k && $0.activityState != .dismissed && $0.activityState != .ended } }
     private static func isWaiting(_ c: Card) -> Bool { if #available(iOS 26, *) { c.activityState == .pending } else { false } }
     private static func end(_ cards: [Card]) { for c in cards { Task { await c.end(nil, dismissalPolicy: .immediate) } } }
-    private static func change(_ c: Card, _ s: CardAttributes.ContentState, stale: Date?) { if c.content.state != s { Task { await c.update(.init(state: s, staleDate: stale, relevanceScore: 50)) } } }
+    private static func change(_ c: Card, _ s: CardAttributes.ContentState, stale: Date?) { if c.content.state != s { Task { await c.update(.init(state: s, staleDate: stale, relevanceScore: weight(c.attributes.kind))) } } }
+    /// iOS shows what matters more. A workout has 100, and what is always there steps back for everything.
+    private static func weight(_ k: CardAttributes.Kind) -> Double { k == .always ? 10 : 50 }
 
     /// Nil when iOS doesn't allow it right now. It is tried again when the app is opened.
     private static func begin(_ k: CardAttributes.Kind, at start: Date, _ s: CardAttributes.ContentState, stale: Date?, title: String) -> Card? {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return nil }
-        let about = CardAttributes(kind: k, begins: start, language: AppLanguage.current.locale.identifier), content = ActivityContent(state: s, staleDate: stale, relevanceScore: 50)
+        let about = CardAttributes(kind: k, begins: start, language: AppLanguage.current.locale.identifier), content = ActivityContent(state: s, staleDate: stale, relevanceScore: weight(k))
         if start.timeIntervalSinceNow < 2 { return try? Card.request(attributes: about, content: content) }
         guard #available(iOS 26, *) else { return nil }
         // Without a sound of its own. The messages make one if they are switched on.
@@ -70,6 +73,29 @@ import SwiftUI
         end(waiting)
     }
 
+    // MARK: What is always there
+
+    private static var toldPulse = Date.distantPast
+
+    /// iOS lets one stay for eight hours, and only the open app may start a new one.
+    static func always(_ model: Model) {
+        guard model.source != .opening else { return }
+        let old = all(.always), wish = AlwaysShown.saved, strap = model.strap
+        guard wish != .nothing, let s = wish.state(model, beat: strap.beat) else { end(old); strap.keepsPulse = false; return }
+        let isOpen = UIApplication.shared.applicationState == .active
+        if let c = old.first, !isOpen || Date.now.timeIntervalSince(c.attributes.begins) < 3 * 3_600 { change(c, s, stale: stale(wish)); end(Array(old.dropFirst())) }
+        else if isOpen, begin(.always, at: .now, s, stale: stale(wish), title: "") != nil { end(old) }
+        strap.carried = { [weak model, weak strap] beat in
+            guard Date.now.timeIntervalSince(toldPulse) >= 10, let model else { return }
+            toldPulse = .now
+            // Once it is gone, the band needn't send its pulse any longer.
+            guard let c = all(.always).first, AlwaysShown.saved == .pulse, let s = AlwaysShown.pulse.state(model, beat: beat) else { strap?.keepsPulse = false; return }
+            Task { await c.update(.init(state: s, staleDate: .now + 120, relevanceScore: weight(.always))) }
+        }
+        strap.keepsPulse = wish == .pulse && !all(.always).isEmpty
+    }
+    private static func stale(_ w: AlwaysShown) -> Date? { w == .pulse ? .now + 120 : nil }
+
     // MARK: Syncing
 
     private static var syncing: Card?, told = Date.distantPast
@@ -96,19 +122,61 @@ import SwiftUI
     static func tidy() { end(all(.sync).filter { $0.id != syncing?.id }) }
 }
 
+/// The one value that stays in the Dynamic Island.
+enum AlwaysShown: String, CaseIterable {
+    case nothing, byTime, pulse, recovery, strain, steps, energy
+    static let key = "alwaysShown"
+    static var saved: Self { UserDefaults.standard.string(forKey: key).flatMap(Self.init) ?? .nothing }
+    var name: LocalizedStringKey { switch self { case .nothing: "Off"; case .byTime: "By time of day"; case .pulse: "Heart rate"; case .recovery: "Recovery"; case .strain: "Strain"; case .steps: "Steps"; case .energy: "Energy left" } }
+
+    /// In the morning the recovery, then the strain, and from three hours before bed on the bedtime.
+    @MainActor private func now(_ bed: Date?) -> Self? {
+        guard self == .byTime else { return self }
+        if let bed, bed.timeIntervalSinceNow < 3 * 3_600 { return nil }
+        return Calendar.current.component(.hour, from: .now) < 11 ? .recovery : .strain
+    }
+
+    @MainActor func state(_ model: Model, beat: Int?) -> CardAttributes.ContentState? {
+        let day = Calendar.current.startOfDay(for: .now), r = model.days[day], bed = model.tonight(day)?.bed
+        func value(_ k: Self) -> CardAttributes.Value {
+            switch k {
+            case .recovery:
+                let v = r.flatMap(Score.recovery.value), tone = v.map { v in switch Scale.recovery(v) { case .high: "green"; case .medium: "yellow"; case .low: "pulse" } }
+                return .init(icon: "arrow.clockwise.heart.fill", name: tr("Recovery"), text: v.map { "\($0.digits(0)) %" } ?? "–", tone: tone ?? "green")
+            case .steps: return .init(icon: "figure.walk", name: tr("Steps"), text: r?.daily.steps.map { Double($0).digits(0) } ?? "–", tone: "steps")
+            case .energy: return .init(icon: "battery.75percent", name: tr("Energy left"), text: r.flatMap { EnergyDay($0, dayStart: Int(day.timeIntervalSince1970), now: Int(Date.now.timeIntervalSince1970)) }.map { "\($0.now.digits(0)) %" } ?? "–", tone: "energy")
+            case .pulse: return .init(icon: "heart.fill", name: tr("Heart rate"), text: beat.map(String.init) ?? "–", tone: "pulse")
+            default: return .init(icon: "bolt.fill", name: tr("Strain"), text: r.flatMap(Score.strain.value)?.digits(1) ?? "–", tone: "strain")
+            }
+        }
+        guard self != .nothing else { return nil }
+        let k = now(bed)
+        var s = CardAttributes.ContentState()
+        s.main = k.map(value) ?? .init(icon: "moon.zzz.fill", name: tr("Bedtime"), text: bed?.formatted(.inApp.hour().minute()) ?? "–", tone: "bed")
+        s.others = [Self.recovery, .strain, .steps, .energy].filter { $0 != k }.prefix(3).map(value)
+        return s
+    }
+}
+
 /// Which of them the person wants.
 struct CardSettings: View {
     @Environment(Model.self) private var model
     @AppStorage(Cards.key(.sync)) private var sync = true
     @AppStorage(Cards.key(.bed)) private var bed = true
     @AppStorage(Cards.key(.alarm)) private var alarm = true
+    @AppStorage(AlwaysShown.key) private var always = AlwaysShown.nothing
 
     var body: some View {
+        SettingsSection {
+            RowPicker("Always there", selection: $always) { ForEach(AlwaysShown.allCases, id: \.self) { Text($0.name).tag($0) } }.onChange(of: always) { Cards.always(model) }
+        } header: { Text("Live Activities") } footer: {
+            Text(always == .pulse ? "The band sends its pulse all the time for this, which uses more battery. iOS ends it after eight hours, and opening Loop starts it again." : "One value in the Dynamic Island and on the Lock Screen. Workouts, bedtime and the alarm take its place while they run. iOS ends it after eight hours, and opening Loop starts it again.")
+        }
         SettingsSection {
             Toggle("Syncing", isOn: $sync).switchTint().onChange(of: sync) { if !sync { Cards.sync(.idle) } }
             Toggle("Time for bed", isOn: $bed).switchTint().onChange(of: bed) { model.planMessages() }
             Toggle("Alarm and snooze", isOn: $alarm).switchTint().onChange(of: alarm) { model.planMessages() }
-        } header: { Text("Live Activities") } footer: {
+        } header: { EmptyView() } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if #available(iOS 26, *) { Text("On the Lock Screen and in the Dynamic Island. Syncing shows when it began while Loop was open and takes longer.") }
                 else { Text("On the Lock Screen and in the Dynamic Island. Before iOS 26 they only start while Loop is open.") }
@@ -123,12 +191,14 @@ extension Cards {
     /// Made-up cards to look at: `-card sync`, `bed`, `ring` or `snooze`.
     static func trial(_ what: String) {
         for k in ["bed", "alarm"] { UserDefaults.standard.removeObject(forKey: "cardShown.\(k)") }
-        end(all(.bed) + all(.alarm) + all(.sync))
+        end(all(.bed) + all(.alarm) + all(.sync) + all(.always))
         Task {
             try? await Task.sleep(for: .seconds(1))
             switch what {
             case "sync": for i in 0..<20 { sync(.running(upTo: .now - Double(20 - i) * 3_600)); try? await Task.sleep(for: .seconds(3.2)) }; sync(.done(.now))
             case "bed": bed(.now + 1_500)
+            case "over": UserDefaults.standard.set(true, forKey: key(.bed)); _ = begin(.bed, at: .now, .init(from: .now - 3_600, until: .now - 60), stale: nil, title: "")
+            case "always": always(.shared)
             default:
                 var a = WakeAlarm(); a.once = .now + 15; a.snooze = 5
                 if what == "snooze" { a.once = .now - 5; a.later = .now + 20 }

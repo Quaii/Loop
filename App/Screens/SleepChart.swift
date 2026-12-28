@@ -46,12 +46,13 @@ private struct Steps: ChartContent {
 /// The night on Home, small and without words.
 struct SmallNight: View {
     let night: NightCourse
+    var height: CGFloat = 64
     @Environment(\.tones) private var tones
 
     var body: some View {
         Chart { Steps(pieces: night.calm(under: 3), tones: tones, corner: 3.5, picked: nil) }
             .chartXScale(domain: night.start.date...night.end.date).chartYScale(domain: 0...4).chartXAxis(.hidden).chartYAxis(.hidden)
-            .frame(height: 64).accessibilityHidden(true)
+            .frame(height: height).accessibilityHidden(true)
     }
 }
 

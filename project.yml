@@ -24,13 +24,13 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     # Scoring a day is far too slow in an unoptimised build.
     SWIFT_OPTIMIZATION_LEVEL: "-O"
-    MARKETING_VERSION: "0.26"
-    CURRENT_PROJECT_VERSION: "32"
+    MARKETING_VERSION: "0.27"
+    CURRENT_PROJECT_VERSION: "33"
 targets:
   Pulse:
     type: application
     platform: iOS
-    sources: [App, Shared, AppIcons, {path: NOTICE, buildPhase: resources}, {path: LICENSE, buildPhase: resources}, {path: Licenses/OpenStrap-LICENSE.txt, buildPhase: resources}, {path: Licenses/whoop-formulas-LICENSE.txt, buildPhase: resources}, Localization/Localizable.xcstrings, Localization/iPhone/InfoPlist.xcstrings, Localization/iPhone/AppShortcuts.xcstrings]
+    sources: [App, Shared, AppIcons, {path: NOTICE, buildPhase: resources}, {path: LICENSE, buildPhase: resources}, {path: Licenses/OpenStrap-LICENSE.txt, buildPhase: resources}, {path: Licenses/whoop-formulas-LICENSE.txt, buildPhase: resources}, {path: Licenses/Atria-LICENSE.txt, buildPhase: resources}, Localization/Localizable.xcstrings, Localization/iPhone/InfoPlist.xcstrings, Localization/iPhone/AppShortcuts.xcstrings]
     dependencies:
       - package: Engine
       - package: Analytics

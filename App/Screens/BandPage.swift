@@ -118,7 +118,7 @@ private struct HeartTile: View {
         let strap = model.strap, color = tones(.heart), caption = strap.paired?.facts.worn.map { $0 ? tr("On the wrist") : tr("Not worn") } ?? ""
         Tile("Heart rate", "heart.fill", detail: caption) {
             let number = Figure(strap.beat.map { "\($0) bpm" } ?? "–", font: .title2).contentTransition(.numericText())
-            let line = WeekLine(values: last, color: color, end: color).opacity(last.count > 1 ? 1 : 0).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            let line = WeekLine(values: last, color: color).opacity(last.count > 1 ? 1 : 0).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
             HStack(spacing: 18) { number.layoutPriority(1); line.frame(height: 30) }
         }
         .onChange(of: strap.beat, initial: true) { if let b = strap.beat { withAnimation(.fade) { last = (last + [Double(b)]).suffix(24) } } else { last = [] } }

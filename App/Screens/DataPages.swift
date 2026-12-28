@@ -3,16 +3,14 @@ import Handoff
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Brings in the export of the WHOOP app, and says how close the results are to it.
+/// Brings in files of other apps, and says how close the results are to WHOOP's.
 struct HistoryPage: View {
     @Environment(Model.self) private var model
 
     var body: some View {
         let report = model.tuning.report
         SettingsForm(Text("Import")) {
-            LoopImport()
-            HistoryImport()
-            NoopImport()
+            ImportCards()
             if !model.tuning.whoop.isEmpty {
                 SettingsSection {
                     LabeledContent("Days imported from WHOOP") { Text(model.tuning.whoop.count, format: .number.locale(AppLanguage.current.locale)) }
@@ -26,71 +24,6 @@ struct HistoryPage: View {
 
     private func row(_ name: LocalizedStringKey, _ c: Closeness, _ text: (Double) -> String) -> some View { LabeledContent(name) { Text(text(min(c.before, c.after))).monospacedDigit() } }
     private static func number(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.current.locale)) }
-}
-
-/// The card that reads the export, also part of the introduction.
-struct HistoryImport: View {
-    @Environment(Model.self) private var model
-    @State private var isWorking = false
-    @State private var words: String?
-
-    var body: some View {
-        SettingsSection {
-            if isWorking { HStack(spacing: 10) { ProgressView(); Text("Reading") } } else { Button("WHOOP export", action: pick) }
-            if let words { Text(words) }
-        } footer: { Text("In the WHOOP app, open More, App Settings, Data Export. You get a ZIP file by email. The app reads it here on this iPhone.") }
-    }
-
-    private func pick() {
-        Task {
-            guard let url = await FilePicker.pick([.zip, .folder, .commaSeparatedText], copies: false) else { return }
-            isWorking = true; words = nil
-            do { words = tr("Imported days: \(try await model.importWhoop(url))") }
-            catch let e as WhoopExport.Trouble { words = e == .damaged ? tr("The file is damaged. Download it again.") : tr("This isn't a WHOOP export.") }
-            catch { words = error.localizedDescription }
-            isWorking = false
-        }
-    }
-}
-
-/// The card that reads a backup of the NOOP app.
-struct NoopImport: View {
-    @Environment(Model.self) private var model
-    @State private var part: Double?
-    @State private var words: String?
-    @State private var isDone = false
-
-    var body: some View {
-        SettingsSection {
-            if let part { ProgressView(value: part) { Text("Reading") } } else { Button("NOOP backup", action: pick) }
-            if let words { Text(words) }
-            if isDone { Text("Some names are different here: Charge is Recovery, Rest is Sleep and Effort is Strain. Strain goes up to 21, so 55 of 100 is 11.6 here.").font(.subheadline).foregroundStyle(Color.soft) }
-        } footer: { Text("In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over, and the days are calculated anew here.") }
-        #if DEBUG
-        .task { if UserDefaults.standard.bool(forKey: "picksNoop") { try? await Task.sleep(for: .seconds(1)); pick() } }
-        #endif
-    }
-
-    private func pick() {
-        Task {
-            guard let url = await FilePicker.pick([.noopBackup]) else { return }
-            part = 0; words = nil; isDone = false
-            defer { try? FileManager.default.removeItem(at: url) }
-            do {
-                let taken = try await model.importNoop(url) { if part != nil { part = $0 } }
-                words = ([tr("Imported days: \(max(taken.results, taken.recorded))")] + [taken.answers > 0 ? tr("Journal answers: \(taken.answers)") : nil, taken.lifts > 0 ? tr("Strength workouts: \(taken.lifts)") : nil, taken.values > 0 ? tr("Blood values: \(taken.values)") : nil].compactMap { $0 }).joined(separator: "\n")
-                isDone = true
-            }
-            catch let e as NoopTrouble { words = e == .damaged ? tr("The file is damaged. Make a new backup.") : tr("This isn't a NOOP backup.") }
-            catch { words = error.localizedDescription }
-            part = nil
-        }
-    }
-}
-
-/// The card that reads a backup of this app, also part of the introduction.
-struct LoopImport: View {
-    var body: some View { SettingsSection { RestoreRows(name: "Loop backup") } footer: { Text("A .loop file you saved before, also from another iPhone. It adds to what is here and deletes nothing.") } }
 }
 
 /// Picks a backup of this app, asks for its password if it has one, and says how it went.

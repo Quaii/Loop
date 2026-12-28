@@ -7,7 +7,11 @@ import WhoopProtocol
 /// A backup of the NOOP app, from iPhone, Mac or Android: a zip (`.noopbak`) with a database and a few settings, or the bare database.
 /// It holds what the band recorded, so days are calculated anew here. NOOP's own results fill the days without recordings.
 /// Read from its published source, github.com/ryanbr/noop.
-public enum NoopTrouble: Error, Equatable { case notABackup, damaged }
+public enum NoopTrouble: Error, Equatable {
+    case notABackup, damaged
+    /// Edge's copy with a password, and its tables for a spreadsheet, which hold too little.
+    case locked, onlyTables
+}
 
 final class NoopBackup {
     typealias Trouble = NoopTrouble
@@ -18,6 +22,8 @@ final class NoopBackup {
     private static let earliest = 1_500_000_000
 
     let bands: [Band]
+    /// NOOP itself or a fork of it that kept its kind of backup.
+    let origin: FileOrigin
     private(set) var settings: [String: Any] = [:]
     private let db: Database, scratch: URL
     private let latest: Int
@@ -39,6 +45,8 @@ final class NoopBackup {
             guard head == Data("SQLite format 3\0".utf8) else { throw Trouble.notABackup }
             db = try Database(file)
             guard db.has("hrSample"), db.has("dailyMetric") else { throw Trouble.notABackup }
+            let own = FileOrigin.of(db) ?? .noop
+            origin = own == .noop ? FileOrigin.named(url) ?? .noop : own
             bands = try Self.bands(db)
         } catch {
             try? FileManager.default.removeItem(at: scratch)
@@ -291,7 +299,7 @@ final class NoopBackup {
         return out
     }
 
-    private static func id(_ parts: String...) -> UUID {
+    static func id(_ parts: String...) -> UUID {
         var b = Array(fingerprint(Data(parts.joined(separator: "\u{1}").utf8)).prefix(16))
         b[6] = b[6] & 0x0F | 0x50; b[8] = b[8] & 0x3F | 0x80
         return UUID(uuid: (b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]))
@@ -317,7 +325,7 @@ final class NoopBackup {
         let l = name.lowercased().replacingOccurrences(of: "-", with: " ").replacingOccurrences(of: " (barbell)", with: "").trimmingCharacters(in: .whitespaces)
         return exercises[l] ?? (l.hasSuffix("s") ? exercises[String(l.dropLast())] : nil) ?? String(name.prefix(60))
     }
-    private static func words(_ key: String) -> String { let w = key.replacingOccurrences(of: "_", with: " "); return w.prefix(1).uppercased() + w.dropFirst() }
+    static func words(_ key: String) -> String { let w = key.replacingOccurrences(of: "_", with: " "); return w.prefix(1).uppercased() + w.dropFirst() }
     /// "30 - 400", "< 5" or "> 40", as people copy it from the report.
     static func range(_ text: String) -> (Double?, Double?) {
         let t = text.replacingOccurrences(of: ",", with: "."), n = t.split { !($0.isNumber || $0 == ".") }.compactMap { Double($0) }
@@ -344,7 +352,7 @@ private extension Double {
 }
 
 /// Just enough of SQLite to read a file that nobody else has open.
-private final class Database {
+final class Database {
     enum Value { case int(Int), text(String) }
 
     struct Row {

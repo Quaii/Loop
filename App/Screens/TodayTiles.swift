@@ -72,15 +72,17 @@ extension Model {
 /// The strain so far against what fits the recovery of the day.
 struct PlanTile: View {
     let day: Date, record: DayRecord
+    var isSmall = false
     @Environment(Model.self) private var model
 
     var body: some View {
         if let plan = model.plan(on: day) {
             let isToday = Calendar.current.isDateInToday(day), strain = Score.strain.value(record) ?? 0
-            Tile("Strain goal", "target", detail: plan.standing(strain, isToday: isToday)) {
+            Tile("Strain goal", "target", detail: isSmall ? "" : plan.standing(strain, isToday: isToday)) {
                 if plan.kind == .rest { Text("Rest until you feel well again").font(.headline).lineLimit(1).minimumScaleFactor(0.65) }
                 else {
-                    Headline(value: strain.digits(1), caption: tr("of \("\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))") recommended"), isWide: true, font: .title2)
+                    Headline(value: strain.digits(1), caption: isSmall ? plan.standing(strain, isToday: isToday) : tr("of \("\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))") recommended"), isWide: !isSmall, font: .title2)
+                    if isSmall { Spacer(minLength: 0) }
                     TargetBar(strain: strain, target: plan.target).padding(.top, 5).padding(.bottom, 3)
                 }
             }
@@ -124,17 +126,19 @@ struct TargetBar: View {
 /// How the energy goes down over the day.
 struct EnergyTile: View {
     let day: Date, energy: EnergyDay
+    var size = CardSize.medium
     @Environment(\.tones) private var tones
     var body: some View {
         let color = tones(.health)
-        Tile("Energy left", "battery.75percent", detail: tr("Estimated")) {
+        Tile("Energy left", "battery.75percent", detail: size == .small ? "" : tr("Estimated")) {
             Figure("\(energy.now.digits(0)) %", font: .title2, unit: .footnote)
+            if size == .small { Spacer(minLength: 0) }
             Chart(energy.points) { p in
                 AreaMark(x: .value("Time", p.at.date), y: .value("%", p.level)).foregroundStyle(LinearGradient(colors: [color.opacity(0.3), color.opacity(0)], startPoint: .top, endPoint: .bottom))
                 LineMark(x: .value("Time", p.at.date), y: .value("%", p.level)).foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
             }
             // From getting up to now, over the whole card.
-            .chartXScale(domain: (energy.points.first?.at.date ?? day)...max(energy.points.last?.at.date ?? day, (energy.points.first?.at.date ?? day) + 1)).chartYScale(domain: 0...105).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 64).bleeds().accessibilityHidden(true)
+            .chartXScale(domain: (energy.points.first?.at.date ?? day)...max(energy.points.last?.at.date ?? day, (energy.points.first?.at.date ?? day) + 1)).chartYScale(domain: 0...105).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: size.chart(64)).bleeds().accessibilityHidden(true)
         }
     }
 }
@@ -142,12 +146,14 @@ struct EnergyTile: View {
 /// The steps so far, over the line of a usual day.
 struct PaceTile: View {
     let pace: StepsPace, day: Date
+    var size = CardSize.medium
     @Environment(\.tones) private var tones
     var body: some View {
         let isToday = Calendar.current.isDateInToday(day), c = Calendar.current.dateComponents([.hour, .minute], from: .now), minute = isToday ? (c.hour ?? 0) * 60 + (c.minute ?? 0) : 1_439
         let now = Double(pace.today.last ?? 0), off = now - pace.usual(at: minute), color = tones(.steps), top = max(Double(pace.usual.last ?? 0), now, 1), floor = -top * 0.25
-        Tile("Steps compared to usual", "figure.walk") {
-            Headline(value: now.digits(0), caption: abs(off) < 150 ? tr("as usual by now") : off > 0 ? tr("\(off.digits(0)) more than usual by now") : tr("\((-off).digits(0)) fewer than usual by now"), isWide: true, font: .title2)
+        Tile(size == .small ? "Steps" : "Steps compared to usual", "figure.walk") {
+            Headline(value: now.digits(0), caption: size == .small ? "" : abs(off) < 150 ? tr("as usual by now") : off > 0 ? tr("\(off.digits(0)) more than usual by now") : tr("\((-off).digits(0)) fewer than usual by now"), isWide: true, font: .title2)
+            if size == .small { Spacer(minLength: 0) }
             Chart {
                 ForEach(0..<25, id: \.self) { h in
                     LineMark(x: .value("Hour", h), y: .value("Steps", h == 0 ? 0 : pace.usual[h - 1]), series: .value("Day", "usual")).interpolationMethod(.monotone).foregroundStyle(Color.primary.opacity(0.22)).lineStyle(StrokeStyle(lineWidth: 1.75, lineCap: .round))
@@ -158,7 +164,7 @@ struct PaceTile: View {
                     LineMark(x: .value("Hour", h), y: .value("Steps", steps), series: .value("Day", "today")).interpolationMethod(.monotone).foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
                 }
             }
-            .chartXScale(domain: 0...24).chartYScale(domain: floor...top * 1.06).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 76).bleeds().environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            .chartXScale(domain: 0...24).chartYScale(domain: floor...top * 1.06).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: size.chart(76)).bleeds().environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
         }
     }
 }
@@ -166,7 +172,25 @@ struct PaceTile: View {
 /// The last things of the day. The page behind it has all of them.
 struct TimelineTile: View {
     let marks: [Mark]
-    var body: some View { Tile("The day so far", "list.bullet") { VStack(spacing: 9) { ForEach(marks.suffix(4)) { MarkRow(mark: $0) } }.padding(.top, 3) } }
+    var size = CardSize.medium
+    var body: some View {
+        Tile("The day so far", "list.bullet") {
+            if size == .small {
+                VStack(spacing: 8) {
+                    ForEach(marks.suffix(3)) { m in
+                        HStack(spacing: 6) {
+                            Image(systemName: m.icon).foregroundStyle(Color.soft).frame(width: 18).accessibilityHidden(true)
+                            Text(verbatim: m.name)
+                            Spacer(minLength: 4)
+                            Text(verbatim: m.at.formatted(.inApp.hour().minute())).foregroundStyle(Color.soft).monospacedDigit().layoutPriority(1)
+                        }
+                        .font(.footnote).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                }
+                .padding(.top, 3)
+            } else { VStack(spacing: 9) { ForEach(marks.suffix(size == .large ? 9 : 4)) { MarkRow(mark: $0) } }.padding(.top, 3) }
+        }
+    }
 }
 struct MarkRow: View {
     let mark: Mark
@@ -200,6 +224,7 @@ struct TimeOfDayPage: View {
 
 /// One tap each for what is entered most. What was entered today stays visible right there, and the journal is one tap away.
 struct LogTile: View {
+    var isSmall = false
     @Environment(Model.self) private var model
     @State private var isTyping = false
     /// Counts the entries, so that the finger feels each.
@@ -214,7 +239,7 @@ struct LogTile: View {
                     Image(systemName: "square.and.pencil").foregroundStyle(Color.soft).accessibilityHidden(true)
                     Text("Quick log")
                     Spacer(minLength: 8)
-                    Text("Journal").fontWeight(.regular).foregroundStyle(Color.soft)
+                    if !isSmall { Text("Journal").fontWeight(.regular).foregroundStyle(Color.soft) }
                     Image(systemName: "chevron.forward").font(.caption2.weight(.bold)).foregroundStyle(.tertiary).accessibilityHidden(true)
                 }
                 .font(.subheadline.weight(.semibold)).contentShape(.rect)
@@ -223,16 +248,16 @@ struct LogTile: View {
             HStack(alignment: .top, spacing: 8) {
                 LogChip(icon: "drop.fill", name: tr("Water"), amount: nil) { log(.water(ml: 250), "250 ml") }
                 LogChip(icon: "cup.and.saucer.fill", name: tr("Coffee"), amount: nil) { log(.caffeine(mg: 95), "95 mg") }
-                ForEach(model.wishes.habits.prefix(2), id: \.self) { h in
+                if !isSmall { ForEach(model.wishes.habits.prefix(2), id: \.self) { h in
                     let isOn = model.hasHabit(h, on: today)
                     // An answer counts once a day. A second tap takes it back.
                     LogChip(icon: Habits.icon(h), name: Habits.name(h), amount: isOn ? tr("Yes") : nil) { count += 1; Task { await model.answer(h, isOn ? nil : true, on: .now) } }
                 }
-                LogChip(icon: "text.cursor", name: tr("Text"), amount: nil, answers: false) { isTyping = true }
+                LogChip(icon: "text.cursor", name: tr("Text"), amount: nil, answers: false) { isTyping = true } }
             }
-            VStack(spacing: 4) { Divider().opacity(0.6); LogLine(last: $last) }.padding(.bottom, -8)
+            if !isSmall { VStack(spacing: 4) { Divider().opacity(0.6); LogLine(last: $last) }.padding(.bottom, -8) }
         }
-        .lineLimit(1).minimumScaleFactor(0.7).padding(14).cardSurface()
+        .lineLimit(1).minimumScaleFactor(0.7).padding(14).frame(maxHeight: .infinity, alignment: .top).cardSurface()
         .sheet(isPresented: $isTyping) { TypedLog() }
         .haptic(.success, trigger: count)
     }

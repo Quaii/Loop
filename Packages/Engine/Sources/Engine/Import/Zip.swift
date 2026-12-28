@@ -39,6 +39,23 @@ struct Zip {
         data = d; entries = out
     }
 
+    /// A single packed file. Its checksum and size stand at the end.
+    static func gunzip(_ url: URL, to: URL) throws {
+        let d = try Data(contentsOf: url, options: .alwaysMapped)
+        guard d.count > 18, d[0] == 0x1F, d[1] == 0x8B, d[2] == 8 else { throw Trouble.notAZip }
+        let marks = d[3]
+        var at = 10
+        if marks & 4 != 0 { at += 2 + Int(d[10]) + Int(d[11]) << 8 }
+        // A name and a comment, each up to a zero.
+        for bit in [UInt8(8), 16] where marks & bit != 0 { while at < d.count, d[at] != 0 { at += 1 }; at += 1 }
+        if marks & 2 != 0 { at += 2 }
+        guard at < d.count - 8 else { throw Trouble.damaged(url.lastPathComponent) }
+        func n(_ from: Int) -> Int { (0..<4).reduce(0) { $0 | Int(d[from + $1]) << (8 * $1) } }
+        let e = Entry(path: url.lastPathComponent, how: 8, crc: n(d.count - 8), size: n(d.count - 4), body: at..<d.count - 8)
+        try Zip(data: d, entries: [e]).write(e, to: to)
+    }
+    private init(data: Data, entries: [Entry]) { self.data = data; self.entries = entries }
+
     static func tables(in url: URL) throws -> [String: Data] {
         let zip = try Zip(url)
         return try Dictionary(zip.entries.filter { $0.name.hasSuffix(".csv") }.map { ($0.name, try zip.read($0)) }, uniquingKeysWith: { $1 })

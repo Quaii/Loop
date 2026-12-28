@@ -114,7 +114,7 @@ enum RestTimer {
     func showOutside() {
         guard let sport = session?.sport, activity == nil, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         do {
-            activity = try Activity.request(attributes: WorkoutAttributes(name: Sports.name(sport), icon: Sports.icon(sport), language: AppLanguage.current.locale.identifier), content: .init(state: state, staleDate: nil))
+            activity = try Activity.request(attributes: WorkoutAttributes(name: Sports.name(sport), icon: Sports.icon(sport), language: AppLanguage.current.locale.identifier), content: .init(state: state, staleDate: nil, relevanceScore: 100))
             Self.refusal = nil
         } catch ActivityAuthorizationError.visibility {} catch { Self.refusal = error.localizedDescription }
     }
@@ -220,7 +220,7 @@ enum RestTimer {
         guard let activity, now || Date.now.timeIntervalSince(told) > 5 else { return }
         told = .now
         let state = state
-        Task { await activity.update(.init(state: state, staleDate: nil)) }
+        Task { await activity.update(.init(state: state, staleDate: nil, relevanceScore: 100)) }
     }
 
     // MARK: The way
