@@ -14,11 +14,17 @@ enum HomeIcon: String, CaseIterable {
         }
     }
 
-    @MainActor static var current: HomeIcon { allCases.first { $0.file == UIApplication.shared.alternateIconName } ?? .loop }
+    private static let key = "homeIcon"
+    /// Installed with some signing tools, iOS changes the icon but goes on saying that the app has its own. Then what was picked last counts.
+    @MainActor static var current: HomeIcon {
+        if let name = UIApplication.shared.alternateIconName, let i = allCases.first(where: { $0.file.map(name.hasSuffix) ?? false }) { return i }
+        return UserDefaults.standard.string(forKey: key).flatMap(Self.init) ?? .loop
+    }
     /// Puts it on the Home Screen. iOS then shows a short message of its own.
     @MainActor func use() async {
         let app = UIApplication.shared
         guard app.supportsAlternateIcons else { return }
+        UserDefaults.standard.set(rawValue, forKey: Self.key)
         // Picked although it counts as set: the Home Screen shows another one. iOS only draws it anew when the name changes, so it goes there by way of a second one.
         if app.alternateIconName == file { try? await app.setAlternateIconName(self == .fine ? nil : Self.fine.file) }
         try? await app.setAlternateIconName(file)
@@ -26,9 +32,10 @@ enum HomeIcon: String, CaseIterable {
     /// An update can take away the icon that was picked. The Home Screen then keeps the old picture while the app believes it has its own, so it is given that one.
     @MainActor static func tidy() async {
         let app = UIApplication.shared
-        guard let name = app.alternateIconName, !allCases.contains(where: { $0.file == name }) else { return }
+        guard let name = app.alternateIconName, !allCases.contains(where: { $0.file.map(name.hasSuffix) ?? false }) else { return }
         try? await Task.sleep(for: .seconds(1))
         try? await app.setAlternateIconName(nil)
+        UserDefaults.standard.removeObject(forKey: key)
     }
 }
 
@@ -40,7 +47,7 @@ struct HomeIconPicker: View {
         SettingsSection {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 14) {
                 ForEach(HomeIcon.allCases, id: \.self) { icon in
-                    Button { current = icon; Task { await icon.use(); current = .current } } label: {
+                    Button { current = icon; Task { await icon.use() } } label: {
                         VStack(spacing: 5) {
                         Text(verbatim: icon.name).font(.caption2.weight(icon == current ? .semibold : .medium)).foregroundStyle(icon == current ? .primary : Color.soft).lineLimit(1).minimumScaleFactor(0.65)
                         Image("Picture" + (icon.file ?? "AppIcon")).resizable().frame(width: 52, height: 52).clipShape(.rect(cornerRadius: 12.2, style: .continuous))

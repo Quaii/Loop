@@ -62,17 +62,6 @@ struct CreditsPage: View {
     }
 }
 
-/// The picture from the person's GitHub profile. Without a connection it is the first letter.
-struct Face: View {
-    let user: String, size: CGFloat
-    var body: some View {
-        AsyncImage(url: URL(string: "https://github.com/\(user).png?size=\(Int(size * 3))"), transaction: Transaction(animation: .fade)) { phase in
-            if let image = phase.image { image.resizable().scaledToFill() }
-            else { Text(verbatim: user.prefix(1).uppercased()).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(Color.soft).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.primary.opacity(0.08)) }
-        }
-        .frame(width: size, height: size).clipShape(.circle).accessibilityHidden(true)
-    }
-}
 private struct Sign: View {
     let icon: String, size: CGFloat
     var body: some View { Image(systemName: icon).font(.system(size: size * 0.42)).foregroundStyle(Color.soft).frame(width: size, height: size).background(Color.primary.opacity(0.08), in: .circle).accessibilityHidden(true) }
@@ -121,7 +110,7 @@ struct LicensesPage: View {
             }
             VStack(alignment: .leading, spacing: 12) {
                 fact("dot.radiowaves.left.and.right", "How the bands speak was learned from my-whoop and goose. No code was taken from them.")
-                fact("photo", "The pictures of the bands and of the battery pack belong to WHOOP, Inc.")
+                fact("photo", "The pictures of the bands and of the battery pack and the WHOOP logo belong to WHOOP, Inc.")
                 fact("sparkles", "The logos of the services for the coach belong to their companies.")
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardSurface()

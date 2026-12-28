@@ -194,10 +194,9 @@ private struct AppFace: View {
     var body: some View {
         switch origin {
         case .loop: Image("PictureAppIcon").resizable().scaledToFill().frame(width: size, height: size).clipShape(.circle).accessibilityHidden(true)
-        case .whoop: BandPicture(family: BandPicture.families[1], height: size * 0.78).frame(width: size, height: size).background(Color(white: 0.5).opacity(0.22), in: .circle)
-        // OpenStrap doesn't want its logo in other apps, so this is the picture of its profile, as on the credits.
+        case .whoop: Image("app-whoop").resizable().scaledToFill().frame(width: size, height: size).clipShape(.circle).accessibilityHidden(true)
         case .edge: Face(user: "OpenStrap", size: size)
-        default: Image("app-\(origin.rawValue)").resizable().scaledToFill().frame(width: size, height: size).clipShape(.circle).accessibilityHidden(true)
+        default: Face(user: "app-\(origin.rawValue)", size: size)
         }
     }
 }

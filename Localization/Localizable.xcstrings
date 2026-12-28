@@ -9393,6 +9393,77 @@
         }
       }
     },
+    "Appearance marks the app icon you picked.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance marks the app icon you picked."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darstellung markiert das App-Symbol, das du gewählt hast."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparence indique l'icône d'app que vous avez choisie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apariencia marca el icono que elegiste."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparência marca o ícone que você escolheu."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wygląd zaznacza wybraną przez ciebie ikonę."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В оформлении отмечен выбранный вами значок."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحدد المظهر أيقونة التطبيق التي اخترتها."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外观页面会标出你选择的应用图标。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外観で、選んだアプリアイコンに印が付きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 모드에서 선택한 앱 아이콘이 표시됩니다."
+          }
+        }
+      }
+    },
     "Apple Health": {
       "extractionState": "manual",
       "localizations": {
@@ -80677,6 +80748,77 @@
         }
       }
     },
+    "The pictures of the bands and of the battery pack and the WHOOP logo belong to WHOOP, Inc.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pictures of the bands and of the battery pack and the WHOOP logo belong to WHOOP, Inc."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bilder der Bänder und des Akkupacks und das WHOOP-Logo gehören WHOOP, Inc."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les images des bracelets et de la batterie ainsi que le logo WHOOP appartiennent à WHOOP, Inc."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las imágenes de las pulseras y de la batería y el logo de WHOOP pertenecen a WHOOP, Inc."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As imagens das pulseiras e da bateria e o logo da WHOOP pertencem à WHOOP, Inc."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdjęcia opasek i baterii oraz logo WHOOP należą do WHOOP, Inc."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изображения браслетов и аккумулятора и логотип WHOOP принадлежат WHOOP, Inc."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور الأساور وحزمة البطارية وشعار WHOOP ملك لشركة WHOOP, Inc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手环和电池组的图片以及 WHOOP 标志归 WHOOP, Inc. 所有。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドとバッテリーパックの画像と WHOOP のロゴは WHOOP, Inc. のものです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드와 배터리 팩 사진, WHOOP 로고는 WHOOP, Inc.의 것입니다."
+          }
+        }
+      }
+    },
     "The pictures of the bands and of the battery pack belong to WHOOP, Inc.": {
       "extractionState": "manual",
       "localizations": {
@@ -80744,6 +80886,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "밴드와 배터리 팩 사진의 권리는 WHOOP, Inc.에 있어요."
+          }
+        }
+      }
+    },
+    "The pictures on Import and Credits are there at once.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pictures on Import and Credits are there at once."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bilder bei Import und Danksagungen sind sofort da."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les images de l'import et des crédits s'affichent tout de suite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las imágenes de importación y créditos aparecen al instante."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As imagens de importação e créditos aparecem na hora."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrazy przy imporcie i w podziękowaniach są od razu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картинки в импорте и благодарностях видны сразу."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تظهر صور الاستيراد والشكر فورًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入和致谢页面的图片会立即显示。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インポートとクレジットの画像がすぐに表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가져오기와 크레딧의 그림이 바로 나타납니다."
           }
         }
       }
