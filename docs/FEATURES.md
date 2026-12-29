@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.33, taken from the code. Every new version updates this list.
+Version 0.34, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet
@@ -37,6 +37,7 @@ Version 0.33, taken from the code. Every new version updates this list.
 
 ## Training
 
+- A flame with your streak. A tap shows it large, with a few words for the day
 - Strain from 0 to 21 with a goal for the day
 - Lifting counts in the strain, by sets or by time (estimate, new in 0.32)
 - Finds workouts by itself and asks what they were

@@ -14008,6 +14008,77 @@
         }
       }
     },
+    "Be proud of how far you have come.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Be proud of how far you have come."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sei stolz darauf, wie weit du gekommen bist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regardez tout le chemin déjà parcouru."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira con orgullo lo lejos que has llegado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenha orgulho de até onde você chegou."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spójrz z dumą, ile już za tobą."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гордитесь тем, сколько уже пройдено."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افخر بالمسافة التي قطعتها."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为你走过的路感到骄傲。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここまで来た自分を、誇りに思おう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기까지 온 자신을 자랑스러워하세요."
+          }
+        }
+      }
+    },
     "Beads": {
       "extractionState": "manual",
       "localizations": {
@@ -23321,61 +23392,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Ziele, Tage am Stück"
+            "value": "Tage am Stück alle Ziele erreicht"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tous les objectifs, jours d’affilée"
+            "value": "jours d’affilée, tous objectifs atteints"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas las metas, días seguidos"
+            "value": "días seguidos con todas las metas"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas as metas, dias seguidos"
+            "value": "dias seguidos com todas as metas"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wszystkie cele, dni z rzędu"
+            "value": "Dni z rzędu ze wszystkimi celami"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Все цели, дней подряд"
+            "value": "Дней подряд со всеми целями"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كل الأهداف، أيام متتالية"
+            "value": "أيام متتالية بكل الأهداف"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部目标，连续天数"
+            "value": "天连续达成全部目标"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "全目標達成、連続日数"
+            "value": "日連続で全目標達成"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모든 목표, 연속 일수"
+            "value": "일 연속 모든 목표 달성"
           }
         }
       }
@@ -42621,6 +42692,77 @@
         }
       }
     },
+    "Keep the fire small and steady, and it burns for a long time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the fire small and steady, and it burns for a long time."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte das Feuer klein und stetig, dann brennt es lange."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardez un feu petit et régulier, il brûlera longtemps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén el fuego pequeño y constante, y arderá mucho tiempo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantenha o fogo pequeno e constante, e ele queima por muito tempo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mały, równy ogień płonie najdłużej."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Небольшой ровный огонь горит долго."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أبقِ النار صغيرة وثابتة فتشتعل طويلًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让火小而稳，它就能烧得久。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小さく安定した火は、長く燃え続ける。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작고 꾸준한 불이 오래 탑니다."
+          }
+        }
+      }
+    },
     "Keep them": {
       "extractionState": "manual",
       "localizations": {
@@ -55401,6 +55543,77 @@
         }
       }
     },
+    "Nobody sees the start. Everybody sees the result.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody sees the start. Everybody sees the result."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Anfang sieht niemand. Das Ergebnis sehen alle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personne ne voit le début. Tout le monde voit le résultat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nadie ve el comienzo. Todos ven el resultado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguém vê o começo. Todos veem o resultado."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Początku nie widzi nikt. Efekt widzą wszyscy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начала не видит никто. Результат видят все."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا أحد يرى البداية، والجميع يرى النتيجة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没人看见开始，人人看见结果。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始まりは誰も見ない。結果は誰もが見る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작은 아무도 보지 못하지만 결과는 모두가 봅니다."
+          }
+        }
+      }
+    },
     "None": {
       "extractionState": "manual",
       "localizations": {
@@ -66051,6 +66264,77 @@
         }
       }
     },
+    "Rest is part of the work, not a break from it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest is part of the work, not a break from it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruhe gehört zum Training, sie unterbricht es nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le repos fait partie du travail, il ne l’interrompt pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El descanso es parte del trabajo, no una pausa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O descanso faz parte do trabalho, não é uma pausa dele."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpoczynek to część pracy, a nie przerwa od niej."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отдых это часть работы, а не перерыв в ней."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الراحة جزء من العمل وليست توقفًا عنه."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休息是训练的一部分，而不是中断。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休むことも、トレーニングのうち。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴식은 멈춤이 아니라 훈련의 일부입니다."
+          }
+        }
+      }
+    },
     "Rest until you feel well again": {
       "extractionState": "manual",
       "localizations": {
@@ -72583,6 +72867,77 @@
         }
       }
     },
+    "Small steps count, as long as you keep taking them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small steps count, as long as you keep taking them."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleine Schritte zählen, solange du sie weitergehst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les petits pas comptent, tant que vous continuez d’en faire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los pasos pequeños cuentan, mientras sigas dándolos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pequenos passos contam, desde que você continue dando."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Małe kroki się liczą, jeśli wciąż je stawiasz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Маленькие шаги важны, если продолжать их делать."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوات الصغيرة مهمة ما دمت تواصلها."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小步也算数，只要你一直在走。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小さな一歩も、続ければ力になる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작은 걸음도 계속 내디디면 힘이 됩니다."
+          }
+        }
+      }
+    },
     "Snooze": {
       "extractionState": "manual",
       "localizations": {
@@ -73857,6 +74212,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "${applicationName}에서 운동 시작"
+          }
+        }
+      }
+    },
+    "Start once more than you stop. That is enough.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start once more than you stop. That is enough."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal öfter anfangen als aufhören, das reicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suffit de recommencer une fois de plus que d’abandonner."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basta con empezar una vez más de las que lo dejaste."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basta recomeçar uma vez a mais do que desistiu."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wystarczy zacząć o raz więcej, niż się przestało."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Достаточно начать на один раз больше, чем бросить."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يكفي أن تبدأ مرة أكثر مما توقفت."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只要重新开始的次数比放弃多一次就够了。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やめた回数より一度多く始めれば、それでいい。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포기한 횟수보다 한 번만 더 시작하면 충분합니다."
           }
         }
       }
@@ -76062,6 +76488,77 @@
         }
       }
     },
+    "Strong is what you become on ordinary days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong is what you become on ordinary days."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stark wirst du an ganz normalen Tagen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La force se construit les jours ordinaires."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fuerza se hace en los días normales."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A força se constrói nos dias comuns."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siła rodzi się w zwykłe dni."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сила растёт в самые обычные дни."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القوة تُبنى في الأيام العادية."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强大，是在平凡的日子里练成的。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "強さは、ふつうの日に育つ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "강함은 평범한 날에 만들어집니다."
+          }
+        }
+      }
+    },
     "Sunrise": {
       "extractionState": "manual",
       "localizations": {
@@ -77833,6 +78330,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "손가락으로 밴드를 두 번 탭하세요. 밴드가 iPhone 근처에 있을 때만 작동합니다."
+          }
+        }
+      }
+    },
+    "Tap the flame in Training to see your streak large, with a few words for the day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the flame in Training to see your streak large, with a few words for the day."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe im Training auf die Flamme und sieh deine Serie groß, mit ein paar Worten für den Tag."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez la flamme dans Entraînement pour voir votre série en grand, avec quelques mots pour la journée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca la llama en Entrenamiento para ver tu racha en grande, con unas palabras para el día."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque na chama em Treino para ver sua sequência em destaque, com algumas palavras para o dia."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuknij płomień w Treningu, aby zobaczyć swoją serię w dużym rozmiarze i kilka słów na dziś."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коснитесь пламени в разделе тренировок, чтобы увидеть свою серию крупно и несколько слов на день."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المس الشعلة في صفحة التمرين لترى سلسلتك بحجم كبير مع بضع كلمات لليوم."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在训练页轻点火焰，即可放大查看你的连续记录和今天的一句话。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングの炎をタップすると、連続記録が大きく表示され、今日のひとことも見られます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "운동 페이지의 불꽃을 탭하면 연속 기록이 크게 나타나고 오늘의 한마디도 볼 수 있어요."
           }
         }
       }
@@ -82590,6 +83158,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "폴더에 접근할 수 없습니다. 다시 선택하세요."
+          }
+        }
+      }
+    },
+    "The hardest part is putting on your shoes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The hardest part is putting on your shoes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Schwerste ist, die Schuhe anzuziehen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plus dur, c’est de mettre ses chaussures."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo más difícil es ponerse las zapatillas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O mais difícil é calçar o tênis."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najtrudniej jest założyć buty."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Самое трудное это надеть кроссовки."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصعب ما في الأمر ارتداء الحذاء."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最难的一步，是穿上鞋子。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いちばん大変なのは、靴をはくこと。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가장 어려운 일은 신발을 신는 것입니다."
           }
         }
       }
@@ -88132,6 +88771,77 @@
         }
       }
     },
+    "Today's effort is tomorrow's ease.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's effort is tomorrow's ease."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was heute anstrengt, fällt morgen leichter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’effort d’aujourd’hui rend demain plus facile."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo de hoy hace más fácil el mañana."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforço de hoje deixa o amanhã mais leve."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzisiejszy wysiłek to jutrzejsza lekkość."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодняшнее усилие сделает завтра легче."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهد اليوم يجعل الغد أسهل."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天的努力，是明天的轻松。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のがんばりが、明日を楽にする。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘의 노력이 내일을 가볍게 합니다."
+          }
+        }
+      }
+    },
     "Today, Overview, Coach and Training lie side by side.": {
       "extractionState": "manual",
       "localizations": {
@@ -89280,61 +89990,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trainiert, Tage am Stück"
+            "value": "Tage am Stück trainiert"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entraînement, jours d’affilée"
+            "value": "jours d’entraînement d’affilée"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entrenado, días seguidos"
+            "value": "días seguidos entrenando"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treinou, dias seguidos"
+            "value": "dias seguidos de treino"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trening, dni z rzędu"
+            "value": "Dni z rzędu z treningiem"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тренировки, дней подряд"
+            "value": "Дней подряд с тренировками"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمارين، أيام متتالية"
+            "value": "أيام متتالية من التدريب"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "训练，连续天数"
+            "value": "天连续训练"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トレーニング、連続日数"
+            "value": "日連続でトレーニング"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "운동, 연속 일수"
+            "value": "일 연속 운동"
           }
         }
       }
@@ -94250,61 +94960,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trainiert, Wochen am Stück"
+            "value": "Wochen am Stück trainiert"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entraînement, semaines d’affilée"
+            "value": "semaines d’entraînement d’affilée"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entrenado, semanas seguidas"
+            "value": "semanas seguidas entrenando"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treinou, semanas seguidas"
+            "value": "semanas seguidas de treino"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trening, tygodnie z rzędu"
+            "value": "Tygodnie z rzędu z treningiem"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тренировки, недель подряд"
+            "value": "Недель подряд с тренировками"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمارين، أسابيع متتالية"
+            "value": "أسابيع متتالية من التدريب"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "训练，连续周数"
+            "value": "周连续训练"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トレーニング、連続週数"
+            "value": "週連続でトレーニング"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "운동, 연속 주수"
+            "value": "주 연속 운동"
           }
         }
       }
@@ -99559,6 +100269,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loop로 돌아가세요."
+          }
+        }
+      }
+    },
+    "You don't have to be fast. You only have to come back.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You don't have to be fast. You only have to come back."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du musst nicht schnell sein. Du musst nur wiederkommen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas besoin d’être rapide. Il suffit de revenir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hace falta ir rápido. Solo hace falta volver."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não precisa ir rápido. Só precisa voltar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie musisz być szybko. Wystarczy, że wrócisz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не нужно быть быстрее всех. Нужно просто возвращаться."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يلزم أن تكون سريعًا. يكفي أن تعود."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不必很快，只要你会回来。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速くなくていい。また戻ってくればいい。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빠르지 않아도 됩니다. 다시 돌아오기만 하면 됩니다."
           }
         }
       }

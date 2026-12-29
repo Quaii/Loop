@@ -26,28 +26,34 @@ extension Model {
     }
 }
 
-/// A small glowing flame in the corner of the calendar with what has gone on for longest. When it ends it just isn't there.
+/// A small glowing flame in the corner of the calendar with what has gone on for longest. A tap makes it large. When it ends it just isn't there.
 struct Flame: View {
     @Environment(Model.self) private var model
     @State private var isOpen = false
+    /// Where it is on the screen. In a class, so that scrolling doesn't draw it anew.
+    @State private var place = Place()
+    private final class Place { var frame = CGRect.zero }
 
     var body: some View {
         let all = [(model.trainedWeeks, 2, tr("Weeks in a row with training")), (model.trainedDays, 3, tr("Training days in a row")), (model.goalStreak, 2, tr("Days in a row with all goals met"))].filter { $0.0 >= $0.1 }
         if let first = all.first {
-            Button { isOpen = true } label: {
+            Button { show(true) } label: {
                 HStack(spacing: 5) {
-                    Fire().frame(width: 25, height: 27)
+                    Fire().frame(width: 25, height: 27).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { place.frame = $0 }.opacity(isOpen ? 0 : 1)
                     Text(verbatim: "\(first.0)").font(.title3.weight(.bold)).monospacedDigit()
                 }
                 .padding(.horizontal, 8).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
             }
             .buttonStyle(CardPress()).accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: first.2)).accessibilityValue(Text(verbatim: "\(first.0)")).accessibilityAddTraits(.isButton)
-            .popover(isPresented: $isOpen) {
-                VStack(spacing: 10) { ForEach(all, id: \.2) { n, _, words in HStack(spacing: 18) { Text(verbatim: words); Spacer(minLength: 0); Text(verbatim: "\(n)").fontWeight(.bold).monospacedDigit() } } }
-                    .font(.subheadline).lineLimit(1).fixedSize().padding(16).presentationCompactAdaptation(.popover)
-            }
+            .fullScreenCover(isPresented: $isOpen) { FlameScene(streaks: all.map { ($0.0, $0.2) }, from: place.frame) { show(false) }.presentationBackground(.clear) }
+            #if DEBUG
+            .task { if UserDefaults.standard.bool(forKey: "flame") { for _ in 1...3 { try? await Task.sleep(for: .seconds(3)); show(false); try? await Task.sleep(for: .seconds(1)); show(true) } } }
+            #endif
         }
     }
+
+    /// The large flame moves by itself, so iOS must not slide it in from below as well.
+    private func show(_ on: Bool) { var t = Transaction(); t.disablesAnimations = true; withTransaction(t) { isOpen = on } }
 }
 
 struct TrainingPage: View {
