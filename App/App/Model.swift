@@ -1,3 +1,4 @@
+import Analytics
 import BackgroundTasks
 import Engine
 import Foundation
@@ -407,6 +408,19 @@ import WidgetKit
     func correction(_ record: DayRecord) async -> Correction { await shown?.corrections[record.day] ?? Correction() }
 
     func makeFile() async -> URL? { if let own { await files.make(own) } else { nil } }
+    /// Everything on the screens as four tables in one ZIP.
+    func makeTables() async -> URL? {
+        let all = days.values.sorted { $0.day < $1.day }, notes = entries
+        var trained: [String: [WorkoutRow]] = [:]
+        for d in Set(days.keys).union(ownSessions.map { Calendar.current.startOfDay(for: $0.start.date) }) {
+            let w = workouts(on: d); if !w.isEmpty { let t = Int(d.timeIntervalSince1970) + 43_200; trained[Vault.key(Vault.day(t + Health.offset(t)))] = w }
+        }
+        let workouts = trained
+        return await Task.detached(priority: .userInitiated) {
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(Tables.name())
+            do { try Tables(all, workouts: workouts, entries: notes).write(to: url); return url } catch { return nil }
+        }.value
+    }
     func chooseFolder(_ url: URL) async { if let own { await files.choose(url, own) } }
     func restore(file url: URL, password: String? = nil) async -> String {
         guard let own else { return "" }

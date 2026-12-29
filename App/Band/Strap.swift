@@ -39,6 +39,10 @@ import WhoopProtocol
     @ObservationIgnored var changedFacts: () -> Void = {}
     /// The ECG that is being recorded, or the last one.
     fileprivate(set) var trace: Trace?
+    /// A restart the person asked for.
+    enum Restart: Equatable { case waiting, away, ignored }
+    fileprivate(set) var restarting: Restart?
+    @ObservationIgnored private var watch: Task<Void, Never>?
     @ObservationIgnored private var band: Band?
     @ObservationIgnored private var alarm: Date??
     @ObservationIgnored private var decision: Task<Void, Never>?
@@ -74,7 +78,7 @@ import WhoopProtocol
         let take = take
         var handlers = Band.Handlers(
             save: { try await take($0, $1) },
-            state: { [weak self] s in Task { @MainActor in self?.state = s; if s != .connected { self?.beat = nil } } },
+            state: { [weak self] s in Task { @MainActor in self?.state = s; if s != .connected { self?.beat = nil }; self?.moved(s) } },
             found: { [weak self] f in Task { @MainActor in self?.saw(f) } },
             paired: { [weak self] p in Task { @MainActor in self?.keep(p) } },
             pulse: { [weak self] b in Task { @MainActor in self?.beat = b; self?.pulsed(b); self?.carried(b) } },
@@ -156,6 +160,26 @@ import WhoopProtocol
     /// For the times iOS wakes the app by itself: only when the chosen time has passed.
     func syncIfDue() { if lastSync.map({ abs(Date.now.timeIntervalSince($0)) >= Rhythm.current.seconds(battery: paired?.facts.battery) - 60 }) ?? true { syncNow() } }
     func buzz(_ times: Int = 2) { band?.buzz(times) }
+
+    /// Only the band itself can say that it starts anew: by letting go of the connection. One in the middle of a transfer ends that first, which took nine seconds in NOOP's tests.
+    func restart() { band?.restart(); awaitRestart() }
+    fileprivate func awaitRestart() {
+        restarting = .waiting; watch?.cancel()
+        watch = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(14)); guard !Task.isCancelled else { return }
+            if self?.restarting == .waiting { self?.restarting = .ignored }
+            try? await Task.sleep(for: .seconds(60)); guard !Task.isCancelled else { return }
+            self?.restarting = nil
+        }
+    }
+    fileprivate func moved(_ s: Band.State) {
+        if s == .connected { if restarting == .away { watch?.cancel(); restarting = nil } } else if restarting != nil { restarting = .away }
+    }
+    func rename(_ name: String) {
+        guard var p = paired else { return }
+        let clean = Band.clean(name)
+        p.nickname = clean.isEmpty ? nil : clean; keep(p); band?.rename(clean)
+    }
     func play(_ e: VibrationEvent) { if let v = Vibrations.shared.pattern(e) { play(v) } }
     /// Plays a rhythm. A new one takes the place of one that still goes on.
     func play(_ v: Vibration) {
@@ -263,6 +287,11 @@ final class SampleStrap: Strap {
         }
     }
     override func stopTrace() { recording?.cancel(); trace = .failed(.stopped) }
+    override func restart() {
+        awaitRestart()
+        then(2.5) { [weak self] in self?.state = .connecting; self?.moved(.connecting); self?.then(3) { self?.state = .connected; self?.moved(.connected); self?.setLive(true) } }
+    }
+    override func rename(_ name: String) { let n = Band.clean(name); paired?.nickname = n.isEmpty ? nil : n }
     override func retry() {}
     override func wake() {}
     override func setRhythm() {}

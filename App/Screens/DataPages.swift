@@ -71,6 +71,8 @@ struct BackupPage: View {
     @Environment(Model.self) private var model
     @State private var file: URL?
     @State private var isSaving = false
+    /// Whether the file is the tables. They are no backup.
+    @State private var isTable = false
     @State private var words: String?
     @State private var isLocking = false
     @State private var word = ""
@@ -85,10 +87,13 @@ struct BackupPage: View {
                 Toggle("Lock with a password", isOn: Binding { files.password != nil } set: { on in if on { word = ""; isLocking = true } else { files.set(password: nil) } }).switchTint()
             } footer: { Text(files.password == nil ? "Without a password anyone who has the file can read it. This counts for saved files and the daily copies, not for the Mac." : "New files can only be opened with your password. If you forget it, nobody can open them again.") }
             SettingsSection {
-                if !files.isWorking { Button("Save a file") { Task { words = nil; file = await model.makeFile(); isSaving = file != nil } } }
+                if !files.isWorking { Button("Save a file") { Task { words = nil; isTable = false; file = await model.makeFile(); isSaving = file != nil } } }
                 RestoreRows(name: "Restore from a file")
                 if let words = words ?? files.trouble { Text(words) }
             } footer: { Text("One file with everything: recordings, results, entries and settings. Restoring adds to what is here and deletes nothing.") }
+            SettingsSection {
+                Button("Export as a table") { Task { words = nil; isTable = true; file = await model.makeTables(); if file == nil { words = tr("The tables could not be written.") }; isSaving = file != nil } }.disabled(files.isWorking || model.days.isEmpty)
+            } footer: { Text("Days, sleeps, workouts and journal as four tables for Excel, Numbers or another app, in the form of WHOOP's own export. They have no password and can't take the place of a backup.") }
             if let at = model.goesBack {
                 SettingsSection {
                     Button("Undo the last restore") { undoes = true }.disabled(files.isWorking || isUndoing)
@@ -104,7 +109,7 @@ struct BackupPage: View {
             } header: { Text("Every day by itself") } footer: { Text("For example a folder in iCloud Drive. The last three copies are kept.") }
             SettingsSection { PageLink { MacPage() } label: { LabeledContent("Mac") { Text(verbatim: model.keeper.mac?.name ?? tr("Off")) } } }
         }
-        .fileMover(isPresented: $isSaving, file: file) { if case .success = $0 { model.files.saved(); words = tr("Saved") } }
+        .fileMover(isPresented: $isSaving, file: file) { if case .success = $0 { if !isTable { model.files.saved() }; words = tr("Saved") } }
         .alert("Password for your backups", isPresented: $isLocking) {
             SecureField("Password", text: $word)
             Button("Lock") { let w = word; word = ""; if w.count >= 6 { files.set(password: w) } else { words = tr("Take at least six characters.") } }

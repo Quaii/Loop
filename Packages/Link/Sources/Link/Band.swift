@@ -14,6 +14,8 @@ public struct Paired: Codable, Equatable, Sendable {
     public var facts = Facts()
     /// "4.0", "5.0" or "MG". Nil while a band of the fifth generation has not said which of the two it is.
     public var model: String?
+    /// What the person calls it.
+    public var nickname: String?
 
     public init(peripheral: UUID, family: String, name: String, id: String, model: String? = nil) { self.peripheral = peripheral; self.family = family; self.name = name; self.id = id; self.model = model }
 }
@@ -123,7 +125,7 @@ public final class Band: NSObject, @unchecked Sendable {
         }
     }
 
-    public func paired(for f: Found) -> Paired { Paired(peripheral: f.id, family: f.family.rawValue, name: f.name, id: Self.id(f.name, f.id), model: f.model) }
+    public func paired(for f: Found) -> Paired { Paired(peripheral: f.id, family: f.family.rawValue, name: f.name, id: Self.known(f.id) ?? Self.id(f.name, f.id), model: f.model) }
 
     /// While this is on, a band that turns the phone down is asked again and again, until it is in pairing mode.
     public func setPatient(_ on: Bool) {
@@ -144,6 +146,33 @@ public final class Band: NSObject, @unchecked Sendable {
     /// How many seconds lie between two rounds of history.
     public func setRhythm(_ seconds: Double) { queue.async { guard self.rhythm != seconds else { return }; self.rhythm = seconds; self.run { $0.setRhythm(seconds, now: $1) } } }
     public func buzz(_ times: Int = 2) { queue.async { self.run { $0.buzz(times, now: $1) } } }
+    public func restart() { queue.async { self.run { $0.restart(now: $1) } } }
+    /// Nil takes the person's name for it away again.
+    public func rename(_ name: String?) {
+        queue.async {
+            guard let p = self.paired else { return }
+            let name = name.map(Self.clean).flatMap { $0.isEmpty ? nil : $0 }
+            self.paired?.nickname = name
+            self.handlers.paired(self.paired!)
+            guard let name, self.state == .connected, p.family == DeviceFamily.whoop4.rawValue else { return }
+            Self.remember(p.id, for: p.peripheral)
+            self.run { $0.rename(name, now: $1) }
+        }
+    }
+    /// As long as fits in what a band sends out, 24 bytes, without cutting a letter in half.
+    public static func clean(_ name: String) -> String {
+        var n = String(String.UnicodeScalarView(name.unicodeScalars.map { CharacterSet.controlCharacters.contains($0) && $0 != "\u{200D}" ? " " : $0 })).trimmingCharacters(in: .whitespacesAndNewlines)
+        while n.utf8.count > 24 { n.removeLast() }
+        return n.trimmingCharacters(in: .whitespaces)
+    }
+    /// A renamed band no longer has its serial number in its name. Without this it would count as another one when it is paired again.
+    private static let numbers = "bandNumbers"
+    static func remember(_ id: String, for peripheral: UUID, in store: UserDefaults = .standard) {
+        var all = store.dictionary(forKey: numbers) as? [String: String] ?? [:]
+        all[peripheral.uuidString] = id; store.set(all, forKey: numbers)
+    }
+    static func known(_ peripheral: UUID, in store: UserDefaults = .standard) -> String? { (store.dictionary(forKey: numbers) as? [String: String])?[peripheral.uuidString] }
+
     public func startTrace(leftWrist: Bool) { queue.async { if self.state == .connected { self.run { $0.startTrace(leftWrist: leftWrist, now: $1) } } else { self.handlers.trace(.failed(.lost)) } } }
     public func stopTrace() { queue.async { self.run { $0.stopTrace(now: $1) } } }
     public func setAlarm(_ at: Date?) { queue.async { self.alarm = .some(at); self.run { $0.setAlarm(at, now: $1) } } }

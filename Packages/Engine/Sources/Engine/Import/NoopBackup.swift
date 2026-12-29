@@ -301,7 +301,7 @@ final class NoopBackup {
     /// NOOP's own questions are habits here too. Any other keeps its words, without the "Did you".
     static func habit(_ question: String) -> String {
         let q = question.split(whereSeparator: \.isWhitespace).joined(separator: " "), l = q.lowercased()
-        if let known = habits.first(where: { l == $0.0 }) { return known.1 }
+        if let known = habits.first(where: { l == $0.0 })?.1 ?? HabitBook.id(q) { return known }
         var w = q
         for start in ["did you have ", "did you use ", "did you ", "have you "] where l.hasPrefix(start) { w = String(q.dropFirst(start.count)); break }
         while w.hasSuffix("?") { w.removeLast() }

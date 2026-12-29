@@ -7,6 +7,12 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.36", notes: [
+            Note(icon: "calendar.badge.checkmark", tone: .strain, text: tr("Your week in Training: up to four goals, with targets from your last 30 days.")),
+            Note(icon: "dumbbell.fill", tone: .heart, text: tr("Strength shows your strength time week by week, from lifting to yoga.")),
+            Note(icon: "checklist", tone: .sleep, text: tr("44 questions to choose from in the journal, in groups.")),
+            Note(icon: "tablecells", tone: .health, text: tr("Export your data as tables, next to the backup.")),
+            Note(icon: "arrow.clockwise", tone: .stress, text: tr("The band can be restarted and get a name."))]),
         Release(version: "0.35", notes: [
             Note(icon: "circle.circle.fill", tone: .health, text: tr("Without a connected band, Today shows a calm band icon instead of a red warning."))]),
         Release(version: "0.34", notes: [

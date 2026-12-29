@@ -12,9 +12,11 @@ struct StrengthPage: View {
     @Environment(\.tones) private var tones
 
     var body: some View {
-        let all = LiftCourse.all(model.ownSessions)
+        let all = LiftCourse.all(model.ownSessions), weeks = model.strengthWeeks(12), hasTime = weeks.contains { $0.value > 0 }
         SettingsForm(Text("Strength")) {
-            if all.isEmpty { Empty(icon: "dumbbell.fill", title: "No sets yet", text: "Start a strength workout and add your sets with their weight.") }
+            if hasTime { StrengthTimeTile(weeks: weeks) }
+            if all.isEmpty, hasTime { Note("Add your sets with their weight in a strength workout, and your lifts appear here too.") }
+            else if all.isEmpty { Empty(icon: "dumbbell.fill", title: "No sets yet", text: "Start a strength workout and add your sets with their weight.") }
             else {
                 VStack(spacing: 10) { ForEach(all) { card($0) } }
                 Note("The most you could lift once, estimated from weight and repetitions. The best set of each workout counts.")

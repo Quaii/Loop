@@ -9,6 +9,9 @@ struct BandPage: View {
     @AppStorage(DoubleTap.key) private var doubleTap = DoubleTap.nothing
     @AppStorage(Rhythm.key) private var rhythm = Rhythm.automatic
     @State private var leaving = false
+    @State private var isRestarting = false
+    @State private var isNaming = false
+    @State private var name = ""
     /// Stays on the page that finds a band until the new one is connected.
     @State private var isFinding = false
 
@@ -50,7 +53,7 @@ struct BandPage: View {
         VStack(spacing: 14) {
             if strap.state != .refused { BandPicture(hasPack: isNear && facts.hasPack(), family: band.family, height: 170).frame(maxWidth: .infinity) }
             VStack(spacing: 3) {
-                Text(verbatim: Self.kind(band)).font(.title2.weight(.bold))
+                Text(verbatim: band.nickname ?? Self.kind(band)).font(.title2.weight(.bold))
                 HStack(spacing: 6) {
                     Circle().fill(isNear ? Color.green : Color(.systemGray)).frame(width: 7, height: 7).accessibilityHidden(true)
                     Text(verbatim: status)
@@ -83,6 +86,21 @@ struct BandPage: View {
             PageLink { PowerPage() } label: { HStack(spacing: 14) { RowIcon("leaf", .health); LabeledContent("Power saving") { Text(rhythm.name) } } }
             PageLink { AbilitiesPage() } label: { HStack(spacing: 14) { RowIcon("checklist", .strain); Text("What the band can do") } }
         } footer: { Text("The band syncs by itself whenever it is near, also while the app is closed. Don't swipe the app away, or iOS stops that.") }
+        let isFour = band.family == DeviceFamily.whoop4.rawValue
+        SettingsSection {
+            Button { name = band.nickname ?? ""; isNaming = true } label: { HStack(spacing: 14) { RowIcon("pencil", .plain); LabeledContent("Name") { Text(verbatim: band.nickname ?? Self.kind(band)) } } }
+                .disabled(isFour && !isNear)
+                .alert("Name of the band", isPresented: $isNaming) {
+                    TextField("Name", text: $name)
+                    Button("Save") { strap.rename(name) }
+                    Button("Cancel", role: .cancel) {}
+                } message: { Text(isFour ? "The band also shows it in Bluetooth. It restarts for that." : "Only Loop shows it. In Bluetooth the band keeps its own name.") }
+            if !isFour {
+                Button { isRestarting = true } label: { HStack(spacing: 14) { RowIcon("arrow.clockwise", .stress); Text("Restart the band"); Spacer(minLength: 0); if strap.restarting == .waiting || strap.restarting == .away { ProgressView() } } }
+                    .disabled(!isNear || strap.restarting == .waiting)
+                    .confirmationDialog("Restart the band?", isPresented: $isRestarting, titleVisibility: .visible) { Button("Restart") { strap.restart() } } message: { Text("Its recordings stay. It is gone for a moment and connects again by itself.") }
+            }
+        } footer: { if strap.restarting == .ignored { Text("The band did not react. Put it on the charger for a moment and try again.") } }
         VStack(spacing: 10) {
             Button("Disconnect this band") { leaving = true }.buttonStyle(.plain).font(.subheadline.weight(.medium)).foregroundStyle(.red)
                 .confirmationDialog("Disconnect this band?", isPresented: $leaving, titleVisibility: .visible) { Button("Disconnect", role: .destructive) { strap.unpair() } } message: { Text("Everything it has recorded so far stays in the app.") }

@@ -81,6 +81,7 @@ struct TrainingPage: View {
                     if let load = model.load { NavigationLink { LoadPage() } label: { LoadTile(load: load) }.buttonStyle(CardPress()).isSmallCard() }
                     WeekOfTraining(day: day).isSmallCard()
                 }
+                YourWeek(day: day)
                 WeekZones(day: day)
                 FitnessTile()
                 GoalsTile(day: day)

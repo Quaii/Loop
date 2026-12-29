@@ -165,9 +165,35 @@ final class SessionTests: XCTestCase {
     }
 
     func testOnlyHarmlessCommandsExist() {
-        // Erasing, restarting, power off, firmware and configuration, by their numbers. 123 only says which wrist a recording of the heart is made on.
-        let never: Set<UInt8> = [25, 29, 32, 36, 37, 38, 77, 99, 119, 120, 142, 143, 144]
+        // Erasing, power off, firmware and configuration, by their numbers. 123 only says which wrist a recording of the heart is made on.
+        let never: Set<UInt8> = [25, 32, 36, 37, 38, 99, 119, 120, 142, 143, 144]
         XCTAssertTrue(Command.allCases.allSatisfy { !never.contains($0.rawValue) })
+    }
+
+    func testRestartingAndRenamingOnlyGoWhereTheyWork() {
+        for family in [DeviceFamily.whoop4, .whoop5] {
+            let b = FakeBand(family, stored: [])
+            var s = Session(family: family)
+            XCTAssertTrue(s.restart(now: now).isEmpty); XCTAssertTrue(s.rename("Kim", now: now).isEmpty)
+            run(&s, b, s.start(now: now), until: now + 30)
+            // Never by itself.
+            XCTAssertFalse(b.heard.contains(29)); XCTAssertFalse(b.heard.contains(77))
+            run(&s, b, s.restart(now: now) + s.rename("Kim", now: now), until: now + 5)
+            XCTAssertEqual(b.heard.contains(29), family == .whoop5); XCTAssertEqual(b.heard.contains(77), family == .whoop4)
+        }
+        var s = Session(family: .whoop4)
+        run(&s, FakeBand(.whoop4, stored: []), s.start(now: now), until: now + 30)
+        guard case let .write(f, true)? = s.rename("Kim", now: now).first else { return XCTFail() }
+        XCTAssertEqual(Array(f[6..<13]), [77, 0, 0] + Array("Kim".utf8) + [0])
+    }
+
+    func testANameFitsAndTheBandStaysTheSame() {
+        XCTAssertEqual(Band.clean("  Kim\n "), "Kim"); XCTAssertEqual(Band.clean(" \n"), "")
+        XCTAssertEqual(Band.clean(String(repeating: "é", count: 20)).utf8.count, 24)
+        XCTAssertEqual(Band.clean(String(repeating: "a", count: 22) + "👩‍👧"), String(repeating: "a", count: 22))
+        let store = UserDefaults(suiteName: "names")!, id = UUID()
+        defer { store.removePersistentDomain(forName: "names") }
+        XCTAssertNil(Band.known(id, in: store)); Band.remember("4A0123456", for: id, in: store); XCTAssertEqual(Band.known(id, in: store), "4A0123456")
     }
 
     /// What an MG sends while it records: the header, and four samples.

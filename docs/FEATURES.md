@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.35, taken from the code. Every new version updates this list.
+Version 0.36, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet
@@ -51,6 +51,8 @@ Version 0.35, taken from the code. Every new version updates this list.
 - What each sport costs you the next morning, and the night after each workout
 - Training load, 7 days against 4 weeks
 - Heart rate zones of the day and the week, with zones of your own
+- Your week: up to four goals for sleep, strain, strength time and habits, with targets from the last 30 days
+- Strength time week by week, from lifting to yoga
 - Half a year of training at a glance, and streaks for training and goals
 
 ## Body
@@ -68,7 +70,7 @@ Version 0.35, taken from the code. Every new version updates this list.
 
 ## Journal and drinks
 
-- Mood, a note, 14 ready-made questions and any of your own
+- Mood, a note, 44 ready-made questions in groups, and any of your own
 - What affects your recovery, and when it may be chance
 - Trying out a habit for 16 days, with a result
 - Water and caffeine, and how much caffeine is still in your body
@@ -100,6 +102,8 @@ Version 0.35, taken from the code. Every new version updates this list.
 - Vibrates when the iPhone rings
 - Vibrations of your own for 13 occasions, tapped in by hand
 - Power saving
+- A name of your own. A 4.0 also shows it in Bluetooth (untried)
+- Restart, on 5.0 and MG (untried)
 - Worn on the wrist, upper arm or elsewhere, and steps that learn from the iPhone
 
 ## Outside the app
@@ -113,6 +117,7 @@ Version 0.35, taken from the code. Every new version updates this list.
 ## Data
 
 - Everything stays on the iPhone, without an account
+- Export as four tables, in the form of WHOOP's own export
 - Backup as a file, by itself into a folder once a day, with a password if you like, and a restore that can be undone
 - Mac app that keeps an encrypted backup over your own network
 - Import from WHOOP, NOOP, Forge, Aura, Zhoop, Atria, OpenStrap Edge and Loop
@@ -129,6 +134,6 @@ Version 0.35, taken from the code. Every new version updates this list.
 ## Not in Loop
 
 - **WHOOP has it, Loop doesn't:** waking when recovery is green, guided breathing, pregnancy, charts in landscape, heart rate for other devices
-- **WHOOP has more of it:** weekly plan, ready-made journal questions, export as a table, strength time as a trend, moving time, hiding the circles, a streak for wearing the band, a report for doctors, charts on the Mac, band controls
+- **WHOOP has more of it:** moving time, hiding the circles, a streak for wearing the band, a report for doctors, charts on the Mac, more journal questions (300 against 44)
 - **The band doesn't give it:** blood oxygen can't be read outside of WHOOP, and blood pressure can't be worked out reliably
 - **Left out on purpose:** irregular rhythm messages, blood tests, workouts made by AI, teams, services such as Strava, pulse over photos and videos

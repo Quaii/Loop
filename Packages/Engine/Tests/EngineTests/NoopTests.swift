@@ -87,7 +87,7 @@ final class NoopTests: XCTestCase {
         }
         // The answers are about the day before the morning NOOP keeps them under.
         let entries = await health.notebook.all(), about = entries.filter { Vault.key(Vault.day($0.at + Health.offset($0.at))) == Vault.key(day - 101) }.compactMap(\.content)
-        XCTAssertEqual(entries.count, 4); XCTAssertTrue(about.contains(.habit("alcohol", true))); XCTAssertTrue(about.contains(.habit("Share your bed", false))); XCTAssertTrue(about.contains(.note("Two beers")))
+        XCTAssertEqual(entries.count, 4); XCTAssertTrue(about.contains(.habit("alcohol", true))); XCTAssertTrue(about.contains(.habit("sharedBed", false))); XCTAssertTrue(about.contains(.note("Two beers")))
         XCTAssertFalse(entries.contains { if case .blood = $0.content { true } else { false } }, "Blood tests stay out.")
         XCTAssertEqual(entries.compactMap { e in if case .workout(let s) = e.content { s.sets } else { nil } }, [[LiftSet(exercise: "squat", reps: 5, kg: 80), LiftSet(exercise: "Cable fly", reps: 12, kg: 0)]])
         let bands = await health.vault.bands(), families = await health.families

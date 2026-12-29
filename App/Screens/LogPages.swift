@@ -165,13 +165,32 @@ struct DrinksPage: View {
 
 enum Habits {
     /// Nobody should be sent to do these on purpose, or can't.
-    static let notToTry: Set<String> = ["alcohol", "lateMeal", "lateCaffeine", "ill", "travel", "stress"]
-    static let all: [(id: String, icon: String)] = [("alcohol", "wineglass"), ("lateMeal", "fork.knife"), ("lateCaffeine", "cup.and.saucer"), ("stress", "bolt"), ("screen", "iphone"), ("reading", "book"), ("stretching", "figure.flexibility"), ("meditation", "leaf"), ("magnesium", "pills"), ("sauna", "flame"), ("coldShower", "snowflake"), ("travel", "airplane"), ("ill", "thermometer.medium"), ("ownBed", "bed.double")]
+    static let notToTry = HabitBook.betterWithout.subtracting(["screen"]).union(HabitBook.happens).subtracting(["ownBed", "sharedBed"])
+    static let groups: [(name: LocalizedStringKey, habits: [(id: String, icon: String)])] = [
+        ("Food and drinks", [("alcohol", "wineglass"), ("lateCaffeine", "cup.and.saucer"), ("lateMeal", "fork.knife"), ("heavyMeal", "takeoutbag.and.cup.and.straw"), ("energyDrink", "bolt.circle"), ("enoughWater", "drop"), ("sugar", "birthday.cake"), ("vegetables", "carrot")]),
+        ("Evening", [("screen", "iphone"), ("reading", "book"), ("warmBath", "bathtub"), ("workedLate", "laptopcomputer"), ("brightEvening", "lightbulb"), ("sleepSounds", "speaker.wave.2")]),
+        ("Bedroom", [("ownBed", "bed.double"), ("sharedBed", "person.2"), ("petInBed", "pawprint"), ("noisyNight", "speaker.wave.3"), ("warmRoom", "thermometer.sun"), ("openWindow", "window.vertical.open"), ("earplugs", "ear"), ("sleepMask", "eye.slash")]),
+        ("Body", [("stretching", "figure.flexibility"), ("walkOutside", "figure.walk"), ("morningLight", "sun.horizon"), ("lateWorkout", "figure.run"), ("sitting", "chair"), ("sauna", "flame"), ("coldShower", "snowflake"), ("massage", "hand.raised"), ("sore", "figure.strengthtraining.traditional"), ("headache", "brain.head.profile"), ("ill", "thermometer.medium")]),
+        ("Mind", [("stress", "bolt"), ("meditation", "leaf"), ("breathing", "wind"), ("friends", "person.3"), ("nature", "tree"), ("worries", "cloud")]),
+        ("More", [("travel", "airplane"), ("smoking", "smoke"), ("magnesium", "pills"), ("melatonin", "moon.zzz"), ("medicine", "cross.case")]),
+    ]
+    static let all = groups.flatMap(\.habits)
     static func icon(_ id: String) -> String { all.first { $0.id == id }?.icon ?? "circle.dashed" }
     static func name(_ id: String) -> String {
         switch id {
         case "alcohol": tr("Alcohol"); case "lateMeal": tr("Late meal"); case "lateCaffeine": tr("Late caffeine"); case "stress": tr("Stressful day"); case "screen": tr("Screen in bed"); case "reading": tr("Reading in bed"); case "stretching": tr("Stretching")
         case "meditation": tr("Meditation"); case "magnesium": tr("Magnesium"); case "sauna": tr("Sauna"); case "coldShower": tr("Cold shower"); case "travel": tr("Travel"); case "ill": tr("Feeling ill"); case "ownBed": tr("Slept in my own bed")
+        default: more(id)
+        }
+    }
+    private static func more(_ id: String) -> String {
+        switch id {
+        case "heavyMeal": tr("Heavy dinner"); case "energyDrink": tr("Energy drink"); case "enoughWater": tr("Enough water"); case "sugar": tr("A lot of sugar"); case "vegetables": tr("Fruit and vegetables")
+        case "warmBath": tr("Warm bath"); case "workedLate": tr("Worked late"); case "brightEvening": tr("Bright light late"); case "sleepSounds": tr("Sounds to sleep")
+        case "sharedBed": tr("Shared bed"); case "petInBed": tr("Pet in bed"); case "noisyNight": tr("Noisy night"); case "warmRoom": tr("Warm bedroom"); case "openWindow": tr("Open window"); case "earplugs": tr("Earplugs"); case "sleepMask": tr("Sleep mask")
+        case "walkOutside": tr("Walk outside"); case "morningLight": tr("Morning light"); case "lateWorkout": tr("Late workout"); case "sitting": tr("Sat most of the day"); case "massage": tr("Massage"); case "sore": tr("Sore muscles"); case "headache": tr("Headache")
+        case "breathing": tr("Breathing exercise"); case "friends": tr("Time with friends"); case "nature": tr("Time in nature"); case "worries": tr("Worries")
+        case "smoking": tr("Smoking or vaping"); case "melatonin": tr("Melatonin"); case "medicine": tr("Medicine")
         default: id
         }
     }
@@ -299,24 +318,34 @@ struct HabitChip: View {
     }
 }
 
-private struct HabitChoice: View {
+struct HabitChoice: View {
     @Environment(Model.self) private var model
     @State private var own = ""
 
     var body: some View {
-        let picked = model.wishes.habits
+        let picked = model.wishes.habits, mine = picked.filter { h in !Habits.all.contains { $0.id == h } }
         SettingsForm(Text("Questions")) {
-            SettingsSection {
-                ForEach(Habits.all.map(\.id) + picked.filter { h in !Habits.all.contains { $0.id == h } }, id: \.self) { h in
-                    ChoiceRow(isPicked: picked.contains(h)) { change { if picked.contains(h) { $0.habits.removeAll { $0 == h } } else { $0.habits.append(h) } } } label: { HStack(spacing: 12) { Image(systemName: Habits.icon(h)).foregroundStyle(Color.soft).frame(width: 26); Text(verbatim: Habits.name(h)) }.lineLimit(1) }
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    TextField("Your own", text: $own, prompt: Text("Your own").foregroundStyle(Color.soft)).submitLabel(.done).onSubmit(add)
+                    if !own.trimmingCharacters(in: .whitespaces).isEmpty { Button("Add", action: add).buttonStyle(.plain).fontWeight(.semibold) }
+                }
+                .padding(.horizontal, 14).frame(height: 50).cardSurface()
+                if !mine.isEmpty { grid(mine, picked) }
+            }
+            ForEach(Habits.groups.indices, id: \.self) { i in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(Habits.groups[i].name).font(.footnote.weight(.medium)).foregroundStyle(Color.soft).padding(.horizontal, 6).accessibilityAddTraits(.isHeader)
+                    grid(Habits.groups[i].habits.map(\.id), picked)
                 }
             }
-            SettingsSection {
-                TextField("Your own", text: $own, prompt: Text("Your own").foregroundStyle(Color.soft))
-                Button("Add") { let n = own.trimmingCharacters(in: .whitespaces); own = ""; change { if !$0.habits.contains(n) { $0.habits.append(n) } } }.disabled(own.trimmingCharacters(in: .whitespaces).isEmpty)
-            }
         }
+        .haptic(.selection, trigger: picked)
     }
+    private func grid(_ all: [String], _ picked: [String]) -> some View {
+        HabitGrid { ForEach(all, id: \.self) { h in HabitChip(habit: h, said: picked.contains(h) ? true : nil) { change { if picked.contains(h) { $0.habits.removeAll { $0 == h } } else { $0.habits.append(h) } } } } }
+    }
+    private func add() { let n = String(own.trimmingCharacters(in: .whitespaces).prefix(60)); own = ""; if !n.isEmpty { change { if !$0.habits.contains(n) { $0.habits.append(n) } } } }
     private func change(_ what: (inout Wishes) -> Void) { var w = model.wishes; what(&w); Task { await model.set(w) } }
 }
 

@@ -29,6 +29,8 @@ public struct Wishes: Codable, Equatable, Sendable {
     public var plans: [LiftPlan]?
     /// How much of the sleep need is enough, up to 1. Nil is all of it.
     public var sleepShare: Double?
+    /// What to reach in a week, at most `WeekGoal.most`.
+    public var week: [WeekGoal]?
     public static let sleepShares = [1, 0.85, 0.7]
 
     public init() {}

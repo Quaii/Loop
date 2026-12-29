@@ -255,6 +255,21 @@ public struct Session {
         return take()
     }
 
+    /// Starts the band anew. What it has stored stays, the connection ends and comes back by itself. A WHOOP 4.0 ignores this, so it isn't sent to one.
+    public mutating func restart(now: Double) -> [Act] {
+        guard phase == .ready, family == .whoop5, tracing == nil else { return [] }
+        send(.restart, [], confirmed: true)
+        return take()
+    }
+
+    /// The name a WHOOP 4.0 shows in Bluetooth. It starts anew to take it over. Nobody has confirmed the command of the later bands, so they never get one.
+    public mutating func rename(_ name: String, now: Double) -> [Act] {
+        let name = Band.clean(name)
+        guard phase == .ready, family == .whoop4, !name.isEmpty else { return [] }
+        send(.rename, [0, 0] + Array(name.utf8) + [0], confirmed: true)
+        return take()
+    }
+
     /// Records the heart's electricity. Only an MG can, and only this asks it to. What the history was at is broken off; the band sends it again.
     public mutating func startTrace(leftWrist: Bool, now: Double) -> [Act] {
         guard phase == .ready, family == .whoop5, tracing == nil else { return [] }

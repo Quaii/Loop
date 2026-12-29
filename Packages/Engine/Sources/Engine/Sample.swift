@@ -35,7 +35,8 @@ public enum Sample {
         }
         try await health.notebook.put(notes(today, now: now, offset: offset, days: days))
         var w = Wishes()
-        w.goals = [.init(.sleep, 8), .init(.steps, 9_000), .init(.workouts, 3), .init(.water, 2_000)]; w.tracksCycle = true
+        w.goals = [.init(.sleep, 8), .init(.steps, 9_000), .init(.workouts, 3), .init(.water, 2_000)]
+        w.week = [WeekGoal(.sleep, 7.5), WeekGoal(.strain, 10.5), WeekGoal(.strength, 60), WeekGoal(.habit, 5, habit: "alcohol")]; w.tracksCycle = true
         try await health.set(w)
         return health
     }

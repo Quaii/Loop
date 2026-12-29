@@ -88,7 +88,7 @@ final class PicksOfVersion16Tests: XCTestCase {
     }
 
     func testWordsOfNoop() {
-        XCTAssertEqual(NoopBackup.habit("Did you drink any alcohol?\n"), "alcohol"); XCTAssertEqual(NoopBackup.habit("Did you share your bed?"), "Share your bed"); XCTAssertEqual(NoopBackup.habit("Creatine"), "Creatine")
+        XCTAssertEqual(NoopBackup.habit("Did you drink any alcohol?\n"), "alcohol"); XCTAssertEqual(NoopBackup.habit("Did you share your popcorn?"), "Share your popcorn"); XCTAssertEqual(NoopBackup.habit("Creatine"), "Creatine")
         XCTAssertEqual(NoopBackup.exercise("Pull-ups"), "pullUp"); XCTAssertEqual(NoopBackup.exercise("Bench Press (Barbell)"), "benchPress"); XCTAssertEqual(NoopBackup.exercise("Chest-Supported Row"), "Chest-Supported Row")
     }
 
