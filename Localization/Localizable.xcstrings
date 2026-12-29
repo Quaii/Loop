@@ -98285,6 +98285,77 @@
         }
       }
     },
+    "Without a connected band, Today shows a calm band icon instead of a red warning.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without a connected band, Today shows a calm band icon instead of a red warning."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne verbundenes Band zeigt Heute ein ruhiges Band-Symbol statt einer roten Warnung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans bracelet connecté, Aujourd’hui affiche une icône de bracelet discrète au lieu d’une alerte rouge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin una pulsera conectada, Hoy muestra un icono de pulsera discreto en lugar de un aviso rojo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem uma pulseira conectada, Hoje mostra um ícone discreto de pulseira em vez de um aviso vermelho."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez połączonej opaski ekran Dziś pokazuje spokojną ikonę opaski zamiast czerwonego ostrzeżenia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без подключённого браслета на экране «Сегодня» виден спокойный значок браслета вместо красного предупреждения."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من دون سوار متصل، تعرض صفحة اليوم رمز سوار هادئًا بدلًا من تحذير أحمر."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未连接手环时，“今天”会显示柔和的手环图标，而不是红色警告。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドが接続されていないとき、「今日」には赤い警告の代わりに落ち着いたバンドのアイコンが表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드가 연결되지 않으면 오늘 화면에 빨간 경고 대신 차분한 밴드 아이콘이 표시됩니다."
+          }
+        }
+      }
+    },
     "Without a password anyone who has the file can read it. This counts for saved files and the daily copies, not for the Mac.": {
       "extractionState": "manual",
       "localizations": {

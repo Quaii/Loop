@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.34, taken from the code. Every new version updates this list.
+Version 0.35, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet

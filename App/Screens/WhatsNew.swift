@@ -7,6 +7,8 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.35", notes: [
+            Note(icon: "circle.circle.fill", tone: .health, text: tr("Without a connected band, Today shows a calm band icon instead of a red warning."))]),
         Release(version: "0.34", notes: [
             Note(icon: "flame.fill", tone: .stress, text: tr("Tap the flame in Training to see your streak large, with a few words for the day."))]),
         Release(version: "0.33", notes: [

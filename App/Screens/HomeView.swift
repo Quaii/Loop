@@ -72,7 +72,7 @@ struct HomeView: View {
     }
 }
 
-/// The band in the corner of Home: a small vessel that is as full as the battery. Without a connected band it glows red inside.
+/// The band in the corner of Home: a small vessel that is as full as the battery. Without a connected band it shows the band itself.
 private struct BandCircle: View {
     let open: () -> Void
     @Environment(Model.self) private var model
@@ -82,9 +82,11 @@ private struct BandCircle: View {
     var body: some View {
         let strap = model.strap, level = strap.paired?.facts.battery.map { min(max($0, 0), 100) }, isSyncing = if case .running = strap.sync { true } else { false }
         BandButton(open: open) { refuses in
-            let isRed = refuses || strap.paired == nil || isAway
+            let isMissing = refuses || strap.paired == nil || isAway
             ZStack {
-                if isRed { RadialGradient(colors: [Color.deepRed.opacity(0.5), Color.deepRed.opacity(0.12)], center: .center, startRadius: 0, endRadius: 18); Image(systemName: "antenna.radiowaves.left.and.right.slash").font(.caption.weight(.semibold)) }
+                // Only the tap that can't lead anywhere turns it red.
+                if refuses { RadialGradient(colors: [Color.deepRed.opacity(0.5), Color.deepRed.opacity(0.12)], center: .center, startRadius: 0, endRadius: 18) }
+                if isMissing { BandIcon() }
                 else {
                     if let level { Filling(part: level / 100).fill(level > 20 ? Color.primary.opacity(0.17) : .red.opacity(0.55)) }
                     if isSyncing { Image(systemName: "arrow.triangle.2.circlepath").font(.caption.weight(.semibold)) }
