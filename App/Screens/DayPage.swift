@@ -491,7 +491,7 @@ private struct TonightTile: View {
 
     private func evening(_ now: Date) -> some View {
         let left = tonight.bed.timeIntervalSince(now) / 60
-        return Tile("Tonight", "bed.double.fill", detail: isSmall ? "" : "\(tr("Sleep")) \((tonight.needHours * 60).hoursAndMinutes)", blend: .night) {
+        return Tile("Tonight", "bed.double.fill", detail: isSmall ? "" : "\(tr("Sleep")) \((tonight.aimHours * 60).hoursAndMinutes)", blend: .night) {
             Headline(value: tonight.bed.formatted(.inApp.hour().minute()), caption: left >= 1 ? tr("Bedtime in \(left.hoursAndMinutes)") : tr("In bed by"), isWide: !isSmall, font: .title2)
             line
             if caffeine >= 25, !isSmall { Text("About \(caffeine.digits(0)) mg of caffeine left by then").font(.footnote).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.75) }

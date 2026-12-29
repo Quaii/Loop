@@ -124,7 +124,8 @@ extension Health {
         }
         guard let band = best?.0, let family = families[band].flatMap(DeviceFamily.init(rawValue:)) else { return nil }
         let all = await results.all(), ill = wishes.illDays(all.map(\.day))
-        return await Scorer.score(key, offset: offset, seconds: seconds, band: band, family: family, person: person, formulas: formulas(all, ill), next: await results.day(Vault.key(d + 1)).flatMap { $0.origin == .band ? $0.night?.lowerBound : nil }, correction: corrections[key], ill: ill, cycle: await cycle(), isNightWork: wishes.pause(on: key) == .nights, vault: vault, history: all)
+        let lifts = await notebook.all().compactMap { e in if case .workout(let s) = e.content { s } else { nil } }
+        return await Scorer.score(key, offset: offset, seconds: seconds, band: band, family: family, person: person, formulas: formulas(all, ill), next: await results.day(Vault.key(d + 1)).flatMap { $0.origin == .band ? $0.night?.lowerBound : nil }, correction: corrections[key], ill: ill, cycle: await cycle(), isNightWork: wishes.pause(on: key) == .nights, lifts: lifts, vault: vault, history: all)
     }
 
     /// From the periods the person entered. Nil when they don't keep track of it.
@@ -187,6 +188,13 @@ extension Health {
         try write([String: StepsEstimate.Day](), "steps"); try write([String: Double](), "place")
         var p = person; p.place = place == .wrist ? nil : place; p.stepsLearned = nil
         try await set(p)
+    }
+
+    /// Strength workouts that came from elsewhere change the strain of their day. Older days stay as they are.
+    public func noticed(_ new: [Entry]) async throws {
+        let recent = Set(await recent(Vault.day(Int(Date().timeIntervalSince1970))))
+        let days = Set(new.compactMap { e -> Int? in if case .workout(let s) = e.content, s.sport == Lifting.sport { Vault.day(s.start + Self.offset(s.start)) } else { nil } })
+        try mark(days.intersection(recent))
     }
 
     func recent(_ today: Int) async -> [Int] { await results.all().filter { $0.origin == .band }.compactMap { Vault.day(key: $0.day) }.filter { $0 > today - Scorer.settledAfterDays } }

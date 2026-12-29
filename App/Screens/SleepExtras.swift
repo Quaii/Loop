@@ -133,6 +133,16 @@ struct Shares: View {
     }
 }
 
+/// How much of the need the person wants to sleep.
+struct SleepShare: View {
+    @Environment(Model.self) private var model
+    var body: some View {
+        RowPicker("Aim for", selection: Binding { model.wishes.sleepShare ?? 1 } set: { v in var w = model.wishes; w.sleepShare = v == 1 ? nil : v; Task { await model.set(w) } }) {
+            Text("100 % · Fully rested").tag(1.0); Text("85 % · Good enough").tag(0.85); Text("70 % · Getting by").tag(0.7)
+        }
+    }
+}
+
 /// How much sleep the person needs, what is missing, and how that goes away.
 struct NeedPage: View {
     @Environment(Model.self) private var model
@@ -144,14 +154,15 @@ struct NeedPage: View {
         let strain = f.need(strain: r?.daily.strain.map(Scale.strain), debt: 0, naps: 0) - f.need(strain: nil, debt: 0, naps: 0)
         SettingsForm(Text("Sleep need")) {
             if let tonight {
-                VStack(alignment: .leading, spacing: 2) { Figure((tonight.needHours * 60).hoursAndMinutes, font: .system(size: 44), unit: .title); Text("needed tonight").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft) }.padding(.horizontal, 6).padding(.bottom, -8)
+                VStack(alignment: .leading, spacing: 2) { Figure((tonight.aimHours * 60).hoursAndMinutes, font: .system(size: 44), unit: .title); Text(tonight.aimHours < tonight.needHours ? "planned for tonight" : "needed tonight").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft) }.padding(.horizontal, 6).padding(.bottom, -8)
             }
+            SettingsSection { SleepShare() } footer: { Text("Bedtime, its reminder and waking earlier go by this. Your sleep score still compares with all you need, and part of what is missing is added to the next night.") }
             SettingsSection {
                 LabeledContent("Your usual need") { Text(verbatim: f.need(strain: nil, debt: 0, naps: 0).hoursAndMinutes).monospacedDigit() }
                 if strain >= 1 { LabeledContent("For today's strain") { Text(verbatim: "+" + strain.hoursAndMinutes).monospacedDigit() } }
                 if let debt, debt.carried >= 1 { LabeledContent("For missing sleep") { Text(verbatim: "+" + debt.carried.hoursAndMinutes).monospacedDigit() } }
                 if let tonight { LabeledContent("In bed by") { Text(verbatim: tonight.bed.formatted(.inApp.hour().minute())).monospacedDigit() } }
-            } footer: { if let debt, debt.carried >= 15 { if debt.nightsToGo > 1 { Text("Go to bed by then and get up at your usual time, and you have caught up. With only your usual sleep it takes about \(debt.nightsToGo) nights.") } else { Text("Go to bed by then and get up at your usual time, and you have caught up.") } } }
+            } footer: { if let debt, debt.carried >= 15, model.wishes.sleepShare ?? 1 == 1 { if debt.nightsToGo > 1 { Text("Go to bed by then and get up at your usual time, and you have caught up. With only your usual sleep it takes about \(debt.nightsToGo) nights.") } else { Text("Go to bed by then and get up at your usual time, and you have caught up.") } } }
             if let debt, debt.nights.count > 2 {
                 Part("Why you're short on sleep") {
                     Card {

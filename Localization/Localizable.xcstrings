@@ -3287,6 +3287,77 @@
         }
       }
     },
+    "100 % · Fully rested": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · Fully rested"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · Ganz erholt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · Bien reposé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · Descanso total"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · Descanso total"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · W pełni sił"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · Полный отдых"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · راحة تامة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · 充分休息"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · しっかり回復"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 % · 충분한 휴식"
+          }
+        }
+      }
+    },
     "15 seconds more rest": {
       "extractionState": "manual",
       "localizations": {
@@ -4206,6 +4277,148 @@
           "stringUnit": {
             "state": "translated",
             "value": "7일"
+          }
+        }
+      }
+    },
+    "70 % · Getting by": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · Getting by"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · Es geht so"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · Minimum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · Lo justo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · O mínimo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · Minimum"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · Минимум"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · الحد الأدنى"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · 勉强够"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · 最低限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70 % · 최소한"
+          }
+        }
+      }
+    },
+    "85 % · Good enough": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · Good enough"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · Gut genug"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · Suffisant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · Suficiente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · Suficiente"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · Wystarczy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · Достаточно"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · يكفي"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · 足够"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · ほどほど"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85 % · 적당히"
           }
         }
       }
@@ -7614,6 +7827,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "다시 잠들면 한 번 더"
+          }
+        }
+      }
+    },
+    "Aim for": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aim for"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlafziel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cel"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цель"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهدف"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목표"
           }
         }
       }
@@ -14079,6 +14363,77 @@
         }
       }
     },
+    "Bedtime, its reminder and waking earlier go by this. Your sleep score still compares with all you need, and part of what is missing is added to the next night.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedtime, its reminder and waking earlier go by this. Your sleep score still compares with all you need, and part of what is missing is added to the next night."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Schlafenszeit, ihre Erinnerung und das frühere Wecken richten sich danach. Dein Schlafwert vergleicht weiter mit deinem ganzen Bedarf, und ein Teil von dem, was fehlt, kommt zur nächsten Nacht dazu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’heure du coucher, son rappel et le réveil anticipé en dépendent. Votre score de sommeil se compare toujours à votre besoin complet, et une partie de ce qui manque s’ajoute à la nuit suivante."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La hora de acostarte, su aviso y despertarte antes dependen de esto. Tu puntuación de sueño se sigue comparando con todo lo que necesitas, y parte de lo que falta se suma a la noche siguiente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hora de dormir, o lembrete e o despertar antecipado seguem isto. Sua pontuação de sono continua sendo comparada com tudo de que você precisa, e parte do que falta é somada à noite seguinte."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od tego zależą pora snu, przypomnienie i wcześniejsze budzenie. Wynik snu nadal porównuje się z całą potrzebą, a część brakującego snu przechodzi na następną noc."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "От этого зависят время отхода ко сну, напоминание и раннее пробуждение. Оценка сна по-прежнему сравнивается с полной потребностью, а часть недостающего добавляется к следующей ночи."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعتمد عليه وقت النوم وتذكيره والإيقاظ المبكر. تظل درجة نومك تُقارن بكل ما تحتاجه، ويُضاف جزء مما ينقص إلى الليلة التالية."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "就寝时间、提醒和提前唤醒都以此为准。睡眠得分仍与你的全部需求比较，缺少的一部分会加到下一晚。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "就寝時刻、そのリマインダー、早めの目覚ましはこれに従います。睡眠スコアは引き続き必要な睡眠すべてと比べられ、足りない分の一部は次の夜に加わります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취침 시간과 알림, 일찍 깨우기는 이 값을 따릅니다. 수면 점수는 계속 전체 필요량과 비교하며, 부족한 수면의 일부는 다음 날 밤에 더해집니다."
+          }
+        }
+      }
+    },
     "Before a long flight, pick how far the clocks there are ahead. You get a plan that moves your nights bit by bit.": {
       "extractionState": "manual",
       "localizations": {
@@ -19045,6 +19400,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "카드 선택"
+          }
+        }
+      }
+    },
+    "Choose how much of your sleep need you aim for, and bedtime follows.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose how much of your sleep need you aim for, and bedtime follows."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle, wie viel von deinem Schlafbedarf du anstrebst, und die Schlafenszeit richtet sich danach."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez quelle part de votre besoin de sommeil vous visez, et l’heure du coucher s’adapte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige qué parte de tu necesidad de sueño quieres cubrir y la hora de acostarte se adapta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha quanto da sua necessidade de sono você quer cumprir, e a hora de dormir se ajusta."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz, jaką część potrzeby snu chcesz pokryć, a pora snu się dostosuje."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите, какую часть потребности во сне вы хотите покрыть, и время отхода ко сну подстроится."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر مقدار ما تريد تغطيته من حاجتك إلى النوم، وسيتبعه وقت النوم."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择你想满足多少睡眠需求，就寝时间会随之调整。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必要な睡眠のうちどれだけを目指すか選ぶと、就寝時刻もそれに合わせて変わります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필요한 수면 중 얼마나 채울지 고르면 취침 시간이 그에 맞춰집니다."
           }
         }
       }
@@ -46526,6 +46952,77 @@
         }
       }
     },
+    "Lifting now counts in your strain, by your sets or by time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifting now counts in your strain, by your sets or by time."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krafttraining zählt jetzt in deine Belastung, nach deinen Sätzen oder nach Zeit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La musculation compte désormais dans votre effort, selon vos séries ou la durée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las pesas ya cuentan en tu esfuerzo, por tus series o por tiempo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A musculação agora conta no seu esforço, pelas séries ou pelo tempo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trening siłowy liczy się teraz do obciążenia, według serii lub czasu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Силовые тренировки теперь учитываются в нагрузке — по подходам или по времени."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصبح رفع الأثقال يُحسب ضمن جهدك، حسب مجموعاتك أو الوقت."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "力量训练现在计入负荷，按组数或时间计算。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筋トレが負荷に入るようになりました。セットまたは時間で計算します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이제 근력 운동이 세트나 시간에 따라 부하에 포함됩니다."
+          }
+        }
+      }
+    },
     "Light": {
       "extractionState": "manual",
       "localizations": {
@@ -52983,6 +53480,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "평소보다 훨씬 많음"
+          }
+        }
+      }
+    },
+    "Muscles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscles"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muskeln"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Músculos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Músculos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mięśnie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мышцы"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العضلات"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肌肉"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筋肉"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "근육"
           }
         }
       }
@@ -62923,6 +63491,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "플랭크"
+          }
+        }
+      }
+    },
+    "Planned sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planned sleep"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geplanter Schlaf"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sommeil prévu"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sueño previsto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sono planejado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planowany sen"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запланированный сон"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم المخطط"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计划睡眠"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予定の睡眠"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계획한 수면"
           }
         }
       }
@@ -75920,6 +76559,77 @@
         }
       }
     },
+    "Strain adds up how high your heart rate was and for how long, and what lifting asks of your muscles. It goes up to 21, and every further point is harder to reach.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strain adds up how high your heart rate was and for how long, and what lifting asks of your muscles. It goes up to 21, and every further point is harder to reach."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Belastung zählt zusammen, wie hoch dein Puls war und wie lange, und was Krafttraining deinen Muskeln abverlangt. Sie geht bis 21, und jeder weitere Punkt ist schwerer zu erreichen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’effort additionne la hauteur et la durée de votre fréquence cardiaque, ainsi que ce que la musculation demande à vos muscles. Il va jusqu’à 21, et chaque point de plus est plus difficile à atteindre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo suma lo alto que estuvo tu pulso y durante cuánto tiempo, y lo que las pesas exigen a tus músculos. Llega hasta 21, y cada punto más cuesta más."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforço soma quão alta ficou sua frequência cardíaca e por quanto tempo, e o que a musculação exige dos seus músculos. Vai até 21, e cada ponto a mais é mais difícil de alcançar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obciążenie sumuje, jak wysokie było tętno i jak długo, oraz to, czego trening siłowy wymaga od mięśni. Sięga 21, a każdy kolejny punkt trudniej zdobyć."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагрузка складывается из того, насколько высоким был пульс и как долго, и из того, что силовая тренировка требует от мышц. Максимум — 21, и каждый следующий балл даётся труднее."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجمع الجهد مدى ارتفاع نبضك ومدته وما يتطلبه رفع الأثقال من عضلاتك. يصل إلى 21، وكل نقطة إضافية أصعب من سابقتها."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "负荷累计心率有多高、持续多久，以及力量训练对肌肉的要求。最高为 21，每多一分都更难达到。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "負荷は、心拍数の高さと長さ、そして筋トレが筋肉にかける負担を合わせたものです。最大は21で、1ポイント上げるごとに難しくなります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부하는 심박수가 얼마나 높았고 얼마나 오래 지속됐는지, 그리고 근력 운동이 근육에 준 부담을 합한 값입니다. 최대 21이며, 1점씩 올리기가 점점 어려워집니다."
+          }
+        }
+      }
+    },
     "Strain adds up how high your heart rate was, and for how long. It goes up to 21, and every further point is harder to reach.": {
       "extractionState": "manual",
       "localizations": {
@@ -84294,6 +85004,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "무게와 횟수로 추정한 1회 최대 중량입니다. 운동마다 가장 좋은 세트를 씁니다."
+          }
+        }
+      }
+    },
+    "The muscles count by your sets: how many, how close to your best and how large the muscles are. WHOOP keeps its formula to itself, so this is an estimate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The muscles count by your sets: how many, how close to your best and how large the muscles are. WHOOP keeps its formula to itself, so this is an estimate."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Muskeln zählen nach deinen Sätzen: wie viele, wie nah an deiner Bestleistung und wie groß die Muskeln sind. WHOOP hält seine Formel geheim, deshalb ist das eine Schätzung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les muscles comptent selon vos séries : leur nombre, leur proximité avec votre record et la taille des muscles. WHOOP garde sa formule pour lui, c’est donc une estimation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los músculos cuentan según tus series: cuántas, lo cerca que están de tu mejor marca y el tamaño de los músculos. WHOOP no publica su fórmula, así que es una estimación."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os músculos contam pelas suas séries: quantas, quão perto do seu recorde e o tamanho dos músculos. A WHOOP não divulga sua fórmula, então isto é uma estimativa."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mięśnie liczą się według serii: ile ich było, jak blisko rekordu i jak duże są mięśnie. WHOOP nie ujawnia swojego wzoru, więc to szacunek."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мышцы считаются по подходам: сколько их, насколько близко к вашему рекорду и насколько крупные мышцы. WHOOP не раскрывает свою формулу, поэтому это оценка."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحسب العضلات حسب مجموعاتك: عددها وقربها من أفضل أداء لك وحجم العضلات. لا تنشر WHOOP معادلتها، لذلك هذا تقدير."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肌肉部分按你的组数计算：做了多少组、离最佳成绩多近、肌肉有多大。WHOOP 不公开其公式，因此这是估算。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筋肉の分はセットで決まります。セット数、自己ベストへの近さ、筋肉の大きさです。WHOOPは計算式を公開していないため、これは推定です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "근육은 세트로 계산합니다. 세트 수, 최고 기록에 얼마나 가까운지, 근육의 크기를 봅니다. WHOOP는 공식을 공개하지 않으므로 추정치입니다."
           }
         }
       }
@@ -96581,6 +97362,77 @@
         }
       }
     },
+    "What made the strain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What made the strain"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woraus die Belastung kommt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’où vient l’effort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De dónde viene el esfuerzo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De onde vem o esforço"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skąd to obciążenie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из чего сложилась нагрузка"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من أين جاء الجهد"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "负荷来源"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "負荷の内訳"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부하의 구성"
+          }
+        }
+      }
+    },
     "What matters to you?": {
       "extractionState": "manual",
       "localizations": {
@@ -99133,6 +99985,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "안 하는 날"
+          }
+        }
+      }
+    },
+    "Without sets the muscles count by time. Add your sets while you train, and it goes by what you really lifted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without sets the muscles count by time. Add your sets while you train, and it goes by what you really lifted."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Sätze zählen die Muskeln nach Zeit. Trag deine Sätze beim Training ein, dann geht es danach, was du wirklich gehoben hast."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans séries, les muscles comptent selon la durée. Ajoutez vos séries pendant l’entraînement, et le calcul suivra ce que vous avez vraiment soulevé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin series, los músculos cuentan según el tiempo. Añade tus series mientras entrenas y contará lo que de verdad levantaste."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem séries, os músculos contam pelo tempo. Adicione suas séries durante o treino, e vale o que você realmente levantou."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez serii mięśnie liczą się według czasu. Dodawaj serie podczas treningu, a liczyć się będzie to, co naprawdę podnosisz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без подходов мышцы считаются по времени. Добавляйте подходы во время тренировки, и расчёт пойдёт по тому, что вы действительно подняли."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من دون مجموعات تُحسب العضلات حسب الوقت. أضف مجموعاتك أثناء التمرين ليُحسب ما رفعته فعلًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有组数时，肌肉部分按时间计算。训练时记录组数，就会按你实际举起的重量计算。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットがないと筋肉の分は時間で計算します。トレーニング中にセットを追加すると、実際に挙げた重さで計算します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세트가 없으면 근육은 시간으로 계산합니다. 운동 중에 세트를 추가하면 실제로 들어 올린 무게로 계산합니다."
           }
         }
       }
@@ -106659,6 +107582,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "평균"
+          }
+        }
+      }
+    },
+    "planned for tonight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "planned for tonight"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "für heute Nacht geplant"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prévues cette nuit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "previstas para esta noche"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "planejadas para esta noite"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zaplanowane na dziś"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "запланировано на эту ночь"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخطط لهذه الليلة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今晚计划"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜の予定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘 밤 계획"
           }
         }
       }

@@ -27,6 +27,9 @@ public struct Wishes: Codable, Equatable, Sendable {
     public var trial: Trial?
     /// Strength workouts to do again.
     public var plans: [LiftPlan]?
+    /// How much of the sleep need is enough, up to 1. Nil is all of it.
+    public var sleepShare: Double?
+    public static let sleepShares = [1, 0.85, 0.7]
 
     public init() {}
 }

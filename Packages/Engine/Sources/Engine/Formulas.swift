@@ -1,3 +1,4 @@
+import Analytics
 import Foundation
 
 /// The scores WHOOP keeps to itself, rebuilt so that they come out as close to WHOOP's as is known today.
@@ -84,10 +85,13 @@ public struct Formulas: Codable, Equatable, Sendable {
 
     /// The day's strain from 0 to 21. The curve is BioLog's: fitted there to the full days of four WHOOP exports and tested on the person left out,
     /// 1.1 to 1.6 of 21 off. Workouts keep the curve of NOOP Forge, which was fitted to 3,760 workouts of 15 people.
-    /// - Parameter minutes: average pulse of each minute that was measured.
-    public static func strain(minutes: [Double], resting: Double, highest: Double) -> Double {
+    /// - Parameters:
+    ///   - minutes: average pulse of each minute that was measured.
+    ///   - lifting: what the muscles did, from `Lifting`.
+    public static func strain(minutes: [Double], resting: Double, highest: Double, lifting: Double = 0) -> Double {
         guard highest > resting else { return 0 }
-        let load = minutes.reduce(0) { $0 + Self.load(($1 - resting) / (highest - resting)) }
+        // The load of a workout is counted in minutes at 55 % of the range, so it is worth as much here as such minutes are.
+        let load = minutes.reduce(0) { $0 + Self.load(($1 - resting) / (highest - resting)) } + lifting * Self.load(StrainScorer.effortWeightReference / 100)
         return 21 * (1 - exp(-pow(load / 2_187, 0.432)))
     }
 

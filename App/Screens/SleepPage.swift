@@ -98,7 +98,7 @@ private struct TonightRows: View {
         let tonight = model.tonight(Calendar.current.startOfDay(for: .now))
         SettingsSection("Tonight") {
             if let tonight {
-                PageLink { NeedPage() } label: { row("Sleep need", "moon.zzz.fill", (tonight.needHours * 60).hoursAndMinutes) }
+                PageLink { NeedPage() } label: { row(tonight.aimHours < tonight.needHours ? "Planned sleep" : "Sleep need", "moon.zzz.fill", (tonight.aimHours * 60).hoursAndMinutes) }
                 row("In bed by", "bed.double.fill", tonight.bed.formatted(.inApp.hour().minute()))
             }
             PageLink { AlarmPage() } label: { row("Alarm", "alarm.fill", model.alarm.next().map { $0.formatted(.inApp.hour().minute()) } ?? tr("Off")) }

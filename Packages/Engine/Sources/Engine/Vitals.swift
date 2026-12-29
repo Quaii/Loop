@@ -50,19 +50,22 @@ public enum Vital: CaseIterable, Identifiable, Sendable {
 /// How much sleep the coming night should bring, and when it has to begin for that.
 public struct Tonight: Equatable, Sendable {
     public let needHours: Double, bed: Date
+    /// How much of the need the person wants to sleep.
+    public let aimHours: Double
 
     /// - Parameters:
     ///   - today: with the strain so far and last night's sleep.
     ///   - wake: when the person gets up.
-    public init(today: DayRecord, before: [DayRecord], formulas: Formulas, wake: Date) {
+    ///   - part: how much of the need is enough for them.
+    public init(today: DayRecord, before: [DayRecord], formulas: Formulas, wake: Date, share part: Double = 1) {
         let debt = today.needHours.flatMap { n in today.daily.totalSleepMin.map { formulas.debt(needed: n * 60, slept: $0) } } ?? 0
         let naps = today.sleeps.filter { $0.effectiveStartTs > (today.night?.upperBound ?? .max) }.map(Scorer.asleepMinutes).reduce(0, +)
         let need = formulas.need(strain: today.daily.strain.map(Scale.strain), debt: debt, naps: naps)
         // Nobody sleeps the whole time in bed.
         let shares = (before.suffix(14) + [today]).compactMap(\.daily.efficiency).map { $0 > 1 ? $0 / 100 : $0 }
         let share = shares.isEmpty ? 0.93 : min(max(shares.reduce(0, +) / Double(shares.count), 0.8), 0.99)
-        needHours = need / 60
-        bed = wake.addingTimeInterval(-need * 60 / share)
+        needHours = need / 60; aimHours = need * part / 60
+        bed = wake.addingTimeInterval(-need * part * 60 / share)
     }
 
     /// The usual time of getting up, in seconds after midnight: the middle one of the last two weeks.

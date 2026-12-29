@@ -72,6 +72,13 @@ enum RestTimer {
     /// The saved strength workout that is being done again.
     private(set) var plan: LiftPlan?
     var isPresented = false
+    /// What the person could lift once before this workout.
+    @ObservationIgnored var bests: [String: Double] = [:]
+    /// On the scale up to 21, with the muscles in a strength workout. Its time counts only once it is over, or the strain would rise by itself during a break.
+    var strain: Double? {
+        guard let session, session.sport == Lifting.sport, !session.sets.isEmpty else { return live?.strain }
+        return Scale.strain(Lifting.strain(live?.strain.map { $0 / 21 * 100 }, adding: Lifting.load(seconds: seconds, sets: session.sets, bests: bests)))
+    }
 
     @ObservationIgnored private weak var strap: Strap?
     @ObservationIgnored private var clock: Task<Void, Never>?

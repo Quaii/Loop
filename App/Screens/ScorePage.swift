@@ -59,7 +59,7 @@ struct ScorePage: View {
         if !workouts.isEmpty { WorkoutRows(workouts: workouts) }
         if let zones = r.zones, zones.count == 6, zones[1...].contains(where: { $0 > 0 }) { ShareRows(title: "Heart rate zones", tone: .heart, rows: ShareRows.zones(zones.map(Double.init))) }
         WeeksCard("Last five weeks", day: day, tone: .strain, value: { Score.strain.value($0) }) { $0.digits(1) }
-        Note("Strain adds up how high your heart rate was, and for how long. It goes up to 21, and every further point is harder to reach.")
+        Note("Strain adds up how high your heart rate was and for how long, and what lifting asks of your muscles. It goes up to 21, and every further point is harder to reach.")
     }
 
     // MARK: Stress
@@ -129,6 +129,30 @@ struct Note: View {
     var body: some View { Text(text).font(.footnote).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 6).padding(.top, 4) }
 }
 
+/// What the heart and what the muscles added to a strength workout.
+private struct StrainParts: View {
+    let pulse: Double, muscles: Double, hasSets: Bool
+    @Environment(\.tones) private var tones
+    @ScaledMetric(relativeTo: .body) private var nameWidth: CGFloat = 92
+    var body: some View {
+        SettingsSection {
+            row(tr("Heart"), pulse.digits(1), pulse, .heart)
+            row(tr("Muscles"), "+" + muscles.digits(1), muscles, .strain)
+        } header: { Text("What made the strain") } footer: {
+            hasSets ? Text("The muscles count by your sets: how many, how close to your best and how large the muscles are. WHOOP keeps its formula to itself, so this is an estimate.")
+                : Text("Without sets the muscles count by time. Add your sets while you train, and it goes by what you really lifted.")
+        }
+    }
+    private func row(_ name: String, _ value: String, _ v: Double, _ tone: Tone) -> some View {
+        HStack(spacing: 10) {
+            Text(verbatim: name).frame(width: nameWidth, alignment: .leading)
+            Gauge(part: v / max(pulse + muscles, 0.1), color: tones(tone))
+            Text(verbatim: value).fontWeight(.semibold).monospacedDigit().frame(width: 48, alignment: .trailing)
+        }
+        .lineLimit(1).minimumScaleFactor(0.7).accessibilityElement(children: .combine)
+    }
+}
+
 /// One workout: its numbers, its heart rate and its zones.
 struct WorkoutPage: View {
     let workout: WorkoutRow
@@ -150,6 +174,7 @@ struct WorkoutPage: View {
                     figure("Distance", Model.distance(route.meters)); figure("Duration", LiveWorkoutPage.clock(session.seconds)); figure("Pace", Model.pace(session.seconds, route.meters))
                 }
             }
+            if let whole = workout.strain, let pulse = model.pulseStrain(of: workout), whole - pulse > 0.5 { StrainParts(pulse: Scale.strain(pulse), muscles: Scale.strain(whole - pulse), hasSets: session?.sets.isEmpty == false) }
             if let session { SessionParts(session: session) }
             SettingsSection {
                 if route == nil { row("Duration", (Double(workout.endTs - workout.startTs) / 60).hoursAndMinutes) }

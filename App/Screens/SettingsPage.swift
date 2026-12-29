@@ -199,7 +199,7 @@ struct AlarmPage: View {
                 Toggle("Time for bed", isOn: $remindsOfBed).switchTint().onChange(of: remindsOfBed) { Task { if remindsOfBed { remindsOfBed = await Notices.ask() }; model.planMessages() } }
                 if remindsOfBed {
                     RowPicker("Bedtime", selection: $bedtime.isAutomatic) { Text("By sleep need").tag(true); Text("Own time").tag(false) }
-                    if isAuto { if let tonight { LabeledContent("Tonight") { Text(verbatim: tonight.formatted(.inApp.hour().minute())) } } }
+                    if isAuto { SleepShare(); if let tonight { LabeledContent("Tonight") { Text(verbatim: tonight.formatted(.inApp.hour().minute())) } } }
                     else { DatePicker("In bed by", selection: Binding { Calendar.current.date(bySettingHour: bedtime.minutes / 60, minute: bedtime.minutes % 60, second: 0, of: .now) ?? .now } set: { let c = Calendar.current.dateComponents([.hour, .minute], from: $0); bedtime.minutes = (c.hour ?? 22) * 60 + (c.minute ?? 30) }, displayedComponents: .hourAndMinute) }
                     RowPicker("Reminder", selection: $bedtime.lead) { Text("On time").tag(0); ForEach([15, 30, 45, 60, 90], id: \.self) { Text("\($0) min before").tag($0) } }
                 }

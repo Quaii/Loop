@@ -82,7 +82,7 @@ public struct Person: Codable, Equatable, Sendable {
 /// never the whole history, so it takes as long after three years as in the first week.
 public enum Scorer {
     /// Raised whenever the calculations change what comes out of them.
-    public static let recipe = 10
+    public static let recipe = 11
     /// A night can begin long before the day it belongs to.
     static let lookback = 30 * 3_600
     /// Results older than this stay as they are, unless the person asks for a new calculation.
@@ -98,9 +98,10 @@ public enum Scorer {
     ///   - ill: days that don't count as usual.
     ///   - cycle: then a night in the warmer second half is compared with others from it.
     ///   - isNightWork: then regularity isn't judged.
+    ///   - lifts: strength workouts the person recorded, for what they asked of the muscles.
     ///   - history: results of other days. Only those before `day` are used.
     public static func score(_ day: String, offset: Int, seconds: Int = 86_400, band: String, family: DeviceFamily, person: Person, formulas: Formulas = Formulas(), next: Int? = nil,
-                             correction: Correction? = nil, ill: Set<String> = [], cycle: Cycle? = nil, isNightWork: Bool = false, vault: Vault, history: [DayRecord]) async -> DayRecord? {
+                             correction: Correction? = nil, ill: Set<String> = [], cycle: Cycle? = nil, isNightWork: Bool = false, lifts: [Session] = [], vault: Vault, history: [DayRecord]) async -> DayRecord? {
         guard let number = Vault.day(key: day) else { return nil }
         let start = number * 86_400 - offset, end = start + seconds - 1
         let s = await vault.read(band, from: start - lookback, to: end)
@@ -173,7 +174,6 @@ public enum Scorer {
         for h in whilePulse where h.bpm > 0 { let m = minutes[h.ts / 60] ?? (0, 0); minutes[h.ts / 60] = (m.0 + h.bpm, m.1 + 1) }
         let up = minutes.filter { m, _ in !r.cachedSleep.contains { m * 60 >= $0.effectiveStartTs && m * 60 < $0.endTs } }
         let top = highest.bpm ?? Double(StrainScorer.defaultMaxHR())
-        let load = Formulas.strain(minutes: minutes.sorted { $0.key < $1.key }.map(\.value).map { Double($0.0) / Double($0.1) }, resting: calm, highest: top) / 21 * 100
 
         // What was found, without what the person took out, and with what they added.
         let naps = r.cachedSleep.filter { s in !(correction?.removedNaps ?? []).contains { $0.overlaps(s.effectiveStartTs..<max(s.endTs, s.effectiveStartTs + 1)) } || night?.contains(s.effectiveStartTs) == true }
@@ -183,7 +183,23 @@ public enum Scorer {
             rows.removeAll { a.time.overlaps($0.startTs..<$0.endTs) }
             rows.append(row(a.time, named(a.time), pulse, profile, person, resting: calm, highest: top, ceiling: ceiling, strain: nil))
         }
+        // Strength workouts from elsewhere that the band didn't notice.
+        for l in lifts where l.sport == Lifting.sport && l.start >= start && l.start <= end && l.end - l.start >= 60 {
+            let time = l.start..<l.end
+            guard !rows.contains(where: { time.overlaps($0.startTs..<$0.endTs) }), correction?.removed.contains(where: { $0.overlaps(time) }) != true else { continue }
+            rows.append(row(time, Lifting.sport, pulse, profile, person, resting: calm, highest: top, ceiling: ceiling, strain: nil).with(sport: Lifting.sport))
+        }
         rows = rows.sorted { $0.startTs < $1.startTs }.map { correction?.named($0) ?? $0 }
+        var lifted = 0.0, pulseStrain: [Int: Double] = [:]
+        for (i, w) in rows.enumerated() {
+            func shared(_ l: Session) -> Int { min(l.end, w.endTs) - max(l.start, w.startTs) }
+            let own = lifts.filter { shared($0) > 0 }.max { shared($0) < shared($1) }
+            guard (w.sport.isEmpty ? own?.sport : w.sport) == Lifting.sport else { continue }
+            let load = Lifting.load(seconds: own?.seconds ?? w.endTs - w.startTs, sets: own?.sets ?? [], bests: Lifting.bests(lifts, until: w.endTs))
+            pulseStrain[w.startTs] = w.strain ?? 0; lifted += load
+            rows[i] = w.with(strain: Lifting.strain(w.strain, adding: load))
+        }
+        let load = Formulas.strain(minutes: minutes.sorted { $0.key < $1.key }.map(\.value).map { Double($0.0) / Double($0.1) }, resting: calm, highest: top, lifting: lifted) / 21 * 100
         // A day is never easier than its hardest workout.
         let strain = max(load, rows.compactMap(\.strain).max() ?? 0)
 
@@ -200,6 +216,7 @@ public enum Scorer {
         record.stepHours = stepHours(today(s.steps) { $0.ts }, family == .whoop4 ? today(s.gravity) { $0.ts } : [], start: start, person)
         if correction?.night == nil, let night, let last = s.hr.map(\.ts).max(), last - night.upperBound < 1_800 { record.stillAsleep = true; record.bed?.woke = nil; record.bed?.up = nil }
         record.consistency = consistency
+        record.pulseStrain = pulseStrain.isEmpty ? nil : pulseStrain
         record.stress = StressScorer.score(start: start, pulse: pulse, gravity: today(s.gravity) { $0.ts }, sleeps: sleeps.map { $0.effectiveStartTs..<max($0.endTs, $0.effectiveStartTs) },
                                            workouts: rows.map { $0.startTs..<max($0.endTs, $0.startTs) }, before: before)
         if top > calm {
@@ -286,6 +303,13 @@ extension DailyMetric {
                     disturbances: wakes, restingHr: restingHr, avgHrv: avgHrv, recovery: recovery, strain: strain, exerciseCount: exerciseCount,
                     spo2Pct: spo2Pct, skinTempDevC: skinTempDevC, respRateBpm: respRateBpm, steps: steps, activeKcalEst: activeKcalEst,
                     spo2Red: spo2Red, spo2Ir: spo2Ir, avgSdnn: avgSdnn, energyCoverageSeconds: energyCoverageSeconds, skinTempC: skinTempC, sleepHrOnly: sleepHrOnly)
+    }
+}
+
+extension WorkoutRow {
+    func with(strain: Double? = nil, sport: String? = nil) -> WorkoutRow {
+        WorkoutRow(startTs: startTs, endTs: endTs, sport: sport ?? self.sport, source: source, durationS: durationS, energyKcal: energyKcal, avgHr: avgHr, maxHr: maxHr,
+                   strain: strain ?? self.strain, distanceM: distanceM, zonesJSON: zonesJSON, notes: notes, steps: steps)
     }
 }
 

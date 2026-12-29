@@ -58,6 +58,8 @@ public struct DayRecord: Codable, Equatable, Sendable {
     public var zones: [Int]?
     /// Steps in each hour from midnight.
     public var stepHours: [Int]?
+    /// What the pulse alone gave strength workouts, 0 to 100, by when they began. Their strain has the muscles in it too.
+    public var pulseStrain: [Int: Double]?
 
     public init(day: String, origin: Origin, recipe: Int, daily: DailyMetric, sleeps: [CachedSleepSession] = [],
                 workouts: [WorkoutRow] = [], rest: Double? = nil, needHours: Double? = nil) {

@@ -168,7 +168,7 @@ import Vault
             else { return nil }
             return Entry(content, at: at, id: s.uuid, source: "health")
         }
-        if !new.isEmpty { try await health.notebook.put(new) }
+        if !new.isEmpty { try await health.notebook.put(new); try await health.noticed(new) }
         UserDefaults.standard.set(try? NSKeyedArchiver.archivedData(withRootObject: found.newAnchor, requiringSecureCoding: true), forKey: "appleHealthAnchor")
         return !new.isEmpty
     }

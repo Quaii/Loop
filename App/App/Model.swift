@@ -224,9 +224,10 @@ import WidgetKit
         await wakeAgain(own)
         guard var a = WakeAlarm.saved, a.isActive(), let at = a.next(), at.timeIntervalSinceNow < 3 * 3_600, let r = await own.results.day(Self.key(.now)), let night = r.night, let asleep = r.daily.totalSleepMin else { return }
         let up = Date.now.timeIntervalSince1970 - Double(night.upperBound)
+        let share = await own.wishes.sleepShare ?? 1
         if a.offWhenUp == true, r.stillAsleep != true, up > 1_200, asleep > 180 {
             a.skipped = at; set(a)
-        } else if a.later != at, let early = a.early, at.timeIntervalSinceNow <= Double(early) * 60, let need = r.needHours, asleep >= need * 60, r.stillAsleep == true, UserDefaults.standard.object(forKey: "wokenEarly") as? Date != at {
+        } else if a.later != at, let early = a.early, at.timeIntervalSinceNow <= Double(early) * 60, let need = r.needHours, asleep >= need * 60 * share, r.stillAsleep == true, UserDefaults.standard.object(forKey: "wokenEarly") as? Date != at {
             // The alarm itself stays, in case the person sleeps on.
             UserDefaults.standard.set(at, forKey: "wokenEarly"); ownStrap.play(.wake)
         }
@@ -270,7 +271,7 @@ import WidgetKit
         var s = Snapshot()
         s.day = Self.date(r.day) ?? .now; s.sleep = Score.sleep.value(r); s.recovery = Score.recovery.value(r); s.strain = Score.strain.value(r)
         s.asleep = r.daily.totalSleepMin; s.variability = r.daily.avgHrv; s.resting = r.daily.restingHr; s.language = AppLanguage.current.locale.identifier
-        if r.day == Self.key(.now) { let start = Calendar.current.startOfDay(for: .now), earlier = await own.days().filter { $0.day < r.day }.sorted { $0.day < $1.day }.suffix(28); let t = tonight(r, Array(earlier), start); s.bed = t?.bed; s.need = t?.needHours }
+        if r.day == Self.key(.now) { let start = Calendar.current.startOfDay(for: .now), earlier = await own.days().filter { $0.day < r.day }.sorted { $0.day < $1.day }.suffix(28); let t = tonight(r, Array(earlier), start); s.bed = t?.bed; s.need = t?.aimHours }
         if let n = NightCourse(r), n.pieces.count > 1 { s.night = n.pieces.map { [$0.start, $0.end, NightCourse.Stage.allCases.firstIndex(of: $0.stage) ?? 0] } }
         let start = Calendar.current.startOfDay(for: .now), from = Int(start.timeIntervalSince1970)
         // In halves of an hour, so that the widgets aren't drawn anew for every heartbeat.
@@ -299,11 +300,13 @@ import WidgetKit
         entries = await shown?.notebook.all() ?? []
     }
     func set(_ w: Wishes) async {
-        let before = wishes.pauses ?? []
+        let before = wishes.pauses ?? [], share = wishes.sleepShare
         wishes = w
         do { try await shown?.set(w) } catch { problem = error.localizedDescription }
         // An illness changes what is usual, so the days after it are worked out again.
         if before != w.pauses ?? [], !showsSample { calculate() }
+        // The reminder and the widgets know the bedtime too.
+        if share != w.sleepShare, let own { await tell(own); await feedWidgets(own) }
     }
 
     /// Keeps a workout, and tells the calculation about it, so that the band's recording of it is counted as one.
@@ -494,7 +497,7 @@ import WidgetKit
         let wakes = (earlier + [today]).compactMap { r in r.night.map { n in let end = Date(timeIntervalSince1970: Double(n.upperBound)); return Int(end.timeIntervalSince(Calendar.current.startOfDay(for: end))) } }
         let alarm = alarm.next(after: max(.now, today.night.map { Date(timeIntervalSince1970: Double($0.upperBound)) } ?? .now))
         guard let wake = alarm.flatMap({ Calendar.current.isDate($0, inSameDayAs: tomorrow) ? $0 : nil }) ?? Tonight.usualWake(wakes).map({ tomorrow.addingTimeInterval(Double($0)) }) else { return nil }
-        return Tonight(today: today, before: earlier, formulas: formulas, wake: wake)
+        return Tonight(today: today, before: earlier, formulas: formulas, wake: wake, share: wishes.sleepShare ?? 1)
     }
 
     /// What is usual for the person: the average of the four weeks before a day. Nil until there are five days.

@@ -83,7 +83,7 @@ struct LiveWorkoutPage: View {
                     }
                     .padding(18).cardSurface()
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                        tile("Strain", live?.strain.map { $0.digits(1) }); tile("Energy", live?.kcal.map { "\($0.digits(0)) kcal" })
+                        tile("Strain", t.strain.map { $0.digits(1) }); tile("Energy", live?.kcal.map { "\($0.digits(0)) kcal" })
                         if t.isLocating { tile("Distance", Model.distance(t.meters)); tile("Pace", Model.pace(t.seconds, t.meters)) } else { tile("Average", live?.average.map { "\($0) bpm" }); tile("Laps", "\(t.session?.laps.count ?? 0)") }
                     }
                     if sport == "strength" { strength(t) }
@@ -227,6 +227,7 @@ extension Model {
         let today = Calendar.current.startOfDay(for: .now), pulse = days.filter { $0.key > today.addingTimeInterval(-15 * 86_400) }.compactMap { $0.value.daily.restingHr }
         strap.setLive(true)
         training.start(sport, route: route, intervals: intervals, plan: plan, person: person, resting: pulse.isEmpty ? 60 : Double(pulse.reduce(0, +)) / Double(pulse.count), highest: person.maxHeartRate, strap: strap)
+        training.bests = sport == Lifting.sport ? Lifting.bests(allSessions, until: Int(Date.now.timeIntervalSince1970)) : [:]
     }
 
     func endWorkout() async { if let s = training.finish() { await save(s) } }
@@ -237,9 +238,16 @@ extension Model {
     func workouts(on day: Date) -> [WorkoutRow] {
         let found = days[day]?.workouts ?? []
         let own = sessions(on: day).filter { s in !found.contains { $0.startTs < s.end && s.start < $0.endTs } }.map { s in
-            WorkoutRow(startTs: s.start, endTs: s.end, sport: s.sport, source: "app", durationS: Double(s.seconds), energyKcal: s.kcal, avgHr: s.pulse, maxHr: s.highest, strain: s.strain.map { $0 / 21 * 100 }, distanceM: s.meters, zonesJSON: nil, notes: nil, steps: nil)
+            WorkoutRow(startTs: s.start, endTs: s.end, sport: s.sport, source: "app", durationS: Double(s.seconds), energyKcal: s.kcal, avgHr: s.pulse, maxHr: s.highest, strain: s.sport == Lifting.sport ? Lifting.strain(s.strain.map { $0 / 21 * 100 }, adding: load(of: s)) : s.strain.map { $0 / 21 * 100 }, distanceM: s.meters, zonesJSON: nil, notes: nil, steps: nil)
         }
         return (found + own).sorted { $0.startTs < $1.startTs }
+    }
+    var allSessions: [Session] { entries.compactMap { e in if case .workout(let s) = e.content { s } else { nil } } }
+    private func load(of s: Session) -> Double { Lifting.load(seconds: s.seconds, sets: s.sets, bests: Lifting.bests(allSessions, until: s.end)) }
+    /// What the pulse alone gave a strength workout, 0 to 100. Nil for every other one.
+    func pulseStrain(of w: WorkoutRow) -> Double? {
+        if w.source == "app" { return w.sport == Lifting.sport ? session(of: w).map { ($0.strain ?? 0) / 21 * 100 } : nil }
+        return days[Calendar.current.startOfDay(for: w.startTs.date)]?.pulseStrain?[w.startTs]
     }
     func session(of w: WorkoutRow) -> Session? { sessions(on: Calendar.current.startOfDay(for: w.startTs.date)).max { Self.shared($0, w) < Self.shared($1, w) }.flatMap { Self.shared($0, w) > 0 ? $0 : nil } }
     private static func shared(_ s: Session, _ w: WorkoutRow) -> Int { min(s.end, w.endTs) - max(s.start, w.startTs) }
