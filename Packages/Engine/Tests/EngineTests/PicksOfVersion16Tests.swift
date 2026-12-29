@@ -90,7 +90,6 @@ final class PicksOfVersion16Tests: XCTestCase {
     func testWordsOfNoop() {
         XCTAssertEqual(NoopBackup.habit("Did you drink any alcohol?\n"), "alcohol"); XCTAssertEqual(NoopBackup.habit("Did you share your bed?"), "Share your bed"); XCTAssertEqual(NoopBackup.habit("Creatine"), "Creatine")
         XCTAssertEqual(NoopBackup.exercise("Pull-ups"), "pullUp"); XCTAssertEqual(NoopBackup.exercise("Bench Press (Barbell)"), "benchPress"); XCTAssertEqual(NoopBackup.exercise("Chest-Supported Row"), "Chest-Supported Row")
-        XCTAssertEqual(NoopBackup.range("30 - 400 µg/L").1, 400); XCTAssertEqual(NoopBackup.range("< 5,0").1, 5); XCTAssertNil(NoopBackup.range("negative").0)
     }
 
     func testTheNightAfterAWorkout() throws {

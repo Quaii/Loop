@@ -9,7 +9,7 @@ struct CoachChart: Codable, Equatable, Identifiable {
     var id: String { "\(value)\(days)" }
 }
 
-/// What the coach may look up by itself. It can only read, and never sees cycle, mood, notes or blood tests.
+/// What the coach may look up by itself. It can only read, and never sees cycle, mood or notes.
 struct CoachTools: Sendable {
     let lookup: Lookup
     private static let values = Lookup.Value.allCases.map(\.rawValue)

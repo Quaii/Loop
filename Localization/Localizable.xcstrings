@@ -6198,77 +6198,6 @@
         }
       }
     },
-    "Add a value": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a value"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wert hinzufügen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter une valeur"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añadir un valor"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicionar valor"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj wynik"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добавить значение"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إضافة قيمة"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "添加数值"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "値を追加"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "값 추가"
-          }
-        }
-      }
-    },
     "Add a workout": {
       "extractionState": "manual",
       "localizations": {
@@ -15357,144 +15286,73 @@
         }
       }
     },
-    "Blood tests": {
+    "Blood tests are gone completely, and imports leave them out too.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blood tests"
+            "value": "Blood tests are gone completely, and imports leave them out too."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blutwerte"
+            "value": "Blutwerte sind ganz verschwunden, und Importe lassen sie auch weg."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Analyses de sang"
+            "value": "Les analyses de sang ont entièrement disparu, et les imports les ignorent aussi."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Análisis de sangre"
+            "value": "Los análisis de sangre han desaparecido del todo, y las importaciones también los omiten."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exames de sangue"
+            "value": "Os exames de sangue sumiram de vez, e as importações também os deixam de fora."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Badania krwi"
+            "value": "Badania krwi zniknęły całkowicie, a importy też je pomijają."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Анализы крови"
+            "value": "Анализы крови убраны полностью, и импорт их тоже пропускает."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحاليل الدم"
+            "value": "اختفت تحاليل الدم تمامًا، وعمليات الاستيراد تتجاهلها أيضًا."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "血液检查"
+            "value": "血液检查已完全移除，导入时也会略过。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "血液検査"
+            "value": "血液検査は完全になくなり、読み込みでも取り込まれません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "혈액 검사"
-          }
-        }
-      }
-    },
-    "Blood values: %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blood values: %lld"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blutwerte: %lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Valeurs sanguines : %lld"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Valores de sangre: %lld"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Valores de sangue: %lld"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wyniki krwi: %lld"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показатели крови: %lld"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قيم الدم: %lld"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "血液数值：%lld"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "血液の値：%lld"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "혈액 수치: %lld"
+            "value": "혈액 검사가 완전히 사라졌고, 가져올 때도 제외됩니다."
           }
         }
       }
@@ -18907,148 +18765,6 @@
         }
       }
     },
-    "Check the values": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check the values"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Werte prüfen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifier les valeurs"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisar los valores"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conferir os valores"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sprawdź wartości"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверьте значения"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "راجع القيم"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "核对数值"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "値を確認"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "값 확인"
-          }
-        }
-      }
-    },
-    "Cholesterol": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cholesterol"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cholesterin"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cholestérol"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colesterol"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colesterol"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cholesterol"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Холестерин"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كوليسترول"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "胆固醇"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コレステロール"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "콜레스테롤"
-          }
-        }
-      }
-    },
     "Choose a file": {
       "extractionState": "manual",
       "localizations": {
@@ -20966,77 +20682,6 @@
         }
       }
     },
-    "Compare every number with your report. Reading can go wrong, above all with commas. Switch off what isn't right.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compare every number with your report. Reading can go wrong, above all with commas. Switch off what isn't right."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vergleiche jede Zahl mit deinem Bericht. Beim Lesen können Fehler passieren, vor allem bei Kommas. Schalte aus, was nicht stimmt."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comparez chaque chiffre avec votre bilan. La lecture peut se tromper, surtout avec les virgules. Désactivez ce qui est faux."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compara cada número con tu informe. La lectura puede fallar, sobre todo con las comas. Desactiva lo que no sea correcto."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compare cada número com seu exame. A leitura pode errar, principalmente com vírgulas. Desative o que não estiver certo."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porównaj każdą liczbę z wynikami. Odczyt może się mylić, zwłaszcza przy przecinkach. Wyłącz to, co się nie zgadza."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сверьте каждое число с анализом. При чтении бывают ошибки, особенно с запятыми. Отключите то, что неверно."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قارن كل رقم بتقريرك. قد تخطئ القراءة، خصوصًا في الفواصل. أوقف ما ليس صحيحًا."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请将每个数字与化验单核对。读取可能出错，尤其是小数点。关闭不正确的项目。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべての数字を結果と見比べてください。特に小数点は読み間違えることがあります。違うものはオフにしてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 숫자를 결과지와 비교하세요. 특히 소수점은 잘못 읽을 수 있어요. 맞지 않는 항목은 꺼 주세요."
-          }
-        }
-      }
-    },
     "Compare with the next day": {
       "extractionState": "manual",
       "localizations": {
@@ -22311,77 +21956,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "생리통"
-          }
-        }
-      }
-    },
-    "Creatinine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creatinine"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kreatinin"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créatinine"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creatinina"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creatinina"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kreatynina"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Креатинин"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كرياتينين"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "肌酐"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クレアチニン"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "크레아티닌"
           }
         }
       }
@@ -27427,77 +27001,6 @@
         }
       }
     },
-    "Enter them from your lab report, with the range it gives.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter them from your lab report, with the range it gives."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Übertrage sie vom Laborblatt, mit dem Bereich, der dort steht."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reprenez-les de la feuille du laboratoire, avec l’intervalle indiqué."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cópialos de la hoja del laboratorio, con el rango que indica."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copie-os da folha do laboratório, com a faixa indicada."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przepisz je z wydruku z laboratorium, razem z podanym zakresem."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перенесите их из бланка лаборатории вместе с указанным диапазоном."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخلها من ورقة المختبر مع النطاق المذكور فيها."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按化验单填写，并填上其中的参考范围。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "検査結果の用紙から、記載された範囲と一緒に入力してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "검사 결과지의 값과 참고 범위를 입력하세요."
-          }
-        }
-      }
-    },
     "Entered": {
       "extractionState": "manual",
       "localizations": {
@@ -27640,73 +27143,73 @@
         }
       }
     },
-    "Entries like cycle, mood and blood tests are never sent. Keys and sign-ins stay in the Keychain of this iPhone.": {
+    "Entries like cycle and mood are never sent. Keys and sign-ins stay in the Keychain of this iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entries like cycle, mood and blood tests are never sent. Keys and sign-ins stay in the Keychain of this iPhone."
+            "value": "Entries like cycle and mood are never sent. Keys and sign-ins stay in the Keychain of this iPhone."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einträge wie Zyklus, Stimmung und Blutwerte werden nie gesendet. Schlüssel und Anmeldungen bleiben im Schlüsselbund dieses iPhones."
+            "value": "Einträge wie Zyklus und Stimmung werden nie gesendet. Schlüssel und Anmeldungen bleiben im Schlüsselbund dieses iPhones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les entrées comme le cycle, l’humeur et les analyses de sang ne sont jamais envoyées. Les clés et connexions restent dans le trousseau de cet iPhone."
+            "value": "Les entrées comme le cycle et l’humeur ne sont jamais envoyées. Les clés et connexions restent dans le trousseau de cet iPhone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entradas como el ciclo, el ánimo y los análisis de sangre nunca se envían. Las claves e inicios de sesión se quedan en el llavero de este iPhone."
+            "value": "Entradas como el ciclo y el ánimo nunca se envían. Las claves e inicios de sesión se quedan en el llavero de este iPhone."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registros como ciclo, humor e exames de sangue nunca são enviados. Chaves e logins ficam nas Chaves deste iPhone."
+            "value": "Registros como ciclo e humor nunca são enviados. Chaves e logins ficam nas Chaves deste iPhone."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wpisy takie jak cykl, nastrój i badania krwi nigdy nie są wysyłane. Klucze i logowania pozostają w pęku kluczy tego iPhone’a."
+            "value": "Wpisy takie jak cykl i nastrój nigdy nie są wysyłane. Klucze i logowania pozostają w pęku kluczy tego iPhone’a."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записи о цикле, настроении и анализах крови никогда не отправляются. Ключи и данные входа остаются в связке ключей этого iPhone."
+            "value": "Записи о цикле и настроении никогда не отправляются. Ключи и данные входа остаются в связке ключей этого iPhone."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا تُرسل أبدًا بيانات مثل الدورة والمزاج وتحاليل الدم. تبقى المفاتيح وعمليات تسجيل الدخول في سلسلة مفاتيح هذا الـiPhone."
+            "value": "لا تُرسل أبدًا بيانات مثل الدورة والمزاج. تبقى المفاتيح وعمليات تسجيل الدخول في سلسلة مفاتيح هذا الـiPhone."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "周期、心情和血液检查等记录绝不会发送。密钥和登录信息保存在此 iPhone 的钥匙串中。"
+            "value": "周期和心情等记录绝不会发送。密钥和登录信息保存在此 iPhone 的钥匙串中。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "周期、気分、血液検査などの記録は送信されません。キーとサインインはこのiPhoneのキーチェーンに保存されます。"
+            "value": "周期、気分などの記録は送信されません。キーとサインインはこのiPhoneのキーチェーンに保存されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "주기, 기분, 혈액 검사 같은 기록은 전송되지 않습니다. 키와 로그인 정보는 이 iPhone의 키체인에 남습니다."
+            "value": "주기, 기분 같은 기록은 전송되지 않습니다. 키와 로그인 정보는 이 iPhone의 키체인에 남습니다."
           }
         }
       }
@@ -30054,77 +29557,6 @@
         }
       }
     },
-    "Ferritin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ferritin"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ferritin"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ferritine"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ferritina"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ferritina"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ferrytyna"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ферритин"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فيريتين"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "铁蛋白"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フェリチン"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "페리틴"
-          }
-        }
-      }
-    },
     "Fertile days": {
       "extractionState": "manual",
       "localizations": {
@@ -30973,77 +30405,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "비행"
-          }
-        }
-      }
-    },
-    "Folate": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folate"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folsäure"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folates"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folato"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folato"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kwas foliowy"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фолаты"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حمض الفوليك"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "叶酸"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "葉酸"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "엽산"
           }
         }
       }
@@ -32255,77 +31616,6 @@
         }
       }
     },
-    "From": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Von"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desde"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Od"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "От"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "من"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下限"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "최소"
-          }
-        }
-      }
-    },
     "From %@": {
       "extractionState": "manual",
       "localizations": {
@@ -33316,77 +32606,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "물 한 잔"
-          }
-        }
-      }
-    },
-    "Glucose": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glucose"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glukose"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glucose"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glucosa"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glicose"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glukoza"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Глюкоза"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "غلوكوز"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "葡萄糖"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "血糖"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "혈당"
           }
         }
       }
@@ -36369,77 +35588,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "안녕하세요"
-          }
-        }
-      }
-    },
-    "Hemoglobin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hemoglobin"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hämoglobin"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hémoglobine"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hemoglobina"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hemoglobina"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hemoglobina"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Гемоглобин"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هيموغلوبين"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "血红蛋白"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ヘモグロビン"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "헤모글로빈"
           }
         }
       }
@@ -40349,73 +39497,73 @@
         }
       }
     },
-    "In %@, save a backup to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over.": {
+    "In %@, save a backup to Files. Recordings, results, your changes, the journal and sets with weights come over.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In %@, save a backup to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over."
+            "value": "In %@, save a backup to Files. Recordings, results, your changes, the journal and sets with weights come over."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sichere in %@ ein Backup in Dateien. Aufzeichnungen, Ergebnisse, deine Änderungen, das Tagebuch, Sätze mit Gewichten und Blutwerte werden übernommen."
+            "value": "Sichere in %@ ein Backup in Dateien. Aufzeichnungen, Ergebnisse, deine Änderungen, das Tagebuch und Sätze mit Gewichten werden übernommen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans %@, enregistrez une sauvegarde dans Fichiers. Les enregistrements, les résultats, vos modifications, le journal, les séries avec charges et les valeurs sanguines sont repris."
+            "value": "Dans %@, enregistrez une sauvegarde dans Fichiers. Les enregistrements, les résultats, vos modifications, le journal et les séries avec charges sont repris."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En %@, guarda una copia en Archivos. Se traen las grabaciones, los resultados, tus cambios, el diario, las series con peso y los valores de sangre."
+            "value": "En %@, guarda una copia en Archivos. Se traen las grabaciones, los resultados, tus cambios, el diario y las series con peso."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No %@, salve um backup em Arquivos. Vêm as gravações, os resultados, suas alterações, o diário, as séries com peso e os valores de sangue."
+            "value": "No %@, salve um backup em Arquivos. Vêm as gravações, os resultados, suas alterações, o diário e as séries com peso."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "W %@ zapisz kopię w Plikach. Przejdą nagrania, wyniki, twoje zmiany, dziennik, serie z ciężarem i wyniki krwi."
+            "value": "W %@ zapisz kopię w Plikach. Przejdą nagrania, wyniki, twoje zmiany, dziennik i serie z ciężarem."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В %@ сохраните копию в «Файлы». Перейдут записи, результаты, ваши изменения, дневник, подходы с весом и анализы крови."
+            "value": "В %@ сохраните копию в «Файлы». Перейдут записи, результаты, ваши изменения, дневник и подходы с весом."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "في %@، احفظ نسخة احتياطية في الملفات. تُنقل التسجيلات والنتائج وتعديلاتك واليوميات والمجموعات بالأوزان وقيم الدم."
+            "value": "في %@، احفظ نسخة احتياطية في الملفات. تُنقل التسجيلات والنتائج وتعديلاتك واليوميات والمجموعات بالأوزان."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 %@ 中把备份存储到“文件”。记录、结果、你的更改、日志、负重组和血液数值都会带过来。"
+            "value": "在 %@ 中把备份存储到“文件”。记录、结果、你的更改、日志和负重组都会带过来。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ でバックアップを「ファイル」に保存してください。記録、結果、変更、日記、重量つきのセット、血液の値を引き継ぎます。"
+            "value": "%@ でバックアップを「ファイル」に保存してください。記録、結果、変更、日記、重量つきのセットを引き継ぎます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@에서 백업을 파일 앱에 저장하세요. 기록, 결과, 변경한 내용, 일지, 중량 세트, 혈액 수치를 가져옵니다."
+            "value": "%@에서 백업을 파일 앱에 저장하세요. 기록, 결과, 변경한 내용, 일지, 중량 세트를 가져옵니다."
           }
         }
       }
@@ -40491,73 +39639,73 @@
         }
       }
     },
-    "In Edge, export the full database as a .db file. Results, nights, workouts, sets, the journal and lab results come over. Recordings don't, Edge only keeps them for a few days.": {
+    "In Edge, export the full database as a .db file. Results, nights, workouts, sets and the journal come over. Recordings don't, Edge only keeps them for a few days.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Edge, export the full database as a .db file. Results, nights, workouts, sets, the journal and lab results come over. Recordings don't, Edge only keeps them for a few days."
+            "value": "In Edge, export the full database as a .db file. Results, nights, workouts, sets and the journal come over. Recordings don't, Edge only keeps them for a few days."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exportiere in Edge die vollständige Datenbank als .db-Datei. Ergebnisse, Nächte, Trainings, Sätze, das Tagebuch und Laborwerte werden übernommen. Aufzeichnungen nicht, Edge behält sie nur ein paar Tage."
+            "value": "Exportiere in Edge die vollständige Datenbank als .db-Datei. Ergebnisse, Nächte, Trainings, Sätze und das Tagebuch werden übernommen. Aufzeichnungen nicht, Edge behält sie nur ein paar Tage."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans Edge, exportez la base de données complète en fichier .db. Les résultats, les nuits, les entraînements, les séries, le journal et les analyses sont repris. Pas les enregistrements, Edge ne les garde que quelques jours."
+            "value": "Dans Edge, exportez la base de données complète en fichier .db. Les résultats, les nuits, les entraînements, les séries et le journal sont repris. Pas les enregistrements, Edge ne les garde que quelques jours."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En Edge, exporta la base de datos completa como archivo .db. Se traen los resultados, las noches, los entrenamientos, las series, el diario y los análisis. Las grabaciones no, Edge solo las guarda unos días."
+            "value": "En Edge, exporta la base de datos completa como archivo .db. Se traen los resultados, las noches, los entrenamientos, las series y el diario. Las grabaciones no, Edge solo las guarda unos días."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No Edge, exporte o banco de dados completo como arquivo .db. Vêm os resultados, as noites, os treinos, as séries, o diário e os exames. As gravações não, o Edge só as guarda por alguns dias."
+            "value": "No Edge, exporte o banco de dados completo como arquivo .db. Vêm os resultados, as noites, os treinos, as séries e o diário. As gravações não, o Edge só as guarda por alguns dias."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "W Edge wyeksportuj pełną bazę danych jako plik .db. Przejdą wyniki, noce, treningi, serie, dziennik i badania. Nagrania nie, Edge trzyma je tylko kilka dni."
+            "value": "W Edge wyeksportuj pełną bazę danych jako plik .db. Przejdą wyniki, noce, treningi, serie i dziennik. Nagrania nie, Edge trzyma je tylko kilka dni."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В Edge экспортируйте полную базу данных в файл .db. Перейдут результаты, ночи, тренировки, подходы, дневник и анализы. Записи нет: Edge хранит их лишь несколько дней."
+            "value": "В Edge экспортируйте полную базу данных в файл .db. Перейдут результаты, ночи, тренировки, подходы и дневник. Записи нет: Edge хранит их лишь несколько дней."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "في Edge، صدّر قاعدة البيانات الكاملة كملف .db. تُنقل النتائج والليالي والتمارين والمجموعات واليوميات ونتائج المختبر. أما التسجيلات فلا، لأن Edge يحتفظ بها لأيام قليلة فقط."
+            "value": "في Edge، صدّر قاعدة البيانات الكاملة كملف .db. تُنقل النتائج والليالي والتمارين والمجموعات واليوميات. أما التسجيلات فلا، لأن Edge يحتفظ بها لأيام قليلة فقط."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Edge 中把完整数据库导出为 .db 文件。结果、夜晚、训练、组数、日志和化验结果会带过来。记录不会，Edge 只保留几天。"
+            "value": "在 Edge 中把完整数据库导出为 .db 文件。结果、夜晚、训练、组数和日志会带过来。记录不会，Edge 只保留几天。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edge でデータベース全体を .db ファイルとして書き出してください。結果、夜、ワークアウト、セット、日記、検査値を引き継ぎます。記録は Edge が数日しか保存しないため含まれません。"
+            "value": "Edge でデータベース全体を .db ファイルとして書き出してください。結果、夜、ワークアウト、セット、日記を引き継ぎます。記録は Edge が数日しか保存しないため含まれません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edge에서 전체 데이터베이스를 .db 파일로 내보내세요. 결과, 밤, 운동, 세트, 일지, 검사 결과를 가져옵니다. 기록은 Edge가 며칠만 보관하므로 가져오지 않습니다."
+            "value": "Edge에서 전체 데이터베이스를 .db 파일로 내보내세요. 결과, 밤, 운동, 세트, 일지를 가져옵니다. 기록은 Edge가 며칠만 보관하므로 가져오지 않습니다."
           }
         }
       }
@@ -40633,73 +39781,73 @@
         }
       }
     },
-    "In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over, and the days are calculated anew here.": {
+    "In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results, your changes, the journal and sets with weights come over, and the days are calculated anew here.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over, and the days are calculated anew here."
+            "value": "In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results, your changes, the journal and sets with weights come over, and the days are calculated anew here."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mach in NOOP unter Backup & Sync ein Backup und sichere es in Dateien. Aufnahmen, Ergebnisse, deine Änderungen, das Tagebuch, Sätze mit Gewichten und Blutwerte kommen mit, und die Tage werden hier neu berechnet."
+            "value": "Mach in NOOP unter Backup & Sync ein Backup und sichere es in Dateien. Aufnahmen, Ergebnisse, deine Änderungen, das Tagebuch und Sätze mit Gewichten kommen mit, und die Tage werden hier neu berechnet."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans NOOP, faites une sauvegarde sous Backup & Sync et enregistrez-la dans Fichiers. Enregistrements, résultats, modifications, journal, séries avec charges et valeurs sanguines sont repris, et les jours sont recalculés ici."
+            "value": "Dans NOOP, faites une sauvegarde sous Backup & Sync et enregistrez-la dans Fichiers. Enregistrements, résultats, modifications, journal et séries avec charges sont repris, et les jours sont recalculés ici."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En NOOP, haz una copia en Backup & Sync y guárdala en Archivos. Se traen registros, resultados, tus cambios, el diario, las series con peso y los valores de sangre, y los días se calculan de nuevo aquí."
+            "value": "En NOOP, haz una copia en Backup & Sync y guárdala en Archivos. Se traen registros, resultados, tus cambios, el diario y las series con peso, y los días se calculan de nuevo aquí."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No NOOP, faça um backup em Backup & Sync e salve em Arquivos. Registros, resultados, suas alterações, o diário, séries com pesos e valores de sangue vêm junto, e os dias são recalculados aqui."
+            "value": "No NOOP, faça um backup em Backup & Sync e salve em Arquivos. Registros, resultados, suas alterações, o diário e séries com pesos vêm junto, e os dias são recalculados aqui."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "W NOOP utwórz kopię w Backup & Sync i zapisz ją w Plikach. Przejdą zapisy, wyniki, twoje zmiany, dziennik, serie z ciężarami i wyniki krwi, a dni zostaną tu obliczone od nowa."
+            "value": "W NOOP utwórz kopię w Backup & Sync i zapisz ją w Plikach. Przejdą zapisy, wyniki, twoje zmiany, dziennik i serie z ciężarami, a dni zostaną tu obliczone od nowa."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В NOOP сделайте копию в разделе Backup & Sync и сохраните её в «Файлы». Перейдут записи, результаты, ваши правки, дневник, подходы с весом и анализы крови, а дни будут рассчитаны заново."
+            "value": "В NOOP сделайте копию в разделе Backup & Sync и сохраните её в «Файлы». Перейдут записи, результаты, ваши правки, дневник и подходы с весом, а дни будут рассчитаны заново."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "في NOOP أنشئ نسخة من Backup & Sync واحفظها في الملفات. تنتقل التسجيلات والنتائج وتعديلاتك واليوميات ومجموعات الأوزان وقيم الدم، وتُحسب الأيام هنا من جديد."
+            "value": "في NOOP أنشئ نسخة من Backup & Sync واحفظها في الملفات. تنتقل التسجيلات والنتائج وتعديلاتك واليوميات ومجموعات الأوزان، وتُحسب الأيام هنا من جديد."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 NOOP 的 Backup & Sync 中创建备份并存储到“文件”。记录、结果、你的更改、日记、负重组和血液数值都会导入，并在这里重新计算每一天。"
+            "value": "在 NOOP 的 Backup & Sync 中创建备份并存储到“文件”。记录、结果、你的更改、日记和负重组都会导入，并在这里重新计算每一天。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOPのBackup & Syncでバックアップを作り、「ファイル」に保存してください。記録、結果、変更、日誌、重量つきのセット、血液の値を取り込み、各日をここで計算し直します。"
+            "value": "NOOPのBackup & Syncでバックアップを作り、「ファイル」に保存してください。記録、結果、変更、日誌、重量つきのセットを取り込み、各日をここで計算し直します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP의 Backup & Sync에서 백업을 만들어 파일 앱에 저장하세요. 기록, 결과, 변경 사항, 일지, 중량 세트, 혈액 수치를 가져오고 날짜별로 다시 계산합니다."
+            "value": "NOOP의 Backup & Sync에서 백업을 만들어 파일 앱에 저장하세요. 기록, 결과, 변경 사항, 일지, 중량 세트를 가져오고 날짜별로 다시 계산합니다."
           }
         }
       }
@@ -41911,77 +41059,6 @@
         }
       }
     },
-    "Iron": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iron"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eisen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hierro"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ferro"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Żelazo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Железо"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حديد"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "铁"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "鉄"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "철분"
-          }
-        }
-      }
-    },
     "It comes when you have been up for a while.": {
       "extractionState": "manual",
       "localizations": {
@@ -42120,77 +41197,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "자신과 비교합니다. 더 필요한 밤: %lld"
-          }
-        }
-      }
-    },
-    "It is printed beside the result and differs between labs.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It is printed beside the result and differs between labs."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Er steht neben dem Ergebnis und ist je nach Labor anders."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il est imprimé à côté du résultat et varie selon les laboratoires."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Está impreso junto al resultado y varía según el laboratorio."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Está impresso ao lado do resultado e varia entre laboratórios."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jest podany obok wyniku i różni się między laboratoriami."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Он указан рядом с результатом и отличается в разных лабораториях."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مطبوع بجانب النتيجة ويختلف بين المختبرات."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "印在结果旁边，各实验室有所不同。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "結果の横に記載され、検査機関により異なります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "결과 옆에 적혀 있으며 검사 기관마다 다릅니다."
           }
         }
       }
@@ -45741,77 +44747,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "래터럴 레이즈"
-          }
-        }
-      }
-    },
-    "Latest": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latest"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neuester Wert"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dernier"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Más reciente"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mais recente"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Najnowszy"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Последнее"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الأحدث"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最新"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最新"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "최신"
           }
         }
       }
@@ -56395,148 +55330,6 @@
         }
       }
     },
-    "No values found": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No values found"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Werte gefunden"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune valeur trouvée"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se encontraron valores"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nenhum valor encontrado"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie znaleziono wartości"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Значения не найдены"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم يُعثر على قيم"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未找到数值"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "値が見つかりません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "값을 찾지 못했어요"
-          }
-        }
-      }
-    },
-    "No values yet": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No values yet"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Werte"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas encore de valeurs"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no hay valores"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ainda sem valores"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brak wyników"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пока нет значений"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا قيم بعد"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暂无数值"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだ値がありません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아직 값이 없음"
-          }
-        }
-      }
-    },
     "No workout on this day.": {
       "extractionState": "manual",
       "localizations": {
@@ -61365,148 +60158,6 @@
         }
       }
     },
-    "Outside the range": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outside the range"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Außerhalb des Bereichs"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hors de l’intervalle"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuera del rango"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fora da faixa"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Poza zakresem"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вне диапазона"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "خارج النطاق"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "超出范围"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "範囲外"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "범위 벗어남"
-          }
-        }
-      }
-    },
-    "Over time": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Over time"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Verlauf"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Au fil du temps"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con el tiempo"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ao longo do tempo"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "W czasie"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Со временем"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مع الوقت"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "变化趋势"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "推移"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "추이"
-          }
-        }
-      }
-    },
     "Overhead press": {
       "extractionState": "manual",
       "localizations": {
@@ -64702,77 +63353,6 @@
         }
       }
     },
-    "Range of the lab": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Range of the lab"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bereich des Labors"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intervalle du laboratoire"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rango del laboratorio"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faixa do laboratório"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zakres laboratorium"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диапазон лаборатории"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نطاق المختبر"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "实验室参考范围"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "検査機関の基準範囲"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "검사 기관 참고 범위"
-          }
-        }
-      }
-    },
     "Reached": {
       "extractionState": "manual",
       "localizations": {
@@ -64840,77 +63420,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "달성"
-          }
-        }
-      }
-    },
-    "Read a lab report": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read a lab report"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Laborbericht einlesen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lire un bilan sanguin"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leer un análisis"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ler um exame"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wczytaj wyniki z laboratorium"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Считать анализ"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قراءة تقرير المختبر"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "读取化验单"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "検査結果を読み取る"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "검사 결과지 읽기"
           }
         }
       }
@@ -78689,77 +77198,6 @@
         }
       }
     },
-    "Take a picture": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Take a picture"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foto aufnehmen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prendre une photo"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hacer una foto"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tirar uma foto"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zrób zdjęcie"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сделать снимок"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "التقاط صورة"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拍照"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "写真を撮る"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사진 찍기"
-          }
-        }
-      }
-    },
     "Take at least six characters.": {
       "extractionState": "manual",
       "localizations": {
@@ -79040,77 +77478,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "오늘은 무리하지 마세요."
-          }
-        }
-      }
-    },
-    "Take the picture straight from above and in good light, or enter the values by hand.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Take the picture straight from above and in good light, or enter the values by hand."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fotografiere gerade von oben und bei gutem Licht, oder trag die Werte von Hand ein."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photographiez bien à plat et avec une bonne lumière, ou saisissez les valeurs à la main."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haz la foto recta desde arriba y con buena luz, o escribe los valores a mano."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tire a foto reta de cima e com boa luz, ou digite os valores."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zrób zdjęcie prosto z góry i przy dobrym świetle albo wpisz wartości ręcznie."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Снимайте ровно сверху при хорошем свете или введите значения вручную."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "التقط الصورة من الأعلى مباشرةً وفي إضاءة جيدة، أو أدخل القيم يدويًا."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请在光线良好处从正上方拍摄，或手动输入数值。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "明るい場所で真上から撮るか、値を手で入力してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "밝은 곳에서 바로 위에서 찍거나 값을 직접 입력하세요."
           }
         }
       }
@@ -80034,77 +78401,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "쉴 때의 긴장"
-          }
-        }
-      }
-    },
-    "Testosterone": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testosterone"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testosteron"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testostérone"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testosterona"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testosterona"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testosteron"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тестостерон"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تستوستيرون"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "睾酮"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "テストステロン"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "테스토스테론"
           }
         }
       }
@@ -83943,77 +82239,6 @@
         }
       }
     },
-    "The day the blood was taken.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The day the blood was taken."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Tag der Blutabnahme."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le jour de la prise de sang."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El día de la extracción."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O dia da coleta."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dzień pobrania krwi."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "День забора крови."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يوم سحب الدم."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "抽血日期。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "採血した日です。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "채혈한 날이에요."
-          }
-        }
-      }
-    },
     "The file is damaged. Download it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -85505,77 +83730,6 @@
         }
       }
     },
-    "The ranges are the ones you entered from your lab. Talk about the results with your doctor.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The ranges are the ones you entered from your lab. Talk about the results with your doctor."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Bereiche hast du von deinem Labor übernommen. Sprich über die Ergebnisse mit deinem Arzt oder deiner Ärztin."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les intervalles sont ceux de votre laboratoire que vous avez saisis. Parlez des résultats avec votre médecin."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los rangos son los de tu laboratorio que introdujiste. Habla de los resultados con tu médico."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As faixas são as que você copiou do laboratório. Converse sobre os resultados com seu médico."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zakresy pochodzą z twojego laboratorium. Omów wyniki z lekarzem."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диапазоны введены вами из бланка лаборатории. Обсудите результаты с врачом."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "النطاقات هي التي أدخلتها من مختبرك. ناقش النتائج مع طبيبك."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "范围为你从化验单填写的数值。请与医生讨论结果。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "範囲は検査結果から入力したものです。結果は医師に相談してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "범위는 검사지에서 입력한 값입니다. 결과는 의사와 상의하세요."
-          }
-        }
-      }
-    },
     "The recording can't be read. Try again and keep still.": {
       "extractionState": "manual",
       "localizations": {
@@ -85714,77 +83868,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "했을 때와 하지 않았을 때 다음 날 아침의 회복입니다. 흐린 항목은 우연일 수 있습니다. 관련성일 뿐 원인은 아닙니다."
-          }
-        }
-      }
-    },
-    "The report is read on this iPhone and not kept. You check every value before it is added.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The report is read on this iPhone and not kept. You check every value before it is added."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Bericht wird auf diesem iPhone gelesen und nicht aufbewahrt. Du prüfst jeden Wert, bevor er eingetragen wird."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le bilan est lu sur cet iPhone et n’est pas conservé. Vous vérifiez chaque valeur avant l’ajout."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El informe se lee en este iPhone y no se guarda. Revisas cada valor antes de añadirlo."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O exame é lido neste iPhone e não é guardado. Você confere cada valor antes de adicionar."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wyniki są odczytywane na tym iPhonie i nie są przechowywane. Sprawdzasz każdą wartość przed dodaniem."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Анализ считывается на этом iPhone и не сохраняется. Вы проверяете каждое значение перед добавлением."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُقرأ التقرير على هذا الـ iPhone ولا يُحفظ. تراجع كل قيمة قبل إضافتها."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "化验单只在这部 iPhone 上读取，不会保留。添加前由你核对每个数值。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "結果はこのiPhone上で読み取り、保存しません。追加する前にすべての値を確認できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "결과지는 이 iPhone에서만 읽고 보관하지 않아요. 추가하기 전에 모든 값을 확인해요."
           }
         }
       }
@@ -89907,77 +87990,6 @@
         }
       }
     },
-    "To": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bis"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hasta"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Até"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Do"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "До"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إلى"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "到"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上限"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "최대"
-          }
-        }
-      }
-    },
     "Today": {
       "extractionState": "manual",
       "localizations": {
@@ -91682,77 +89694,6 @@
         }
       }
     },
-    "Triglycerides": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Triglycerides"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Triglyceride"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Triglycérides"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Triglicéridos"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Triglicerídeos"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trójglicerydy"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Триглицериды"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "دهون ثلاثية"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "甘油三酯"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "中性脂肪"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "중성지방"
-          }
-        }
-      }
-    },
     "Try again": {
       "extractionState": "manual",
       "localizations": {
@@ -92530,77 +90471,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "마지막 복원을 취소할까요?"
-          }
-        }
-      }
-    },
-    "Unit": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unit"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einheit"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unité"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unidad"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unidade"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jednostka"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Единица"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الوحدة"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "单位"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "単位"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "단위"
           }
         }
       }
@@ -94660,148 +92530,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "진동"
-          }
-        }
-      }
-    },
-    "Vitamin B12": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitamin B12"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitamin B12"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitamine B12"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitamina B12"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitamina B12"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Witamina B12"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Витамин B12"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فيتامين B12"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "维生素 B12"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ビタミンB12"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "비타민 B12"
-          }
-        }
-      }
-    },
-    "Vitamin D": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitamin D"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitamin D"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitamine D"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitamina D"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitamina D"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Witamina D"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Витамин D"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فيتامين د"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "维生素 D"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ビタミンD"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "비타민 D"
           }
         }
       }
@@ -99137,144 +96865,144 @@
         }
       }
     },
-    "With each question, the text below goes to %@, with your question and the talk so far. Entries like cycle, mood and blood tests are never sent. The key stays in the Keychain of this iPhone.": {
+    "With each question, the text below goes to %@, with your question and the talk so far. Entries like cycle and mood are never sent. The key stays in the Keychain of this iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With each question, the text below goes to %@, with your question and the talk so far. Entries like cycle, mood and blood tests are never sent. The key stays in the Keychain of this iPhone."
+            "value": "With each question, the text below goes to %@, with your question and the talk so far. Entries like cycle and mood are never sent. The key stays in the Keychain of this iPhone."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit jeder Frage geht der Text unten an %@, dazu deine Frage und das bisherige Gespräch. Einträge wie Zyklus, Stimmung und Blutwerte werden nie gesendet. Der Schlüssel bleibt im Schlüsselbund dieses iPhones."
+            "value": "Mit jeder Frage geht der Text unten an %@, dazu deine Frage und das bisherige Gespräch. Einträge wie Zyklus und Stimmung werden nie gesendet. Der Schlüssel bleibt im Schlüsselbund dieses iPhones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À chaque question, le texte ci-dessous est envoyé à %@, avec votre question et la discussion. Le cycle, l’humeur et les analyses de sang ne sont jamais envoyés. La clé reste dans le trousseau de cet iPhone."
+            "value": "À chaque question, le texte ci-dessous est envoyé à %@, avec votre question et la discussion. Le cycle et l’humeur ne sont jamais envoyés. La clé reste dans le trousseau de cet iPhone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con cada pregunta, el texto de abajo va a %@, junto con tu pregunta y la charla. El ciclo, el ánimo y los análisis de sangre nunca se envían. La clave se queda en el llavero de este iPhone."
+            "value": "Con cada pregunta, el texto de abajo va a %@, junto con tu pregunta y la charla. El ciclo y el ánimo nunca se envían. La clave se queda en el llavero de este iPhone."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A cada pergunta, o texto abaixo vai para %@, com sua pergunta e a conversa. Ciclo, humor e exames de sangue nunca são enviados. A chave fica nas Chaves deste iPhone."
+            "value": "A cada pergunta, o texto abaixo vai para %@, com sua pergunta e a conversa. Ciclo e humor nunca são enviados. A chave fica nas Chaves deste iPhone."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Z każdym pytaniem tekst poniżej trafia do %@, razem z pytaniem i dotychczasową rozmową. Cykl, nastrój i badania krwi nigdy nie są wysyłane. Klucz zostaje w pęku kluczy tego iPhone’a."
+            "value": "Z każdym pytaniem tekst poniżej trafia do %@, razem z pytaniem i dotychczasową rozmową. Cykl i nastrój nigdy nie są wysyłane. Klucz zostaje w pęku kluczy tego iPhone’a."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "С каждым вопросом текст ниже отправляется в %@ вместе с вопросом и разговором. Цикл, настроение и анализы крови не отправляются никогда. Ключ остаётся в Связке ключей этого iPhone."
+            "value": "С каждым вопросом текст ниже отправляется в %@ вместе с вопросом и разговором. Цикл и настроение не отправляются никогда. Ключ остаётся в Связке ключей этого iPhone."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مع كل سؤال يُرسل النص أدناه إلى %@ مع سؤالك والمحادثة حتى الآن. لا تُرسل أبدًا الدورة والمزاج وتحاليل الدم. يبقى المفتاح في سلسلة مفاتيح هذا الـiPhone."
+            "value": "مع كل سؤال يُرسل النص أدناه إلى %@ مع سؤالك والمحادثة حتى الآن. لا تُرسل أبدًا الدورة والمزاج. يبقى المفتاح في سلسلة مفاتيح هذا الـiPhone."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每次提问时，下方文字会连同问题和对话一起发送给 %@。周期、心情和血液检查等记录绝不会发送。密钥保存在此 iPhone 的钥匙串中。"
+            "value": "每次提问时，下方文字会连同问题和对话一起发送给 %@。周期和心情等记录绝不会发送。密钥保存在此 iPhone 的钥匙串中。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "質問のたびに、下のテキストが質問とこれまでの会話とともに%@へ送られます。周期、気分、血液検査などの記録は送信されません。キーはこのiPhoneのキーチェーンに保存されます。"
+            "value": "質問のたびに、下のテキストが質問とこれまでの会話とともに%@へ送られます。周期、気分などの記録は送信されません。キーはこのiPhoneのキーチェーンに保存されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "질문할 때마다 아래 내용이 질문 및 지금까지의 대화와 함께 %@(으)로 전송됩니다. 주기, 기분, 혈액 검사 같은 기록은 절대 전송되지 않습니다. 키는 이 iPhone의 키체인에 보관됩니다."
+            "value": "질문할 때마다 아래 내용이 질문 및 지금까지의 대화와 함께 %@(으)로 전송됩니다. 주기, 기분 같은 기록은 절대 전송되지 않습니다. 키는 이 iPhone의 키체인에 보관됩니다."
           }
         }
       }
     },
-    "With each question, the text below goes to %@, with your question and the talk so far. If it looks things up, older days follow. Entries like cycle, mood and blood tests are never sent. The key stays in the Keychain of this iPhone.": {
+    "With each question, the text below goes to %@, with your question and the talk so far. If it looks things up, older days follow. Entries like cycle and mood are never sent. The key stays in the Keychain of this iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With each question, the text below goes to %@, with your question and the talk so far. If it looks things up, older days follow. Entries like cycle, mood and blood tests are never sent. The key stays in the Keychain of this iPhone."
+            "value": "With each question, the text below goes to %@, with your question and the talk so far. If it looks things up, older days follow. Entries like cycle and mood are never sent. The key stays in the Keychain of this iPhone."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit jeder Frage geht der Text unten an %@, dazu deine Frage und das Gespräch bis dahin. Schaut der Coach etwas nach, folgen ältere Tage. Einträge wie Zyklus, Stimmung und Blutwerte werden nie gesendet. Der Schlüssel bleibt im Schlüsselbund dieses iPhones."
+            "value": "Mit jeder Frage geht der Text unten an %@, dazu deine Frage und das Gespräch bis dahin. Schaut der Coach etwas nach, folgen ältere Tage. Einträge wie Zyklus und Stimmung werden nie gesendet. Der Schlüssel bleibt im Schlüsselbund dieses iPhones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À chaque question, le texte ci-dessous va à %@, avec votre question et la discussion. S’il fait des recherches, des jours plus anciens suivent. Cycle, humeur et analyses de sang ne sont jamais envoyés. La clé reste dans le trousseau de cet iPhone."
+            "value": "À chaque question, le texte ci-dessous va à %@, avec votre question et la discussion. S’il fait des recherches, des jours plus anciens suivent. Cycle et humeur ne sont jamais envoyés. La clé reste dans le trousseau de cet iPhone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con cada pregunta, el texto de abajo va a %@, junto a tu pregunta y la charla. Si busca algo, siguen días anteriores. Ciclo, ánimo y análisis de sangre nunca se envían. La clave se queda en el llavero de este iPhone."
+            "value": "Con cada pregunta, el texto de abajo va a %@, junto a tu pregunta y la charla. Si busca algo, siguen días anteriores. Ciclo y ánimo nunca se envían. La clave se queda en el llavero de este iPhone."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A cada pergunta, o texto abaixo vai para %@, com sua pergunta e a conversa. Se ele procurar algo, dias anteriores seguem. Ciclo, humor e exames de sangue nunca são enviados. A chave fica nas Chaves deste iPhone."
+            "value": "A cada pergunta, o texto abaixo vai para %@, com sua pergunta e a conversa. Se ele procurar algo, dias anteriores seguem. Ciclo e humor nunca são enviados. A chave fica nas Chaves deste iPhone."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Z każdym pytaniem poniższy tekst trafia do %@, wraz z pytaniem i rozmową. Gdy trener czegoś szuka, idą też starsze dni. Cykl, nastrój i badania krwi nigdy nie są wysyłane. Klucz zostaje w pęku kluczy tego iPhone’a."
+            "value": "Z każdym pytaniem poniższy tekst trafia do %@, wraz z pytaniem i rozmową. Gdy trener czegoś szuka, idą też starsze dni. Cykl i nastrój nigdy nie są wysyłane. Klucz zostaje w pęku kluczy tego iPhone’a."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "С каждым вопросом текст ниже уходит в %@ вместе с вопросом и беседой. Если тренер что-то ищет, уходят и прошлые дни. Цикл, настроение и анализы не отправляются никогда. Ключ хранится в связке ключей этого iPhone."
+            "value": "С каждым вопросом текст ниже уходит в %@ вместе с вопросом и беседой. Если тренер что-то ищет, уходят и прошлые дни. Цикл и настроение не отправляются никогда. Ключ хранится в связке ключей этого iPhone."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مع كل سؤال يذهب النص أدناه إلى %@ مع سؤالك والمحادثة. وإذا بحث المدرب تتبعه أيام أقدم. لا تُرسل أبدًا الدورة والمزاج وتحاليل الدم. يبقى المفتاح في سلسلة مفاتيح هذا الـiPhone."
+            "value": "مع كل سؤال يذهب النص أدناه إلى %@ مع سؤالك والمحادثة. وإذا بحث المدرب تتبعه أيام أقدم. لا تُرسل أبدًا الدورة والمزاج. يبقى المفتاح في سلسلة مفاتيح هذا الـiPhone."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每次提问时，下面的文字会连同你的问题和对话发送给 %@。若教练查找内容，更早的日子也会发送。周期、心情和血检永不发送。密钥保存在此 iPhone 的钥匙串中。"
+            "value": "每次提问时，下面的文字会连同你的问题和对话发送给 %@。若教练查找内容，更早的日子也会发送。周期和心情永不发送。密钥保存在此 iPhone 的钥匙串中。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "質問のたびに、下の文と質問、会話が%@に送られます。調べる場合は過去の日も送られます。周期、気分、血液検査は決して送信しません。キーはこのiPhoneのキーチェーンに残ります。"
+            "value": "質問のたびに、下の文と質問、会話が%@に送られます。調べる場合は過去の日も送られます。周期、気分は決して送信しません。キーはこのiPhoneのキーチェーンに残ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "질문할 때마다 아래 글이 질문, 대화와 함께 %@에 전송됩니다. 찾아보는 경우 지난 날도 전송됩니다. 주기, 기분, 혈액 검사는 절대 보내지 않습니다. 키는 이 iPhone의 키체인에 남습니다."
+            "value": "질문할 때마다 아래 글이 질문, 대화와 함께 %@에 전송됩니다. 찾아보는 경우 지난 날도 전송됩니다. 주기, 기분은 절대 보내지 않습니다. 키는 이 iPhone의 키체인에 남습니다."
           }
         }
       }

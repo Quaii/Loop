@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.32, taken from the code. Every new version updates this list.
+Version 0.33, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet
@@ -87,7 +87,7 @@ Version 0.32, taken from the code. Every new version updates this list.
 - On the iPhone with Apple's model, with ChatGPT, Grok or OpenRouter by signing in, with a key for Claude, OpenAI, Gemini, Grok or Mistral, or with your own server
 - Looks up older days and draws charts, if you allow it
 - One line on Today, if you want it
-- Shows what is sent. Cycle, mood and blood values never are
+- Shows what is sent. Cycle and mood never are
 
 ## Band
 

@@ -158,14 +158,6 @@ enum EdgeCopy {
                 if let n = r.text(2)?.trimmingCharacters(in: .whitespacesAndNewlines), !n.isEmpty { past.notes.append(Entry(.note(n), at: at, id: NoopBackup.id("edge-note", day), source: "edge", changed: at)) }
             }
         }
-        if db.has("lab_result") {
-            let names = ["glucose_fasting": "glucose", "cholesterol_total": "cholesterol", "vitamin_d": "vitaminD", "vitamin_b12": "b12"]
-            let known: Set = ["ferritin", "hemoglobin", "hba1c", "ldl", "hdl", "triglycerides", "tsh", "crp", "creatinine", "alt", "folate", "iron"]
-            try db.each("SELECT marker, taken_on, value, unit FROM lab_result") { r in
-                guard let key = r.text(0), let day = r.text(1), let at = moment(day, 12), let v = r.number(2), let unit = r.text(3) else { return }
-                past.notes.append(Entry(.blood(BloodValue(marker: names[key] ?? (known.contains(key) ? key : NoopBackup.words(key)), value: v, unit: unit, low: nil, high: nil)), at: at, id: NoopBackup.id("edge-lab", key, day), source: "edge", changed: at))
-            }
-        }
         return past
     }
 }

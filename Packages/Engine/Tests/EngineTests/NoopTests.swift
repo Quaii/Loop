@@ -83,12 +83,12 @@ final class NoopTests: XCTestCase {
         for backup in [dir.appendingPathComponent("b.noopbak"), file] {   // As a zip, and once more as the bare database.
             let taken = try await health.importNoop(backup)
             XCTAssertEqual(taken.results, 1); XCTAssertGreaterThanOrEqual(taken.recorded, 1)
-            XCTAssertEqual([taken.answers, taken.lifts, taken.values], backup == file ? [0, 0, 0] : [2, 1, 1])
+            XCTAssertEqual([taken.answers, taken.lifts], backup == file ? [0, 0] : [2, 1])
         }
         // The answers are about the day before the morning NOOP keeps them under.
         let entries = await health.notebook.all(), about = entries.filter { Vault.key(Vault.day($0.at + Health.offset($0.at))) == Vault.key(day - 101) }.compactMap(\.content)
-        XCTAssertEqual(entries.count, 5); XCTAssertTrue(about.contains(.habit("alcohol", true))); XCTAssertTrue(about.contains(.habit("Share your bed", false))); XCTAssertTrue(about.contains(.note("Two beers")))
-        XCTAssertTrue(entries.contains { $0.content == .blood(BloodValue(marker: "ferritin", value: 55, unit: "µg/L", low: 30, high: 400)) })
+        XCTAssertEqual(entries.count, 4); XCTAssertTrue(about.contains(.habit("alcohol", true))); XCTAssertTrue(about.contains(.habit("Share your bed", false))); XCTAssertTrue(about.contains(.note("Two beers")))
+        XCTAssertFalse(entries.contains { if case .blood = $0.content { true } else { false } }, "Blood tests stay out.")
         XCTAssertEqual(entries.compactMap { e in if case .workout(let s) = e.content { s.sets } else { nil } }, [[LiftSet(exercise: "squat", reps: 5, kg: 80), LiftSet(exercise: "Cable fly", reps: 12, kg: 0)]])
         let bands = await health.vault.bands(), families = await health.families
         XCTAssertEqual(bands, ["noop-my-whoop"]); XCTAssertEqual(families, ["noop-my-whoop": "whoop5"])

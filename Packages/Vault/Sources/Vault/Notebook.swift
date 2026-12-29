@@ -38,7 +38,7 @@ public struct HeartTrace: Codable, Equatable, Sendable {
     public init(result: String, pulse: Int, samples: [Int], rate: Int = 100) { self.result = result; self.pulse = pulse; self.samples = samples; self.rate = rate }
 }
 
-/// A value from a blood test, with the range its laboratory gives.
+/// A value from a blood test. The app no longer has them (since 0.33). This only stays so that older notebooks and backups can still be read.
 public struct BloodValue: Codable, Equatable, Hashable, Sendable {
     public var marker: String, value: Double, unit: String, low: Double?, high: Double?
     public init(marker: String, value: Double, unit: String, low: Double? = nil, high: Double? = nil) { self.marker = marker; self.value = value; self.unit = unit; self.low = low; self.high = high }

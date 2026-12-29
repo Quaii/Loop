@@ -13,10 +13,10 @@ extension FileOrigin {
         switch self {
         case .loop: tr("A .loop file you saved before, also from another iPhone. It adds to what is here and deletes nothing.")
         case .whoop: tr("In the WHOOP app, open More, App Settings, Data Export. You get a ZIP file by email. The app reads it here on this iPhone.")
-        case .noop: tr("In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over, and the days are calculated anew here.")
-        case .forge, .aura, .zhoop: tr("In \(name), save a backup to Files. Recordings, results, your changes, the journal, sets with weights and blood values come over.")
+        case .noop: tr("In NOOP, make a backup under Backup & Sync and save it to Files. Recordings, results, your changes, the journal and sets with weights come over, and the days are calculated anew here.")
+        case .forge, .aura, .zhoop: tr("In \(name), save a backup to Files. Recordings, results, your changes, the journal and sets with weights come over.")
         case .atria: tr("In Atria, tap the export symbol on the page of the band and save the ZIP to Files. Days, nights, workouts and sets come over, the recorded heart rate doesn't.")
-        case .edge: tr("In Edge, export the full database as a .db file. Results, nights, workouts, sets, the journal and lab results come over. Recordings don't, Edge only keeps them for a few days.")
+        case .edge: tr("In Edge, export the full database as a .db file. Results, nights, workouts, sets and the journal come over. Recordings don't, Edge only keeps them for a few days.")
         }
     }
 }
@@ -162,7 +162,7 @@ struct ImportCards: View {
         do {
             let taken = try await model.importFile(url) { if isReading { stage = .reading($0) } }
             from = taken.origin
-            let more = [taken.answers > 0 ? tr("Journal answers: \(taken.answers)") : nil, taken.lifts > 0 ? tr("Strength workouts: \(taken.lifts)") : nil, taken.values > 0 ? tr("Blood values: \(taken.values)") : nil].compactMap { $0 }
+            let more = [taken.answers > 0 ? tr("Journal answers: \(taken.answers)") : nil, taken.lifts > 0 ? tr("Strength workouts: \(taken.lifts)") : nil].compactMap { $0 }
             withAnimation(.quick) { stage = .done(taken.origin, [tr("Imported days: \(max(taken.results, taken.recorded))")] + more) }
         }
         catch let e as WhoopExport.Trouble { fail(e == .damaged ? tr("The file is damaged. Download it again.") : tr("This isn't a WHOOP export.")) }

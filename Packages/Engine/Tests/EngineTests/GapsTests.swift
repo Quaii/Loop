@@ -36,16 +36,4 @@ final class GapsTests: XCTestCase {
         XCTAssertEqual(m.sleep.change, 30); XCTAssertEqual(m.workouts, .init(now: 30, before: 31)); XCTAssertEqual(m.first, Vault.key(19_971))
         XCTAssertNil(WeekReport(all, workouts: { _ in 1 }, ending: Vault.key(20_000), length: 12, before: 31).workouts.before)
     }
-
-    func testReadingALabReport() {
-        let found = LabReport.values(["Dr. Example, 12.03.2026", "Hämoglobin   14,8 g/dl   13,5 - 17,5", "HbA1c 5.4 % 4.0-6.0", "Ferritin 85 µg/l 30 – 400", "LDL-Cholesterin 96 mg/dl < 116", "HDL-Cholesterol 58 mg/dL > 40",
-                                      "Cholesterin gesamt 182 mg/dl <200", "LDL/HDL ratio 1.7", "25-OH-Vitamin D 32.5 ng/mL 30-100", "Vitamin B12 412 pg/ml 197 - 771", "TSH 1,9 mIU/l 0,4 - 4,0", "Kreatinin i. Urin 90 mg/dl", "Transferrin 250 mg/dl", "ALT (GPT) 24 U/l < 50", "Colesterol LDL 101 mg/dL", "Ferritin 01.02.2026"])
-        XCTAssertEqual(found, [
-            .init(marker: "hemoglobin", value: 14.8, unit: "g/dL", low: 13.5, high: 17.5), .init(marker: "hba1c", value: 5.4, unit: "%", low: 4, high: 6), .init(marker: "ferritin", value: 85, unit: "µg/L", low: 30, high: 400),
-            .init(marker: "ldl", value: 96, unit: "mg/dL", high: 116), .init(marker: "hdl", value: 58, unit: "mg/dL", low: 40), .init(marker: "cholesterol", value: 182, unit: "mg/dL", high: 200),
-            .init(marker: "vitaminD", value: 32.5, unit: "ng/mL", low: 30, high: 100), .init(marker: "b12", value: 412, unit: "pg/mL", low: 197, high: 771), .init(marker: "tsh", value: 1.9, unit: "mU/L", low: 0.4, high: 4), .init(marker: "alt", value: 24, unit: "U/L", high: 50),
-        ])
-        XCTAssertEqual(LabReport.value("Ferritin 85 g/I 30 - 400")?.unit, "µg/L"); XCTAssertEqual(LabReport.value("TSH 1,9 mU/I 0,4 - 4,0")?.unit, "mU/L"); XCTAssertEqual(LabReport.value("GPT (ALT) 24 U/1 < 50")?.value, 24)
-        XCTAssertNil(LabReport.value("Iron")); XCTAssertNil(LabReport.value("Glucose see page 2"))
-    }
 }

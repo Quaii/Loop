@@ -60,9 +60,6 @@ public enum Sample {
             if back >= 6, (back - 6) % 28 < 5 { add(.bleeding([1, 3, 3, 2, 1][4 - (back - 6) % 28]), d, 9) }
         }
         add(.sign("cramps"), today - 10, 9)
-        for (back, ferritin, vitamin) in [(38, 61.0, 34.0), (220, 38.0, 18.0)] {
-            for v in [BloodValue(marker: "ferritin", value: ferritin, unit: "µg/L", low: 30, high: 300), .init(marker: "vitaminD", value: vitamin, unit: "ng/mL", low: 30, high: 100), .init(marker: "ldl", value: back == 38 ? 104 : 121, unit: "mg/dL", low: nil, high: 116), .init(marker: "hba1c", value: 5.2, unit: "%", low: 4, high: 5.6)] { add(.blood(v), today - back, 8.5) }
-        }
         var run = Session(sport: "running", start: at(today - 2, 7), end: at(today - 2, 7) + 2_460)
         run.pulse = 148; run.highest = 171; run.kcal = 486; run.strain = 12.6
         // A loop through a park.

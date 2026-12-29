@@ -254,7 +254,7 @@ final class NoopBackup {
         return out
     }
 
-    /// The journal, the sets with weights and the values from blood tests. Each gets an id made from what it is, so reading the backup twice doesn't double it.
+    /// The journal and the sets with weights. Each gets an id made from what it is, so reading the backup twice doesn't double it.
     func notes(_ offset: (Int) -> Int) throws -> [Entry] {
         func day(_ key: String, hour: Int) -> Int? { Vault.day(key: key).flatMap { d in d * 86_400 >= Self.earliest && d * 86_400 < latest ? d * 86_400 - offset(d * 86_400) + hour * 3_600 : nil } }
         var out: [Entry] = []
@@ -271,13 +271,6 @@ final class NoopBackup {
             out += said.values.map(\.entry)
         }
         for s in try lifts() { out.append(Entry(.workout(s), at: s.start, id: Self.id("lift", "\(s.start)", s.sport), source: "noop", changed: s.end)) }
-        if db.has("labMarker") {
-            try db.each("SELECT id, markerKey, category, takenAt, value, unit, referenceText FROM labMarker WHERE value IS NOT NULL") { r in
-                guard let id = r.text(0), let key = r.text(1), r.text(2) == "bloodPanel", let at = r.int(3), at >= Self.earliest, at < latest, let v = r.number(4), let unit = r.text(5) else { return }
-                let (low, high) = Self.range(r.text(6) ?? "")
-                out.append(Entry(.blood(BloodValue(marker: Self.markers[key] ?? Self.words(key.hasPrefix("custom_") ? String(key.dropFirst(7)) : key), value: v, unit: unit, low: low, high: high)), at: at, id: Self.id("lab", id, key), source: "noop", changed: at))
-            }
-        }
         return Array(Dictionary(out.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }).values).sorted { $0.at < $1.at }
     }
 
@@ -316,8 +309,6 @@ final class NoopBackup {
     }
     private static let habits = [("did you drink any alcohol?", "alcohol"), ("have any alcoholic drinks?", "alcohol"), ("did you have caffeine late in the day?", "lateCaffeine"), ("did you view a screen in bed?", "screen"), ("did you eat close to bedtime?", "lateMeal"),
                                  ("did you feel stressed?", "stress"), ("did you use a sauna?", "sauna"), ("did you feel sick or ill?", "ill"), ("did you take magnesium?", "magnesium"), ("did you read before bed?", "reading")]
-    private static let markers = ["total_cholesterol": "cholesterol", "ldl": "ldl", "hdl": "hdl", "triglycerides": "triglycerides", "fasting_glucose": "glucose", "hba1c": "hba1c", "ferritin": "ferritin", "iron": "iron", "haemoglobin": "hemoglobin", "vitamin_d": "vitaminD",
-                                  "vitamin_b12": "b12", "folate": "folate", "tsh": "tsh", "crp": "crp", "creatinine": "creatinine", "alt": "alt"]
     private static let exercises = ["squat": "squat", "back squat": "squat", "front squat": "frontSquat", "deadlift": "deadlift", "romanian deadlift": "romanianDeadlift", "bench press": "benchPress", "incline bench press": "inclineBench", "overhead press": "overheadPress", "shoulder press": "overheadPress",
                                     "bent over row": "row", "barbell row": "row", "pull up": "pullUp", "lat pulldown": "latPulldown", "dip": "dip", "push up": "pushUp", "bicep curl": "curl", "biceps curl": "curl", "hammer curl": "hammerCurl", "triceps extension": "tricepsExtension", "lateral raise": "lateralRaise", "face pull": "facePull",
                                     "leg press": "legPress", "lunge": "lunge", "leg curl": "legCurl", "leg extension": "legExtension", "calf raise": "calfRaise", "hip thrust": "hipThrust", "plank": "plank"]
@@ -326,13 +317,6 @@ final class NoopBackup {
         return exercises[l] ?? (l.hasSuffix("s") ? exercises[String(l.dropLast())] : nil) ?? String(name.prefix(60))
     }
     static func words(_ key: String) -> String { let w = key.replacingOccurrences(of: "_", with: " "); return w.prefix(1).uppercased() + w.dropFirst() }
-    /// "30 - 400", "< 5" or "> 40", as people copy it from the report.
-    static func range(_ text: String) -> (Double?, Double?) {
-        let t = text.replacingOccurrences(of: ",", with: "."), n = t.split { !($0.isNumber || $0 == ".") }.compactMap { Double($0) }
-        if n.count == 2, n[0] < n[1] { return (n[0], n[1]) }
-        if n.count == 1 { if t.contains("<") || t.contains("≤") { return (nil, n[0]) }; if t.contains(">") || t.contains("≥") { return (n[0], nil) } }
-        return (nil, nil)
-    }
 
     /// Weight, height, age and the like, if they were set there.
     func person(_ now: Person, year: Int) -> Person {

@@ -74,7 +74,7 @@ public actor Health {
         return export.days.count
     }
 
-    public struct Taken: Equatable, Sendable { public var recorded = 0, results = 0, answers = 0, lifts = 0, values = 0, origin = FileOrigin.whoop; public init() {} }
+    public struct Taken: Equatable, Sendable { public var recorded = 0, results = 0, answers = 0, lifts = 0, origin = FileOrigin.whoop; public init() {} }
 
     /// Takes over a backup of the NOOP app: its recordings, its results for days without any, and what the person changed or set there.
     /// Nothing that is here already is replaced. The days are calculated by the next `update`.
@@ -134,7 +134,7 @@ public actor Health {
         let notes = await unknown(all)
         try await notebook.add(notes)
         var asked: [String: Int] = [:]
-        for n in notes { switch n.content { case .habit(let h, _): taken.answers += 1; asked[h, default: 0] += 1; case .workout: taken.lifts += 1; case .blood: taken.values += 1; default: break } }
+        for n in notes { switch n.content { case .habit(let h, _): taken.answers += 1; asked[h, default: 0] += 1; case .workout: taken.lifts += 1; default: break } }
         // The journal goes on with the questions the person answered most.
         let new = asked.filter { $0.value >= 3 && !wishes.habits.contains($0.key) }.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(12).map(\.key)
         if !new.isEmpty { wishes.habits += new; try write(wishes, "wishes") }

@@ -94,7 +94,7 @@ private struct CoachAccountPage: View {
                 SettingsSection {
                     Toggle("Use for the coach", isOn: Binding { used == service } set: { save(); used = $0 ? service : .none }).switchTint()
                     PageLink { CoachModels(service: service, account: account, name: $account.model) } label: { LabeledContent("Model") { Text(verbatim: account.model.isEmpty ? tr("Choose a model") : account.model).lineLimit(1).truncationMode(.middle) } }
-                } footer: { Text("Entries like cycle, mood and blood tests are never sent. Keys and sign-ins stay in the Keychain of this iPhone.") }
+                } footer: { Text("Entries like cycle and mood are never sent. Keys and sign-ins stay in the Keychain of this iPhone.") }
                 SettingsSection { PageLink { SentWithEach(service: service) } label: { Text("What is sent") } }
             }
             if service != .chatgpt, grok == nil, saved != CoachAccount(service) { SettingsSection { Button("Remove", role: .destructive) { isRemoving = true } } }

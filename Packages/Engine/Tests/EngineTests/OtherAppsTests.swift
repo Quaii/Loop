@@ -45,8 +45,8 @@ final class OtherAppsTests: XCTestCase {
         for f in [file, packed] { XCTAssertEqual(FileOrigin.of(f), .edge) }
         let health = try Health(folder: dir.appendingPathComponent("health"))
         let taken = try await health.importFile(packed), again = try await health.importFile(file)
-        XCTAssertEqual([taken.results, taken.answers, taken.lifts, taken.values], [1, 2, 1, 1]); XCTAssertEqual(taken.origin, .edge)
-        XCTAssertEqual([again.answers, again.lifts, again.values], [0, 0, 0])
+        XCTAssertEqual([taken.results, taken.answers, taken.lifts], [1, 2, 1]); XCTAssertEqual(taken.origin, .edge)
+        XCTAssertEqual([again.answers, again.lifts], [0, 0])
         let days = await health.days(), r = try XCTUnwrap(days.first)
         XCTAssertEqual(days.count, 1); XCTAssertEqual(r.day, key); XCTAssertEqual(r.daily.recovery, 71); XCTAssertEqual(r.daily.restingHr, 52); XCTAssertEqual(r.daily.strain, 50); XCTAssertEqual(r.daily.efficiency, 0.92)
         XCTAssertEqual(r.night, m..<m + 25_000); XCTAssertEqual(r.workouts.map(\.sport), ["strength"]); XCTAssertEqual(r.sleeps.first?.stagesJSON?.contains("unobserved"), false)
