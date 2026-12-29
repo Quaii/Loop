@@ -204,7 +204,6 @@ struct BodyMore: View {
             VStack(spacing: 10) {
                 NavigationLink { WeightPage() } label: { WeightTile() }.buttonStyle(CardPress())
                 QuickRow {
-                    QuickTile("Blood tests", "testtube.2", .stress) { BloodPage() }
                     if !model.wishes.tracksCycle, model.person.sex != "male" { QuickTile("Cycle", "circle.dotted.circle", .heart) { CyclePage() } }
                     QuickTile("Ill or night shift", "bed.double.fill", .sleep) { PausePage() }
                 }

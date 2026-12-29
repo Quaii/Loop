@@ -25,6 +25,8 @@ public struct Wishes: Codable, Equatable, Sendable {
     // From here on optional, or a file from before could not be read any more.
     public var pauses: [Pause]?
     public var trial: Trial?
+    /// Strength workouts to do again.
+    public var plans: [LiftPlan]?
 
     public init() {}
 }

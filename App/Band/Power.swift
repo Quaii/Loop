@@ -33,7 +33,7 @@ struct PowerPage: View {
                 uses("Live heart rate", "Only while you see it")
                 uses("Workout in the app", "Until you end it")
                 uses("Route", "Only when switched on")
-                uses("Moving sky", "Only on Home")
+                uses("Moving sky", "Only on Today")
             }
         }
         .haptic(.selection, trigger: rhythm)

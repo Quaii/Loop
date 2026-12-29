@@ -19,7 +19,8 @@ import SwiftUI
                 .environment(\.isColorful, colorful)
                 .environment(\.locale, language.locale).environment(\.layoutDirection, language.layoutDirection)
                 .tint(.plain).scrollIndicators(.hidden)
-                .background { ThemeSetter(theme: theme) }
+                .background { ThemeSetter(theme: LateNight.shared.isOn ? .late : theme) }
+                .onChange(of: theme, initial: true) { LateNight.shared.look() }
                 .task {
                     #if DEBUG
                     // A workout that begins before anything is loaded, as from Control Center.
@@ -30,7 +31,7 @@ import SwiftUI
                 }
                 .onOpenURL { model.keeper.offered = Pairing(link: $0) }
                 .onChange(of: phase) {
-                    if phase == .active { model.wake(); Task { await HomeIcon.tidy(); await Updates.shared.ask() } }
+                    if phase == .active { model.wake(); LateNight.shared.look(); Task { await HomeIcon.tidy(); await Updates.shared.ask() } }
                     if phase == .background { Model.planBackground() }
                 }
         }

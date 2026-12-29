@@ -48,12 +48,12 @@ extension SettingsForm {
         header = AnyView(HStack(spacing: 8) { HeaderWords(small: small, large: large).accessibilityAddTraits(.isHeader); Spacer(minLength: 8); end() }
             .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.vertical, 4))
     }
-    /// With something in the middle that takes the whole space the title and the end leave free.
+    /// With the days beside the title. Their place never depends on the title or on what is at the end, so nothing jumps between two pages.
     init(_ large: String, middle: some View, top: some View, @ViewBuilder end: () -> some View, @ViewBuilder content: () -> Content) {
         self.init(nil, content: content)
         self.top = AnyView(top)
-        header = AnyView(HStack(spacing: 8) { HeaderWords(small: "", large: large).layoutPriority(1); middle.frame(minWidth: 96); end() }
-            .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.vertical, 4))
+        header = AnyView(HStack(spacing: 8) { HeaderWords(small: "", large: large).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 16); middle.frame(width: DayStrip.size.width, height: DayStrip.size.height); end().frame(width: 62, alignment: .trailing).padding(.bottom, 16) }
+            .padding(.leading, 20).padding(.trailing, 14).padding(.top, 2))
     }
 }
 

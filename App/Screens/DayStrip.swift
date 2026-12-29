@@ -9,7 +9,7 @@ import SwiftUI
     @ObservationIgnored var toggle: () -> Void = {}
 }
 
-/// The first page of a part with its days in the line of the title. They take whatever the title leaves free, in every language.
+/// The first page of a part with its days in the line of the title. They stand in the same place on every page and in every language.
 struct DayForm<End: View, Content: View>: View {
     let title: String, used: Set<Date>
     @Binding var day: Date
@@ -28,6 +28,11 @@ struct DayForm<End: View, Content: View>: View {
     }
 }
 
+extension Color {
+    /// The number of the current day in every calendar, whichever day is picked.
+    static let today = Color(dark: 0xFFD24D, light: 0xC93400)
+}
+
 /// The days beside the title. The picked one is always in the middle, and those beside it fade out. They roll under the finger, and a pull down opens the month.
 struct DayStrip: View {
     @Binding var day: Date
@@ -43,7 +48,9 @@ struct DayStrip: View {
 
     /// Where the days are drawn right now, also in the middle of an animation, so a finger can catch them there.
     final class Seen { var place: CGFloat = 0 }
-    private static let cell: CGFloat = 42
+    /// As large as in the calendar itself.
+    private static let cell: CGFloat = 53, height: CGFloat = 60
+    static let size = CGSize(width: 188, height: 76)
 
     private var today: Date { Calendar.current.startOfDay(for: .now) }
     private var side: CGFloat { direction == .rightToLeft ? -1 : 1 }
@@ -53,9 +60,12 @@ struct DayStrip: View {
 
     var body: some View {
         RollingDays(place: place, width: width, cell: Self.cell, side: side, today: today, used: used, seen: seen)
-            .frame(maxWidth: .infinity).frame(height: 52)
-            .background { RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.14)).frame(width: 36, height: 46) }
-            .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.36), .init(color: .black, location: 0.64), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing) }
+            .frame(maxWidth: .infinity).frame(height: Self.height)
+            .background { RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.14)).frame(width: Self.cell, height: Self.height) }
+            .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.34), .init(color: .black, location: 0.66), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing) }
+            // The handle is below the days. Once the month is open it is at the end of that.
+            .overlay(alignment: .bottom) { Capsule().fill(Color.primary.opacity(0.22)).frame(width: 36, height: 5).offset(y: 12).opacity(1 - Double(min(pull.level * 3, 1))) }
+            .padding(.bottom, 16)
             .contentShape(.rect)
             .onTapGesture { p in
                 let to = Int((place + (p.x - width / 2) * side / Self.cell).rounded())
@@ -110,15 +120,15 @@ private struct RollingDays: View, Animatable {
         ZStack {
             ForEach(Array(middle - reach...middle + reach), id: \.self) { i in
                 let d = Calendar.current.date(byAdding: .day, value: i, to: today) ?? today
-                VStack(spacing: 1) {
-                    Text(verbatim: names.name(of: d)).font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
-                    Text(verbatim: d.formatted(.inApp.day()).filter(\.isNumber)).font(.subheadline.weight(i == 0 ? .bold : .medium)).monospacedDigit()
-                        .foregroundStyle(i == 0 || i == middle || used.contains(d) ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft))
+                VStack(spacing: 0) {
+                    Text(verbatim: names.name(of: d)).font(.caption.weight(.medium)).foregroundStyle(i == 0 ? AnyShapeStyle(Color.today) : AnyShapeStyle(Color.soft)).frame(height: 22)
+                    Text(verbatim: d.formatted(.inApp.day()).filter(\.isNumber)).font(.subheadline.weight(i == 0 || i == middle ? .bold : .medium)).monospacedDigit()
+                        .foregroundStyle(i == 0 ? AnyShapeStyle(Color.today) : i == middle || used.contains(d) ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft)).frame(height: 38)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6).frame(width: cell).opacity(i > 0 ? 0.55 : 1)
                 .offset(x: (CGFloat(i) - place) * cell)
             }
         }
-        .dynamicTypeSize(...DynamicTypeSize.xLarge).frame(width: width, height: 52).clipped()
+        .dynamicTypeSize(...DynamicTypeSize.xLarge).frame(width: width, height: 60).clipped()
     }
 }

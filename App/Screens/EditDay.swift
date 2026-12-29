@@ -11,6 +11,8 @@ struct EditDay: View {
     @Environment(Model.self) private var model
     @State private var asleep = Date.now
     @State private var awake = Date.now
+    @State private var lay = Date.now
+    @State private var up = Date.now
     @State private var from = Date.now
     @State private var to = Date.now
     @State private var isReady = false
@@ -26,10 +28,12 @@ struct EditDay: View {
             if isImported { SettingsSection { Text("This day comes from the WHOOP app. Only its workouts can be named.") } }
             else if part == .sleep {
                 SettingsSection {
-                    DatePicker("Asleep", selection: $asleep, in: nightRange)
-                    DatePicker("Awake", selection: $awake, in: nightRange)
-                    Button("Save the night") { correct { $0.night = seconds(asleep, awake) } }.disabled(awake.timeIntervalSince(asleep) < 1_800 || awake.timeIntervalSince(asleep) > 64_800)
-                    if hasOwnNight { Button("Back to automatic") { correct { $0.night = nil } } }
+                    DatePicker("Lay down", selection: $lay, in: nightRange)
+                    DatePicker("Fell asleep", selection: $asleep, in: nightRange)
+                    DatePicker("Woke up", selection: $awake, in: nightRange)
+                    DatePicker("Got up", selection: $up, in: nightRange)
+                    Button("Save the night") { save() }.disabled(lay > asleep || up < awake || awake.timeIntervalSince(asleep) < 1_800 || awake.timeIntervalSince(asleep) > 64_800)
+                    if hasOwnNight { Button("Back to automatic") { correct { $0.night = nil; $0.lay = nil; $0.up = nil } } }
                 }
             }
             if part == .sleep, !isImported, now.night != nil {
@@ -71,9 +75,24 @@ struct EditDay: View {
             isReady = true
             if let n = now.night { asleep = Date(timeIntervalSince1970: Double(n.lowerBound)); awake = Date(timeIntervalSince1970: Double(n.upperBound)) }
             else { asleep = day.addingTimeInterval(-3_600); awake = day.addingTimeInterval(7 * 3_600) }
+            lay = now.bed?.lay?.date ?? asleep; up = now.bed?.up?.date ?? awake
+            // A time found by itself can lie a little beyond the night.
+            lay = min(lay, asleep); up = max(up, awake)
             let start = part == .sleep ? 13.0 : 17, length = part == .sleep ? 1_800.0 : 3_600
             from = min(day.addingTimeInterval(start * 3_600), .now); to = min(day.addingTimeInterval(start * 3_600 + length), .now)
-            hasOwnNight = await model.correction(record).night != nil
+            hasOwnNight = await isOwn()
+        }
+    }
+
+    private func isOwn() async -> Bool { let c = await model.correction(record); return c.night != nil || c.lay != nil || c.up != nil }
+    /// Only what was really changed is kept, so that the rest still follows the recordings.
+    private func save() {
+        let night = seconds(asleep, awake), isNew = now.night.map { abs($0.lowerBound - night.lowerBound) >= 60 || abs($0.upperBound - night.upperBound) >= 60 } ?? true
+        let from = Int(lay.timeIntervalSince1970), to = Int(up.timeIntervalSince1970), old = now.bed
+        correct { c in
+            if isNew { c.night = night }
+            if abs((old?.lay ?? night.lowerBound) - from) >= 60 { c.lay = from }
+            if abs((old?.up ?? night.upperBound) - to) >= 60 { c.up = to }
         }
     }
 
@@ -84,7 +103,7 @@ struct EditDay: View {
     private func correct(_ change: @escaping (inout Correction) -> Void) {
         Task {
             await model.correct(record, change)
-            hasOwnNight = await model.correction(record).night != nil
+            hasOwnNight = await isOwn()
         }
     }
 }

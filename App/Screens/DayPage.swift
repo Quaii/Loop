@@ -52,7 +52,7 @@ private struct DayContent: View, Equatable {
             .padding(.bottom, 12).allowsHitTesting(!editing.isOn)
             CardBoard(cards: cards, limit: limit, stage: stage)
             Button { if editing.isOn { editing.isAdding = true } else { editing.begin() } } label: {
-                Text(editing.isOn ? "Add cards" : "Edit Home").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).padding(.horizontal, 16).frame(height: 44).contentShape(.capsule)
+                Text(editing.isOn ? "Add cards" : "Edit Today").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).padding(.horizontal, 16).frame(height: 44).contentShape(.capsule)
             }
             .buttonStyle(SureTap()).padding(.top, 4)
         }

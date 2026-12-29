@@ -69,7 +69,7 @@ struct OnboardingView: View {
             }
         case .focus:
             fitting {
-                heading(tr("What matters to you?"), tr("Home shows the cards that fit. Pick as many as you like, or none to see everything."))
+                heading(tr("What matters to you?"), tr("Today shows the cards that fit. Pick as many as you like, or none to see everything."))
                 FocusPicker()
                 Spacer(minLength: 0)
             }

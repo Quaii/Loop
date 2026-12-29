@@ -191,6 +191,12 @@ public enum Scorer {
                                workouts: rows, rest: performance, needHours: need.map { $0 / 60 })
         record.night = night
         record.bed = BedTimes.find(main.sorted { $0.lowerBound < $1.lowerBound }, given: correction?.night, s, family: family)
+        if let night, correction?.lay != nil || correction?.up != nil {
+            var bed = record.bed ?? BedTimes(asleep: night.lowerBound, woke: night.upperBound)
+            if let lay = correction?.lay { bed.asleep = bed.asleep ?? night.lowerBound; bed.lay = min(lay, bed.asleep!) }
+            if let up = correction?.up { bed.woke = bed.woke ?? night.upperBound; bed.up = max(up, bed.woke!) }
+            record.bed = bed
+        }
         record.stepHours = stepHours(today(s.steps) { $0.ts }, family == .whoop4 ? today(s.gravity) { $0.ts } : [], start: start, person)
         if correction?.night == nil, let night, let last = s.hr.map(\.ts).max(), last - night.upperBound < 1_800 { record.stillAsleep = true; record.bed?.woke = nil; record.bed?.up = nil }
         record.consistency = consistency

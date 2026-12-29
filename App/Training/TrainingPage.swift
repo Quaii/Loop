@@ -79,6 +79,11 @@ struct TrainingPage: View {
                 FitnessTile()
                 GoalsTile(day: day)
                 HalfYear()
+                QuickRow {
+                    QuickTile("Strength", "dumbbell.fill", .strain) { StrengthPage() }
+                    QuickTile("Fastest", "stopwatch.fill", .health) { FastestPage() }
+                    QuickTile("Sports", "figure.run", .stress) { SportCostPage() }
+                }
             }
         }
         .task(id: PulseOf(day: day, record: model.days[day])) { pulse = await model.pulse(on: day) }

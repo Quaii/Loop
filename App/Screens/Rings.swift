@@ -28,7 +28,7 @@ struct Ring: View {
 }
 
 /// The scores of a day. Three of them are the rings on Home, in the order a day has them.
-enum Score: Identifiable {
+enum Score: String, Identifiable {
     case sleep, recovery, strain, stress
     static let rings = [sleep, recovery, strain]
     var id: Self { self }

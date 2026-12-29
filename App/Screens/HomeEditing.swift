@@ -380,7 +380,7 @@ struct AddCards: View {
         let open = order.all.filter(hidden.contains)
         NavigationStack {
             SettingsForm(Text("Add cards")) {
-                if open.isEmpty { Empty(icon: "square.grid.2x2", title: "All cards are on Home", text: "Tap the minus on a card to take it away.") }
+                if open.isEmpty { Empty(icon: "square.grid.2x2", title: "All cards are on Today", text: "Tap the minus on a card to take it away.") }
                 CardFlow(keepsSizes: true) {
                     ForEach(open) { card in
                         Button { withAnimation(.move) { hidden.set(card, hidden: false); order.append(card) } } label: {

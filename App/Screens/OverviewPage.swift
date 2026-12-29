@@ -88,6 +88,7 @@ struct OverviewPage: View {
             VStack(spacing: 10) {
                 large
                 QuickRow {
+                    QuickTile("Calendar", "square.grid.3x3.fill", .health) { ScoreCalendar() }
                     QuickTile("Timeline", "calendar", .sleep) { TimelinePage() }
                     QuickTile("Report", "doc.text.fill", .strain) { WeekPage() }
                     QuickTile("Compare", "circle.grid.cross.fill", .stress) { ComparePage() }

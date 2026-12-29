@@ -445,7 +445,7 @@ struct HomeCalendar: View {
     private func cell(_ day: CalendarDay) -> some View {
         let hasResults = used.contains(day.id), isToday = day.id == today, isFuture = day.id > today
         return Text(day.number).font(.subheadline.weight(isToday ? .bold : .medium)).monospacedDigit()
-            .foregroundStyle(isToday ? AnyShapeStyle(.primary) : day.id == chosen || hasResults ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft))
+            .foregroundStyle(isToday ? AnyShapeStyle(Color.today) : day.id == chosen || hasResults ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft))
             .opacity(day.isInMonth ? (isFuture ? 0.55 : 1) : mix(isFuture ? 0.55 : 1, 0.35, monthPart))
             .frame(width: cellWidth, height: rowHeight)
             .contentShape(.rect)

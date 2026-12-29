@@ -18,6 +18,8 @@ public struct Correction: Codable, Equatable, Sendable {
     public var added: [Workout] = [], removed: [Range<Int>] = [], names: [Name] = []
     /// Sleep during the day. Both came later than the rest, so older files don't have them.
     public var naps: [Range<Int>]?, removedNaps: [Range<Int>]?
+    /// Lying down and getting up.
+    public var lay: Int?, up: Int?
 
     public init() {}
 

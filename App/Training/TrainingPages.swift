@@ -8,6 +8,7 @@ struct StartWorkoutPage: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("lastSport") private var sport = "running"
     @State private var showsAll = false
+    @State private var plan: UUID?
     /// Stay in their places while the page is open.
     @State private var usual: [String] = []
     @AppStorage("recordsRoute") private var route = true
@@ -24,6 +25,7 @@ struct StartWorkoutPage: View {
                     ForEach(usual, id: \.self) { id in SportTile(icon: Sports.icon(id), name: Sports.name(id), isPicked: sport == id) { withAnimation(.quick) { sport = id } } }
                     SportTile(icon: "square.grid.2x2.fill", name: tr("All sports"), isPicked: false) { showsAll = true }
                 }
+                if sport == "strength" { PlanRows(picked: $plan) }
                 if Sports.isOutside(sport) { SettingsSection { Toggle("Record the route", isOn: $route).switchTint() } footer: { if route { Text("The route stays on this iPhone. Only the piece of map around it is loaded from Apple.") } } }
                 SettingsSection {
                     Toggle("Intervals", isOn: $intervals.isOn).switchTint()
@@ -45,7 +47,7 @@ struct StartWorkoutPage: View {
             .navigationDestination(isPresented: $showsAll) { SportChoice(sport: $sport) }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             .bottomBar {
-                MainButton("Start", Sports.icon(sport)) { UserDefaults.standard.set(try? JSONEncoder().encode(intervals), forKey: "intervals"); dismiss(); model.startWorkout(sport, route: route && Sports.isOutside(sport), intervals: intervals) }
+                MainButton("Start", Sports.icon(sport)) { UserDefaults.standard.set(try? JSONEncoder().encode(intervals), forKey: "intervals"); dismiss(); model.startWorkout(sport, route: route && Sports.isOutside(sport), intervals: intervals, plan: sport == "strength" ? model.wishes.plans?.first { $0.id == plan } : nil) }
                     .padding(.horizontal, 20).padding(.bottom, 8)
             }
         }
@@ -134,6 +136,7 @@ struct LiveWorkoutPage: View {
     }
 
     @ViewBuilder private func strength(_ t: Training) -> some View {
+        PlanLeft()
         SettingsSection {
             ForEach(Array(t.sets.enumerated()), id: \.offset) { i, s in
                 HStack(spacing: 10) { Text(verbatim: Lifts.name(s.exercise)); Spacer(minLength: 6); Text(verbatim: "\(s.reps) × \(Mass.short(s.kg))").foregroundStyle(Color.soft).monospacedDigit(); Button { t.removeSet(i) } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(Color.soft).accessibilityLabel("Delete") }.minimumScaleFactor(0.75)
@@ -214,15 +217,16 @@ struct SessionParts: View {
             let best = Dictionary(grouping: session.sets.filter { $0.kg > 0 }, by: \.exercise).compactMapValues { $0.map(\.best).max() }.sorted { $0.key < $1.key }
             if !best.isEmpty { SettingsSection { ForEach(best, id: \.key) { b in LabeledContent { Text(verbatim: Mass.text(b.value, 0)).monospacedDigit() } label: { Text(verbatim: Lifts.name(b.key)) }.lineLimit(1) } } header: { Text("One-rep max") } footer: { Text("Estimated from your sets.") } }
         }
+        if !session.sets.isEmpty { KeepPlan(sets: session.sets) }
         if !session.laps.isEmpty { SettingsSection("Laps") { ForEach(Array(session.laps.enumerated()), id: \.offset) { i, at in LabeledContent { Text(verbatim: LiveWorkoutPage.clock(at - (i > 0 ? session.laps[i - 1] : 0))).monospacedDigit() } label: { Text(verbatim: "\(i + 1)").monospacedDigit() } } } }
     }
 }
 
 extension Model {
-    func startWorkout(_ sport: String, route: Bool = false, intervals: Intervals = Intervals()) {
+    func startWorkout(_ sport: String, route: Bool = false, intervals: Intervals = Intervals(), plan: LiftPlan? = nil) {
         let today = Calendar.current.startOfDay(for: .now), pulse = days.filter { $0.key > today.addingTimeInterval(-15 * 86_400) }.compactMap { $0.value.daily.restingHr }
         strap.setLive(true)
-        training.start(sport, route: route, intervals: intervals, person: person, resting: pulse.isEmpty ? 60 : Double(pulse.reduce(0, +)) / Double(pulse.count), highest: person.maxHeartRate, strap: strap)
+        training.start(sport, route: route, intervals: intervals, plan: plan, person: person, resting: pulse.isEmpty ? 60 : Double(pulse.reduce(0, +)) / Double(pulse.count), highest: person.maxHeartRate, strap: strap)
     }
 
     func endWorkout() async { if let s = training.finish() { await save(s) } }

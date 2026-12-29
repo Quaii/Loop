@@ -69,6 +69,8 @@ enum RestTimer {
     private(set) var restUntil: Date?
     private(set) var restPulse: Int?
     var sets: [LiftSet] { session?.sets ?? [] }
+    /// The saved strength workout that is being done again.
+    private(set) var plan: LiftPlan?
     var isPresented = false
 
     @ObservationIgnored private weak var strap: Strap?
@@ -84,8 +86,9 @@ enum RestTimer {
     private static let draft = "workoutDraft"
     private static var now: Int { Int(Date.now.timeIntervalSince1970) }
 
-    func start(_ sport: String, route: Bool, intervals: Intervals, person: Person, resting: Double, highest: Double?, strap: Strap) {
+    func start(_ sport: String, route: Bool, intervals: Intervals, plan: LiftPlan? = nil, person: Person, resting: Double, highest: Double?, strap: Strap) {
         guard session == nil else { return }
+        self.plan = plan
         session = Session(sport: sport, start: Self.now, end: Self.now)
         live = LiveWorkout(person: person, sport: sport, resting: resting, highest: highest)
         points = []; meters = 0; seconds = 0; pausedAt = nil; self.intervals = intervals; self.strap = strap; last = .over; zone = 0; newZone = nil; restUntil = nil; restPulse = nil
@@ -173,7 +176,7 @@ enum RestTimer {
         return s
     }
     func close() {
-        clock?.cancel(); clock = nil; session = nil; live = nil; isPresented = false
+        clock?.cancel(); clock = nil; session = nil; plan = nil; live = nil; isPresented = false
         strap?.pulsed = { _ in }; strap?.keepsLive = false; strap = nil; restUntil = nil; restPulse = nil
         places?.stopUpdatingLocation(); places = nil; isLocating = false
         WorkoutControl.act = { _ in }

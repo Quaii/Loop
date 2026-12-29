@@ -18,8 +18,8 @@ struct CoachSettings: View {
             if service != .none {
                 SettingsSection {
                     Toggle("Look things up", isOn: $looksUp).switchTint()
-                    Toggle("A line on Home", isOn: Binding { line ?? (service == .apple) } set: { line = $0; UserDefaults.standard.set($0, forKey: Coach.lineKey) }).switchTint()
-                } footer: { if service.isRemote { Text("Looking up lets the coach fetch older days, workouts and trends by itself, which then go to \(service.name) too. The line on Home asks once every morning.") } else { Text("Lets the coach look at older days by itself. The line on Home is made once every morning.") } }
+                    Toggle("A line on Today", isOn: Binding { line ?? (service == .apple) } set: { line = $0; UserDefaults.standard.set($0, forKey: Coach.lineKey) }).switchTint()
+                } footer: { if service.isRemote { Text("Looking up lets the coach fetch older days, workouts and trends by itself, which then go to \(service.name) too. The line on Today asks once every morning.") } else { Text("Lets the coach look at older days by itself. The line on Today is made once every morning.") } }
             }
         }
         .onAppear { ready = Set(CoachService.allCases.filter { $0.isRemote && CoachAccount.saved($0).isUsable($0) }) }

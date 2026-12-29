@@ -5,7 +5,7 @@ enum TourStep: Int, CaseIterable {
     case menu, parts, add, cards
 
     var title: LocalizedStringKey {
-        switch self { case .menu: "Swipe right for the menu"; case .parts: "Swipe from part to part"; case .add: "Swipe up on the bar"; case .cards: "Hold a card to arrange Home" }
+        switch self { case .menu: "Swipe right for the menu"; case .parts: "Swipe from part to part"; case .add: "Swipe up on the bar"; case .cards: "Hold a card to arrange Today" }
     }
     var text: LocalizedStringKey {
         switch self {

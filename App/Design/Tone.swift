@@ -115,6 +115,8 @@ struct Scenery: View {
 
 struct Landscape: View {
     let mood: Mood?
+    /// Nil follows the app.
+    var isLate: Bool?
     @State private var isShown = true
     @Environment(\.isInFront) private var isInFront
     @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
@@ -122,7 +124,8 @@ struct Landscape: View {
     var body: some View {
         GeometryReader { space in
             if let mood {
-                let sky = scene == .weather ? Self.sky : nil, c = sky.map(SkyView.colors) ?? mood.colors
+                let sky = scene == .weather ? Self.sky : nil, day = sky.map(SkyView.colors) ?? mood.colors, isLate = isLate ?? LateNight.shared.isOn
+                let c = isLate ? (high: day.high.mixed(with: .black, 0.74), low: day.low.mixed(with: .black, 0.8), hill: day.hill.mixed(with: .black, 0.75)) : day
                 Scenery(colors: c, sky: sky, moves: isShown && isInFront)
                     .frame(width: space.size.width, height: space.size.height).clipped()
                     .background { PageBacking(color: c.high) }

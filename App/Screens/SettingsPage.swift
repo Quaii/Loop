@@ -70,10 +70,15 @@ struct RowIcon: View {
 struct LookPage: View {
     @AppStorage(Haptics.key) private var haptics = true
     @AppStorage(Color.colorfulKey) private var colorful = true
+    @AppStorage(LateNight.key) private var late = false
+    @AppStorage(Theme.key) private var theme = Theme.system
 
     var body: some View {
         SettingsForm(Text("Appearance")) {
-            SettingsSection { ThemePicker() }
+            SettingsSection {
+                ThemePicker()
+                if theme != .late { Toggle("Late night by itself", isOn: $late).switchTint().onChange(of: late) { LateNight.shared.look() } }
+            } footer: { Text("Late night is darker and warmer. By itself it comes at 22:00 and goes at 6:00.") }
             SettingsSection("Background") { ScenePicker() }
             HomeIconPicker()
             SettingsSection {
