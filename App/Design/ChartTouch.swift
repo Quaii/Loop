@@ -5,7 +5,9 @@ import SwiftUI
 struct Still<Key: Equatable, Content: View>: View, Equatable {
     let key: Key
     let content: () -> Content
+    /// The words and numbers on the axis are the app's language too.
+    private let language = AppLanguage.current
     init(_ key: Key, @ViewBuilder content: @escaping () -> Content) { self.key = key; self.content = content }
     var body: some View { content() }
-    nonisolated static func == (a: Self, b: Self) -> Bool { MainActor.assumeIsolated { a.key == b.key } }
+    nonisolated static func == (a: Self, b: Self) -> Bool { MainActor.assumeIsolated { a.key == b.key && a.language == b.language } }
 }

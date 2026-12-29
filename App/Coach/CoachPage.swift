@@ -201,7 +201,7 @@ struct CoachLine: View {
     @Environment(Model.self) private var model
     var body: some View {
         if let t = model.coach.line(for: Model.key(day)) {
-            HStack(alignment: .firstTextBaseline, spacing: 9) { Image(systemName: "sparkles").foregroundStyle(Color.soft).accessibilityHidden(true); Text(verbatim: t) }
+            HStack(alignment: .firstTextBaseline, spacing: 9) { Image(systemName: "sparkles").foregroundStyle(Color.soft).accessibilityHidden(true); Text(verbatim: t).lineLimit(2, reservesSpace: true).minimumScaleFactor(0.8) }
                 .font(.subheadline).padding(14).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
         }
     }

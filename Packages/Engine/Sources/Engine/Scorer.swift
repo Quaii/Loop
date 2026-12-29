@@ -82,7 +82,7 @@ public struct Person: Codable, Equatable, Sendable {
 /// never the whole history, so it takes as long after three years as in the first week.
 public enum Scorer {
     /// Raised whenever the calculations change what comes out of them.
-    public static let recipe = 9
+    public static let recipe = 10
     /// A night can begin long before the day it belongs to.
     static let lookback = 30 * 3_600
     /// Results older than this stay as they are, unless the person asks for a new calculation.
@@ -190,8 +190,9 @@ public enum Scorer {
         var record = DayRecord(day: day, origin: .band, recipe: recipe, daily: r.daily.with(avgHrv: hrv, recovery: recovery, strain: strain).with(steps: steps), sleeps: sleeps.sorted { $0.startTs < $1.startTs },
                                workouts: rows, rest: performance, needHours: need.map { $0 / 60 })
         record.night = night
+        record.bed = BedTimes.find(main.sorted { $0.lowerBound < $1.lowerBound }, given: correction?.night, s, family: family)
         record.stepHours = stepHours(today(s.steps) { $0.ts }, family == .whoop4 ? today(s.gravity) { $0.ts } : [], start: start, person)
-        if correction?.night == nil, let night, let last = s.hr.map(\.ts).max(), last - night.upperBound < 1_800 { record.stillAsleep = true }
+        if correction?.night == nil, let night, let last = s.hr.map(\.ts).max(), last - night.upperBound < 1_800 { record.stillAsleep = true; record.bed?.woke = nil; record.bed?.up = nil }
         record.consistency = consistency
         record.stress = StressScorer.score(start: start, pulse: pulse, gravity: today(s.gravity) { $0.ts }, sleeps: sleeps.map { $0.effectiveStartTs..<max($0.endTs, $0.effectiveStartTs) },
                                            workouts: rows.map { $0.startTs..<max($0.endTs, $0.startTs) }, before: before)

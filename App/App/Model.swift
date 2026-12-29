@@ -32,9 +32,12 @@ import WidgetKit
     private(set) var older: Health.Older?
     /// When a backup was restored that can still be undone.
     private(set) var goesBack: Date?
-    /// The coach was asked for from outside of the app.
-    /// A night that was tapped on Home. The part about sleep shows it.
-    var opensSleep: Date?
+    /// A night that was tapped on Home. The bar goes to Sleep and the page there shows the day. Two views answer to it, so neither may take it back:
+    /// the other one would find nothing, and the tap would be lost.
+    struct Visit: Equatable { let day: Date, at = Date.now }
+    private(set) var visit: Visit?
+    func openSleep(_ day: Date) { visit = Visit(day: day) }
+    /// The coach was asked for from Home or from outside of the app.
     var opensCoach = false
     /// Whether the sample is on show, or about to be.
     private(set) var showsSample = Model.startsWithSample

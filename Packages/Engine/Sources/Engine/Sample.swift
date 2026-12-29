@@ -133,6 +133,8 @@ public enum Sample {
                          sleeps: [CachedSleepSession(startTs: start, endTs: t, efficiency: daily.efficiency, restingHr: resting, avgHrv: hrv, stagesJSON: json)],
                          rest: min(98, asleep / 5), needHours: 8)
         r.night = start..<t
+        // From the day itself, so that everything else in the sample stays as it was.
+        r.bed = BedTimes(lay: start - (9 + d * 7 % 17) * 60, asleep: start, woke: t, up: t + (4 + d * 11 % 23) * 60)
         let average = min(max(1.05 + g.normal() * 0.25, 0.4), 2), high = Int(max(0, average - 0.6) * 90), medium = Int(average * 260)
         r.consistency = min(max(84 + g.normal() * 6, 55), 98)
         let active = Int(max(0, (daily.strain ?? 0) - 30) * 1.4)

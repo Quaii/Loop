@@ -8,8 +8,7 @@ struct Ring: View {
     let part: Double?, value: String, color: Color
     var unit = "", size: CGFloat = 88
 
-    /// Large rings get a finer line.
-    private var width: CGFloat { size > 120 ? size * 0.055 : size * 0.07 }
+    private var width: CGFloat { size * 0.07 }
 
     var body: some View {
         ZStack {
@@ -22,6 +21,8 @@ struct Ring: View {
             .lineLimit(1).minimumScaleFactor(0.6).padding(size * 0.13)
         }
         .frame(width: size, height: size).padding(size * 0.035)
+        // A ring begins at the top and runs clockwise in every language. Mirrored, its turn would put the start at the bottom.
+        .environment(\.layoutDirection, .leftToRight)
         .animation(.move, value: part)
     }
 }
@@ -77,35 +78,17 @@ extension Double {
     func digits(_ n: Int) -> String { formatted(.number.precision(.fractionLength(n)).locale(AppLanguage.current.locale)) }
 }
 
-/// The ring a page is about. The line gets stronger towards its end, where a white dot marks the value.
+/// The ring a page is about: the one from Home, only larger.
 struct BigRing: View {
     let score: Score, value: Double?
     var size: CGFloat = 164, name: Text?
-    /// The part of the ring to reach, from 0 to 1.
-    var goal: ClosedRange<Double>?
     @Environment(\.tones) private var tones
 
     var body: some View {
-        let ring = score.ring(value, tones: tones), width = size * 0.085, part = min(max(ring.part ?? 0, 0), 1)
-        ZStack {
-            Circle().stroke(Color.primary.opacity(0.12), lineWidth: width)
-            if let goal { Circle().trim(from: goal.lowerBound, to: min(goal.upperBound, 1)).stroke(Color.primary.opacity(0.2), lineWidth: width).rotationEffect(.degrees(-90)) }
-            if part > 0.002 {
-                Circle().trim(from: 0, to: part)
-                    .stroke(AngularGradient(colors: [ring.color.opacity(0.45), ring.color], center: .center, startAngle: .zero, endAngle: .degrees(360 * part)), style: StrokeStyle(lineWidth: width, lineCap: .butt))
-                    .rotationEffect(.degrees(-90))
-                // The round start of the line, as faint as the line is there.
-                Circle().trim(from: 0.5, to: 1).fill(ring.color.opacity(0.45)).rotationEffect(.degrees(-90)).frame(width: width, height: width).offset(y: -size / 2)
-                Circle().fill(ring.color).frame(width: width, height: width).overlay { Circle().fill(.white).padding(width * 0.2) }
-                    .shadow(color: ring.color.opacity(0.7), radius: 7).offset(y: -size / 2).rotationEffect(.degrees(360 * part))
-            }
-            VStack(spacing: 0) {
-                Figure(score.text(value), font: .system(size: size * 0.29), unit: .system(size: size * 0.13))
-                if let name { name.font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.7) }
-            }
-            .padding(.horizontal, size * 0.14)
+        VStack(spacing: 7) {
+            score.ring(value, tones: tones, size: size)
+            if let name { name.font(.subheadline.weight(.semibold)).lineLimit(1) }
         }
-        .frame(width: size, height: size).padding(width / 2).animation(.move, value: part)
     }
 }
 
@@ -121,7 +104,7 @@ struct RingRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(Score.rings) { score in
-                if let day, score == .sleep { Button { model.opensSleep = day } label: { ring(score) }.buttonStyle(CardPress()) }
+                if let day, score == .sleep { Button { model.openSleep(day) } label: { ring(score) }.buttonStyle(CardPress()) }
                 else if let day { NavigationLink { ScorePage(score: score, day: day) } label: { ring(score) }.buttonStyle(CardPress()) } else { ring(score) }
             }
         }

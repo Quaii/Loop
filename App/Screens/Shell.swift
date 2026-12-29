@@ -104,8 +104,7 @@ struct Shell: View {
         .onChange(of: isLifting) { if !isLifting { if liftFrom != nil { drop(speed: 0) }; isPull = nil } }
         .onChange(of: phase) { if phase != .active, tour == nil { liftFrom = nil; asideFrom = nil; lift.hold(at: isAdding ? 1 : 0); aside.hold(at: isOpen ? 1 : 0) } }
         .onChange(of: model.opensCoach, initial: true) { if model.opensCoach { model.opensCoach = false; move(open: false); if isAdding { add(false) }; sidePages[part] = .coach } }
-        .onChange(of: model.opensSleep) {
-            guard model.opensSleep != nil else { return }
+        .onChange(of: model.visit) {
             // Something opened there earlier would lie over the night.
             sidePages[.sleep] = nil
             if !isSleepAtRoot { sleepID = UUID(); isSleepAtRoot = true }

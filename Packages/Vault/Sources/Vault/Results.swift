@@ -16,6 +16,19 @@ public struct StressDay: Codable, Equatable, Sendable {
     }
 }
 
+/// The four times around a night, in seconds since 1970. What the recordings don't tell is nil.
+public struct BedTimes: Codable, Equatable, Sendable {
+    /// Lying down after the last steps, and the first steps after waking.
+    public var lay: Int?, asleep: Int?, woke: Int?, up: Int?
+
+    public init(lay: Int? = nil, asleep: Int? = nil, woke: Int? = nil, up: Int? = nil) { self.lay = lay; self.asleep = asleep; self.woke = woke; self.up = up }
+
+    /// Minutes from lying down to sleep.
+    public var fallingAsleep: Double? { lay.flatMap { l in asleep.map { Double(max(0, $0 - l)) / 60 } } }
+    /// Minutes from waking to getting up.
+    public var gettingUp: Double? { woke.flatMap { w in up.map { Double(max(0, $0 - w)) / 60 } } }
+}
+
 /// Everything worked out or entered for one day. Small, and kept for good.
 public struct DayRecord: Codable, Equatable, Sendable {
     public enum Origin: String, Codable, Sendable { case band, whoopExport, noop }
@@ -32,6 +45,8 @@ public struct DayRecord: Codable, Equatable, Sendable {
     public var needHours: Double?
     /// From falling asleep to getting up, without naps.
     public var night: Range<Int>?
+    /// How long it took to fall asleep and to get up.
+    public var bed: BedTimes?
     /// The recordings end while the person still sleeps, so the scores of the night are not final.
     public var stillAsleep: Bool?
     /// How alike the last nights were, 0 to 100.

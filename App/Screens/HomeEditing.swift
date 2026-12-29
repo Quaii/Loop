@@ -199,11 +199,12 @@ struct CardBoard: View {
 private struct HomeSlot: View, Equatable {
     let card: HomeCard, cards: DayCards, size: CardSize, isOn: Bool, isLifted: Bool, isAtEnd: Bool
     let remove: () -> Void, step: (Int) -> Void, resize: () -> Void
+    var language = AppLanguage.current
     @Environment(\.accessibilityReduceMotion) private var isStill
 
     nonisolated static func == (a: Self, b: Self) -> Bool {
         MainActor.assumeIsolated {
-            a.card == b.card && a.size == b.size && a.isOn == b.isOn && a.isLifted == b.isLifted && a.isAtEnd == b.isAtEnd
+            a.card == b.card && a.size == b.size && a.isOn == b.isOn && a.isLifted == b.isLifted && a.isAtEnd == b.isAtEnd && a.language == b.language
                 && a.cards.day == b.cards.day && a.cards.isEmpty == b.cards.isEmpty && a.cards.isLoading == b.cards.isLoading && a.cards.pulse == b.cards.pulse && a.cards.record == b.cards.record
         }
     }

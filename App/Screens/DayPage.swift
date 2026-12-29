@@ -17,13 +17,14 @@ struct DayPage: View {
     @Environment(Model.self) private var model
     @State private var pulse: [PulsePoint]?
     private let editing = HomeEditing.shared
+    private struct Words: Equatable { let record: DayRecord, language: AppLanguage }
 
     var body: some View {
         // Coming into view must not draw it again, so the page below doesn't hear of it.
         DayContent(day: day, record: record, isEmpty: isEmpty, pulse: pulse, limit: isShown ? DayStage.all : stage.cards, stage: stage).equatable()
             .sheet(isPresented: Binding { isShown && editing.isAdding } set: { editing.isAdding = $0 }) { AddCards(cards: DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse ?? [], isLoading: pulse == nil, model: model)).environment(model) }
             .onChange(of: isShown, initial: true) { if isShown { editing.front = day } }
-            .task(id: record) { pulse = isEmpty ? [] : await model.pulse(on: day); await model.coach.makeLine(model) }
+            .task(id: Words(record: record, language: .current)) { pulse = isEmpty ? [] : await model.pulse(on: day); await model.coach.makeLine(model) }
     }
 }
 
@@ -31,10 +32,14 @@ private struct DayContent: View, Equatable {
     let day: Date, record: DayRecord, isEmpty: Bool, pulse: [PulsePoint]?
     /// How many cards are there already. A page out of sight gets them one by one.
     let limit: Int, stage: DayStage
+    /// Another language changes every word here, though no value.
+    private let language = AppLanguage.current
     @Environment(Model.self) private var model
     private let editing = HomeEditing.shared
 
-    nonisolated static func == (a: Self, b: Self) -> Bool { a.day == b.day && a.limit == b.limit && a.isEmpty == b.isEmpty && a.pulse == b.pulse && a.record == b.record }
+    init(day: Date, record: DayRecord, isEmpty: Bool, pulse: [PulsePoint]?, limit: Int, stage: DayStage) { self.day = day; self.record = record; self.isEmpty = isEmpty; self.pulse = pulse; self.limit = limit; self.stage = stage }
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.day == b.day && a.limit == b.limit && a.isEmpty == b.isEmpty && a.pulse == b.pulse && a.record == b.record && a.language == b.language }
 
     var body: some View {
         let cards = DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse ?? [], isLoading: pulse == nil, model: model)
@@ -119,11 +124,12 @@ struct CardLink: View {
     var body: some View {
         let face = CardFace(card: card, cards: cards, size: size), day = cards.day
         switch card {
-        case .coach, .log: face
+        case .log: face
+        case .coach: Button { cards.model.opensCoach = true } label: { face }.buttonStyle(CardPress())
         case .workouts: VStack(spacing: 10) { ForEach(cards.model.workouts(on: day), id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isSmall: size == .small) }.buttonStyle(CardPress()) } }
         case .timeline: link(face) { TimeOfDayPage(day: day) }
         case .tonight: link(face) { NeedPage() }
-        case .sleep, .regularity, .missing: Button { cards.model.opensSleep = day } label: { face }.buttonStyle(CardPress())
+        case .sleep, .regularity, .missing: Button { cards.model.openSleep(day) } label: { face }.buttonStyle(CardPress())
         case .battery, .week: link(face) { ScorePage(score: .recovery, day: day) }
         case .stress: link(face) { ScorePage(score: .stress, day: day) }
         default: if let vital = card.vital { link(face) { VitalPage(vital: vital, day: day) } } else { link(face) { ScorePage(score: .strain, day: day) } }
@@ -139,24 +145,19 @@ private struct Words: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            if let sentence {
-                ViewThatFits(in: .horizontal) {
-                    Text(verbatim: sentence).font(.headline).lineLimit(1)
-                    Text(verbatim: sentence).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    // Too long for one line: one sentence on each.
-                    Text(verbatim: sentence.replacingOccurrences(of: ". ", with: ".\n")).font(.headline).lineLimit(2).minimumScaleFactor(0.7)
-                }
-            }
+            // Always one line in the same size, whatever the day and the language.
+            if let sentence { Text(verbatim: sentence).font(.headline).lineLimit(1).minimumScaleFactor(0.8) }
             if let detail { Text(verbatim: detail).font(.subheadline).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.7) }
         }
         .multilineTextAlignment(.center).padding(.horizontal, 2).frame(maxWidth: .infinity).accessibilityElement(children: .combine)
     }
 
     private var sentence: String? {
-        let recovery = Score.recovery.value(record).map { v in switch Scale.recovery(v) { case .high: tr("Your recovery is good."); case .medium: tr("Your recovery is okay."); case .low: tr("Your recovery is low.") } }
-        let sleep = Score.sleep.value(record).map { $0 >= 85 ? tr("You slept enough.") : $0 >= 70 ? tr("You almost slept enough.") : tr("You slept too little.") }
-        let both = [recovery, sleep].compactMap { $0 }, code = AppLanguage.current.locale.language.languageCode?.identifier ?? ""
-        return both.isEmpty ? nil : both.joined(separator: ["zh", "ja"].contains(code) ? "" : " ")
+        let recovery = Score.recovery.value(record).map { v in switch Scale.recovery(v) { case .high: tr("good recovery"); case .medium: tr("okay recovery"); case .low: tr("low recovery") } }
+        let sleep = Score.sleep.value(record).map { $0 >= 85 ? tr("enough sleep") : $0 >= 70 ? tr("almost enough sleep") : tr("too little sleep") }
+        let both = [recovery, sleep].compactMap { $0 }, locale = AppLanguage.current.locale, code = locale.language.languageCode?.identifier ?? ""
+        guard let first = both.first else { return nil }
+        return first.prefix(1).uppercased(with: locale) + first.dropFirst() + both.dropFirst().map { (code == "zh" ? "，" : code == "ja" ? "、" : code == "ar" ? "، " : ", ") + $0 }.joined()
     }
 
     private var detail: String? {

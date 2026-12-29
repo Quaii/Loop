@@ -7,6 +7,12 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.30", notes: [
+            Note(icon: "calendar", tone: .stress, text: tr("The calendar now sits beside the title. Pull it down for the month and the year.")),
+            Note(icon: "moon.fill", tone: .sleep, text: tr("Sleep shows how long you took to fall asleep and to get up.")),
+            Note(icon: "globe", tone: .strain, text: tr("Changing the language now changes every word on Home at once.")),
+            Note(icon: "circle.circle.fill", tone: .heart, text: tr("The circles look the same on every page.")),
+            Note(icon: "hand.tap.fill", tone: .health, text: tr("Cards open reliably, even while the page is still coming to rest."))]),
         Release(version: "0.29", notes: [
             Note(icon: "hand.draw.fill", tone: .stress, text: tr("Cards on Home follow your finger, and many can also be flat.")),
             Note(icon: "rectangle.grid.2x2.fill", tone: .sleep, text: tr("Sleep, Training and Body show more at first glance.")),

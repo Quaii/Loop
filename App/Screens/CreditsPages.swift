@@ -85,7 +85,7 @@ struct LicensesPage: View {
         Work(name: "BioLog", by: "@kbank918", user: "kbank918", license: .polyform, file: "LICENSE", use: "Strain and regularity", notice: [noop]),
         Work(name: "OpenStrap", by: "@OpenStrap", user: "OpenStrap", license: .mit, file: "OpenStrap-LICENSE.txt", use: "Reading the ECG"),
         Work(name: "whoop-formulas", by: "@majcheradam", user: "majcheradam", license: .mit, file: "whoop-formulas-LICENSE.txt", use: "Formulas of the scores"),
-        Work(name: "Aura", by: "@gdorgian", user: "gdorgian", license: .polyform, file: "LICENSE", use: "Its icon on the import page",
+        Work(name: "Aura", by: "@gdorgian", user: "gdorgian", license: .polyform, file: "LICENSE", use: "Falling asleep and getting up",
              notice: [noop, "Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop", "Required Notice: Copyright 2026 gdorgian (Aura) – https://github.com/gdorgian/aura – https://x.com/Busy__K"]),
         Work(name: "Zhoop", by: "@hackyguru", user: "hackyguru", license: .polyform, file: "LICENSE", use: "Its icon on the import page", notice: [noop]),
         Work(name: "Atria", by: "@adidshaft", user: "adidshaft", license: .mit, file: "Atria-LICENSE.txt", use: "Its icon on the import page"),

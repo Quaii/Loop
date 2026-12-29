@@ -87,7 +87,7 @@ struct BodyPage: View {
         let r = model.days[day].flatMap { n in n.isRunning() || Vital.allCases.allSatisfy { v in v.value(n) == nil } ? nil : n }, summary = r.map { HealthSummary($0, day: day, model: model) }
         // Nobody but WHOOP can work out blood oxygen, so it is only there when an import brought it.
         let vitals = Vital.allCases.filter { v in v != .oxygen || r.flatMap(v.value) != nil }, outside = summary?.outside ?? [], words = words(summary, day)
-        SettingsForm(tr("Body")) { DayBar(day: Binding { day } set: { picked = $0 == latest ? nil : $0 }, used: nights) } content: {
+        DayForm(tr("Body"), day: Binding { day } set: { picked = $0 == latest ? nil : $0 }, used: nights) {
             NavigationLink { BodyAgePage() } label: { AgeTop(day: day) }.buttonStyle(CardPress())
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: words.large).font(.title2.weight(.semibold))
@@ -219,7 +219,7 @@ private struct AgeTop: View {
     @Environment(Model.self) private var model
     var body: some View {
         let own = model.person.age(on: day), age = model.fitness(on: day)?.age
-        CircleTop { AgeOrb(age: age, own: own, size: 124) } words: {
+        CircleTop { AgeOrb(age: age, own: own, size: 128) } words: {
             Text("Body age").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft)
             Text(verbatim: age.map { BodyAgePage.words($0 - own) } ?? tr("After about two weeks")).font(.title3.weight(.semibold))
         }

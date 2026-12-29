@@ -1,3 +1,4 @@
+import Observation
 import os
 import SwiftUI
 
@@ -25,8 +26,16 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Asked for with every text on screen, so it is kept in memory.
-    static var current: AppLanguage { memory.withLock { $0.language } }
+    /// Asked for with every text on screen, so it is kept in memory. A view that asks is drawn anew when another language is chosen.
+    static var current: AppLanguage {
+        watch.registrar.access(watch, keyPath: \.turn)
+        return memory.withLock { $0.language }
+    }
+    private final class Watch: Observable, Sendable {
+        let registrar = ObservationRegistrar()
+        var turn: Int { 0 }
+    }
+    private static let watch = Watch()
 
     private struct Memory: Sendable {
         var language = AppLanguage(rawValue: UserDefaults.standard.string(forKey: AppLanguage.key) ?? "") ?? .system
@@ -38,7 +47,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     /// Screens change at once. What iOS itself shows for the app, such as permission questions, follows at the next start.
     @MainActor static func choose(_ language: AppLanguage) {
         UserDefaults.standard.set(language.rawValue, forKey: key)
-        memory.withLock { $0.language = language }
+        watch.registrar.withMutation(of: watch, keyPath: \.turn) { memory.withLock { $0.language = language } }
         if language == .system { UserDefaults.standard.removeObject(forKey: "AppleLanguages") } else { UserDefaults.standard.set([language.rawValue], forKey: "AppleLanguages") }
         #if os(iOS)
         // Navigation bars and lists belong to the system, which would keep the old reading direction until the next start.

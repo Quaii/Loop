@@ -16,7 +16,7 @@ struct ScorePage: View {
         SettingsForm(Text(score.name)) {
             if score == .sleep { HomeCalendar(used: Set(model.days.keys), selection: $day).padding(.bottom, -18) }
             if let r = model.days[day], score != .sleep {
-                ScoreTop(score: score, day: day, record: r)
+                ScoreTop(score: score, day: day, record: r, namesDay: true)
                 switch score {
                 case .sleep: EmptyView()
                 case .recovery: recovery(r)
@@ -24,7 +24,7 @@ struct ScorePage: View {
                 case .stress: stress(r)
                 }
             } else if score == .sleep { SleepDay(day: day) }
-            else { NoResults(score: score, day: day) }
+            else { NoResults(score: score, day: day, namesDay: true) }
         }
         .toolbar {
             if score == .strain, let r = model.days[day] { ToolbarItem(placement: .topBarTrailing) { NavigationLink("Edit") { EditDay(day: day, record: r, part: score) } } }
@@ -88,10 +88,25 @@ struct SleepDetails: View {
                     .init("Light", stage: .light, text: \.hoursAndMinutes) { $0.daily.lightMin },
                     .init("Deep", stage: .deep, text: \.hoursAndMinutes) { $0.daily.deepMin },
                 ])
+                if let bed = r.bed { BedRows(bed: bed) }
                 Shares(score: .sleep, day: day)
             }
             Note("The score compares how long you slept with what you needed. It also counts how regular and how sound your nights are.")
         }
+    }
+}
+
+/// When the person lay down, fell asleep, woke and got up.
+private struct BedRows: View {
+    let bed: BedTimes
+    var body: some View {
+        SettingsSection("Times") {
+            row("Lay down", bed.lay); row("Fell asleep", bed.asleep); row("Woke up", bed.woke); row("Got up", bed.up)
+        }
+        Note("Lying down begins after your last steps, and getting up is your first steps. The band can't see the bed itself, so both are estimates.")
+    }
+    @ViewBuilder private func row(_ name: LocalizedStringKey, _ t: Int?) -> some View {
+        if let t { LabeledContent(name) { Text(verbatim: t.clockTime).monospacedDigit() } }
     }
 }
 

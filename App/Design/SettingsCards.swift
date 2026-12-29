@@ -7,6 +7,8 @@ struct SettingsForm<Content: View>: View {
     var title: Text?
     /// The first page of a part has a large header like Home, in place of the bar.
     var header: AnyView?
+    /// What unfolds between the header and the content.
+    var top: AnyView?
     let content: Content
 
     init(_ title: Text? = nil, @ViewBuilder content: () -> Content) { self.title = title; self.content = content() }
@@ -14,11 +16,14 @@ struct SettingsForm<Content: View>: View {
     var body: some View {
         #if os(iOS)
         ScrollView {
-            VStack(alignment: .leading, spacing: 30) {
-                content
+            VStack(spacing: 0) {
+                if let top { top }
+                VStack(alignment: .leading, spacing: 30) {
+                    content
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16).padding(.top, header == nil ? 12 : 8).padding(.bottom, 32)
+            .padding(.horizontal, 16).padding(.top, header == nil ? 12 : 8).padding(.bottom, 32).id("page")
         }
         .scrollDismissesKeyboard(.interactively)
         #if DEBUG
@@ -41,6 +46,13 @@ extension SettingsForm {
     init(_ large: String, small: String = "", @ViewBuilder end: () -> some View = { EmptyView() }, @ViewBuilder content: () -> Content) {
         self.init(nil, content: content)
         header = AnyView(HStack(spacing: 8) { HeaderWords(small: small, large: large).accessibilityAddTraits(.isHeader); Spacer(minLength: 8); end() }
+            .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.vertical, 4))
+    }
+    /// With something in the middle that takes the whole space the title and the end leave free.
+    init(_ large: String, middle: some View, top: some View, @ViewBuilder end: () -> some View, @ViewBuilder content: () -> Content) {
+        self.init(nil, content: content)
+        self.top = AnyView(top)
+        header = AnyView(HStack(spacing: 8) { HeaderWords(small: "", large: large).layoutPriority(1); middle.frame(minWidth: 96); end() }
             .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.vertical, 4))
     }
 }

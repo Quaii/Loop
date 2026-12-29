@@ -122,7 +122,7 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
     /// Everything that went out since the app was opened, word for word, the newest last.
     private(set) var sent: [(at: Date, to: String, text: String)] = []
     /// One sentence for Home, made once a day.
-    private(set) var dayLine: (day: String, text: String)? = nil
+    private(set) var dayLine: (day: String, text: String, language: String)? = nil
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var isMakingLine = false
     @ObservationIgnored private var triedLine = ""
@@ -131,7 +131,7 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
     private static let file = URL.applicationSupportDirectory.appending(path: "Health/settings/talks.json")
     init() {
         read()
-        if let v = UserDefaults.standard.stringArray(forKey: "coachDayLine"), v.count == 2 { dayLine = (v[0], v[1]) }
+        if let v = UserDefaults.standard.stringArray(forKey: "coachDayLine"), v.count == 3 { dayLine = (v[0], v[1], v[2]) }
     }
     func read() { talks = (try? Data(contentsOf: Self.file)).flatMap { try? JSONDecoder().decode([Talk].self, from: $0) } ?? [] }
 
@@ -177,21 +177,22 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
 
     static func wantsLine(_ service: CoachService) -> Bool { UserDefaults.standard.object(forKey: lineKey) as? Bool ?? (service == .apple) }
     private static var service: CoachService { UserDefaults.standard.string(forKey: CoachService.key).flatMap(CoachService.init) ?? .none }
-    func line(for day: String) -> String? { Self.wantsLine(Self.service) && dayLine?.day == day ? dayLine?.text : nil }
+    func line(for day: String) -> String? { Self.wantsLine(Self.service) && dayLine?.day == day && dayLine?.language == Self.language ? dayLine?.text : nil }
+    private static var language: String { AppLanguage.current.locale.identifier }
 
     /// Once a day, when the night is over. A failure stays quiet.
     func makeLine(_ model: Model) async {
-        let service = Self.service, today = Calendar.current.startOfDay(for: .now), key = Model.key(today)
-        guard service != .none, Self.wantsLine(service), !model.showsSample, let r = model.days[today], Notices.isOver(r, now: .now), dayLine?.day != key, triedLine != key, !isMakingLine else { return }
-        isMakingLine = true; triedLine = key
+        let service = Self.service, today = Calendar.current.startOfDay(for: .now), key = Model.key(today), language = Self.language, attempt = key + language
+        guard service != .none, Self.wantsLine(service), !model.showsSample, let r = model.days[today], Notices.isOver(r, now: .now), dayLine.map({ $0.day != key || $0.language != language }) ?? true, triedLine != attempt, !isMakingLine else { return }
+        isMakingLine = true; triedLine = attempt
         defer { isMakingLine = false }
-        let rules = Self.rules + "\n\n" + Self.summary(model), question = Line(isMine: true, text: "Write one short sentence, at most 16 words, about what stands out today in my numbers and what fits it. No greeting.")
+        let rules = Self.rules + "\n\n" + Self.summary(model), question = Line(isMine: true, text: "Write one short sentence, at most 10 words, about what stands out today in my numbers and what fits it. No greeting.")
         var made = ""
         let ears = Ears(text: { made = $0 }, chart: { _ in }, looksUp: {}, sent: { self.note(service, $0) })
         if service == .apple { try? await Self.apple(rules, [question], nil, ears) } else { try? await Self.remote(service, rules, [question], nil, ears) }
         let text = made.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        dayLine = (key, text); UserDefaults.standard.set([key, text], forKey: "coachDayLine")
+        dayLine = (key, text, language); UserDefaults.standard.set([key, text, language], forKey: "coachDayLine")
     }
 
     // MARK: What it gets

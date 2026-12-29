@@ -10,11 +10,11 @@ struct SleepPage: View {
     @State private var day = Calendar.current.startOfDay(for: .now)
 
     var body: some View {
-        SettingsForm(tr("Sleep")) { DayBar(day: $day, used: Set(model.days.filter { $0.value.night != nil || $0.value.daily.totalSleepMin != nil }.keys)) } content: {
+        DayForm(tr("Sleep"), day: $day, used: Set(model.days.filter { $0.value.night != nil || $0.value.daily.totalSleepMin != nil }.keys)) {
             SleepDay(day: day)
         }
         // A ring or a card on Home brings its day along.
-        .onChange(of: model.opensSleep, initial: true) { if let d = model.opensSleep { day = d; model.opensSleep = nil } }
+        .onChange(of: model.visit, initial: true) { if let v = model.visit, v.at.timeIntervalSinceNow > -5 { day = v.day } }
         .onAppear { isAtRoot = true }.onDisappear { isAtRoot = false }
     }
 }
@@ -51,6 +51,8 @@ struct SleepDay: View {
     @ViewBuilder private func more(_ r: DayRecord) -> some View {
         CardFlow {
             missing(r)
+            tile("Falling asleep", "moon.fill", r, \.hoursAndMinutes) { $0.bed?.fallingAsleep }
+            tile("Getting up", "sunrise.fill", r, \.hoursAndMinutes) { $0.bed?.gettingUp }
             tile("Efficiency", "bed.double.fill", r, { $0.digits(0) + " %" }) { $0.daily.efficiency.map { $0 <= 1 ? $0 * 100 : $0 } }
             tile("Regularity", "calendar", r, { $0.digits(0) + " %" }) { $0.consistency }
             tile("Times awake", "eye.fill", r, { $0.digits(0) }) { $0.daily.disturbances.map(Double.init) }
@@ -112,41 +114,49 @@ private struct TonightRows: View {
     }
 }
 
-/// What a page begins with: a circle as it is on Home, and beside it what it says.
+/// What a page begins with: a circle in the middle, as the rings on Home are, and below it what it says.
 struct CircleTop<Round: View, Words: View>: View {
     @ViewBuilder let circle: Round
     @ViewBuilder let words: Words
     var body: some View {
-        HStack(spacing: 18) {
+        VStack(spacing: 10) {
             circle
-            VStack(alignment: .leading, spacing: 3) { words }.lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: 2) { words }.lineLimit(1).minimumScaleFactor(0.7).multilineTextAlignment(.center)
         }
-        .padding(.horizontal, 4).padding(.bottom, -8).contentShape(.rect).accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity).contentShape(.rect).accessibilityElement(children: .combine)
     }
 }
 
 /// The ring of a score with what it says in words.
 struct ScoreTop: View {
     let score: Score, day: Date, record: DayRecord
+    /// Where nothing else on the page says which day it is.
+    var namesDay = false
     @Environment(Model.self) private var model
 
     var body: some View {
         let value = score.value(record), plan = score == .strain ? model.plan(on: day) : nil
-        CircleTop { BigRing(score: score, value: value, size: 104, goal: plan?.part) } words: {
+        CircleTop { BigRing(score: score, value: value, size: 124) } words: {
             Text(verbatim: Score.word(score, value, isRunning: score != .stress && record.isRunning())).font(.title2.weight(.semibold))
-            Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)
+            if namesDay { DayName(day: day) }
             if let plan, plan.kind != .rest { Text("Goal: \("\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))")").font(.subheadline).foregroundStyle(Color.soft).monospacedDigit() }
             if let why = model.reason(score, on: day) { Text(verbatim: why).font(.footnote).foregroundStyle(Color.soft).lineLimit(3) }
         }
     }
 }
 
+private struct DayName: View {
+    let day: Date
+    var body: some View { Text(verbatim: Calendar.current.isDateInToday(day) ? tr("Today") : day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft) }
+}
+
 struct NoResults: View {
     let score: Score, day: Date
+    var namesDay = false
     var body: some View {
-        CircleTop { BigRing(score: score, value: nil, size: 104) } words: {
+        CircleTop { BigRing(score: score, value: nil, size: 124) } words: {
             Text("No results for this day.").font(.title3.weight(.semibold))
-            Text(day.formatted(.inApp.weekday(.wide).day().month(.wide))).font(.subheadline).foregroundStyle(Color.soft)
+            if namesDay { DayName(day: day) }
         }
     }
 }

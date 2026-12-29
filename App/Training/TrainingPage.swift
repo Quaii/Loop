@@ -58,7 +58,7 @@ struct TrainingPage: View {
 
     var body: some View {
         let workouts = model.workouts(on: day), trained = Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty })
-        SettingsForm(tr("Training")) { Flame(); DayBar(day: $day, used: Set(model.days.keys).union(trained)) } content: {
+        DayForm(tr("Training"), day: $day, used: Set(model.days.keys).union(trained)) { Flame() } content: {
             // First the day, which fills itself. A workout is only a part of it.
             if model.days[day] == nil { StrainTop(day: day) } else { NavigationLink { ScorePage(score: .strain, day: day) } label: { StrainTop(day: day) }.buttonStyle(CardPress()) }
             VStack(spacing: 10) {
@@ -100,7 +100,7 @@ private struct StrainTop: View {
     @Environment(Model.self) private var model
     var body: some View {
         let record = model.days[day], strain = record.flatMap(Score.strain.value), plan = model.plan(on: day), isToday = Calendar.current.isDateInToday(day)
-        CircleTop { BigRing(score: .strain, value: strain, size: 104, goal: plan?.part) } words: {
+        CircleTop { BigRing(score: .strain, value: strain, size: 124) } words: {
             Text(verbatim: record == nil && !isToday ? tr("No results for this day.") : Score.word(.strain, strain, isRunning: false)).font(.title2.weight(.semibold))
             if let plan {
                 let goal = "\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))"
