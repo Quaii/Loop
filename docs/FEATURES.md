@@ -1,0 +1,133 @@
+# What Loop can do
+
+Version 0.32, taken from the code. Every new version updates this list.
+
+- **(estimate)**: worked out from what the band measures, not measured directly
+- **(untried)**: built, but not confirmed on a real band or iPhone yet
+
+## Today
+
+- Three circles: sleep, recovery and strain, for any day
+- One sentence about the day
+- 22 cards, which can be moved and removed, most of them in several sizes: Sleep, HRV, Resting pulse, Breathing rate, Skin temperature, Blood oxygen (imported only), Regularity, Missing sleep, Heart rate, Stress, Steps, Energy, Strain goal, A line from the coach, Quick log, Energy left, Steps compared to usual, The day so far, Heart rate zones, Recovery this week, Workouts, Tonight
+- Calendar beside the title, with week, month and year
+- Swipe-up menu with up to eight shortcuts, and a sidebar
+
+## Sleep
+
+- Sleep score, with what added to it or took from it
+- Stages: awake, light, deep and REM (estimate)
+- Lay down, fell asleep, woke up, got up. All four can be corrected (estimate)
+- Naps, found by itself or added by hand
+- Heart rate of the night, and what stood out that night
+- Efficiency, regularity and missing sleep, with how many nights it takes to catch up
+- Sleep need from your usual need, strain, missing sleep and naps. It can learn from your own nights
+- Aim for 100, 85 or 70 % of the need, and bedtime follows
+- Body clock with your usual times, weekends against weekdays, and a plan for time differences
+- Habits of the evening, and what goes along with better or worse sleep
+
+## Alarm and bedtime
+
+- The band wakes you by vibrating, with days and times of your own (experimental on 5.0 and MG)
+- Another time for one day
+- Earlier once you have slept enough, off when you are already up, again if you fall back asleep
+- Snooze, also by double tap (untried)
+- The iPhone rings later as a second try
+- Reminder for bed, by sleep need or at your own time
+
+## Training
+
+- Strain from 0 to 21 with a goal for the day
+- Lifting counts in the strain, by sets or by time (estimate, new in 0.32)
+- Finds workouts by itself and asks what they were
+- 75 sports
+- Live workout with heart rate, zones, strain, energy, laps and pause
+- Route with map, distance, pace, climb and splits
+- Intervals with vibrations for work and rest
+- Strength: 24 exercises and your own, sets, repetitions, weight, and a rest timer by time or by heart rate
+- Saved strength workouts to do again (untried from start to end on an iPhone)
+- One-rep max, strength over time, fastest distances from 1 km to the marathon
+- What each sport costs you the next morning, and the night after each workout
+- Training load, 7 days against 4 weeks
+- Heart rate zones of the day and the week, with zones of your own
+- Half a year of training at a glance, and streaks for training and goals
+
+## Body
+
+- Resting heart rate, HRV, breathing rate and skin temperature against your usual range. Breathing is an estimate, and so is skin temperature on a 4.0
+- Notice when values are unusual, or several nights in a row
+- Stress from 0 to 3 through the day (estimate)
+- Body age with its parts, and the pace of aging (estimate)
+- Fitness as VO₂max (estimate)
+- One-minute HRV measurement
+- ECG on the MG, kept and shared as PDF (experimental)
+- Weight and body fat, also estimated from body measurements
+- Cycle: phases, next period, signs, and values judged by the phase
+- Marking days as ill or night shift, so they don't count as usual
+
+## Journal and drinks
+
+- Mood, a note, 14 ready-made questions and any of your own
+- What affects your recovery, and when it may be chance
+- Trying out a habit for 16 days, with a result
+- Water and caffeine, and how much caffeine is still in your body
+- Quick log, also by typing a sentence
+
+## Look back
+
+- Averages, highlights and trends
+- Calendar in the colors of your scores
+- Timeline of months
+- Week and month report as PDF
+- Comparing two values, also with the next day
+- Goals for sleep, steps, energy, workouts, water and weight
+
+## Coach (off until you choose who answers)
+
+- On the iPhone with Apple's model, with ChatGPT, Grok or OpenRouter by signing in, with a key for Claude, OpenAI, Gemini, Grok or Mistral, or with your own server
+- Looks up older days and draws charts, if you allow it
+- One line on Today, if you want it
+- Shows what is sent. Cycle, mood and blood values never are
+
+## Band
+
+- WHOOP 4.0, 5.0 and MG, with battery pack
+- Syncs by itself when near, also while the app is closed
+- Battery, charging, whether it is worn, firmware version
+- "How is my band doing?" with what is wrong and what to do
+- Double tap: workout, lap, water, coffee, mark the moment or find the iPhone
+- Vibrates when the iPhone rings
+- Vibrations of your own for 13 occasions, tapped in by hand
+- Power saving
+- Worn on the wrist, upper arm or elsewhere, and steps that learn from the iPhone
+
+## Outside the app
+
+- Widgets: scores, sleep, bedtime, heart, night, heart rate, 24 hours
+- Lock Screen and Dynamic Island: workout, bedtime, alarm and snooze, syncing, and one value that always stays (untried in parts)
+- Control Center from iOS 18: water, coffee, start a workout, coach
+- Shortcuts and Siri: recovery, water, coffee, start a workout, sync
+- Notifications: morning message, bedtime, battery, unusual values
+
+## Data
+
+- Everything stays on the iPhone, without an account
+- Backup as a file, by itself into a folder once a day, with a password if you like, and a restore that can be undone
+- Mac app that keeps an encrypted backup over your own network
+- Import from WHOOP, NOOP, Forge, Aura, Zhoop, Atria, OpenStrap Edge and Loop
+- After a WHOOP import, the formulas adjust to you and show how close they come
+- Apple Health in both directions
+
+## Look and language
+
+- Dark, light and late night, which can also switch by itself
+- Backgrounds, colorful values, ten app icons, haptics
+- 11 languages, own units
+- Sample data to look around, an introduction, and what is new in each version
+
+## Not in Loop
+
+- **WHOOP has it, Loop doesn't:** waking when recovery is green, guided breathing, pregnancy, charts in landscape, heart rate for other devices
+- **WHOOP has more of it:** weekly plan, ready-made journal questions, export as a table, strength time as a trend, moving time, hiding the circles, a streak for wearing the band, a report for doctors, charts on the Mac, band controls
+- **The band doesn't give it:** blood oxygen can't be read outside of WHOOP, and blood pressure can't be worked out reliably
+- **Left out on purpose:** irregular rhythm messages, blood tests, workouts made by AI, teams, services such as Strava, pulse over photos and videos

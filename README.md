@@ -37,7 +37,7 @@ A WHOOP band measures well, but its data lives on a server and behind a subscrip
 <tr>
 <td width="50%" valign="top">
 
-### Home
+### Today
 Three circles for sleep, recovery and strain, one sentence about your day, and only the cards you want below.
 
 </td>
@@ -52,13 +52,13 @@ Stages, sleep need, sleep debt and regularity, and when to be in bed tonight.
 <td valign="top">
 
 ### Training
-Live workouts with zones, intervals, sets, laps and a route. A strain goal and your training load tell you how much is enough.
+Live workouts with zones, intervals, sets, laps and a route. Lifting counts in your strain too. A strain goal and your training load tell you how much is enough.
 
 </td>
 <td valign="top">
 
 ### Body
-Resting heart rate, HRV, breathing, skin temperature and stress next to what is usual for you. Weight, body age, cycle and blood values too.
+Resting heart rate, HRV, breathing, skin temperature and stress next to what is usual for you. Weight, body age and cycle too.
 
 </td>
 </tr>
@@ -78,7 +78,7 @@ The band wakes you by vibrating, earlier if you have slept enough. Tap it twice 
 </tr>
 </table>
 
-Reports come as PDF, a lab report can be read with the camera, and Apple Health works in both directions.
+Reports come as PDF, and Apple Health works in both directions. Everything Loop can do is in the [full list](docs/FEATURES.md).
 
 ### On the Lock Screen and in the Dynamic Island
 
