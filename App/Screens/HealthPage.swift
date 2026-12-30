@@ -175,7 +175,7 @@ private struct StressOf: View {
             NavigationLink { ScorePage(score: .stress, day: day) } label: {
                 Tile("Stress", "bolt.fill", detail: day == today ? tr("Today") : day == yesterday ? tr("Yesterday") : day.formatted(.inApp.day().month(.abbreviated))) {
                     Headline(value: s.average.digits(1), caption: tr("on average"), isWide: true, font: .title2)
-                    StressBars(day: day, stress: s, step: 3).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 56).bleedsAside(14).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+                    StressBars(day: day, stress: s, step: 3).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 56).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
                     HStack(spacing: 10) { part(tr("Low"), s.low, 0.4); part(tr("Medium"), s.medium, 0.7); part(tr("High"), s.high, 1) }.padding(.top, 6)
                 }
             }

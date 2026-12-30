@@ -160,7 +160,7 @@ struct StrengthTimeTile: View {
         let usual = WeekGoal.lately(.strength, model.course(.strength, until: .now), today: model.todayNumber) ?? 0
         Tile("Strength time", "stopwatch.fill", detail: tr("This week")) {
             Headline(value: (weeks.last?.value ?? 0).hoursAndMinutes, caption: tr("usually \(usual.hoursAndMinutes)"), isWide: true, font: .title2)
-            FlowChart(points: weeks, color: tones(.heart), height: 80, margin: 14, least: 30)
+            FlowChart(points: weeks, color: tones(.heart), height: 80, least: 30)
         }
     }
 }

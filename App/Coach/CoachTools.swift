@@ -119,7 +119,7 @@ struct CoachChartView: View {
                 Headline(value: v.shown(picked?.value ?? mean), caption: picked.map { $0.day.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)) } ?? tr("on average"), isWide: true, font: .title2)
                 if points.count > 1 {
                     FlowChart(points: points.map { .init(at: $0.day, value: $0.value) }.calm(1), color: tones(v.tone), height: 110,
-                              ends: (points[0].day.formatted(.inApp.day().month(.abbreviated)), points[points.count - 1].day.formatted(.inApp.day().month(.abbreviated))), margin: 14, touched: $touched)
+                              ends: (points[0].day.formatted(.inApp.day().month(.abbreviated)), points[points.count - 1].day.formatted(.inApp.day().month(.abbreviated))), touched: $touched)
                 }
             }
             .lineLimit(1).padding(14).frame(maxWidth: 300).background(Bubble.theirs).clipShape(.rect(cornerRadius: 20))

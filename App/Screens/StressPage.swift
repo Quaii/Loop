@@ -58,7 +58,7 @@ struct StressCard: View {
                     .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 6)) { _ in AxisValueLabel(format: .inApp.hour()) } }
                     .chartYAxis(.hidden)
                     .chartXSelection(value: $touched).keepsSwipes()
-                    .frame(height: 130).bleedsAside().padding(.top, 4).environment(\.layoutDirection, .leftToRight)
+                    .frame(height: 130).padding(.top, 4).environment(\.layoutDirection, .leftToRight)
             }
         }
     }

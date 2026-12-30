@@ -17,6 +17,9 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.40", notes: [
+            Note(.better, icon: "chart.xyaxis.line", tone: .heart, text: tr("Charts have room around them again, the same on every card.")),
+        ]),
         Release(version: "0.39", notes: [
             Note(icon: "square.grid.2x2.fill", tone: .health, text: tr("Arrange Sleep, Training and Body yourself: hold a card, or tap Edit page at the bottom.")),
             Note(icon: "pencil", tone: .plain, text: tr("Rename your band right beside its name. The firmware now stands there too.")),

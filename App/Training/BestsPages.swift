@@ -28,7 +28,7 @@ struct StrengthPage: View {
         let last = l.points[l.points.count - 1], before = l.points.count > 1 ? l.points[0] : nil, change = before.map { last.best - $0.best } ?? 0
         return Tile(Text(verbatim: Lifts.name(l.exercise)), "dumbbell.fill", detail: last.at.date.formatted(.inApp.day().month(.abbreviated))) {
             Headline(value: Mass.text(last.best, 0), caption: before == nil ? tr("first time") : abs(change) < 0.5 ? tr("same as at the start") : (change > 0 ? "+" : "−") + Mass.text(abs(change), 0) + " " + tr("since the start"), isWide: true, font: .title2)
-            if l.points.count > 2 { FlowChart(points: l.points.map { .init(at: $0.at.date, value: $0.best) }, color: tones(.strain), height: 70, margin: 14, least: 5) }
+            if l.points.count > 2 { FlowChart(points: l.points.map { .init(at: $0.at.date, value: $0.best) }, color: tones(.strain), height: 70, least: 5) }
         }
     }
 }

@@ -180,7 +180,7 @@ private struct SleepTile: View {
             Headline(value: night?.asleep.hoursAndMinutes ?? "–", caption: size == .small ? "" : need.map { tr("of \(($0 * 60).hoursAndMinutes) needed") } ?? "", isWide: true, font: .title2)
             if size == .small { Spacer(minLength: 0) }
             if let night {
-                if !night.pieces.isEmpty { SmallNight(night: night, height: size == .small ? 38 : size == .medium ? 68 : 116).bleedsAside(14).padding(.bottom, size == .large ? 0 : -6) }
+                if !night.pieces.isEmpty { SmallNight(night: night, height: size == .small ? 32 : size == .medium ? 64 : 116) }
                 if size == .large, !night.pieces.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(NightCourse.Stage.allCases) { s in
@@ -258,7 +258,7 @@ private struct SmallCard: View {
             guard let d = Calendar.current.date(byAdding: .day, value: i - 27, to: day), let v = model.days[d].flatMap({ Self.value(card, $0) }) else { return nil }
             return .init(at: d, value: v)
         }
-        if points.count > 1 { FlowChart(points: points, color: tones(tone), height: 170, usual: range, ends: (points[0].at.formatted(.inApp.day().month(.abbreviated)), points[points.count - 1].at.formatted(.inApp.day().month(.abbreviated))), margin: 14) }
+        if points.count > 1 { FlowChart(points: points, color: tones(tone), height: 170, usual: range, ends: (points[0].at.formatted(.inApp.day().month(.abbreviated)), points[points.count - 1].at.formatted(.inApp.day().month(.abbreviated)))) }
     }
 
     @ViewBuilder private var week: some View {
@@ -267,24 +267,21 @@ private struct SmallCard: View {
         // One value makes no line and no comparison. The card is just lower then.
         if isOfTheDay || week.count(where: { $0 != nil }) != 1 {
             Spacer(minLength: 0)
-            picture(week).frame(height: size == .small ? 46 : size == .medium ? 60 : 120).bleedsAside(14).padding(.bottom, size == .large && card != .stress ? 0 : -14).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            picture(week).frame(height: size == .small ? 32 : size == .medium ? 46 : 120).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
             if size == .large, card != .stress {
                 let names = card == .zones && isOfTheDay ? (1...5).map(String.init) : dates.map { $0.formatted(.inApp.weekday(.narrow)) }
-                HStack(spacing: 5) { ForEach(names.indices, id: \.self) { Text(verbatim: names[$0]).frame(maxWidth: .infinity) } }.padding(.horizontal, Bars.side).bleedsAside(14).font(.caption).foregroundStyle(Color.soft).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+                HStack(spacing: 5) { ForEach(names.indices, id: \.self) { Text(verbatim: names[$0]).frame(maxWidth: .infinity) } }.font(.caption).foregroundStyle(Color.soft).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
             }
         }
     }
-
-    /// Only where no names of the days stand below them.
-    private var root: CGFloat { [.small, .medium].contains(size) ? 10 : 0 }
 
     @ViewBuilder private func picture(_ week: [Double?]) -> some View {
         let color = tones(tone)
         if week.allSatisfy({ $0 == nil }) { Baseline() }
         else if card == .stress, let s = record.stress, !StressBars.bars(s, day: day, step: 5).isEmpty { StressBars(day: day, stress: s, step: 5).chartXAxis(.hidden).chartYAxis(.hidden) }
-        else if card == .zones, let zones = record.zones, zones.count == 6 { Bars(values: zones[1...].map(Double.init), color: color, strong: nil, root: root) }
-        else if card.vital != nil || card == .regularity { WeekLine(values: week, color: color).padding(.bottom, size == .low ? 0 : 14) }
-        else { Bars(values: week.map { $0 ?? 0 }, color: color, strong: 6, root: root) }
+        else if card == .zones, let zones = record.zones, zones.count == 6 { Bars(values: zones[1...].map(Double.init), color: color, strong: nil) }
+        else if card.vital != nil || card == .regularity { WeekLine(values: week, color: color) }
+        else { Bars(values: week.map { $0 ?? 0 }, color: color, strong: 6) }
     }
 }
 
@@ -317,21 +314,16 @@ struct WeekLine: View {
 /// Small bars, right on their card.
 struct Bars: View {
     let values: [Double], color: Color, strong: Int?
-    /// Where they grow out of the lower edge of the card: this much of each, so that the round corners never hide a low one.
-    var root: CGFloat = 0
     @Environment(\.tones) private var tones
-    /// From the side of the card to the first bar, and from the last to the other side.
-    static let side: CGFloat = 5
 
     var body: some View {
         let top = max(values.max() ?? 1, 1)
         GeometryReader { space in
             HStack(alignment: .bottom, spacing: 5) {
                 ForEach(values.indices, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 3).fill(root > 0 && values[i] <= 0 ? Color.primary.opacity(0.14) : strong == nil || i == strong ? color : tones.isOn ? color.opacity(0.32) : .quiet).frame(height: max(3, root + (space.size.height - root) * values[i] / top))
+                    RoundedRectangle(cornerRadius: 3).fill(values[i] <= 0 ? Color.primary.opacity(0.14) : strong == nil || i == strong ? color : tones.isOn ? color.opacity(0.32) : .quiet).frame(height: max(3, space.size.height * values[i] / top))
                 }
             }
-            .padding(.horizontal, Self.side)
             .frame(height: space.size.height, alignment: .bottom)
         }
     }
@@ -405,14 +397,13 @@ private struct PulseTile: View {
             Tile("Heart rate", "heart.fill", detail: points.isEmpty || size == .small ? "" : tr("Lowest and highest")) {
                 Figure(value, font: .title2, unit: .footnote)
                 if size == .small { Spacer(minLength: 0) }
-                if isLoading { Color.clear.frame(height: size.chart(84)).bleeds() } else if points.isEmpty { Baseline().frame(height: 40) } else { chart.frame(height: size.chart(84)).bleeds() }
+                if isLoading { Color.clear.frame(height: size.chart(84) - 14) } else if points.isEmpty { Baseline().frame(height: 40) } else { chart.frame(height: size.chart(84) - 14) }
             }
         }
     }
 
     private var chart: some View {
         let low = points.map(\.bpm).min() ?? 40, high = points.map(\.bpm).max() ?? 180, room = high - low, floor = low - room * 0.35, color = tones(.heart)
-        // The line goes from one edge of the card to the other.
         let first = points.first?.start.date ?? day, last = max(points.last?.start.date ?? day, first.addingTimeInterval(1)), span = last.timeIntervalSince(first)
         return Chart {
             ForEach(points) { p in
@@ -449,10 +440,9 @@ struct LowTile<Picture: View>: View {
                 }
             }
             .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-            // It runs on to the edge at the end of the card.
-            picture.frame(maxWidth: .infinity).padding(.trailing, -14).accessibilityHidden(true)
+            picture.frame(maxWidth: .infinity).accessibilityHidden(true)
         }
-        .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, maxHeight: .infinity).clipShape(.rect(cornerRadius: 22)).cardSurface().accessibilityElement(children: .combine)
+        .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, maxHeight: .infinity).cardSurface().accessibilityElement(children: .combine)
     }
 }
 
@@ -638,7 +628,7 @@ struct PulseCard: View {
             .chartXAxis { AxisMarks(values: hours) { _ in AxisValueLabel(format: format).foregroundStyle(.clear) } }
             .chartYAxis(.hidden).chartXSelection(value: $touched).accessibilityHidden(true) }
             .keepsSwipes()
-            .frame(height: 140).bleedsAside()
+            .frame(height: 140)
         }
     }
 }

@@ -182,7 +182,7 @@ struct NeedPage: View {
                             ForEach(debt.nights) { n in BarMark(x: .value("Day", n.day), y: .value("Hours", -n.missing / 60), width: .ratio(0.6)).cornerRadius(3).foregroundStyle(n.missing > 0 ? tones(.sleep) : Color.quiet) }
                             RuleMark(y: .value("Hours", 0)).foregroundStyle(Color.primary.opacity(0.16)).lineStyle(StrokeStyle(lineWidth: 1))
                         }
-                        .chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 140).bleedsAside().environment(\.layoutDirection, .leftToRight)
+                        .chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 140).environment(\.layoutDirection, .leftToRight)
                         Text("Below the line you slept less than you needed.").font(.footnote).foregroundStyle(Color.soft)
                     }
                 }

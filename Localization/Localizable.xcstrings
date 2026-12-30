@@ -20043,6 +20043,77 @@
         }
       }
     },
+    "Charts have room around them again, the same on every card.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charts have room around them again, the same on every card."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagramme haben wieder Platz um sich, auf jeder Karte gleich viel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les graphiques ont de nouveau de l’espace autour d’eux, le même sur chaque carte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los gráficos vuelven a tener espacio alrededor, igual en todas las tarjetas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os gráficos têm espaço ao redor de novo, igual em todos os cartões."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wykresy znów mają wokół siebie miejsce, takie samo na każdej karcie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вокруг графиков снова есть место, одинаковое на каждой карточке."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عادت المساحة حول الرسوم البيانية، وهي نفسها في كل بطاقة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图表四周又有了留白，每张卡片都一样。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グラフのまわりに余白が戻り、どのカードでも同じになりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차트 주위에 다시 여백이 생겼고, 모든 카드에서 똑같습니다."
+          }
+        }
+      }
+    },
     "Charts run from edge to edge, and those of today end at the current time.": {
       "extractionState": "manual",
       "localizations": {

@@ -214,9 +214,9 @@ private struct WeekOfTraining: View {
             Spacer(minLength: 0)
             VStack(spacing: 4) {
                 Bars(values: minutes, color: tones(.health), strong: nil).frame(height: 38)
-                HStack(spacing: 5) { ForEach(days, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).font(.caption).foregroundStyle(Color.soft).frame(maxWidth: .infinity) } }.padding(.horizontal, Bars.side)
+                HStack(spacing: 5) { ForEach(days, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).font(.caption).foregroundStyle(Color.soft).frame(maxWidth: .infinity) } }
             }
-            .bleedsAside(14).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            .environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
         }
     }
 }

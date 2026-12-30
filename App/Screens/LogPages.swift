@@ -142,7 +142,7 @@ struct DrinksPage: View {
                     Headline(value: "\(body.digits(0)) mg", caption: tr("\(model.caffeineEaten(on: .now)) mg today"), isWide: true)
                     HStack(spacing: 8) { quick(tr("Espresso")) { .caffeine(mg: 65) }; quick(tr("Coffee")) { .caffeine(mg: 95) }; quick(tr("Tea")) { .caffeine(mg: 45) } }.padding(.vertical, 8)
                     FlowChart(points: (0..<49).map { let t = start.addingTimeInterval(Double($0) * 1_800); return .init(at: t, value: model.caffeine(at: t)) }, color: tones(.stress), height: 84,
-                              ends: (start.formatted(.inApp.hour()), start.addingTimeInterval(86_400).formatted(.inApp.hour())), margin: 14)
+                              ends: (start.formatted(.inApp.hour()), start.addingTimeInterval(86_400).formatted(.inApp.hour())))
                 }
             }
             let rows = model.entries.filter { Calendar.current.isDateInToday($0.date) }.compactMap { e -> (id: UUID, icon: String, name: String, amount: String, at: String)? in

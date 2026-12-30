@@ -144,7 +144,7 @@ struct EnergyTile: View {
         Tile("Energy left", "battery.75percent", detail: size == .small ? "" : tr("Estimated")) {
             Figure("\(energy.now.digits(0)) %", font: .title2, unit: .footnote)
             if size == .small { Spacer(minLength: 0) }
-            chart.frame(height: size.chart(64)).bleeds()
+            chart.frame(height: size.chart(64) - 14)
         }
     }
 }
@@ -161,7 +161,7 @@ struct PaceTile: View {
         Tile(size == .small ? "Steps" : "Steps compared to usual", "figure.walk") {
             Headline(value: now.digits(0), caption: size == .small ? "" : abs(off) < 150 ? tr("as usual by now") : off > 0 ? tr("\(off.digits(0)) more than usual by now") : tr("\((-off).digits(0)) fewer than usual by now"), isWide: true, font: .title2)
             if size == .small { Spacer(minLength: 0) }
-            chart.frame(height: size.chart(76)).bleeds()
+            chart.frame(height: size.chart(76) - 14)
         }
         }
     }

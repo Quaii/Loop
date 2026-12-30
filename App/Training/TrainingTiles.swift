@@ -186,7 +186,7 @@ struct Hills: View {
             let picked = touched.flatMap { t in points.min { abs($0.at.timeIntervalSince(t)) < abs($1.at.timeIntervalSince(t)) } }
             Tile("Elevation", "mountain.2.fill") {
                 Headline(value: picked.map { height($0.value) } ?? height(route.climb), caption: picked.map { Model.distance($0.at.timeIntervalSince1970) } ?? tr("of climb"), isWide: true, font: .title2)
-                FlowChart(points: points, color: tones(.steps), height: 96, ends: (Model.distance(0), Model.distance(max(route.meters, last.at.timeIntervalSince1970))), margin: 14, touched: $touched, least: 30)
+                FlowChart(points: points, color: tones(.steps), height: 96, ends: (Model.distance(0), Model.distance(max(route.meters, last.at.timeIntervalSince1970))), touched: $touched, least: 30)
             }
         }
     }

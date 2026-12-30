@@ -132,7 +132,7 @@ private struct AgingTile: View {
             if isKnown {
                 Tile("Pace of aging", "gauge.with.needle") {
                     Headline(value: pace.map { $0.digits(1) + "×" } ?? "–", caption: pace.map { $0 < 0 ? tr("getting younger") : $0 < 0.9 ? tr("slower than the calendar") : $0 <= 1.1 ? tr("as fast as the calendar") : tr("faster than the calendar") } ?? tr("After about two months"), isWide: true)
-                    if ages.count > 3 { FlowChart(points: ages, color: tones(.health), height: 96, ends: (ages[0].at.formatted(.inApp.day().month(.abbreviated)), ages[ages.count - 1].at.formatted(.inApp.day().month(.abbreviated))), margin: 14, least: 3) }
+                    if ages.count > 3 { FlowChart(points: ages, color: tones(.health), height: 96, ends: (ages[0].at.formatted(.inApp.day().month(.abbreviated)), ages[ages.count - 1].at.formatted(.inApp.day().month(.abbreviated))), least: 3) }
                 }
                 Note("1.0 is one year in a year. It asks where half a year like your last four weeks would lead, compared with your last six months. The line is your body age.")
             }
@@ -208,7 +208,7 @@ struct FitnessPage: View {
                     Tile("VO₂max", "lungs.fill") {
                         Headline(value: f.oxygen.digits(1), caption: tr("usually \(f.usualOxygen.digits(1))") + " · " + tr("at your age"), isWide: true)
                         if oxygen.count > 2 {
-                            FlowChart(points: oxygen, color: tones(.health), height: 96, ends: (oxygen[0].at.formatted(.inApp.day().month(.abbreviated)), oxygen[oxygen.count - 1].at.formatted(.inApp.day().month(.abbreviated))), margin: 14, least: 5)
+                            FlowChart(points: oxygen, color: tones(.health), height: 96, ends: (oxygen[0].at.formatted(.inApp.day().month(.abbreviated)), oxygen[oxygen.count - 1].at.formatted(.inApp.day().month(.abbreviated))), least: 5)
                         }
                     }
                     if f.isMeasured { Note("Estimated from your resting heart rate, activity, age and waist, in ml per kg and minute.") } else { Note("Estimated from your resting heart rate, activity and age, in ml per kg and minute. With your waist in the profile it gets better.") }

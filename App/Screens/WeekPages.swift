@@ -56,7 +56,7 @@ struct ComparePage: View {
         if shown.count > 1 {
             Tile(Text(m.name), m.icon, detail: "\(shown[0].at.formatted(.inApp.day().month(.abbreviated))) – \(shown[shown.count - 1].at.formatted(.inApp.day().month(.abbreviated)))") {
                 Headline(value: m.text(shown.map(\.value).reduce(0, +) / Double(shown.count)), caption: tr("on average"), isWide: true, font: .title2)
-                FlowChart(points: shown.calm(1), color: tones(m.tone), height: 70, margin: 14)
+                FlowChart(points: shown.calm(1), color: tones(m.tone), height: 70)
             }
         }
     }
@@ -274,7 +274,7 @@ private struct WeekTile: View {
         Tile(Text(measure.name), measure.icon) {
             Headline(value: line.now.map { measure.text($0 / scale) } ?? "–", caption: change, font: .title2)
             Spacer(minLength: 0)
-            if points.count > 2 { FlowChart(points: points, color: tones(measure.tone), height: 50, margin: 14) }
+            if points.count > 2 { FlowChart(points: points, color: tones(measure.tone), height: 50) }
         }
     }
     private var change: String {
@@ -295,7 +295,7 @@ private struct WorkoutsWeek: View {
         Tile("Workouts", "figure.run") {
             Headline(value: (line.now ?? 0).digits(0), caption: line.change.map { c in against(isMonthly, c == 0 ? nil : (c > 0 ? "+" : "−") + abs(c).digits(0)) } ?? (isMonthly ? tr("so far") : " "), font: .title2)
             Spacer(minLength: 0)
-            Bars(values: bars, color: tones(.strain), strong: nil, root: 10).frame(height: 50).bleeds().accessibilityHidden(true)
+            Bars(values: bars, color: tones(.strain), strong: nil).frame(height: 36).accessibilityHidden(true)
         }
     }
 }

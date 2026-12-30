@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// A calm line that runs from one edge of its card to the other, with a soft light below it. All charts over time look like this, on Home and everywhere else.
+/// A calm line as wide as the words of its card, with a soft light below it. All charts over time look like this, on Home and everywhere else.
 struct FlowChart: View {
     struct Point: Identifiable, Equatable { let at: Date, value: Double; var id: Date { at } }
     let points: [Point], color: Color
@@ -10,8 +10,6 @@ struct FlowChart: View {
     var usual: ClosedRange<Double>?
     /// What stands small in the lower corners.
     var ends: (String, String)?
-    /// How far the card's margins reach, which the chart covers.
-    var margin: CGFloat = 16
     var touched: Binding<Date?>?
     /// The least that the height stands for, so that tiny changes don't look large.
     var least = 0.0
@@ -44,11 +42,11 @@ struct FlowChart: View {
         }
         .chartXScale(domain: first...last).chartYScale(domain: floor...top).chartXAxis(.hidden).chartYAxis(.hidden)
         Group { if let touched { chart.overlay { finger.chartXSelection(value: touched) }.keepsSwipes() } else { chart } }
-            .frame(height: height)
+            .frame(height: height - 14)
             .overlay(alignment: .bottom) {
-                if let ends { HStack { Text(verbatim: ends.0); Spacer(minLength: 8); Text(verbatim: ends.1) }.font(.caption).foregroundStyle(Color.soft).padding(.horizontal, margin).padding(.bottom, 10).allowsHitTesting(false) }
+                if let ends { HStack { Text(verbatim: ends.0); Spacer(minLength: 8); Text(verbatim: ends.1) }.font(.caption).foregroundStyle(Color.soft).allowsHitTesting(false) }
             }
-            .padding(.horizontal, -margin).padding(.bottom, -margin).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            .environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
     }
 }
 
