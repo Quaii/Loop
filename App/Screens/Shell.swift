@@ -118,6 +118,8 @@ struct Shell: View {
     private var panel: some View {
         ZStack {
             SharedLandscape().zIndex(-1)
+            SeasonAir(isFront: false, rests: model.training.isPresented).zIndex(-0.5)
+            SeasonAir(isFront: true, rests: false).zIndex(9)
             held(.today) { HomeView(sidePage: side(.today)) { move(open: true) } }
             held(.sleep) { NavigationStack { SleepPage(isAtRoot: $isSleepAtRoot).navigationDestination(item: side(.sleep)) { $0.page } }.id(sleepID) }
             held(.training) { NavigationStack { TrainingPage().navigationDestination(item: side(.training)) { $0.page } } }

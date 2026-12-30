@@ -79,6 +79,7 @@ struct LookPage: View {
                 ThemePicker()
                 if theme != .late { Toggle("Late night by itself", isOn: $late).switchTint().onChange(of: late) { LateNight.shared.look() } }
             } footer: { Text("Late night is darker and warmer. By itself it comes at 22:00 and goes at 6:00.") }
+            SettingsSection { SeasonPicker() } header: { Text("Season") } footer: { Text("It also sets the background. Shake your iPhone, and everything falls off the cards.") }
             SettingsSection("Background") { ScenePicker() }
             HomeIconPicker()
             SettingsSection {

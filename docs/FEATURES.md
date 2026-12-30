@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.36, taken from the code. Every new version updates this list.
+Version 0.37, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet
@@ -127,6 +127,7 @@ Version 0.36, taken from the code. Every new version updates this list.
 ## Look and language
 
 - Dark, light and late night, which can also switch by itself
+- Seasons (off, automatic, winter, fall, Halloween): snow, leaves or pumpkins land on the cards of the first pages, slide off when it gets too much, react to tilting (untried) and fall when the iPhone is shaken
 - Backgrounds, colorful values, ten app icons, haptics
 - 11 languages, own units
 - Sample data to look around, an introduction, and what is new in each version

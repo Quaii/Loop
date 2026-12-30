@@ -33,7 +33,7 @@ struct DaysNear: View {
             ForEach(days, id: \.self) { d in
                 let isShown = d == day
                 DayPage(day: d, record: model.days[d] ?? .empty(Model.key(d)), isEmpty: model.days[d] == nil, isShown: isShown, stage: stages[d])
-                    .opacity(isShown ? 1 : 0).zIndex(isShown ? 1 : 0).allowsHitTesting(isShown).accessibilityHidden(!isShown).layoutValue(key: OnTop.Day.self, value: d)
+                    .opacity(isShown ? 1 : 0).zIndex(isShown ? 1 : 0).allowsHitTesting(isShown).accessibilityHidden(!isShown).layoutValue(key: OnTop.Day.self, value: d).environment(\.ground, isShown ? .open : .hidden)
             }
         }
         .task(id: Turn(day: day, isEditing: editing.isOn)) { await prepare() }

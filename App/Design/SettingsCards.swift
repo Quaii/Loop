@@ -185,7 +185,7 @@ extension View {
 
     /// The same surface as the cards on Home.
     func cardSurface() -> some View {
-        background(Color.homeCard).clipShape(.rect(cornerRadius: 22)).contentShape(.rect(cornerRadius: 22))
+        background(Color.homeCard).clipShape(.rect(cornerRadius: 22)).contentShape(.rect(cornerRadius: 22)).modifier(Catching())
     }
     /// The same surface in another shape, for what lies in a header or a bar.
     func cardSurface(in shape: some Shape) -> some View { background(Color.homeCard, in: shape) }

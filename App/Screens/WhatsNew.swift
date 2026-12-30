@@ -7,6 +7,11 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.37", notes: [
+            Note(icon: "snowflake", tone: .strain, text: tr("Winter in Loop: snow piles up on the cards and slides off when it gets too much.")),
+            Note(icon: "leaf.fill", tone: .stress, text: tr("In fall leaves settle on the cards, and at Halloween pumpkins and bats come by.")),
+            Note(icon: "iphone.gen3.radiowaves.left.and.right", tone: .health, text: tr("Shake your iPhone and everything falls off. Tilt it and things slide.")),
+            Note(icon: "slider.horizontal.3", tone: .plain, text: tr("Pick a season in Appearance, or switch it off."))]),
         Release(version: "0.36", notes: [
             Note(icon: "calendar.badge.checkmark", tone: .strain, text: tr("Your week in Training: up to four goals, with targets from your last 30 days.")),
             Note(icon: "dumbbell.fill", tone: .heart, text: tr("Strength shows your strength time week by week, from lifting to yoga.")),

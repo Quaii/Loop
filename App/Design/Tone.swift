@@ -120,11 +120,12 @@ struct Landscape: View {
     @State private var isShown = true
     @Environment(\.isInFront) private var isInFront
     @AppStorage(HomeScene.key) private var scene = HomeScene.recovery
+    @AppStorage(Season.key) private var season = Season.automatic
 
     var body: some View {
         GeometryReader { space in
             if let mood {
-                let sky = scene == .weather ? Self.sky : nil, day = sky.map(SkyView.colors) ?? mood.colors, isLate = isLate ?? LateNight.shared.isOn
+                let sky = scene == .weather ? Self.sky : nil, day = sky.map(SkyView.colors) ?? season.look?.colors ?? mood.colors, isLate = isLate ?? LateNight.shared.isOn
                 let c = isLate ? (high: day.high.mixed(with: .black, 0.74), low: day.low.mixed(with: .black, 0.8), hill: day.hill.mixed(with: .black, 0.75)) : day
                 Scenery(colors: c, sky: sky, moves: isShown && isInFront)
                     .frame(width: space.size.width, height: space.size.height).clipped()
@@ -132,7 +133,7 @@ struct Landscape: View {
             }
         }
         .background(Color.homePage)
-        .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true).animation(.smooth(duration: 0.6), value: mood)
+        .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true).animation(.smooth(duration: 0.6), value: mood).animation(.smooth(duration: 0.6), value: season)
         .onAppear { isShown = true }.onDisappear { isShown = false }
     }
 
@@ -179,7 +180,7 @@ extension View {
     /// Like `pinnedHeader`, for a page that isn't one plain color: what scrolls away fades out itself, so nothing has to be painted over it.
     func scenicPage<Header: View>(isFirst: Bool = false, @ViewBuilder header: () -> Header) -> some View {
         let header = header()
-        return softTop().scrollIndicators(.hidden)
+        return softTop().scrollIndicators(.hidden).environment(\.ground, isFirst ? .open : .none)
             .mask {
                 GeometryReader { space in
                     VStack(spacing: 0) {

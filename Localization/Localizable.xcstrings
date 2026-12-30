@@ -29770,6 +29770,77 @@
         }
       }
     },
+    "Fall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fall"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herbst"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automne"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otoño"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outono"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jesień"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осень"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخريف"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秋天"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가을"
+          }
+        }
+      }
+    },
     "Fall asleep by %@ to get the sleep you need.": {
       "extractionState": "manual",
       "localizations": {
@@ -35304,6 +35375,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "카페인은 약 다섯 시간 뒤 절반이 사라집니다. 사람마다 많이 다릅니다."
+          }
+        }
+      }
+    },
+    "Halloween": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хэллоуин"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهالوين"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "万圣节"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハロウィン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "핼러윈"
           }
         }
       }
@@ -41272,6 +41414,77 @@
         }
       }
     },
+    "In fall leaves settle on the cards, and at Halloween pumpkins and bats come by.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In fall leaves settle on the cards, and at Halloween pumpkins and bats come by."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Herbst legen sich Blätter auf die Karten, und an Halloween kommen Kürbisse und Fledermäuse vorbei."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En automne, des feuilles se posent sur les cartes, et à Halloween passent citrouilles et chauves-souris."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En otoño se posan hojas en las tarjetas, y en Halloween pasan calabazas y murciélagos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No outono, folhas pousam nos cartões, e no Halloween aparecem abóboras e morcegos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jesienią na kartach osiadają liście, a w Halloween zjawiają się dynie i nietoperze."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осенью на карточки ложатся листья, а на Хэллоуин появляются тыквы и летучие мыши."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الخريف تستقر الأوراق على البطاقات، وفي الهالوين يأتي اليقطين والخفافيش."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秋天落叶会停在卡片上，万圣节还有南瓜和蝙蝠。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秋には葉がカードに積もり、ハロウィンにはかぼちゃとコウモリがやって来ます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가을에는 낙엽이 카드에 내려앉고, 핼러윈에는 호박과 박쥐가 찾아옵니다."
+          }
+        }
+      }
+    },
     "In the WHOOP app, open More, App Settings, Data Export. You get a ZIP file by email. The app reads it here on this iPhone.": {
       "extractionState": "manual",
       "localizations": {
@@ -42262,6 +42475,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "더 낮은 구간으로"
+          }
+        }
+      }
+    },
+    "It also sets the background. Shake your iPhone, and everything falls off the cards.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It also sets the background. Shake your iPhone, and everything falls off the cards."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie bestimmt auch den Hintergrund. Schüttel dein iPhone, und alles fällt von den Karten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle change aussi l’arrière-plan. Secouez votre iPhone, et tout tombe des cartes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También cambia el fondo. Agita tu iPhone y todo se cae de las tarjetas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ela também muda o fundo. Agite o iPhone e tudo cai dos cartões."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmienia też tło. Potrząśnij iPhone’em, a wszystko spadnie z kart."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оно меняет и фон. Встряхните iPhone, и всё упадёт с карточек."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يغيّر الخلفية أيضًا. هزّ iPhone فيسقط كل شيء عن البطاقات."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它也会改变背景。摇一摇 iPhone，卡片上的东西都会掉下来。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景も変わります。iPhoneを振ると、カードの上のものがすべて落ちます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배경도 함께 바뀝니다. iPhone을 흔들면 카드 위의 모든 것이 떨어집니다."
           }
         }
       }
@@ -63708,6 +63992,77 @@
         }
       }
     },
+    "Pick a season in Appearance, or switch it off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a season in Appearance, or switch it off."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähl eine Jahreszeit unter Darstellung, oder schalte sie aus."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez une saison dans Apparence, ou désactivez-la."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una estación en Aspecto o desactívala."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha uma estação em Aparência ou desative."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz porę roku w Wyglądzie albo ją wyłącz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите время года в разделе «Оформление» или отключите его."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر موسمًا في المظهر، أو أوقفه."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在外观中选择季节，或将其关闭。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「外観」で季節を選ぶか、オフにできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 모드에서 계절을 고르거나 끌 수 있습니다."
+          }
+        }
+      }
+    },
     "Pick another folder": {
       "extractionState": "manual",
       "localizations": {
@@ -71589,6 +71944,77 @@
         }
       }
     },
+    "Season": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Season"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jahreszeit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saison"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estación"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estação"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pora roku"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Время года"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموسم"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "季节"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "季節"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계절"
+          }
+        }
+      }
+    },
     "Second": {
       "extractionState": "manual",
       "localizations": {
@@ -72437,6 +72863,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "성별"
+          }
+        }
+      }
+    },
+    "Shake your iPhone and everything falls off. Tilt it and things slide.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shake your iPhone and everything falls off. Tilt it and things slide."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schüttel dein iPhone, und alles fällt herunter. Neig es, und die Dinge rutschen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secouez votre iPhone et tout tombe. Inclinez-le et tout glisse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agita tu iPhone y todo se cae. Inclínalo y las cosas resbalan."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agite o iPhone e tudo cai. Incline e as coisas escorregam."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrząśnij iPhone’em, a wszystko spadnie. Przechyl go, a rzeczy się zsuną."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встряхните iPhone, и всё упадёт. Наклоните его, и всё поедет вбок."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هزّ iPhone فيسقط كل شيء. أمِله فتنزلق الأشياء."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摇一摇 iPhone，东西都会掉下来。倾斜它，东西就会滑动。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneを振ると全部落ちます。傾けると滑ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone을 흔들면 모두 떨어지고, 기울이면 미끄러집니다."
           }
         }
       }
@@ -101263,6 +101760,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "겨울"
+          }
+        }
+      }
+    },
+    "Winter in Loop: snow piles up on the cards and slides off when it gets too much.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winter in Loop: snow piles up on the cards and slides off when it gets too much."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winter in Loop: Schnee sammelt sich auf den Karten und rutscht ab, wenn es zu viel wird."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’hiver dans Loop : la neige s’accumule sur les cartes et glisse quand il y en a trop."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invierno en Loop: la nieve se acumula en las tarjetas y resbala cuando hay demasiada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inverno no Loop: a neve se acumula nos cartões e escorrega quando fica demais."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zima w Loop: śnieg zbiera się na kartach i zsuwa się, gdy jest go za dużo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зима в Loop: снег ложится на карточки и сползает, когда его слишком много."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشتاء في Loop: يتراكم الثلج على البطاقات وينزلق عندما يكثر."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 迎来冬天：雪会堆在卡片上，太多时就会滑落。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopに冬が来ました。カードに雪が積もり、多くなると滑り落ちます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop의 겨울: 카드 위에 눈이 쌓이고, 너무 많아지면 미끄러져 내립니다."
           }
         }
       }

@@ -66,7 +66,7 @@ struct BlendView: View {
 private struct Behind: ViewModifier {
     let blend: Blend?
     func body(content: Content) -> some View {
-        if let blend { content.environment(\.colorScheme, .dark).background { BlendView(blend: blend) }.clipShape(.rect(cornerRadius: 22)).contentShape(.rect(cornerRadius: 22)) }
+        if let blend { content.environment(\.colorScheme, .dark).background { BlendView(blend: blend) }.clipShape(.rect(cornerRadius: 22)).contentShape(.rect(cornerRadius: 22)).modifier(Catching()) }
         else { content.cardSurface() }
     }
 }
