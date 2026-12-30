@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Where the cards of a layout stand, for a finger that carries one of them.
-final class CardSlots: @unchecked Sendable { var ids: [HomeCard] = [], frames: [CGRect] = [], width: CGFloat = 0 }
+final class CardSlots: @unchecked Sendable { var ids: [String] = [], frames: [CGRect] = [], width: CGFloat = 0 }
 
 /// Cards below each other. Small ones that follow each other stand in pairs; one that is left over takes the whole width.
 /// Where each card has a size of its own, a small one always stays small, and the next small one moves up beside it.

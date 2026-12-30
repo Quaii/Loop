@@ -12,6 +12,7 @@ struct BandPage: View {
     @State private var isRestarting = false
     @State private var isNaming = false
     @State private var name = ""
+    @FocusState private var isTyping: Bool
     /// Stays on the page that finds a band until the new one is connected.
     @State private var isFinding = false
 
@@ -53,7 +54,7 @@ struct BandPage: View {
         VStack(spacing: 14) {
             if strap.state != .refused { BandPicture(hasPack: isNear && facts.hasPack(), family: band.family, height: 170).frame(maxWidth: .infinity) }
             VStack(spacing: 3) {
-                Text(verbatim: band.nickname ?? Self.kind(band)).font(.title2.weight(.bold))
+                title(band, isNear: isNear)
                 HStack(spacing: 6) {
                     Circle().fill(isNear ? Color.green : Color(.systemGray)).frame(width: 7, height: 7).accessibilityHidden(true)
                     Text(verbatim: status)
@@ -61,6 +62,9 @@ struct BandPage: View {
                     SyncLine(isShort: true)
                 }
                 .font(.subheadline).foregroundStyle(Color.soft)
+                let small = [model.showsSample ? tr("Made-up band") : nil, facts.firmware.map { tr("Firmware") + " " + $0 }].compactMap { $0 }.joined(separator: " · ")
+                if isNaming { Text(isFour(band) ? "The band also shows it in Bluetooth. It restarts for that." : "Only Loop shows it. In Bluetooth the band keeps its own name.").font(.footnote).foregroundStyle(Color.soft).lineLimit(2).multilineTextAlignment(.center) }
+                else if !small.isEmpty { Text(verbatim: small).font(.footnote).foregroundStyle(Color.soft).monospacedDigit() }
             }
             .lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity)
             let hasPack = isNear && facts.hasPack()
@@ -84,29 +88,42 @@ struct BandPage: View {
             HStack(spacing: 14) { RowIcon("phone", .steps); Toggle("Vibrate when the iPhone rings", isOn: $calls).lineLimit(1).minimumScaleFactor(0.75).switchTint() }
             PageLink { VibrationsPage() } label: { HStack(spacing: 14) { RowIcon("iphone.radiowaves.left.and.right", .stress); Text("Vibrations") } }
             PageLink { PowerPage() } label: { HStack(spacing: 14) { RowIcon("leaf", .health); LabeledContent("Power saving") { Text(rhythm.name) } } }
-            PageLink { AbilitiesPage() } label: { HStack(spacing: 14) { RowIcon("checklist", .strain); Text("What the band can do") } }
-        } footer: { Text("The band syncs by itself whenever it is near, also while the app is closed. Don't swipe the app away, or iOS stops that.") }
-        let isFour = band.family == DeviceFamily.whoop4.rawValue
-        SettingsSection {
-            Button { name = band.nickname ?? ""; isNaming = true } label: { HStack(spacing: 14) { RowIcon("pencil", .plain); LabeledContent("Name") { Text(verbatim: band.nickname ?? Self.kind(band)) } } }
-                .disabled(isFour && !isNear)
-                .alert("Name of the band", isPresented: $isNaming) {
-                    TextField("Name", text: $name)
-                    Button("Save") { strap.rename(name) }
-                    Button("Cancel", role: .cancel) {}
-                } message: { Text(isFour ? "The band also shows it in Bluetooth. It restarts for that." : "Only Loop shows it. In Bluetooth the band keeps its own name.") }
-            if !isFour {
+            if !isFour(band) {
                 Button { isRestarting = true } label: { HStack(spacing: 14) { RowIcon("arrow.clockwise", .stress); Text("Restart the band"); Spacer(minLength: 0); if strap.restarting == .waiting || strap.restarting == .away { ProgressView() } } }
                     .disabled(!isNear || strap.restarting == .waiting)
                     .confirmationDialog("Restart the band?", isPresented: $isRestarting, titleVisibility: .visible) { Button("Restart") { strap.restart() } } message: { Text("Its recordings stay. It is gone for a moment and connects again by itself.") }
             }
-        } footer: { if strap.restarting == .ignored { Text("The band did not react. Put it on the charger for a moment and try again.") } }
+            PageLink { AbilitiesPage() } label: { HStack(spacing: 14) { RowIcon("checklist", .strain); Text("What the band can do") } }
+        } footer: { if strap.restarting == .ignored { Text("The band did not react. Put it on the charger for a moment and try again.") } else { Text("The band syncs by itself whenever it is near, also while the app is closed. Don't swipe the app away, or iOS stops that.") } }
         VStack(spacing: 10) {
             Button("Disconnect this band") { leaving = true }.buttonStyle(.plain).font(.subheadline.weight(.medium)).foregroundStyle(.red)
                 .confirmationDialog("Disconnect this band?", isPresented: $leaving, titleVisibility: .visible) { Button("Disconnect", role: .destructive) { strap.unpair() } } message: { Text("Everything it has recorded so far stays in the app.") }
-            Text(verbatim: [model.showsSample ? tr("Made-up band") : nil, facts.firmware.map { tr("Firmware") + " " + $0 }].compactMap { $0 }.joined(separator: " · ")).font(.footnote).foregroundStyle(Color.soft)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func isFour(_ band: Paired) -> Bool { band.family == DeviceFamily.whoop4.rawValue }
+
+    /// The name of the band. The pencil beside it turns it into a field right where it stands.
+    private func title(_ band: Paired, isNear: Bool) -> some View {
+        // As wide on both sides, so that the name itself stays in the middle.
+        HStack(spacing: 2) {
+            Color.clear.frame(width: 40, height: 1)
+            if isNaming {
+                TextField(Self.kind(band), text: $name).focused($isTyping).multilineTextAlignment(.center).submitLabel(.done).autocorrectionDisabled().onSubmit { keep() }.fixedSize(horizontal: name.count < 18, vertical: false)
+            } else { Text(verbatim: band.nickname ?? Self.kind(band)).accessibilityAddTraits(.isHeader) }
+            Button { if isNaming { keep() } else { name = band.nickname ?? ""; withAnimation(.quick) { isNaming = true }; isTyping = true } } label: {
+                Image(systemName: isNaming ? "checkmark" : "pencil").font(.body.weight(.semibold)).foregroundStyle(isNaming ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft)).contentTransition(.symbolEffect(.replace)).frame(width: 40, height: 40).contentShape(.rect)
+            }
+            .buttonStyle(.plain).disabled(isFour(band) && !isNear && !isNaming).opacity(isFour(band) && !isNear && !isNaming ? 0.35 : 1).accessibilityLabel(isNaming ? "Save" : "Name of the band")
+        }
+        .font(.title2.weight(.bold)).padding(.vertical, -6)
+        .onChange(of: isTyping) { if !isTyping, isNaming { keep() } }
+    }
+    private func keep() {
+        guard isNaming else { return }
+        if Band.clean(name) != (model.strap.paired?.nickname ?? "") { model.strap.rename(name) }
+        isTyping = false; withAnimation(.quick) { isNaming = false }
     }
 
     private func charge(_ name: LocalizedStringKey, _ icon: String, _ level: Double?, _ caption: String) -> some View {

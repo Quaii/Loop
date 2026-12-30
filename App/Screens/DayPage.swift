@@ -22,7 +22,7 @@ struct DayPage: View {
     var body: some View {
         // Coming into view must not draw it again, so the page below doesn't hear of it.
         DayContent(day: day, record: record, isEmpty: isEmpty, pulse: pulse, limit: isShown ? DayStage.all : stage.cards, stage: stage).equatable()
-            .sheet(isPresented: Binding { isShown && editing.isAdding } set: { editing.isAdding = $0 }) { AddCards(cards: DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse ?? [], isLoading: pulse == nil, model: model)).environment(model) }
+            .sheet(isPresented: Binding { isShown && editing.isHome && editing.isAdding } set: { editing.isAdding = $0 }) { AddCards(cards: DayCards(day: day, record: record, isEmpty: isEmpty, pulse: pulse ?? [], isLoading: pulse == nil, model: model)).environment(model) }
             .onChange(of: isShown, initial: true) { if isShown { editing.front = day } }
             .task(id: Words(record: record, language: .current)) { pulse = isEmpty ? [] : await model.pulse(on: day); await model.coach.makeLine(model) }
     }
@@ -49,12 +49,9 @@ private struct DayContent: View, Equatable {
                 if !isEmpty { Words(day: day, record: record) }
                 else if !model.days.isEmpty, !Calendar.current.isDateInToday(day) { Text("No results for this day.").font(.headline).lineLimit(1).minimumScaleFactor(0.7) }
             }
-            .padding(.bottom, 12).allowsHitTesting(!editing.isOn)
+            .padding(.bottom, 12).allowsHitTesting(!editing.isHome)
             CardBoard(cards: cards, limit: limit, stage: stage)
-            Button { if editing.isOn { editing.isAdding = true } else { editing.begin() } } label: {
-                Text(editing.isOn ? "Add cards" : "Edit Today").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft).padding(.horizontal, 16).frame(height: 44).contentShape(.capsule)
-            }
-            .buttonStyle(SureTap()).padding(.top, 4)
+            ArrangeButton(board: HomeCard.board, title: "Edit Today").padding(.top, 4)
         }
     }
 }
@@ -183,7 +180,7 @@ private struct SleepTile: View {
             Headline(value: night?.asleep.hoursAndMinutes ?? "–", caption: size == .small ? "" : need.map { tr("of \(($0 * 60).hoursAndMinutes) needed") } ?? "", isWide: true, font: .title2)
             if size == .small { Spacer(minLength: 0) }
             if let night {
-                if !night.pieces.isEmpty { SmallNight(night: night, height: size == .small ? 32 : size == .medium ? 64 : 116) }
+                if !night.pieces.isEmpty { SmallNight(night: night, height: size == .small ? 38 : size == .medium ? 68 : 116).bleedsAside(14).padding(.bottom, size == .large ? 0 : -6) }
                 if size == .large, !night.pieces.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(NightCourse.Stage.allCases) { s in
@@ -270,21 +267,24 @@ private struct SmallCard: View {
         // One value makes no line and no comparison. The card is just lower then.
         if isOfTheDay || week.count(where: { $0 != nil }) != 1 {
             Spacer(minLength: 0)
-            picture(week).frame(height: size == .small ? 32 : size == .medium ? 46 : 120).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            picture(week).frame(height: size == .small ? 46 : size == .medium ? 60 : 120).bleedsAside(14).padding(.bottom, size == .large && card != .stress ? 0 : -14).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
             if size == .large, card != .stress {
                 let names = card == .zones && isOfTheDay ? (1...5).map(String.init) : dates.map { $0.formatted(.inApp.weekday(.narrow)) }
-                HStack(spacing: 5) { ForEach(names.indices, id: \.self) { Text(verbatim: names[$0]).frame(maxWidth: .infinity) } }.font(.caption).foregroundStyle(Color.soft).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+                HStack(spacing: 5) { ForEach(names.indices, id: \.self) { Text(verbatim: names[$0]).frame(maxWidth: .infinity) } }.padding(.horizontal, Bars.side).bleedsAside(14).font(.caption).foregroundStyle(Color.soft).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
             }
         }
     }
+
+    /// Only where no names of the days stand below them.
+    private var root: CGFloat { [.small, .medium].contains(size) ? 10 : 0 }
 
     @ViewBuilder private func picture(_ week: [Double?]) -> some View {
         let color = tones(tone)
         if week.allSatisfy({ $0 == nil }) { Baseline() }
         else if card == .stress, let s = record.stress, !StressBars.bars(s, day: day, step: 5).isEmpty { StressBars(day: day, stress: s, step: 5).chartXAxis(.hidden).chartYAxis(.hidden) }
-        else if card == .zones, let zones = record.zones, zones.count == 6 { Bars(values: zones[1...].map(Double.init), color: color, strong: nil) }
-        else if card.vital != nil || card == .regularity { WeekLine(values: week, color: color).padding(.horizontal, -14) }
-        else { Bars(values: week.map { $0 ?? 0 }, color: color, strong: 6) }
+        else if card == .zones, let zones = record.zones, zones.count == 6 { Bars(values: zones[1...].map(Double.init), color: color, strong: nil, root: root) }
+        else if card.vital != nil || card == .regularity { WeekLine(values: week, color: color).padding(.bottom, size == .low ? 0 : 14) }
+        else { Bars(values: week.map { $0 ?? 0 }, color: color, strong: 6, root: root) }
     }
 }
 
@@ -317,16 +317,21 @@ struct WeekLine: View {
 /// Small bars, right on their card.
 struct Bars: View {
     let values: [Double], color: Color, strong: Int?
+    /// Where they grow out of the lower edge of the card: this much of each, so that the round corners never hide a low one.
+    var root: CGFloat = 0
     @Environment(\.tones) private var tones
+    /// From the side of the card to the first bar, and from the last to the other side.
+    static let side: CGFloat = 5
 
     var body: some View {
         let top = max(values.max() ?? 1, 1)
         GeometryReader { space in
             HStack(alignment: .bottom, spacing: 5) {
                 ForEach(values.indices, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 3).fill(strong == nil || i == strong ? color : tones.isOn ? color.opacity(0.32) : .quiet).frame(height: max(3, space.size.height * values[i] / top))
+                    RoundedRectangle(cornerRadius: 3).fill(root > 0 && values[i] <= 0 ? Color.primary.opacity(0.14) : strong == nil || i == strong ? color : tones.isOn ? color.opacity(0.32) : .quiet).frame(height: max(3, root + (space.size.height - root) * values[i] / top))
                 }
             }
+            .padding(.horizontal, Self.side)
             .frame(height: space.size.height, alignment: .bottom)
         }
     }
@@ -444,9 +449,10 @@ struct LowTile<Picture: View>: View {
                 }
             }
             .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-            picture.frame(maxWidth: .infinity).accessibilityHidden(true)
+            // It runs on to the edge at the end of the card.
+            picture.frame(maxWidth: .infinity).padding(.trailing, -14).accessibilityHidden(true)
         }
-        .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, maxHeight: .infinity).cardSurface().accessibilityElement(children: .combine)
+        .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, maxHeight: .infinity).clipShape(.rect(cornerRadius: 22)).cardSurface().accessibilityElement(children: .combine)
     }
 }
 
@@ -581,8 +587,14 @@ struct PulseCard: View {
     @Environment(\.tones) private var tones
     @State private var touched: Date?
 
+    init(span: ClosedRange<Date>, points: [PulsePoint], workouts: [ClosedRange<Date>], marks: [Mark] = []) {
+        // A day that still goes on is only as long as it has come.
+        let isRunning = span.upperBound.timeIntervalSince(span.lowerBound) > 72_000 && Calendar.current.isDateInToday(span.lowerBound)
+        self.span = isRunning ? span.lowerBound...min(span.upperBound, max(points.last?.start.date ?? span.upperBound, span.lowerBound.addingTimeInterval(21_600))) : span
+        self.points = points; self.workouts = workouts; self.marks = marks; isDay = span.upperBound.timeIntervalSince(span.lowerBound) > 72_000
+    }
+    private let isDay: Bool
     private struct Shown: Equatable { let span: ClosedRange<Date>, points: [PulsePoint], workouts: [ClosedRange<Date>], marks: [String], color: Color }
-    private var isDay: Bool { span.upperBound.timeIntervalSince(span.lowerBound) > 72_000 }
     private var picked: PulsePoint? {
         touched.flatMap { t in points.min { abs(Double($0.start) - t.timeIntervalSince1970) < abs(Double($1.start) - t.timeIntervalSince1970) } }
     }

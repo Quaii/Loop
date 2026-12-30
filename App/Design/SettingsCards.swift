@@ -7,6 +7,8 @@ struct SettingsForm<Content: View>: View {
     var title: Text?
     /// The first page of a part has a large header like Home, in place of the bar.
     var header: AnyView?
+    /// What unfolds between the header and the content.
+    var top: AnyView?
     let content: Content
 
     init(_ title: Text? = nil, @ViewBuilder content: () -> Content) { self.title = title; self.content = content() }
@@ -15,6 +17,7 @@ struct SettingsForm<Content: View>: View {
         #if os(iOS)
         ScrollView {
             VStack(spacing: 0) {
+                if let top { top }
                 VStack(alignment: .leading, spacing: 30) {
                     content
                 }
@@ -44,6 +47,11 @@ extension SettingsForm {
         self.init(nil, content: content)
         header = AnyView(HStack(spacing: 8) { HeaderWords(small: small, large: large).accessibilityAddTraits(.isHeader); Spacer(minLength: 8); end() }
             .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.vertical, 4))
+    }
+    /// With a line of its own at the top, and something that unfolds below it.
+    init(line: some View, top: some View, @ViewBuilder content: () -> Content) {
+        self.init(nil, content: content)
+        self.top = AnyView(top); header = AnyView(line)
     }
 }
 

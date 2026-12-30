@@ -8825,6 +8825,77 @@
         }
       }
     },
+    "All cards are on the page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All cards are on the page"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Karten sind auf der Seite"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les cartes sont sur la page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las tarjetas están en la página"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os cartões estão na página"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie karty są na stronie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все карточки на странице"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل البطاقات على الصفحة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有卡片都在页面上"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのカードがページにあります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 카드가 페이지에 있습니다"
+          }
+        }
+      }
+    },
     "All days": {
       "extractionState": "manual",
       "localizations": {
@@ -11448,6 +11519,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "이전 기록이 본인 것인가요?"
+          }
+        }
+      }
+    },
+    "Arrange Sleep, Training and Body yourself: hold a card, or tap Edit page at the bottom.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrange Sleep, Training and Body yourself: hold a card, or tap Edit page at the bottom."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordne Schlaf, Training und Körper selbst: Halte eine Karte oder tippe unten auf Seite bearbeiten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisez vous-même Sommeil, Entraînement et Corps : maintenez une carte ou touchez Modifier la page en bas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organiza Sueño, Entrenamiento y Cuerpo a tu gusto: mantén pulsada una tarjeta o toca Editar página abajo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organize Sono, Treino e Corpo do seu jeito: segure um cartão ou toque em Editar página no final."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ułóż Sen, Trening i Ciało po swojemu: przytrzymaj kartę lub stuknij Edytuj stronę na dole."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройте Сон, Тренировки и Тело сами: удерживайте карточку или нажмите «Изменить страницу» внизу."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رتّب النوم والتدريب والجسم بنفسك: اضغط مطولًا على بطاقة أو على تعديل الصفحة في الأسفل."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自行排列睡眠、训练和身体页面：按住卡片，或点按底部的“编辑页面”。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠、トレーニング、からだを自由に並べ替え：カードを長押しするか、下の「ページを編集」をタップ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수면, 운동, 신체를 직접 정리하세요. 카드를 길게 누르거나 아래의 페이지 편집을 탭하세요."
           }
         }
       }
@@ -14572,6 +14714,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "농구"
+          }
+        }
+      }
+    },
+    "Bats fly alone, beat their wings calmly and glide in between.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bats fly alone, beat their wings calmly and glide in between."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fledermäuse fliegen einzeln, schlagen ruhig mit den Flügeln und gleiten dazwischen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les chauves-souris volent seules, battent calmement des ailes et planent entre-temps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los murciélagos vuelan solos, baten las alas con calma y planean entre medias."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os morcegos voam sozinhos, batem as asas com calma e planam no intervalo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nietoperze latają osobno, spokojnie machają skrzydłami i szybują."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Летучие мыши летают поодиночке, спокойно машут крыльями и парят."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطير الخفافيش منفردة وترفرف بهدوء وتنزلق بين الرفرفات."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝙蝠单独飞行，平缓地扇动翅膀，其间滑翔。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コウモリは一匹ずつ飛び、ゆったり羽ばたいては滑空します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "박쥐가 한 마리씩 날며, 차분히 날갯짓하고 사이사이 활공합니다."
           }
         }
       }
@@ -19826,6 +20039,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "충전 중"
+          }
+        }
+      }
+    },
+    "Charts run from edge to edge, and those of today end at the current time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charts run from edge to edge, and those of today end at the current time."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagramme reichen von Rand zu Rand, und die von heute enden bei der aktuellen Uhrzeit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les graphiques vont d'un bord à l'autre, et ceux du jour s'arrêtent à l'heure actuelle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los gráficos van de borde a borde, y los de hoy terminan en la hora actual."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os gráficos vão de borda a borda, e os de hoje terminam na hora atual."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wykresy sięgają od krawędzi do krawędzi, a dzisiejsze kończą się na bieżącej godzinie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Графики идут от края до края, а сегодняшние заканчиваются текущим временем."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمتد الرسوم البيانية من الحافة إلى الحافة، وتنتهي رسوم اليوم عند الوقت الحالي."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图表从一边延伸到另一边，今天的图表到当前时间为止。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グラフは端から端まで表示され、今日のグラフは現在時刻で終わります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그래프가 카드 끝에서 끝까지 이어지고, 오늘 그래프는 현재 시각에서 끝납니다."
           }
         }
       }
@@ -26575,6 +26859,77 @@
         }
       }
     },
+    "Each card wiggles in its own way, and the handle is always in the same corner.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each card wiggles in its own way, and the handle is always in the same corner."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Karte wackelt auf ihre eigene Art, und der Griff ist immer in derselben Ecke."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque carte tremble à sa façon, et la poignée est toujours dans le même coin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada tarjeta se mueve a su manera, y el tirador está siempre en la misma esquina."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada cartão balança do seu jeito, e a alça fica sempre no mesmo canto."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każda karta drży po swojemu, a uchwyt jest zawsze w tym samym rogu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каждая карточка покачивается по-своему, а ручка всегда в одном углу."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تهتز كل بطاقة بطريقتها، والمقبض دائمًا في الزاوية نفسها."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每张卡片都有自己的抖动方式，手柄始终在同一个角。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードはそれぞれ違う揺れ方をし、ハンドルは常に同じ角にあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드마다 다르게 흔들리고, 핸들은 항상 같은 모서리에 있습니다."
+          }
+        }
+      }
+    },
     "Each dot is a day. That two values go together doesn't say that one causes the other.": {
       "extractionState": "manual",
       "localizations": {
@@ -27352,6 +27707,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "오늘 편집"
+          }
+        }
+      }
+    },
+    "Edit page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit page"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite bearbeiten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier la page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar página"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar página"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edytuj stronę"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить страницу"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعديل الصفحة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑页面"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページを編集"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페이지 편집"
           }
         }
       }
@@ -32109,6 +32535,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "다섯 번"
+          }
+        }
+      }
+    },
+    "Fixed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behoben"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrigé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corregido"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrigido"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naprawione"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исправлено"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إصلاحات"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修复"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修正"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수정"
           }
         }
       }
@@ -37456,7 +37953,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zones de fréquence cardiaque"
+            "value": "Zones cardiaques"
           }
         },
         "es": {
@@ -41840,6 +42337,77 @@
         }
       }
     },
+    "Improved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Improved"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbessert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amélioré"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejorado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhorado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ulepszone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Улучшено"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحسينات"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改进"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改善"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개선"
+          }
+        }
+      }
+    },
     "In %@, save a backup to Files. Recordings, results, your changes, the journal and sets with weights come over.": {
       "extractionState": "manual",
       "localizations": {
@@ -46029,6 +46597,77 @@
         }
       }
     },
+    "Larger text in The day so far and below the charts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larger text in The day so far and below the charts."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Größerer Text in Der Tag bisher und unter den Diagrammen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte plus grand dans la journée jusqu'ici et sous les graphiques."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto más grande en el día hasta ahora y bajo los gráficos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto maior no dia até agora e abaixo dos gráficos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Większy tekst w podsumowaniu dnia i pod wykresami."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст о прошедшем дне и под графиками стал крупнее."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نص أكبر في ملخص اليوم حتى الآن وأسفل الرسوم البيانية."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“今日至今”和图表下方的文字更大。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のこれまでとグラフの下の文字が大きくなりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘 지금까지와 그래프 아래의 글자가 더 커졌습니다."
+          }
+        }
+      }
+    },
     "Last 4 weeks": {
       "extractionState": "manual",
       "localizations": {
@@ -47942,6 +48581,148 @@
           "stringUnit": {
             "state": "translated",
             "value": "지금까지 배운 값"
+          }
+        }
+      }
+    },
+    "Leaves no longer hang in the air when you open Settings or another page.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaves no longer hang in the air when you open Settings or another page."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blätter bleiben nicht mehr in der Luft stehen, wenn du Einstellungen oder eine andere Seite öffnest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les feuilles ne restent plus figées en l'air quand vous ouvrez les réglages ou une autre page."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las hojas ya no se quedan en el aire al abrir Ajustes u otra página."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As folhas não ficam mais paradas no ar quando você abre os Ajustes ou outra página."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liście nie wiszą już w powietrzu po otwarciu Ustawień lub innej strony."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Листья больше не зависают в воздухе, когда вы открываете Настройки или другую страницу."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد الأوراق تتجمد في الهواء عند فتح الإعدادات أو صفحة أخرى."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置或其他页面时，树叶不再停在空中。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定やほかのページを開いても、葉が空中で止まらなくなりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정이나 다른 페이지를 열어도 나뭇잎이 공중에 멈춰 있지 않습니다."
+          }
+        }
+      }
+    },
+    "Leaves reach the lower cards too, instead of gathering at the top.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaves reach the lower cards too, instead of gathering at the top."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blätter erreichen auch die unteren Karten, statt sich oben zu sammeln."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les feuilles atteignent aussi les cartes du bas au lieu de s'amasser en haut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las hojas llegan también a las tarjetas de abajo, en vez de juntarse arriba."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As folhas chegam também aos cartões de baixo, em vez de se juntar no topo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liście docierają też do niższych kart, zamiast zbierać się na górze."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Листья долетают и до нижних карточек, а не скапливаются наверху."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصل الأوراق إلى البطاقات السفلى أيضًا بدل أن تتجمع في الأعلى."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "树叶也会落到下方的卡片，不再堆在顶部。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "葉が上にたまらず、下のカードにも届くようになりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나뭇잎이 위에만 쌓이지 않고 아래 카드까지 내려앉습니다."
           }
         }
       }
@@ -56746,6 +57527,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "안 함"
+          }
+        }
+      }
+    },
+    "New": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowe"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новое"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جديد"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新機能"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 기능"
           }
         }
       }
@@ -69952,6 +70804,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "운동 제거"
+          }
+        }
+      }
+    },
+    "Rename your band right beside its name. The firmware now stands there too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename your band right beside its name. The firmware now stands there too."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benenne dein Band direkt neben seinem Namen um. Dort steht jetzt auch die Firmware."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommez votre bracelet juste à côté de son nom. Le firmware y figure aussi désormais."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia el nombre de tu pulsera justo al lado. Ahora también aparece ahí el firmware."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renomeie sua pulseira bem ao lado do nome. O firmware agora também aparece ali."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmień nazwę opaski tuż obok niej. Jest tam teraz też wersja oprogramowania."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переименуйте браслет прямо рядом с его именем. Там же теперь указана прошивка."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعد تسمية السوار بجانب اسمه مباشرة. وصار إصدار البرنامج الثابت يظهر هناك أيضًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接在名称旁重命名手环，固件版本现在也显示在那里。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンド名のすぐ横で名前を変更できます。ファームウェアもそこに表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드 이름 바로 옆에서 이름을 바꿀 수 있습니다. 이제 펌웨어도 그곳에 표시됩니다."
           }
         }
       }
@@ -88629,6 +89552,77 @@
         }
       }
     },
+    "The days are in the line of the title again. Only as many are hidden as the title needs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The days are in the line of the title again. Only as many are hidden as the title needs."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Tage stehen wieder in der Zeile des Titels. Verdeckt sind nur so viele, wie der Titel braucht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les jours sont de nouveau sur la ligne du titre. Seuls ceux dont le titre a besoin sont masqués."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los días vuelven a estar en la línea del título. Solo se ocultan los que el título necesita."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os dias estão de novo na linha do título. Só ficam escondidos os que o título precisa."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dni są znów w wierszu tytułu. Zasłonięte są tylko te, których miejsca potrzebuje tytuł."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дни снова в строке заголовка. Скрыто лишь столько, сколько нужно заголовку."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عادت الأيام إلى سطر العنوان، ولا يُخفى منها إلا بقدر ما يحتاجه العنوان."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日期重新回到标题行，只隐藏标题所占的部分。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日付がタイトルの行に戻りました。隠れるのはタイトルに必要な分だけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "날짜가 다시 제목 줄에 표시됩니다. 제목에 필요한 만큼만 가려집니다."
+          }
+        }
+      }
+    },
     "The file is damaged. Download it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -88913,6 +89907,77 @@
         }
       }
     },
+    "The floating bar follows the corners of the screen, and keeps its shape when you pull it up.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The floating bar follows the corners of the screen, and keeps its shape when you pull it up."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die schwebende Leiste folgt den Ecken des Bildschirms und behält ihre Form, wenn du sie hochziehst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La barre flottante suit les coins de l'écran et garde sa forme quand vous la tirez vers le haut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La barra flotante sigue las esquinas de la pantalla y mantiene su forma al subirla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A barra flutuante acompanha os cantos da tela e mantém a forma quando você a puxa para cima."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pływający pasek dopasowuje się do rogów ekranu i zachowuje kształt po wyciągnięciu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плавающая панель повторяет углы экрана и сохраняет форму, когда вы тянете её вверх."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتبع الشريط العائم زوايا الشاشة ويحافظ على شكله عند سحبه للأعلى."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "悬浮栏贴合屏幕圆角，上拉时保持形状不变。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フローティングバーが画面の角に沿い、引き上げても形が保たれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플로팅 바가 화면 모서리를 따르고, 위로 당겨도 모양을 유지합니다."
+          }
+        }
+      }
+    },
     "The folder can't be reached. Pick it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -89051,6 +90116,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "가장 어려운 일은 신발을 신는 것입니다."
+          }
+        }
+      }
+    },
+    "The icons in the floating bar are centered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The icons in the floating bar are centered."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Symbole in der schwebenden Leiste sind mittig."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les icônes de la barre flottante sont centrées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los iconos de la barra flotante están centrados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os ícones da barra flutuante estão centralizados."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikony na pływającym pasku są wyśrodkowane."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значки в плавающей панели расположены по центру."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيقونات الشريط العائم أصبحت في المنتصف."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "悬浮栏中的图标已居中。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フローティングバーのアイコンが中央に揃いました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플로팅 바의 아이콘이 가운데에 정렬됩니다."
           }
         }
       }
@@ -93311,6 +94447,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "WHOOP에서 내보낸 파일이 아닙니다."
+          }
+        }
+      }
+    },
+    "This list now shows what is new, what got better and what was fixed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This list now shows what is new, what got better and what was fixed."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Liste zeigt jetzt, was neu ist, was besser wurde und was behoben ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette liste montre désormais ce qui est nouveau, amélioré et corrigé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta lista muestra ahora qué es nuevo, qué ha mejorado y qué se ha corregido."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta lista agora mostra o que é novo, o que melhorou e o que foi corrigido."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta lista pokazuje teraz, co jest nowe, co ulepszono i co naprawiono."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Теперь в этом списке видно, что нового, что улучшено и что исправлено."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرض هذه القائمة الآن الجديد وما تحسّن وما أُصلح."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此列表现在会区分新增、改进和修复。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この一覧で、新機能、改善、修正が分かるようになりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이제 이 목록에서 새 기능, 개선, 수정을 구분해 볼 수 있습니다."
           }
         }
       }
@@ -110706,6 +111913,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "구간"
+          }
+        }
+      }
+    },
+    "Zones this week": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zones this week"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zonen diese Woche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zones cette semaine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zonas esta semana"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zonas esta semana"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strefy w tym tygodniu"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зоны за неделю"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النطاقات هذا الأسبوع"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本周区间"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週のゾーン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 주 구간"
           }
         }
       }

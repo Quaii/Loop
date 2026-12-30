@@ -11,7 +11,7 @@ struct SleepPage: View {
 
     var body: some View {
         DayForm(tr("Sleep"), day: $day, used: Set(model.days.filter { $0.value.night != nil || $0.value.daily.totalSleepMin != nil }.keys)) {
-            SleepDay(day: day)
+            SleepDay(day: day, canArrange: true)
         }
         // A ring or a card on Home brings its day along.
         .onChange(of: model.visit, initial: true) { if let v = model.visit, v.at.timeIntervalSinceNow > -5 { day = v.day } }
@@ -19,76 +19,147 @@ struct SleepPage: View {
     }
 }
 
+/// What the page about sleep is made of, in the order it begins with.
+enum SleepCard: String, BoardCard {
+    case night, stood, rough, tonight, missing, falling, gettingUp, efficiency, regularity, awake, naps, pulse, weeks
+    static let board = ".sleep"
+    var name: LocalizedStringKey {
+        switch self {
+        case .night: "Sleep"; case .stood: "What stood out"; case .rough: "Was something different?"; case .tonight: "Tonight"; case .missing: "Missing sleep"; case .falling: "Falling asleep"; case .gettingUp: "Getting up"
+        case .efficiency: "Efficiency"; case .regularity: "Regularity"; case .awake: "Times awake"; case .naps: "Naps"; case .pulse: "Heart rate"; case .weeks: "Last five weeks"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .night: "moon.fill"; case .stood: "text.magnifyingglass"; case .rough: "questionmark.circle.fill"; case .tonight: "bed.double.fill"; case .missing: "zzz"; case .falling: "moon.fill"; case .gettingUp: "sunrise.fill"
+        case .efficiency: "bed.double.fill"; case .regularity: "calendar"; case .awake: "eye.fill"; case .naps: "zzz"; case .pulse: "heart.fill"; case .weeks: "chart.line.uptrend.xyaxis"
+        }
+    }
+    var usualSize: CardSize { [.missing, .falling, .gettingUp, .efficiency, .regularity, .awake].contains(self) ? .small : .medium }
+    var readsFinger: Bool { [.night, .pulse, .weeks].contains(self) }
+    var hasHeading: Bool { [.stood, .rough, .tonight, .naps, .pulse, .weeks].contains(self) }
+}
+
 /// One night, from the score to the last weeks.
 struct SleepDay: View {
     let day: Date
+    var canArrange = false
     @Environment(Model.self) private var model
     @State private var pulse: [PulsePoint] = []
-    @State private var showsScore = false
     private struct Shown: Equatable { let day: Date, night: Range<Int>? }
 
     var body: some View {
         Group {
-            if let r = model.days[day] { night(r) } else { NoResults(score: .sleep, day: day) }
-            if Calendar.current.isDateInToday(day) { TonightRows() }
-            if let r = model.days[day] { more(r) }
+            if let r = model.days[day] { ScoreTop(score: .sleep, day: day, record: r) } else { NoResults(score: .sleep, day: day) }
+            VStack(spacing: 10) {
+                Arranged(cards: SleepCards(day: day, record: model.days[day], pulse: pulse, model: model, canBegin: canArrange))
+                if let r = model.days[day] {
+                    QuickRow {
+                        QuickTile("Details", "list.bullet", .stress) { SleepDetails(day: day) }
+                        QuickTile("Body clock", "clock.fill", .strain) { ClockPage() }
+                        QuickTile("Habits", "checklist", .health) { TrialPage() }
+                        QuickTile("Edit", "pencil", .sleep) { EditDay(day: day, record: r, part: .sleep) }
+                    }
+                }
+                if canArrange { ArrangeButton(board: SleepCard.board) }
+            }
         }
         .task(id: Shown(day: day, night: model.days[day]?.night)) {
             pulse = []
             if let n = model.days[day].flatMap(NightCourse.init) { pulse = await model.pulse(in: n.start.date...n.end.date) }
         }
     }
+}
 
-    @ViewBuilder private func night(_ r: DayRecord) -> some View {
-        ScoreTop(score: .sleep, day: day, record: r)
-        if let night = NightCourse(r) {
-            NightCard(night: night, need: r.needHours)
-            NightNote(day: day, record: r, pulse: pulse)
-            if Score.sleep.value(r).map({ $0 < 75 }) ?? false || Score.recovery.value(r).map({ $0 < 40 }) ?? false { RoughNight(day: day) }
+/// The cards of one night.
+private struct SleepCards: BoardCards {
+    let day: Date, record: DayRecord?, pulse: [PulsePoint], model: Model, canBegin: Bool
+
+    func isSame(as b: SleepCards) -> Bool { day == b.day && record == b.record && pulse == b.pulse && canBegin == b.canBegin }
+    private var night: NightCourse? { record.flatMap(NightCourse.init) }
+    private static let hours: (DayRecord) -> Double? = { $0.daily.totalSleepMin.map { $0 / 60 } }
+    private static let score: (DayRecord) -> Double? = { Score.sleep.value($0) }
+    private static let lack: (DayRecord) -> Double? = { r in r.isRunning() ? nil : r.needHours.flatMap { n in r.daily.totalSleepMin.map { max(0, n * 60 - $0) } } }
+
+    /// The value of a small card, how it is written and what else it needs.
+    private func value(_ c: SleepCard) -> (of: (DayRecord) -> Double?, text: (Double) -> String)? {
+        switch c {
+        case .missing: (Self.lack, \.hoursAndMinutes)
+        case .falling: ({ $0.bed?.fallingAsleep }, \.hoursAndMinutes)
+        case .gettingUp: ({ $0.bed?.gettingUp }, \.hoursAndMinutes)
+        case .efficiency: ({ $0.daily.efficiency.map { $0 <= 1 ? $0 * 100 : $0 } }, { $0.digits(0) + " %" })
+        case .regularity: ({ $0.consistency }, { $0.digits(0) + " %" })
+        case .awake: ({ $0.daily.disturbances.map(Double.init) }, { $0.digits(0) })
+        default: nil
         }
     }
 
-    @ViewBuilder private func more(_ r: DayRecord) -> some View {
-        CardFlow {
-            missing(r)
-            tile("Falling asleep", "moon.fill", r, \.hoursAndMinutes) { $0.bed?.fallingAsleep }
-            tile("Getting up", "sunrise.fill", r, \.hoursAndMinutes) { $0.bed?.gettingUp }
-            tile("Efficiency", "bed.double.fill", r, { $0.digits(0) + " %" }) { $0.daily.efficiency.map { $0 <= 1 ? $0 * 100 : $0 } }
-            tile("Regularity", "calendar", r, { $0.digits(0) + " %" }) { $0.consistency }
-            tile("Times awake", "eye.fill", r, { $0.digits(0) }) { $0.daily.disturbances.map(Double.init) }
+    func has(_ card: SleepCard) -> Bool {
+        if card == .tonight { return Calendar.current.isDateInToday(day) }
+        guard let r = record else { return false }
+        if let v = value(card) { return v.of(r) != nil }
+        switch card {
+        case .night: return night != nil
+        case .stood: return night != nil && NightNote(day: day, record: r, pulse: pulse).hasLines(model)
+        case .rough: return night != nil && (Score.sleep.value(r).map { $0 < 75 } ?? false || Score.recovery.value(r).map { $0 < 40 } ?? false)
+        case .naps: return night != nil && !NightCourse.naps(r).isEmpty
+        case .pulse: return night != nil && !pulse.isEmpty
+        case .weeks: return WeeksCard.hasLine(model, day, Self.hours) || WeeksCard.hasLine(model, day, Self.score)
+        default: return false
         }
-        if let night = NightCourse(r) {
-            NapRows(naps: NightCourse.naps(r))
-            if !pulse.isEmpty { Part("Heart rate") { PulseCard(span: night.start.date...night.end.date, points: pulse, workouts: []) } }
+    }
+
+    func face(_ card: SleepCard, _ size: CardSize) -> some View { link(card, size) }
+
+    @ViewBuilder func link(_ card: SleepCard, _ size: CardSize) -> some View {
+        if !has(card) { NoValue(name: card.name, icon: card.icon) }
+        else if card == .tonight { TonightRows() }
+        else if let r = record {
+            if let v = value(card), let now = v.of(r) { ValueTile(name: card.name, icon: card.icon, value: v.text(now), caption: caption(card, now, v.of, v.text)) }
+            else {
+                switch card {
+                case .night: if let night { NightCard(night: night, need: r.needHours) }
+                case .stood: NightNote(day: day, record: r, pulse: pulse)
+                case .rough: RoughNight(day: day)
+                case .naps: NapRows(naps: NightCourse.naps(r))
+                case .pulse: if let night { Part("Heart rate") { PulseCard(span: night.start.date...night.end.date, points: pulse, workouts: []) } }
+                default: WeeksOfSleep(day: day, hours: Self.hours, score: Self.score)
+                }
+            }
         }
-        let hours: (DayRecord) -> Double? = { $0.daily.totalSleepMin.map { $0 / 60 } }, score: (DayRecord) -> Double? = { Score.sleep.value($0) }
+    }
+
+    /// What is usual. Under the missing sleep of today it says how soon that is made up.
+    private func caption(_ card: SleepCard, _ now: Double, _ of: @escaping (DayRecord) -> Double?, _ text: (Double) -> String) -> String {
+        if card == .missing, now >= 1, Calendar.current.isDateInToday(day) {
+            let nights = SleepDebt(Array(model.days.values), until: Model.key(day), formulas: model.formulas)?.nightsToGo ?? 0
+            if nights > 0 { return nights == 1 ? tr("made up tonight") : tr("made up in \(nights) nights") }
+        }
+        return model.usual(before: day, of).map { tr("usually \(text($0))") } ?? ""
+    }
+}
+
+/// The last weeks as hours or as the score.
+private struct WeeksOfSleep: View {
+    let day: Date, hours: (DayRecord) -> Double?, score: (DayRecord) -> Double?
+    @Environment(Model.self) private var model
+    @State private var showsScore = false
+    var body: some View {
         let hasHours = WeeksCard.hasLine(model, day, hours), hasScore = WeeksCard.hasLine(model, day, score)
-        if hasHours || hasScore { Part("Last five weeks") {
+        Part("Last five weeks") {
             VStack(spacing: 10) {
                 if hasHours, hasScore { Picker("Last five weeks", selection: $showsScore) { Text("Time asleep").tag(false); Text("Sleep score").tag(true) }.pickerStyle(.segmented).labelsHidden() }
                 if hasScore, showsScore || !hasHours { WeeksCard(nil, day: day, tone: .sleep, value: score) { "\($0.digits(0)) %" } }
                 else { WeeksCard(nil, day: day, tone: .sleep, value: hours) { ($0 * 60).hoursAndMinutes } }
             }
-        } }
-        QuickRow {
-            QuickTile("Details", "list.bullet", .stress) { SleepDetails(day: day) }
-            QuickTile("Body clock", "clock.fill", .strain) { ClockPage() }
-            QuickTile("Habits", "checklist", .health) { TrialPage() }
-            QuickTile("Edit", "pencil", .sleep) { EditDay(day: day, record: r, part: .sleep) }
         }
     }
+}
 
-    /// What this night lacked. Today it also says how soon that is made up.
-    @ViewBuilder private func missing(_ r: DayRecord) -> some View {
-        let lack: (DayRecord) -> Double? = { r in r.isRunning() ? nil : r.needHours.flatMap { n in r.daily.totalSleepMin.map { max(0, n * 60 - $0) } } }
-        if let now = lack(r) {
-            let nights = now >= 1 && Calendar.current.isDateInToday(day) ? SleepDebt(Array(model.days.values), until: Model.key(day), formulas: model.formulas)?.nightsToGo ?? 0 : 0
-            ValueTile(name: "Missing sleep", icon: "zzz", value: now.hoursAndMinutes, caption: nights == 1 ? tr("made up tonight") : nights > 1 ? tr("made up in \(nights) nights") : model.usual(before: day, lack).map { tr("usually \($0.hoursAndMinutes)") } ?? "")
-        }
-    }
-    @ViewBuilder private func tile(_ name: LocalizedStringKey, _ icon: String, _ r: DayRecord, _ text: @escaping (Double) -> String, _ value: @escaping (DayRecord) -> Double?) -> some View {
-        if let now = value(r) { ValueTile(name: name, icon: icon, value: text(now), caption: model.usual(before: day, value).map { tr("usually \(text($0))") } ?? "") }
-    }
+/// A card that has nothing for this day. Only its name stands there, so that it can still be moved.
+struct NoValue: View {
+    let name: LocalizedStringKey, icon: String
+    var body: some View { Tile(name, icon) { Baseline().frame(height: 30) } }
 }
 
 /// What matters for the coming night: how much, when to go to bed, and when to get up.

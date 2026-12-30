@@ -56,6 +56,81 @@ struct Flame: View {
     private func show(_ on: Bool) { var t = Transaction(); t.disablesAnimations = true; withTransaction(t) { isOpen = on } }
 }
 
+/// What the page about training is made of, in the order it begins with.
+enum TrainingCard: String, BoardCard {
+    case heart, zones, steps, workouts, load, trained, week, weekZones, fitness, goals, halfYear
+    static let board = ".training"
+    var name: LocalizedStringKey {
+        switch self {
+        case .heart: "Heart rate"; case .zones: "Heart rate zones"; case .steps: "Steps"; case .workouts: "Workouts"; case .load: "Training load"; case .trained: "Trained"; case .week: "Your week"
+        case .weekZones: "Zones this week"; case .fitness: "Fitness"; case .goals: "Goals"; case .halfYear: "Half a year"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .heart: "heart.fill"; case .zones: "chart.bar.fill"; case .steps: "figure.walk"; case .workouts: "figure.run"; case .load: "chart.bar.fill"; case .trained: "stopwatch.fill"; case .week: "calendar"
+        case .weekZones: "heart.fill"; case .fitness: "lungs.fill"; case .goals: "target"; case .halfYear: "square.grid.3x3.fill"
+        }
+    }
+    var usualSize: CardSize { [.zones, .steps, .load, .trained].contains(self) ? .small : .medium }
+}
+
+/// The cards of one day of training.
+private struct TrainingCards: BoardCards {
+    let day: Date, record: DayRecord?, pulse: [PulsePoint]?, model: Model
+
+    func isSame(as b: TrainingCards) -> Bool { day == b.day && record == b.record && pulse == b.pulse }
+    private var cards: DayCards? { record.map { DayCards(day: day, record: $0, isEmpty: false, pulse: pulse ?? [], isLoading: pulse == nil, model: model) } }
+
+    func has(_ card: TrainingCard) -> Bool {
+        switch card {
+        case .heart: cards?.has(.heart) ?? false
+        case .zones: cards?.has(.zones) ?? false
+        case .steps: cards?.has(.steps) ?? false
+        case .workouts: !model.workouts(on: day).isEmpty || !Calendar.current.isDateInToday(day)
+        case .load: model.load != nil
+        case .weekZones: WeekZones.has(model, day)
+        case .fitness: model.fitness != nil
+        case .trained, .week, .goals, .halfYear: true
+        }
+    }
+
+    func face(_ card: TrainingCard, _ size: CardSize) -> some View { link(card, size) }
+
+    @ViewBuilder func link(_ card: TrainingCard, _ size: CardSize) -> some View {
+        if !has(card) { NoValue(name: card.name, icon: card.icon) }
+        else {
+            switch card {
+            case .heart: if let cards { CardLink(card: .heart, cards: cards) }
+            case .zones: if let cards { CardLink(card: .zones, cards: cards) }
+            case .steps: if let cards { CardLink(card: .steps, cards: cards) }
+            case .workouts: WorkoutsOf(day: day)
+            case .load: if let load = model.load { NavigationLink { LoadPage() } label: { LoadTile(load: load) }.buttonStyle(CardPress()) }
+            case .trained: WeekOfTraining(day: day)
+            case .week: YourWeek(day: day)
+            case .weekZones: WeekZones(day: day)
+            case .fitness: FitnessTile()
+            case .goals: GoalsTile(day: day)
+            case .halfYear: HalfYear()
+            }
+        }
+    }
+}
+
+/// The workouts of the day, with the question about one that was only noticed.
+private struct WorkoutsOf: View {
+    let day: Date
+    @Environment(Model.self) private var model
+    var body: some View {
+        let workouts = model.workouts(on: day)
+        VStack(spacing: 10) {
+            ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isPlain: true) }.buttonStyle(CardPress()) }
+            if let r = model.days[day], let w = workouts.first(where: { AskWorkout.isOpen($0, r) }) { AskWorkout(workout: w, record: r).id(w.startTs) }
+            if workouts.isEmpty { Text("No workout on this day.").font(.subheadline).foregroundStyle(Color.soft).frame(maxWidth: .infinity).padding(.vertical, 6) }
+        }
+    }
+}
+
 struct TrainingPage: View {
     @Environment(Model.self) private var model
     @State private var day = Calendar.current.startOfDay(for: .now)
@@ -63,34 +138,19 @@ struct TrainingPage: View {
     @State private var pulse: [PulsePoint]?
 
     var body: some View {
-        let workouts = model.workouts(on: day), trained = Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty })
+        let trained = Set(model.days.keys.filter { !model.workouts(on: $0).isEmpty })
         DayForm(tr("Training"), day: $day, used: Set(model.days.keys).union(trained)) { Flame() } content: {
             // First the day, which fills itself. A workout is only a part of it.
             if model.days[day] == nil { StrainTop(day: day) } else { NavigationLink { ScorePage(score: .strain, day: day) } label: { StrainTop(day: day) }.buttonStyle(CardPress()) }
             VStack(spacing: 10) {
                 if Calendar.current.isDateInToday(day) { start }
-                if let r = model.days[day] {
-                    let cards = DayCards(day: day, record: r, isEmpty: false, pulse: pulse ?? [], isLoading: pulse == nil, model: model)
-                    if cards.has(.heart) { CardLink(card: .heart, cards: cards) }
-                    CardFlow { ForEach([HomeCard.zones, .steps].filter(cards.has)) { CardLink(card: $0, cards: cards).isSmallCard() } }
-                }
-                ForEach(workouts, id: \.startTs) { w in NavigationLink { WorkoutPage(workout: w) } label: { WorkoutTile(workout: w, isPlain: true) }.buttonStyle(CardPress()) }
-                if let r = model.days[day], let w = workouts.first(where: { AskWorkout.isOpen($0, r) }) { AskWorkout(workout: w, record: r).id(w.startTs) }
-                if workouts.isEmpty, !Calendar.current.isDateInToday(day) { Text("No workout on this day.").font(.subheadline).foregroundStyle(Color.soft).frame(maxWidth: .infinity).padding(.vertical, 6) }
-                CardFlow {
-                    if let load = model.load { NavigationLink { LoadPage() } label: { LoadTile(load: load) }.buttonStyle(CardPress()).isSmallCard() }
-                    WeekOfTraining(day: day).isSmallCard()
-                }
-                YourWeek(day: day)
-                WeekZones(day: day)
-                FitnessTile()
-                GoalsTile(day: day)
-                HalfYear()
+                Arranged(cards: TrainingCards(day: day, record: model.days[day], pulse: pulse, model: model))
                 QuickRow {
                     QuickTile("Strength", "dumbbell.fill", .strain) { StrengthPage() }
                     QuickTile("Fastest", "stopwatch.fill", .health) { FastestPage() }
                     QuickTile("Sports", "figure.run", .stress) { SportCostPage() }
                 }
+                ArrangeButton(board: TrainingCard.board)
             }
         }
         .task(id: PulseOf(day: day, record: model.days[day])) { pulse = await model.pulse(on: day) }
@@ -154,9 +214,9 @@ private struct WeekOfTraining: View {
             Spacer(minLength: 0)
             VStack(spacing: 4) {
                 Bars(values: minutes, color: tones(.health), strong: nil).frame(height: 38)
-                HStack(spacing: 5) { ForEach(days, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).font(.caption2).foregroundStyle(Color.soft).frame(maxWidth: .infinity) } }
+                HStack(spacing: 5) { ForEach(days, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).font(.caption).foregroundStyle(Color.soft).frame(maxWidth: .infinity) } }.padding(.horizontal, Bars.side)
             }
-            .accessibilityHidden(true)
+            .bleedsAside(14).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
         }
     }
 }

@@ -2,14 +2,37 @@ import SwiftUI
 
 /// What changed in each version, in the app itself, so it needs no connection. A new version adds its entry on top.
 struct Release: Identifiable {
-    struct Note { let icon: String, tone: Tone, text: String }
+    /// What a line is about. Each has a part of its own, always in this order.
+    enum Kind: CaseIterable {
+        case new, better, fixed
+        var name: LocalizedStringKey { switch self { case .new: "New"; case .better: "Improved"; case .fixed: "Fixed" } }
+        var icon: String { switch self { case .new: "plus"; case .better: "arrow.up"; case .fixed: "checkmark" } }
+        var tone: Tone { switch self { case .new: .health; case .better: .strain; case .fixed: .stress } }
+    }
+    struct Note {
+        let kind: Kind, icon: String, tone: Tone, text: String
+        init(_ kind: Kind = .new, icon: String, tone: Tone, text: String) { self.kind = kind; self.icon = icon; self.tone = tone; self.text = text }
+    }
     let version: String, notes: [Note]
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.39", notes: [
+            Note(icon: "square.grid.2x2.fill", tone: .health, text: tr("Arrange Sleep, Training and Body yourself: hold a card, or tap Edit page at the bottom.")),
+            Note(icon: "pencil", tone: .plain, text: tr("Rename your band right beside its name. The firmware now stands there too.")),
+            Note(icon: "list.bullet.rectangle.fill", tone: .stress, text: tr("This list now shows what is new, what got better and what was fixed.")),
+            Note(.better, icon: "calendar", tone: .stress, text: tr("The days are in the line of the title again. Only as many are hidden as the title needs.")),
+            Note(.better, icon: "dock.rectangle", tone: .strain, text: tr("The floating bar follows the corners of the screen, and keeps its shape when you pull it up.")),
+            Note(.better, icon: "chart.xyaxis.line", tone: .heart, text: tr("Charts run from edge to edge, and those of today end at the current time.")),
+            Note(.better, icon: "textformat.size", tone: .plain, text: tr("Larger text in The day so far and below the charts.")),
+            Note(.better, icon: "hand.draw.fill", tone: .sleep, text: tr("Each card wiggles in its own way, and the handle is always in the same corner.")),
+            Note(.better, icon: "moon.stars.fill", tone: .sleep, text: tr("Bats fly alone, beat their wings calmly and glide in between.")),
+            Note(.fixed, icon: "leaf.fill", tone: .stress, text: tr("Leaves reach the lower cards too, instead of gathering at the top.")),
+            Note(.fixed, icon: "snowflake", tone: .strain, text: tr("Leaves no longer hang in the air when you open Settings or another page.")),
+            Note(.fixed, icon: "circle.grid.2x2.fill", tone: .plain, text: tr("The icons in the floating bar are centered."))]),
         Release(version: "0.38", notes: [
             Note(icon: "dock.rectangle", tone: .plain, text: tr("A floating bar to choose in Appearance. It works just like the one you know.")),
-            Note(icon: "calendar", tone: .stress, text: tr("The calendar shows the whole week again, with the month below the title.")),
+            Note(.better, icon: "calendar", tone: .stress, text: tr("The calendar shows the whole week again, with the month below the title.")),
             Note(icon: "arrow.down", tone: .health, text: tr("Pull a first page down to sync your band.")),
             Note(icon: "arrow.uturn.backward", tone: .plain, text: tr("Take back what you deleted, and change the times of naps and workouts.")),
             Note(icon: "map.fill", tone: .strain, text: tr("A map while you train, speed for cycling, and the screen stays on.")),
@@ -17,12 +40,12 @@ struct Release: Identifiable {
             Note(icon: "bell.slash.fill", tone: .stress, text: tr("Quiet hours for the band, and a message when it is full.")),
             Note(icon: "square.grid.2x2.fill", tone: .heart, text: tr("Log from a widget or by holding the app icon. Widgets also fit a tinted Home Screen.")),
             Note(icon: "chart.bar.fill", tone: .health, text: tr("Your average for each weekday in Look back.")),
-            Note(icon: "snowflake", tone: .strain, text: tr("Calmer seasons: snow stays until you really shake, leaves settle softly, and bats beat their wings."))]),
+            Note(.better, icon: "snowflake", tone: .strain, text: tr("Calmer seasons: snow stays until you really shake, leaves settle softly, and bats beat their wings."))]),
         Release(version: "0.37", notes: [
             Note(icon: "snowflake", tone: .strain, text: tr("Winter in Loop: snow piles up on the cards and slides off when it gets too much.")),
             Note(icon: "leaf.fill", tone: .stress, text: tr("In fall leaves settle on the cards, and at Halloween pumpkins and bats come by.")),
             Note(icon: "iphone.gen3.radiowaves.left.and.right", tone: .health, text: tr("Shake your iPhone and everything falls off. Tilt it and things slide.")),
-            Note(icon: "slider.horizontal.3", tone: .plain, text: tr("Pick a season in Appearance, or switch it off."))]),
+            Note(.better, icon: "slider.horizontal.3", tone: .plain, text: tr("Pick a season in Appearance, or switch it off."))]),
         Release(version: "0.36", notes: [
             Note(icon: "calendar.badge.checkmark", tone: .strain, text: tr("Your week in Training: up to four goals, with targets from your last 30 days.")),
             Note(icon: "dumbbell.fill", tone: .heart, text: tr("Strength shows your strength time week by week, from lifting to yoga.")),
@@ -30,33 +53,33 @@ struct Release: Identifiable {
             Note(icon: "tablecells", tone: .health, text: tr("Export your data as tables, next to the backup.")),
             Note(icon: "arrow.clockwise", tone: .stress, text: tr("The band can be restarted and get a name."))]),
         Release(version: "0.35", notes: [
-            Note(icon: "circle.circle.fill", tone: .health, text: tr("Without a connected band, Today shows a calm band icon instead of a red warning."))]),
+            Note(.better, icon: "circle.circle.fill", tone: .health, text: tr("Without a connected band, Today shows a calm band icon instead of a red warning."))]),
         Release(version: "0.34", notes: [
             Note(icon: "flame.fill", tone: .stress, text: tr("Tap the flame in Training to see your streak large, with a few words for the day."))]),
         Release(version: "0.33", notes: [
-            Note(icon: "minus.circle.fill", tone: .plain, text: tr("Blood tests are gone completely, and imports leave them out too."))]),
+            Note(.better, icon: "minus.circle.fill", tone: .plain, text: tr("Blood tests are gone completely, and imports leave them out too."))]),
         Release(version: "0.32", notes: [
             Note(icon: "dumbbell.fill", tone: .strain, text: tr("Lifting now counts in your strain, by your sets or by time.")),
             Note(icon: "moon.zzz.fill", tone: .sleep, text: tr("Choose how much of your sleep need you aim for, and bedtime follows."))]),
         Release(version: "0.31", notes: [
-            Note(icon: "calendar", tone: .stress, text: tr("The calendar has its old size and its handle again, and today stands out.")),
+            Note(.better, icon: "calendar", tone: .stress, text: tr("The calendar has its old size and its handle again, and today stands out.")),
             Note(icon: "moon.stars.fill", tone: .sleep, text: tr("Late night makes Loop much darker and warmer, also by itself.")),
             Note(icon: "figure.run", tone: .strain, text: tr("Training shows your strength over time, your fastest distances and what each sport costs you.")),
             Note(icon: "dumbbell.fill", tone: .heart, text: tr("Strength workouts can be saved and done again.")),
             Note(icon: "square.grid.3x3.fill", tone: .health, text: tr("Look back has a calendar in the colors of your scores.")),
-            Note(icon: "bed.double.fill", tone: .sleep, text: tr("All four times of a night can be corrected."))]),
+            Note(.better, icon: "bed.double.fill", tone: .sleep, text: tr("All four times of a night can be corrected."))]),
         Release(version: "0.30", notes: [
-            Note(icon: "calendar", tone: .stress, text: tr("The calendar now sits beside the title. Pull it down for the month and the year.")),
+            Note(.better, icon: "calendar", tone: .stress, text: tr("The calendar now sits beside the title. Pull it down for the month and the year.")),
             Note(icon: "moon.fill", tone: .sleep, text: tr("Sleep shows how long you took to fall asleep and to get up.")),
-            Note(icon: "globe", tone: .strain, text: tr("Changing the language now changes every word on Home at once.")),
-            Note(icon: "circle.circle.fill", tone: .heart, text: tr("The circles look the same on every page.")),
-            Note(icon: "hand.tap.fill", tone: .health, text: tr("Cards open reliably, even while the page is still coming to rest."))]),
+            Note(.fixed, icon: "globe", tone: .strain, text: tr("Changing the language now changes every word on Home at once.")),
+            Note(.better, icon: "circle.circle.fill", tone: .heart, text: tr("The circles look the same on every page.")),
+            Note(.fixed, icon: "hand.tap.fill", tone: .health, text: tr("Cards open reliably, even while the page is still coming to rest."))]),
         Release(version: "0.29", notes: [
-            Note(icon: "hand.draw.fill", tone: .stress, text: tr("Cards on Home follow your finger, and many can also be flat.")),
-            Note(icon: "rectangle.grid.2x2.fill", tone: .sleep, text: tr("Sleep, Training and Body show more at first glance.")),
-            Note(icon: "circle.dotted", tone: .heart, text: tr("Your body age has a new, softly moving look.")),
-            Note(icon: "app.fill", tone: .strain, text: tr("Appearance marks the app icon you picked.")),
-            Note(icon: "photo.fill", tone: .health, text: tr("The pictures on Import and Credits are there at once."))]),
+            Note(.better, icon: "hand.draw.fill", tone: .stress, text: tr("Cards on Home follow your finger, and many can also be flat.")),
+            Note(.better, icon: "rectangle.grid.2x2.fill", tone: .sleep, text: tr("Sleep, Training and Body show more at first glance.")),
+            Note(.better, icon: "circle.dotted", tone: .heart, text: tr("Your body age has a new, softly moving look.")),
+            Note(.better, icon: "app.fill", tone: .strain, text: tr("Appearance marks the app icon you picked.")),
+            Note(.fixed, icon: "photo.fill", tone: .health, text: tr("The pictures on Import and Credits are there at once."))]),
         Release(version: "0.28", notes: [
             Note(icon: "sparkles", tone: .stress, text: tr("After an update, Loop shows what is new. Older versions are in Settings.")),
             Note(icon: "arrow.down.circle.fill", tone: .health, text: tr("Loop tells you when there is a new version."))]),
@@ -65,14 +88,14 @@ struct Release: Identifiable {
             Note(icon: "capsule.fill", tone: .heart, text: tr("One value can always stay in the Dynamic Island.")),
             Note(icon: "square.and.arrow.down.fill", tone: .sleep, text: tr("The import recognises files of eight apps."))]),
         Release(version: "0.26", notes: [
-            Note(icon: "figure.arms.open", tone: .health, text: tr("Body begins with your body age.")),
-            Note(icon: "figure.run", tone: .strain, text: tr("Training begins with the strain ring and its goal."))]),
+            Note(.better, icon: "figure.arms.open", tone: .health, text: tr("Body begins with your body age.")),
+            Note(.better, icon: "figure.run", tone: .strain, text: tr("Training begins with the strain ring and its goal."))]),
         Release(version: "0.25", notes: [
-            Note(icon: "moon.fill", tone: .sleep, text: tr("Nights after a gap in the recording are no longer lost.")),
-            Note(icon: "arrow.triangle.2.circlepath", tone: .health, text: tr("A sync that got stuck ends by itself and tries again.")),
-            Note(icon: "heart.fill", tone: .heart, text: tr("Apple Health keeps its data when saving fails."))]),
+            Note(.fixed, icon: "moon.fill", tone: .sleep, text: tr("Nights after a gap in the recording are no longer lost.")),
+            Note(.fixed, icon: "arrow.triangle.2.circlepath", tone: .health, text: tr("A sync that got stuck ends by itself and tries again.")),
+            Note(.fixed, icon: "heart.fill", tone: .heart, text: tr("Apple Health keeps its data when saving fails."))]),
         Release(version: "0.24", notes: [Note(icon: "calendar", tone: .stress, text: tr("Body has a calendar and shows how far each value is from your average."))]),
-        Release(version: "0.23", notes: [Note(icon: "house.fill", tone: .strain, text: tr("Home starts with fewer cards. The rest waits under Add cards."))]),
+        Release(version: "0.23", notes: [Note(.better, icon: "house.fill", tone: .strain, text: tr("Home starts with fewer cards. The rest waits under Add cards."))]),
         Release(version: "0.22", notes: [Note(icon: "bell.fill", tone: .heart, text: tr("Live activities for syncing, bedtime, alarm and snooze."))]),
     ] }
 
@@ -148,11 +171,28 @@ struct UpdateCard: View {
 
 private struct ReleaseCard: View {
     let release: Release
+    @Environment(\.tones) private var tones
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Version \(release.version)").font(.headline).accessibilityAddTraits(.isHeader)
-            ForEach(release.notes, id: \.text) { n in
-                HStack(alignment: .firstTextBaseline, spacing: 14) { RowIcon(n.icon, n.tone); Text(verbatim: n.text).font(.subheadline).fixedSize(horizontal: false, vertical: true) }
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Version \(release.version)").font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
+            ForEach(Release.Kind.allCases, id: \.self) { kind in
+                let notes = release.notes.filter { $0.kind == kind }
+                if !notes.isEmpty {
+                    HStack(spacing: 8) {
+                        Image(systemName: kind.icon).font(.system(size: 10, weight: .heavy)).foregroundStyle(Color(.systemBackground)).frame(width: 18, height: 18).background(tones(kind.tone), in: .circle).accessibilityHidden(true)
+                        Text(kind.name).font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    }
+                    .padding(.top, 18).padding(.bottom, 10)
+                    VStack(alignment: .leading, spacing: 11) {
+                        ForEach(notes, id: \.text) { n in
+                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                Image(systemName: n.icon).font(.system(size: 14)).foregroundStyle(Color.soft).frame(width: 20).accessibilityHidden(true)
+                                Text(verbatim: n.text).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    .padding(.leading, 26)
+                }
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardSurface()

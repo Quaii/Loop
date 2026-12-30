@@ -295,7 +295,7 @@ private struct WorkoutsWeek: View {
         Tile("Workouts", "figure.run") {
             Headline(value: (line.now ?? 0).digits(0), caption: line.change.map { c in against(isMonthly, c == 0 ? nil : (c > 0 ? "+" : "−") + abs(c).digits(0)) } ?? (isMonthly ? tr("so far") : " "), font: .title2)
             Spacer(minLength: 0)
-            Bars(values: bars, color: tones(.strain), strong: nil).frame(height: 36).accessibilityHidden(true)
+            Bars(values: bars, color: tones(.strain), strong: nil, root: 10).frame(height: 50).bleeds().accessibilityHidden(true)
         }
     }
 }

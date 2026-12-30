@@ -183,7 +183,7 @@ struct OverviewPage: View {
                             Button { withAnimation(.quick) { weekday = d } } label: {
                                 VStack(spacing: 7) {
                                     RoundedRectangle(cornerRadius: 7).fill(d == shown ? tones(measure.tone) : tones.isOn ? tones(measure.tone).opacity(0.32) : .quiet).frame(height: max(4, 84 * (mean[d] ?? 0) / max(mean[top ?? d] ?? 1, 0.001)))
-                                    Text(verbatim: c.veryShortStandaloneWeekdaySymbols[d - 1]).font(.caption2.weight(d == shown ? .bold : .medium)).foregroundStyle(d == shown ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft))
+                                    Text(verbatim: c.veryShortStandaloneWeekdaySymbols[d - 1]).font(.caption.weight(d == shown ? .bold : .medium)).foregroundStyle(d == shown ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft))
                                 }
                                 .frame(maxWidth: .infinity).frame(height: 106, alignment: .bottom).contentShape(.rect)
                             }

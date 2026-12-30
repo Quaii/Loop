@@ -46,7 +46,7 @@ struct FlowChart: View {
         Group { if let touched { chart.overlay { finger.chartXSelection(value: touched) }.keepsSwipes() } else { chart } }
             .frame(height: height)
             .overlay(alignment: .bottom) {
-                if let ends { HStack { Text(verbatim: ends.0); Spacer(minLength: 8); Text(verbatim: ends.1) }.font(.caption2).foregroundStyle(Color.soft).padding(.horizontal, margin).padding(.bottom, 10).allowsHitTesting(false) }
+                if let ends { HStack { Text(verbatim: ends.0); Spacer(minLength: 8); Text(verbatim: ends.1) }.font(.caption).foregroundStyle(Color.soft).padding(.horizontal, margin).padding(.bottom, 10).allowsHitTesting(false) }
             }
             .padding(.horizontal, -margin).padding(.bottom, -margin).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
     }

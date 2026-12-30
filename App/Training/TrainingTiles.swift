@@ -8,9 +8,14 @@ struct WeekZones: View {
     let day: Date
     @Environment(Model.self) private var model
     @Environment(\.tones) private var tones
-    var body: some View {
+    /// The minutes in each of the five zones during the week of the day.
+    @MainActor private static func minutes(_ model: Model, _ day: Date) -> [Double] {
         let week = Calendar.current.dateInterval(of: .weekOfYear, for: day), all = model.days.filter { week?.contains($0.key) == true && $0.key != week?.end }.compactMap(\.value.zones).filter { $0.count == 6 }
-        let minutes = (1...5).map { z in all.reduce(0.0) { $0 + Double($1[z]) } }, top = max(minutes.max() ?? 0, 1)
+        return (1...5).map { z in all.reduce(0.0) { $0 + Double($1[z]) } }
+    }
+    @MainActor static func has(_ model: Model, _ day: Date) -> Bool { minutes(model, day).contains { $0 > 0 } }
+    var body: some View {
+        let minutes = Self.minutes(model, day), top = max(minutes.max() ?? 0, 1)
         if minutes.contains(where: { $0 > 0 }) {
             NavigationLink { ZonesPage() } label: {
                 Tile("Heart rate zones", "heart.fill", detail: tr("This week")) {

@@ -57,9 +57,8 @@ struct HomeView: View {
         HStack(spacing: 8) {
             Greeting(open: openSidebar)
             Spacer(minLength: 8)
-            if editing.isOn {
-                Button { editing.isAdding = true } label: { Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 38, height: 34).contentShape(.capsule) }.buttonStyle(.plain).cardSurface(in: .capsule).accessibilityLabel("Add cards")
-                Button { editing.end() } label: { Text("Done").font(.subheadline.weight(.semibold)).lineLimit(1).padding(.horizontal, 16).frame(height: 34).contentShape(.capsule) }.buttonStyle(.plain).cardSurface(in: .capsule)
+            if editing.isHome {
+                EditingButtons()
             } else if model.source != .opening { DayBar(day: $day, used: Set(model.days.keys)); BandCircle { sidePage = .band } }
         }
         .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.top, 4).padding(.bottom, 4)

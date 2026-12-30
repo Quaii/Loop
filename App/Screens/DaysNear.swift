@@ -28,7 +28,7 @@ struct DaysNear: View {
 
     var body: some View {
         // While cards are moved around only the page itself is there.
-        let days = editing.isOn ? [day] : near.contains(day) ? near : near + [day]
+        let days = editing.isHome ? [day] : near.contains(day) ? near : near + [day]
         OnTop(day: day) {
             ForEach(days, id: \.self) { d in
                 let isShown = d == day
@@ -36,13 +36,13 @@ struct DaysNear: View {
                     .opacity(isShown ? 1 : 0).zIndex(isShown ? 1 : 0).allowsHitTesting(isShown).accessibilityHidden(!isShown).layoutValue(key: OnTop.Day.self, value: d).environment(\.ground, isShown ? .open : .hidden)
             }
         }
-        .task(id: Turn(day: day, isEditing: editing.isOn)) { await prepare() }
+        .task(id: Turn(day: day, isEditing: editing.isHome)) { await prepare() }
     }
     private struct Turn: Equatable { let day: Date, isEditing: Bool }
 
     private func prepare() async {
         stages[day].cards = DayStage.all
-        guard !editing.isOn else { near = []; stages.keep([day]); return }
+        guard !editing.isHome else { near = []; stages.keep([day]); return }
         // Not before the fade is over.
         try? await Task.sleep(for: .milliseconds(300))
         guard !Task.isCancelled else { return }

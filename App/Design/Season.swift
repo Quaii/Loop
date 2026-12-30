@@ -62,17 +62,17 @@ struct SeasonAir: View {
     @Environment(\.scenePhase) private var phase
     var body: some View {
         if let look = season.look {
-            Air(look: look, isFront: isFront, runs: !rests && !isStill && phase == .active && SharedScene.shared.isSeen).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+            Air(look: look, isFront: isFront, runs: !rests && !isStill && phase == .active && SharedScene.shared.isSeen, isSeen: !isStill && SharedScene.shared.isSeen).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
         }
     }
     private struct Air: UIViewRepresentable {
-        let look: Season.Look, isFront: Bool, runs: Bool
+        let look: Season.Look, isFront: Bool, runs: Bool, isSeen: Bool
         func makeUIView(context: Context) -> UIView {
             let v = UIView(); v.isUserInteractionEnabled = false; v.clipsToBounds = true
             if isFront { SeasonStage.shared.front = v } else { SeasonStage.shared.back = v }
             return v
         }
-        func updateUIView(_ v: UIView, context: Context) { if !isFront { SeasonStage.shared.set(look, runs: runs) } }
+        func updateUIView(_ v: UIView, context: Context) { if !isFront { SeasonStage.shared.set(look, runs: runs, isSeen: isSeen) } }
         static func dismantleUIView(_ v: UIView, coordinator: ()) { SeasonStage.shared.leave(v) }
     }
 }

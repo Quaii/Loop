@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.38, taken from the code. Every new version updates this list.
+Version 0.39, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet
@@ -10,7 +10,8 @@ Version 0.38, taken from the code. Every new version updates this list.
 - Three circles: sleep, recovery and strain, for any day
 - One sentence about the day
 - 22 cards, which can be moved and removed, most of them in several sizes: Sleep, HRV, Resting pulse, Breathing rate, Skin temperature, Blood oxygen (imported only), Regularity, Missing sleep, Heart rate, Stress, Steps, Energy, Strain goal, A line from the coach, Quick log, Energy left, Steps compared to usual, The day so far, Heart rate zones, Recovery this week, Workouts, Tonight
-- Calendar with the whole week under the title, which opens into month and year
+- On Sleep, Training and Body the days stand in the line of the title. Pulled down they open into month and year
+- The cards of Sleep, Training and Body can be moved, removed and added again as well
 - Swipe-up menu with up to eight shortcuts, and a sidebar
 
 ## Sleep
@@ -103,14 +104,14 @@ Version 0.38, taken from the code. Every new version updates this list.
 - WHOOP 4.0, 5.0 and MG, with battery pack
 - Syncs by itself when near, also while the app is closed
 - Pull a first page down to sync
-- Battery, charging, whether it is worn, firmware version
+- Battery, charging, whether it is worn, and the firmware version below its name
 - "How is my band doing?" with what is wrong and what to do
 - Double tap: workout, lap, water, coffee, mark the moment or find the iPhone
 - Vibrates when the iPhone rings
 - Vibrations of your own for 13 occasions, tapped in by hand
 - Quiet hours, in which only the alarm and a workout vibrate
 - Power saving
-- A name of your own. A 4.0 also shows it in Bluetooth (untried)
+- A name of your own, changed right beside it. A 4.0 also shows it in Bluetooth (untried)
 - Restart, on 5.0 and MG (untried)
 - Worn on the wrist, upper arm or elsewhere, and steps that learn from the iPhone
 
@@ -136,7 +137,7 @@ Version 0.38, taken from the code. Every new version updates this list.
 ## Look and language
 
 - Dark, light and late night, which can also switch by itself
-- Seasons (off, automatic, winter, fall, Halloween): snow gathers slowly on the cards, leaves land on them, pumpkins sit on them while bats fly by. A real shake makes snow and leaves fall and the pumpkins hop
+- Seasons (off, automatic, winter, fall, Halloween): snow gathers slowly on the cards, leaves land on all of them, pumpkins sit on them while bats fly by. A real shake makes snow and leaves fall and the pumpkins hop
 - Two bars to choose from: in the frame below the page, or floating as a card
 - Undo for a few seconds after deleting something
 - Backgrounds, colorful values, ten app icons, haptics

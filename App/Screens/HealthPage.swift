@@ -75,6 +75,40 @@ private extension Model {
     }
 }
 
+/// What the page about the body is made of. The values of the night have the names of the vitals.
+enum BodyCard: String, BoardCard {
+    case variability, resting, breathing, oxygen, warmth, stress, weeks
+    static let board = ".body"
+    var vital: Vital? { switch self { case .variability: .variability; case .resting: .resting; case .breathing: .breathing; case .oxygen: .oxygen; case .warmth: .warmth; default: nil } }
+    init?(_ v: Vital) { guard let c = Self.allCases.first(where: { $0.vital == v }) else { return nil }; self = c }
+    var name: LocalizedStringKey { vital?.name ?? (self == .stress ? "Stress" : "Last 4 weeks") }
+    var icon: String { vital?.icon ?? (self == .stress ? "bolt.fill" : "chart.line.uptrend.xyaxis") }
+    var usualSize: CardSize { vital == nil ? .medium : .small }
+}
+
+/// The cards of one night. What isn't as usual stands first, until the person has an order of their own.
+private struct BodyCards: BoardCards {
+    let day: Date, picked: Date?, record: DayRecord?, outside: [Vital], model: Model
+
+    func isSame(as b: BodyCards) -> Bool { day == b.day && picked == b.picked && record == b.record && outside == b.outside }
+    var natural: [BodyCard] { let first = outside.compactMap { BodyCard($0) }; return first + BodyCard.allCases.filter { !first.contains($0) } }
+
+    func has(_ card: BodyCard) -> Bool {
+        // Nobody but WHOOP can work out blood oxygen, so it is only there when an import brought it.
+        if let v = card.vital { return v != .oxygen || record.flatMap(v.value) != nil }
+        return card == .stress ? StressOf.day(model, picked) != nil : Weeks.has(model, day)
+    }
+    func face(_ card: BodyCard, _ size: CardSize) -> some View { link(card, size) }
+
+    @ViewBuilder func link(_ card: BodyCard, _ size: CardSize) -> some View {
+        if !has(card) { NoValue(name: card.name, icon: card.icon) }
+        else if let v = card.vital {
+            let now = record.flatMap(v.value), tile = VitalTile(vital: v, now: now, range: model.range(v, before: day))
+            if now == nil { tile } else { NavigationLink { VitalPage(vital: v, day: day) } label: { tile }.buttonStyle(CardPress()) }
+        } else if card == .stress { StressOf(picked: picked) } else { Weeks(day: day) }
+    }
+}
+
 /// The part about the body: whether the values of a night are as usual, the stress of the day, and where things go over weeks.
 struct BodyPage: View {
     @Environment(Model.self) private var model
@@ -85,8 +119,7 @@ struct BodyPage: View {
         let nights = Set(model.days.filter { !$0.value.isRunning() && $0.value.daily.restingHr != nil }.keys)
         let latest = nights.max() ?? Calendar.current.startOfDay(for: .now), day = picked ?? latest
         let r = model.days[day].flatMap { n in n.isRunning() || Vital.allCases.allSatisfy { v in v.value(n) == nil } ? nil : n }, summary = r.map { HealthSummary($0, day: day, model: model) }
-        // Nobody but WHOOP can work out blood oxygen, so it is only there when an import brought it.
-        let vitals = Vital.allCases.filter { v in v != .oxygen || r.flatMap(v.value) != nil }, outside = summary?.outside ?? [], words = words(summary, day)
+        let words = words(summary, day)
         DayForm(tr("Body"), day: Binding { day } set: { picked = $0 == latest ? nil : $0 }, used: nights) {
             NavigationLink { BodyAgePage() } label: { AgeTop(day: day) }.buttonStyle(CardPress())
             VStack(alignment: .leading, spacing: 3) {
@@ -95,20 +128,14 @@ struct BodyPage: View {
             }
             .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 6).padding(.bottom, -18).accessibilityElement(children: .combine)
             VStack(spacing: 10) {
-                CardFlow {
-                    ForEach(vitals.filter(outside.contains) + vitals.filter { !outside.contains($0) }) { v in
-                        let now = r.flatMap(v.value), tile = VitalTile(vital: v, now: now, range: model.range(v, before: day))
-                        Group { if now == nil { tile } else { NavigationLink { VitalPage(vital: v, day: day) } label: { tile }.buttonStyle(CardPress()) } }.isSmallCard()
-                    }
-                }
-                StressOf(picked: picked)
-                Weeks(day: day)
+                Arranged(cards: BodyCards(day: day, picked: picked, record: r, outside: summary?.outside ?? [], model: model))
                 QuickRow {
                     QuickTile("Measure HRV", "waveform.path.ecg", .health) { VariabilityPage() }
                     if hasTrace { QuickTile("ECG", "bolt.heart.fill", .heart) { HeartTracePage() } }
                     if model.wishes.tracksCycle { QuickTile("Cycle", "circle.dotted.circle", .heart) { CyclePage() } }
                     QuickTile("More", "ellipsis", .plain) { BodyMore() }
                 }
+                ArrangeButton(board: BodyCard.board)
             }
         }
     }
@@ -136,14 +163,19 @@ private struct StressOf: View {
     let picked: Date?
     @Environment(Model.self) private var model
     @Environment(\.tones) private var tones
-    var body: some View {
+    /// The day whose stress is shown.
+    @MainActor static func day(_ model: Model, _ picked: Date?) -> Date? {
         let today = Calendar.current.startOfDay(for: .now), yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
         let day = picked ?? (model.days[today]?.stress != nil ? today : yesterday)
-        if let s = model.days[day]?.stress {
+        return model.days[day]?.stress == nil ? nil : day
+    }
+    var body: some View {
+        let today = Calendar.current.startOfDay(for: .now), yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
+        if let day = Self.day(model, picked), let s = model.days[day]?.stress {
             NavigationLink { ScorePage(score: .stress, day: day) } label: {
                 Tile("Stress", "bolt.fill", detail: day == today ? tr("Today") : day == yesterday ? tr("Yesterday") : day.formatted(.inApp.day().month(.abbreviated))) {
                     Headline(value: s.average.digits(1), caption: tr("on average"), isWide: true, font: .title2)
-                    StressBars(day: day, stress: s, step: 3).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 56).accessibilityHidden(true)
+                    StressBars(day: day, stress: s, step: 3).chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 56).bleedsAside(14).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
                     HStack(spacing: 10) { part(tr("Low"), s.low, 0.4); part(tr("Medium"), s.medium, 0.7); part(tr("High"), s.high, 1) }.padding(.top, 6)
                 }
             }
@@ -164,6 +196,7 @@ private struct Weeks: View {
     let day: Date
     @Environment(Model.self) private var model
     @Environment(\.tones) private var tones
+    @MainActor static func has(_ model: Model, _ day: Date) -> Bool { let nights = model.fourWeeks(until: day); return Vital.allCases.contains { $0.trend(nights) != nil } }
     var body: some View {
         let nights = model.fourWeeks(until: day), all = Vital.allCases.compactMap { v in v.trend(nights).map { (vital: v, trend: $0) } }
         if !all.isEmpty {

@@ -56,7 +56,7 @@ struct Shell: View {
     @AppStorage(QuickAdds.key) private var quickAdds = QuickAdds()
     @AppStorage(BarStyle.key) private var barStyle = BarStyle.integrated
     private var isFloating: Bool { barStyle == .floating }
-    private var panelHeight: CGFloat { AddPanel.height(quickAdds.all.count) }
+    private var panelHeight: CGFloat { AddPanel.height(quickAdds.all.count, isTight: isFloating) }
 
     private var width: CGFloat { min(320, screen * 0.8) }
     private var side: CGFloat { direction == .rightToLeft ? -1 : 1 }
@@ -96,7 +96,7 @@ struct Shell: View {
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { edges = $0 }
         .haptic(.impact(weight: .light), trigger: isOpen).haptic(.impact(weight: .light), trigger: isAdding)
         #if DEBUG
-        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true; aside.hold(at: 1) }; if UserDefaults.standard.bool(forKey: "adding") { isAdding = true; lift.hold(at: 1) }; if let p = UserDefaults.standard.object(forKey: "lifted") as? String { lift.hold(at: CGFloat(Double(p) ?? 0)) }; if UserDefaults.standard.bool(forKey: "arranging") { HomeEditing.shared.isOn = true }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePages[part] = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "sleep": go(.sleep); case "body": go(.body); case "training": go(.training); default: break } } }
+        .onAppear { if UserDefaults.standard.bool(forKey: "side") { isOpen = true; aside.hold(at: 1) }; if UserDefaults.standard.bool(forKey: "adding") { isAdding = true; lift.hold(at: 1) }; if let p = UserDefaults.standard.object(forKey: "lifted") as? String { lift.hold(at: CGFloat(Double(p) ?? 0)) }; if UserDefaults.standard.bool(forKey: "arranging") { HomeEditing.shared.begin(["sleep": SleepCard.board, "training": TrainingCard.board, "body": BodyCard.board][UserDefaults.standard.string(forKey: "tab") ?? ""] ?? HomeCard.board) }; if let p = UserDefaults.standard.string(forKey: "sidePage").flatMap(SidePage.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sidePages[part] = p } }; let t = UserDefaults.standard.string(forKey: "tab"); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { switch t { case "sleep": go(.sleep); case "body": go(.body); case "training": go(.training); default: break } } }
         #endif
         #if DEBUG
         .fullScreenCover(isPresented: .constant(UserDefaults.standard.string(forKey: "page") != nil && model.source == .sample)) { NavigationStack { Self.page(UserDefaults.standard.string(forKey: "page") ?? "") }.environment(model) }
@@ -136,15 +136,15 @@ struct Shell: View {
         .overlay(alignment: .bottom) { if !isFloating { adds.modifier(Uncovered(lift: lift, height: panelHeight)) } }
         .overlay(alignment: .bottom) { if !isFloating { grabber.offset(y: 15).modifier(Moved(by: lift, y: -panelHeight)) } }
     }
-    private var adds: some View { AddPanel { add(false) }.contentShape(.rect).highPriorityGesture(pulling).allowsHitTesting(isAdding).accessibilityHidden(!isAdding) }
+    private var adds: some View { AddPanel(isTight: isFloating) { add(false) }.contentShape(.rect).highPriorityGesture(pulling).allowsHitTesting(isAdding).accessibilityHidden(!isAdding) }
 
     /// The same bar as a card over the page. It does everything the one in the frame does.
     private var floating: some View {
         FloatingBar(lift: lift, panelHeight: panelHeight) { parts.contentShape(.rect).highPriorityGesture(barPull) } panel: { adds } handle: { grabber }
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge).padding(.horizontal, 16).padding(.bottom, floatingGap)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge).padding(.horizontal, hasIndicator ? BarStyle.side : 14).padding(.bottom, floatingGap)
     }
     /// From the room the phone needs at the bottom to the card.
-    private var floatingGap: CGFloat { UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 10 }
+    private var floatingGap: CGFloat { UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? BarStyle.side - edges.bottom : 12 }
 
     /// The handle lies right on the lower edge of the page and goes with it, so what a finger takes hold of is what moves.
     private var grabber: some View {
@@ -177,17 +177,17 @@ struct Shell: View {
         HStack(spacing: 0) {
             ForEach(Part.allCases, id: \.self) { p in
                 Button { go(p) } label: {
-                    VStack(spacing: 6) {
-                        Image(systemName: p.icon).symbolVariant(shown == p ? .fill : .none).font(.system(size: 20, weight: .medium)).frame(height: 24)
-                        ZStack { if shown == p { Capsule().fill(Color.primary).matchedGeometryEffect(id: "line", in: space) } }.frame(width: 18, height: 2.5)
-                    }
+                    // On the card the sign itself is in the middle, and the line hangs below it.
+                    Image(systemName: p.icon).symbolVariant(shown == p ? .fill : .none).font(.system(size: 20, weight: .medium)).frame(height: 24)
+                        .overlay(alignment: .bottom) { ZStack { if shown == p { Capsule().fill(Color.primary).matchedGeometryEffect(id: "line", in: space) } }.frame(width: 18, height: 2.5).offset(y: 8.5) }
+                        .padding(.bottom, isFloating ? 0 : 8.5)
                     .foregroundStyle(shown == p ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft)).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect)
                 }
                 .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(shown == p ? .isSelected : [])
             }
             // Only while a workout goes on: the way back to it.
             if let sport = model.training.session?.sport {
-                Button { model.training.isPresented = true } label: { Image(systemName: Sports.icon(sport)).font(.system(size: 20, weight: .medium)).foregroundStyle(Tones.good).frame(height: 24).padding(.bottom, 8.5).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect) }
+                Button { model.training.isPresented = true } label: { Image(systemName: Sports.icon(sport)).font(.system(size: 20, weight: .medium)).foregroundStyle(Tones.good).frame(height: 24).padding(.bottom, isFloating ? 0 : 8.5).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect) }
                     .buttonStyle(CardPress()).accessibilityLabel("Back to the workout")
             }
         }
@@ -269,7 +269,7 @@ struct Shell: View {
         case .menu: aside.slide(to: isShown ? 1 : 0, duration: isShown ? 0.95 : 0.7)
         case .parts: shown = isShown ? .sleep : .today; strip.slide(to: isShown ? 1 : 0, duration: isShown ? 0.95 : 0.7)
         case .add: lift.slide(to: isShown ? 1 : 0, duration: isShown ? 0.95 : 0.7)
-        case .cards: HomeEditing.shared.isOn = isShown
+        case .cards: if isShown { HomeEditing.shared.begin() } else { HomeEditing.shared.end() }
         }
     }
 
@@ -304,6 +304,7 @@ struct Shell: View {
     }
 
     private func go(_ p: Part) {
+        if p != part { HomeEditing.shared.end() }
         if isAdding { add(false) }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         guard p != part else { return }

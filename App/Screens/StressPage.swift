@@ -19,15 +19,23 @@ struct StressBars: View {
         }
     }
 
+    /// The whole day, or as much of today as there is. Shortly after midnight at least six hours, or a single bar would fill the card.
+    static func span(_ bars: [Bar], day: Date) -> ClosedRange<Date> {
+        let end = day.addingTimeInterval(86_400)
+        guard Calendar.current.isDateInToday(day), let last = bars.last?.end else { return day...end }
+        return day...min(max(last, day.addingTimeInterval(21_600)), end)
+    }
+
     var body: some View {
-        Chart(Self.bars(stress, day: day, step: step)) { b in
+        let bars = Self.bars(stress, day: day, step: step)
+        Chart(bars) { b in
             let width = b.end.timeIntervalSince(b.start)
             RectangleMark(xStart: .value("Start", b.start.addingTimeInterval(width * 0.2)), xEnd: .value("End", b.end.addingTimeInterval(width * -0.2)),
                           yStart: .value("None", 0), yEnd: .value("Stress", max(0.12, b.level ?? 0)))
                 .cornerRadius(step > 3 ? 2 : 1.5)
                 .foregroundStyle(color(b.level)).opacity(picked == nil || picked == b.id ? 1 : 0.4)
         }
-        .chartXScale(domain: day...day.addingTimeInterval(86_400)).chartYScale(domain: 0...3)
+        .chartXScale(domain: Self.span(bars, day: day)).chartYScale(domain: 0...3)
     }
 
     private func color(_ level: Double?) -> Color {
@@ -50,7 +58,7 @@ struct StressCard: View {
                     .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 6)) { _ in AxisValueLabel(format: .inApp.hour()) } }
                     .chartYAxis(.hidden)
                     .chartXSelection(value: $touched).keepsSwipes()
-                    .frame(height: 130).padding(.top, 4)
+                    .frame(height: 130).bleedsAside().padding(.top, 4).environment(\.layoutDirection, .leftToRight)
             }
         }
     }

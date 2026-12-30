@@ -93,10 +93,16 @@ struct HomeCalendar: View {
     @Binding var selection: Date
     /// Where the page names the month itself. The calendar then has no line for it.
     var named: Binding<Date>?
+    /// Where the week lies in the title of the page. Here is then only what a pull opens: nothing, the month or the year.
+    var strip: CalendarPull?
 
     @AppStorage(WeekdayNames.key) private var names = WeekdayNames.letter
     /// 0 shows the week, 1 the month and 2 the year. While a finger pulls it is anywhere between.
-    @State private var level: CGFloat = 0
+    @State private var ownLevel: CGFloat = 0
+    /// How far it is open. Below the title it begins folded away, and there is no week.
+    private var open: CGFloat { get { strip?.level ?? ownLevel } nonmutating set { if let strip { strip.level = newValue } else { ownLevel = newValue } } }
+    private var level: CGFloat { strip == nil ? ownLevel : max(open, 1) }
+    private var unfolded: CGFloat { strip == nil ? 1 : min(max(open, 0), 1) }
     /// The day whose week, month and year are shown.
     @State private var anchor = Calendar.current.startOfDay(for: .now)
     /// How far the page is pulled sideways.
@@ -156,16 +162,24 @@ struct HomeCalendar: View {
             .frame(height: weekdayTop + height, alignment: .bottom).clipped()
             handle
         }
+        .modifier(Unfolding(part: unfolded, height: monthEdge))
         .background {
             CalendarPan { offset, isAtTop in
+                if strip != nil, open < 0.01 { return false }
                 if abs(offset.x) > abs(offset.y) { return true }
-                return offset.y > 0 ? level < 2 && isAtTop : level > 0.01
+                return offset.y > 0 ? level < 2 && isAtTop : open > 0.01
             } began: { began($0, at: $1) } moved: { moved($0) } ended: { ended($0, speed: $1) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max($0, 1) }
         .keepsSwipes().onChange(of: shownDay, initial: true) { named?.wrappedValue = shownDay }
         .haptic(.selection, trigger: selection)
-        .haptic(.selection, trigger: Int(level.rounded()))
+        .haptic(.selection, trigger: Int(open.rounded()))
+        .onAppear {
+            guard let strip else { return }
+            strip.began = { began($0, at: .zero) }; strip.moved = { moved($0) }; strip.ended = { ended($0, speed: $1) }
+            strip.toggle = { if open < 0.5 { endTurn(); anchor = selection; show(1) } else { show(0) } }
+        }
+        .onChange(of: selection) { if strip != nil { if open < 0.5 { anchor = selection } else if !isSame(selection, anchor, unit) { go(to: selection) } } }
         .haptic(.selection, trigger: turns)
     }
 
@@ -190,11 +204,15 @@ struct HomeCalendar: View {
         // The year is hardly taller than a month, so the finger moves further than the edge does.
         return [titleHeight, week, month, month + max(map.height - monthHeight(anchor) - weekdayHeight, 150)]
     }
+    /// The lower edge of the open month, with its handle.
+    private var monthEdge: CGFloat { stops[2] + 20 }
     private func edge(at level: CGFloat) -> CGFloat {
+        if strip != nil { return level < 1 ? monthEdge * level : mix(monthEdge, stops[3] + 20, level - 1) }
         let step = min(max(Int((level + 1).rounded(.down)), 0), 2)
         return mix(stops[step], stops[step + 1], level + 1 - CGFloat(step))
     }
     private func level(at edge: CGFloat) -> CGFloat {
+        if strip != nil { return edge < monthEdge ? max(edge, 0) / monthEdge : 1 + min((edge - monthEdge) / (stops[3] + 20 - monthEdge), 1) }
         let stops = stops, edge = min(max(edge, stops[0]), stops[3]), step = edge < stops[1] ? 0 : edge < stops[2] ? 1 : 2
         return CGFloat(step - 1) + (edge - stops[step]) / (stops[step + 1] - stops[step])
     }
@@ -203,17 +221,18 @@ struct HomeCalendar: View {
 
     private func began(_ offset: CGPoint, at point: CGPoint) {
         endTurn()
+        if strip != nil, open < 0.01 { anchor = selection }
         if abs(offset.x) > abs(offset.y) { grabbed = nil; showsNeighbours = true; return }
         if level > 1.5 {
             // The month under the finger opens.
             let top = titleHeight, found = map.month(at: CGPoint(x: point.x, y: point.y - top))
             if offset.y < 0, let found { anchor = focus(in: months.year(of: anchor)[found].start, .month) }
         } else { anchor = focus(in: anchor, unit) }
-        grabbed = edge(at: level)
+        grabbed = edge(at: open)
     }
 
     private func moved(_ offset: CGPoint) {
-        if let grabbed { level = max(level(at: grabbed + offset.y), 0) } else { pull = min(max(offset.x, -width), width) }
+        if let grabbed { open = max(level(at: grabbed + offset.y), 0) } else { pull = min(max(offset.x, -width), width) }
     }
 
     private func ended(_ offset: CGPoint, speed: CGPoint) {
@@ -230,7 +249,7 @@ struct HomeCalendar: View {
 
     private func show(_ next: CGFloat) {
         withAnimation(.fade) {
-            level = min(max(next, 0), 2)
+            open = min(max(next, 0), 2)
         }
     }
 
@@ -443,9 +462,17 @@ struct HomeCalendar: View {
             .accessibilityElement().accessibilityLabel("Calendar")
             .accessibilityValue(level < 0.5 ? tr("Week") : level < 1.5 ? tr("Month") : tr("Year"))
             .accessibilityAdjustableAction { step in
-                endTurn(); anchor = focus(in: anchor, unit); show(max(level.rounded() + (step == .increment ? 1 : -1), 0)) }
+                endTurn(); anchor = focus(in: anchor, unit); show(max(open.rounded() + (step == .increment ? 1 : -1), 0)) }
             .accessibilityAction(named: "Earlier") { go(to: neighbour(-1)) }
             .accessibilityAction(named: "Later") { go(to: neighbour(1)) }
+    }
+}
+
+/// Slides out from below the title. Folded away it takes no room, no touches and no words.
+private struct Unfolding: ViewModifier {
+    let part: CGFloat, height: CGFloat
+    func body(content: Content) -> some View {
+        content.frame(height: part >= 1 ? nil : height * part, alignment: .bottom).clipped().opacity(part).allowsHitTesting(part > 0.5).accessibilityHidden(part < 0.5)
     }
 }
 

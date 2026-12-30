@@ -5,7 +5,9 @@ enum BarStyle: String, CaseIterable, Identifiable {
     case integrated, floating
     static let key = "barStyle"
     /// Of the floating one while it is closed.
-    static let height: CGFloat = 68
+    static let height: CGFloat = 64
+    /// Round enough to run along the corner of the screen at this distance from its edges.
+    static let corner: CGFloat = 32, side: CGFloat = 21
     var id: Self { self }
     var name: LocalizedStringKey { switch self { case .integrated: "Integrated"; case .floating: "Floating" } }
 }
@@ -20,14 +22,24 @@ struct FloatingBar<Parts: View, Panel: View, Handle: View>: View {
     }
     var body: some View {
         ZStack(alignment: .bottom) {
-            panel.padding(.bottom, BarStyle.height - 12)
-            parts.padding(.horizontal, 8).padding(.bottom, 4)
+            panel.padding(.bottom, BarStyle.height)
+            // The bar keeps its shape when the card grows out of it, so its upper edge stays there.
+            Dock(lift: lift)
+            parts.padding(.horizontal, 10).frame(height: BarStyle.height)
         }
         .frame(maxWidth: 560).frame(height: BarStyle.height + panelHeight, alignment: .bottom)
         .modifier(Growing(lift: lift, base: BarStyle.height, more: panelHeight))
         // Snow lies on it as on every card, and the handle goes with its edge.
         .overlay(alignment: .bottom) { Color.clear.frame(height: BarStyle.height).modifier(Catching(corner: Rising.corner)).environment(\.ground, .open).allowsHitTesting(false).modifier(Moved(by: lift, y: -panelHeight)) }
-        .overlay(alignment: .bottom) { handle.offset(y: 21 - BarStyle.height).modifier(Moved(by: lift, y: -panelHeight)) }
+        .overlay(alignment: .bottom) { handle.offset(y: 20 - BarStyle.height).modifier(Moved(by: lift, y: -panelHeight)) }
+    }
+
+    private struct Dock: View {
+        let lift: Glide
+        var body: some View {
+            let shape = RoundedRectangle(cornerRadius: BarStyle.corner, style: .continuous)
+            shape.fill(Color.homeCard).overlay { shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 1) }.frame(height: BarStyle.height).opacity(min(max(lift.place, 0) * 5, 1)).allowsHitTesting(false)
+        }
     }
 
     private struct Growing: ViewModifier {
@@ -43,7 +55,7 @@ struct FloatingBar<Parts: View, Panel: View, Handle: View>: View {
 
 /// A card of any height that stands on the lower edge of its place.
 private struct Rising: Shape {
-    static let corner: CGFloat = 28
+    static let corner = BarStyle.corner
     let height: CGFloat
     func path(in r: CGRect) -> Path { RoundedRectangle(cornerRadius: Self.corner, style: .continuous).path(in: CGRect(x: r.minX, y: r.maxY - height, width: r.width, height: height)) }
 }

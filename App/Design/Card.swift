@@ -67,7 +67,8 @@ private struct Behind: ViewModifier {
     let blend: Blend?
     func body(content: Content) -> some View {
         if let blend { content.environment(\.colorScheme, .dark).background { BlendView(blend: blend) }.clipShape(.rect(cornerRadius: 22)).contentShape(.rect(cornerRadius: 22)).modifier(Catching()) }
-        else { content.cardSurface() }
+        // What runs to the edges follows the round corners.
+        else { content.clipShape(.rect(cornerRadius: 22)).cardSurface() }
     }
 }
 
@@ -105,10 +106,11 @@ struct Tile<Content: View>: View {
 }
 
 extension View {
+    // One rule for all charts: what goes over time runs from one side of its card to the other, and one of today ends at the current time.
     /// Lets a chart run to the edges of its card.
     func bleeds() -> some View { padding(.horizontal, -14).padding(.bottom, -14) }
     /// The same only to the sides, for a chart with words below it.
-    func bleedsAside() -> some View { padding(.horizontal, -16) }
+    func bleedsAside(_ margin: CGFloat = 16) -> some View { padding(.horizontal, -margin) }
 }
 
 /// A value with large digits. Its units are small, as in 7 h 18 m or 54 ms. A word is large as a whole.

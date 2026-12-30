@@ -40,7 +40,9 @@ struct QuickAdds: RawRepresentable, Equatable {
 
 /// Everything that can be started or entered. It lies in the frame below the page and is uncovered when the page is pulled up, the way the sidebar is when it is pulled aside.
 struct AddPanel: View {
-    static func height(_ count: Int) -> CGFloat { count > 5 ? 278 : 176 }
+    /// - Parameter isTight: in the floating bar it stands right on the parts, so there is nothing to spare below it.
+    static func height(_ count: Int, isTight: Bool) -> CGFloat { (count > 5 ? 278 : 176) - (isTight ? 16 : 0) }
+    var isTight = false
     let close: () -> Void
     @Environment(Model.self) private var model
     @AppStorage(QuickAdds.key) private var picked = QuickAdds()
@@ -64,7 +66,7 @@ struct AddPanel: View {
             }
             .padding(.horizontal, 8)
         }
-        .padding(.horizontal, 16).padding(.top, 20).frame(height: Self.height(all.count), alignment: .top).dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .padding(.horizontal, 16).padding(.top, 20).frame(height: Self.height(all.count, isTight: isTight), alignment: .top).dynamicTypeSize(...DynamicTypeSize.xLarge)
         .haptic(.success, trigger: count)
         .sheet(isPresented: $isEditing) { AddEditor().environment(model) }
         .sheet(item: $page) { p in

@@ -42,7 +42,7 @@ enum CardSize: String, CaseIterable {
 struct CardSizes: RawRepresentable, Equatable {
     static let key = "cardSizes"
     var rawValue = ""
-    subscript(card: HomeCard) -> CardSize {
+    subscript(card: some BoardCard) -> CardSize {
         get {
             let own = rawValue.split(separator: ",").first { $0.hasPrefix(card.rawValue + ":") }.flatMap { CardSize(rawValue: String($0.dropFirst(card.rawValue.count + 1))) }
             return own.flatMap { card.sizes.contains($0) ? $0 : nil } ?? card.usualSize
@@ -59,8 +59,8 @@ struct CardSizes: RawRepresentable, Equatable {
 struct HiddenCards: RawRepresentable {
     static let key = "hiddenCards"
     var rawValue = ""
-    func contains(_ card: HomeCard) -> Bool { rawValue.split(separator: ",").contains { $0 == card.rawValue } }
-    mutating func set(_ card: HomeCard, hidden: Bool) {
+    func contains(_ card: some BoardCard) -> Bool { rawValue.split(separator: ",").contains { $0 == card.rawValue } }
+    mutating func set(_ card: some BoardCard, hidden: Bool) {
         var all = rawValue.split(separator: ",").map(String.init).filter { $0 != card.rawValue }
         if hidden { all.append(card.rawValue) }
         rawValue = all.joined(separator: ",")
@@ -93,22 +93,26 @@ extension HiddenCards: Equatable {
 struct CardOrder: RawRepresentable {
     static let key = "cardOrder"
     var rawValue = ""
-    var all: [HomeCard] {
-        var out = rawValue.split(separator: ",").compactMap { HomeCard(rawValue: String($0)) }
-        for (i, card) in HomeCard.allCases.enumerated() where !out.contains(card) {
-            let before = HomeCard.allCases[..<i].last { out.contains($0) }.flatMap(out.firstIndex)
+    init(rawValue: String = "") { self.rawValue = rawValue }
+    init<C: BoardCard>(_ cards: [C]) { rawValue = cards.map(\.rawValue).joined(separator: ",") }
+
+    func all<C: BoardCard>(_: C.Type) -> [C] {
+        let usual = C.allCases
+        var out = rawValue.split(separator: ",").compactMap { C(rawValue: String($0)) }
+        for (i, card) in usual.enumerated() where !out.contains(card) {
+            let before = usual[..<i].last { out.contains($0) }.flatMap(out.firstIndex)
             out.insert(card, at: before.map { $0 + 1 } ?? 0)
         }
         return out
     }
     /// Takes the place of another card, which makes room towards where this one came from.
-    mutating func put(_ card: HomeCard, at other: HomeCard) {
-        var a = all
+    mutating func put<C: BoardCard>(_ card: C, at other: C) {
+        var a = all(C.self)
         guard let from = a.firstIndex(of: card), let to = a.firstIndex(of: other), from != to else { return }
         a.move(fromOffsets: [from], toOffset: to > from ? to + 1 : to)
-        rawValue = a.map(\.rawValue).joined(separator: ",")
+        self = CardOrder(a)
     }
-    mutating func append(_ card: HomeCard) { rawValue = (all.filter { $0 != card } + [card]).map(\.rawValue).joined(separator: ",") }
+    mutating func append<C: BoardCard>(_ card: C) { self = CardOrder(all(C.self).filter { $0 != card } + [card]) }
 }
 
 /// What lies behind Home: a landscape in the color of the recovery, always the same one, or nothing.

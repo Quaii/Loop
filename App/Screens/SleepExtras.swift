@@ -54,7 +54,9 @@ struct NightNote: View {
     @Environment(Model.self) private var model
     private struct Line: Identifiable { let icon: String, text: String; var id: String { text } }
 
-    private var lines: [Line] {
+    /// Whether anything did. Asked with the model given, because the card isn't on the page yet.
+    @MainActor func hasLines(_ model: Model) -> Bool { !lines(model).isEmpty }
+    @MainActor private func lines(_ model: Model) -> [Line] {
         guard let night = record.night, !record.isRunning() else { return [] }
         var out: [Line] = []
         if let m = record.daily.totalSleepMin, let usual = model.usual(before: day, { $0.daily.totalSleepMin }), abs(m - usual) >= 30 {
@@ -76,7 +78,7 @@ struct NightNote: View {
     }
 
     var body: some View {
-        let lines = lines
+        let lines = lines(model)
         if !lines.isEmpty {
             SettingsSection("What stood out") {
                 ForEach(lines) { l in HStack(spacing: 12) { Image(systemName: l.icon).foregroundStyle(Color.soft).frame(width: 24).accessibilityHidden(true); Text(verbatim: l.text) }.lineLimit(1).minimumScaleFactor(0.65) }
@@ -176,11 +178,11 @@ struct NeedPage: View {
             if let debt, debt.nights.count > 2 {
                 Part("Why you're short on sleep") {
                     Card {
-                        Chart(debt.nights) { n in
-                            BarMark(x: .value("Day", n.day), y: .value("Hours", -n.missing / 60), width: .ratio(0.6)).cornerRadius(3).foregroundStyle(n.missing > 0 ? tones(.sleep) : Color.quiet)
+                        Chart {
+                            ForEach(debt.nights) { n in BarMark(x: .value("Day", n.day), y: .value("Hours", -n.missing / 60), width: .ratio(0.6)).cornerRadius(3).foregroundStyle(n.missing > 0 ? tones(.sleep) : Color.quiet) }
+                            RuleMark(y: .value("Hours", 0)).foregroundStyle(Color.primary.opacity(0.16)).lineStyle(StrokeStyle(lineWidth: 1))
                         }
-                        .chartXAxis(.hidden).chartYAxis { AxisMarks { v in AxisGridLine().foregroundStyle(Color.primary.opacity(0.07)); AxisValueLabel { if let h = v.as(Double.self) { Text(verbatim: "\(h > 0 ? "+" : "")\(h.digits(0)) h") } } } }
-                        .frame(height: 140)
+                        .chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 140).bleedsAside().environment(\.layoutDirection, .leftToRight)
                         Text("Below the line you slept less than you needed.").font(.footnote).foregroundStyle(Color.soft)
                     }
                 }
@@ -242,7 +244,7 @@ private struct LastNights: View {
                 }
             }
             .frame(height: 132).padding(.top, 6).accessibilityHidden(true)
-            HStack(spacing: 0) { ForEach(dates, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).frame(maxWidth: .infinity) } }.font(.caption2).foregroundStyle(Color.soft).accessibilityHidden(true)
+            HStack(spacing: 0) { ForEach(dates, id: \.self) { Text(verbatim: $0.formatted(.inApp.weekday(.narrow))).frame(maxWidth: .infinity) } }.font(.caption).foregroundStyle(Color.soft).accessibilityHidden(true)
         }
         .environment(\.layoutDirection, .leftToRight)
     }

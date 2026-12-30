@@ -88,7 +88,7 @@ struct NightCard: View {
                 .chartYAxis(.hidden)
                 .chartXSelection(value: $touched) }
                 .keepsSwipes()
-                .frame(height: 116).padding(.top, 2).environment(\.layoutDirection, .leftToRight)
+                .frame(height: 116).bleedsAside().padding(.top, 2).environment(\.layoutDirection, .leftToRight)
                 .accessibilityElement(children: .ignore).accessibilityLabel("Sleep")
                 .accessibilityValue(Text(verbatim: NightCourse.Stage.allCases.map { "\($0.word) \(night.minutes($0).hoursAndMinutes)" }.formatted(.list(type: .and).locale(AppLanguage.current.locale))))
                 // What the colors mean, with how long each lasted.

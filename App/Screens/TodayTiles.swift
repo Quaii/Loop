@@ -138,7 +138,7 @@ struct EnergyTile: View {
                 LineMark(x: .value("Time", p.at.date), y: .value("%", p.level)).foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
             }
             // From getting up to now, over the whole card.
-            .chartXScale(domain: (energy.points.first?.at.date ?? day)...max(energy.points.last?.at.date ?? day, (energy.points.first?.at.date ?? day) + 1)).chartYScale(domain: 0...105).chartXAxis(.hidden).chartYAxis(.hidden).accessibilityHidden(true)
+            .chartXScale(domain: (energy.points.first?.at.date ?? day)...max(energy.points.last?.at.date ?? day, (energy.points.first?.at.date ?? day) + 1)).chartYScale(domain: 0...105).chartXAxis(.hidden).chartYAxis(.hidden).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
     }
     private var full: some View {
         Tile("Energy left", "battery.75percent", detail: size == .small ? "" : tr("Estimated")) {
@@ -189,7 +189,7 @@ struct TimelineTile: View {
     var body: some View {
         Tile("The day so far", "list.bullet") {
             if size == .small {
-                VStack(spacing: 8) {
+                VStack(spacing: 6) {
                     ForEach(marks.suffix(3)) { m in
                         HStack(spacing: 6) {
                             Image(systemName: m.icon).foregroundStyle(Color.soft).frame(width: 18).accessibilityHidden(true)
@@ -197,7 +197,7 @@ struct TimelineTile: View {
                             Spacer(minLength: 4)
                             Text(verbatim: m.at.formatted(.inApp.hour().minute())).foregroundStyle(Color.soft).monospacedDigit().layoutPriority(1)
                         }
-                        .font(.footnote).lineLimit(1).minimumScaleFactor(0.8)
+                        .font(.subheadline).lineLimit(1).minimumScaleFactor(0.85)
                     }
                 }
                 .padding(.top, 3)
@@ -215,7 +215,7 @@ struct MarkRow: View {
             Spacer(minLength: 6)
             Text(verbatim: mark.detail).foregroundStyle(Color.soft).monospacedDigit()
         }
-        .font(.subheadline).lineLimit(1).minimumScaleFactor(0.75).accessibilityElement(children: .combine)
+        .font(.body).lineLimit(1).minimumScaleFactor(0.8).accessibilityElement(children: .combine)
     }
 }
 struct TimeOfDayPage: View {
