@@ -80,6 +80,7 @@ struct LookPage: View {
                 if theme != .late { Toggle("Late night by itself", isOn: $late).switchTint().onChange(of: late) { LateNight.shared.look() } }
             } footer: { Text("Late night is darker and warmer. By itself it comes at 22:00 and goes at 6:00.") }
             SettingsSection { SeasonPicker() } header: { Text("Season") } footer: { Text("It also sets the background. Shake your iPhone, and everything falls off the cards.") }
+            SettingsSection { BarPicker() } header: { Text("Navigation") }
             SettingsSection("Background") { ScenePicker() }
             HomeIconPicker()
             SettingsSection {
@@ -95,6 +96,7 @@ struct NoticesPage: View {
     @AppStorage(Notices.key) private var notices = false
     @AppStorage(Notices.unusualKey) private var unusual = false
     @AppStorage(Notices.batteryKey) private var battery = false
+    @AppStorage(Notices.fullKey) private var full = false
     @AppStorage(Notices.bedKey) private var bed = false
 
     var body: some View {
@@ -103,6 +105,7 @@ struct NoticesPage: View {
                 Toggle("Morning message", isOn: $notices).switchTint().onChange(of: notices) { ask($notices) }
                 Toggle("Time for bed", isOn: $bed).switchTint().onChange(of: bed) { ask($bed) }
                 Toggle("Band battery low", isOn: $battery).switchTint().onChange(of: battery) { ask($battery) }
+                Toggle("Band is full", isOn: $full).switchTint().onChange(of: full) { ask($full) }
                 Toggle("Unusual values", isOn: $unusual).switchTint().onChange(of: unusual) { ask($unusual) }
             } footer: { Text("The battery message also comes in the evening when the band won't last through the night. It also tells you when nothing has arrived from the band for half a day. Unusual values come up when several point the way they often do before an illness. This is not a medical check.") }
             CardSettings()

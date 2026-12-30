@@ -142,7 +142,7 @@ struct PlanRows: View {
                             .lineLimit(1).contentShape(.rect)
                         }
                         .buttonStyle(.plain).accessibilityAddTraits(picked == p.id ? .isSelected : [])
-                        Menu { Button("Remove", systemImage: "trash", role: .destructive) { var w = model.wishes; w.plans?.removeAll { $0.id == p.id }; if picked == p.id { picked = nil }; Task { await model.set(w) } } } label: {
+                        Menu { Button("Remove", systemImage: "trash", role: .destructive) { var w = model.wishes; w.plans?.removeAll { $0.id == p.id }; if picked == p.id { picked = nil }; Undo.shared.offer { model.change { if $0.plans?.contains(where: { $0.id == p.id }) != true { $0.plans = ($0.plans ?? []) + [p] } } }; Task { await model.set(w) } } } label: {
                             Image(systemName: "ellipsis").foregroundStyle(Color.soft).frame(width: 36, height: 32).contentShape(.rect)
                         }
                         .accessibilityLabel("More")

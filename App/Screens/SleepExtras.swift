@@ -8,7 +8,11 @@ extension Model {
     /// What the person said in the journal, by day.
     var answers: [String: [String: Bool]] {
         var said: [String: [String: Bool]] = [:]
-        for e in entries.reversed() { if case .habit(let h, let yes) = e.content { said[Self.key(e.date), default: [:]][h] = yes } }
+        var amounts: [String: [String: Double]] = [:]
+        for e in entries.reversed() {
+            switch e.content { case .habit(let h, let yes): said[Self.key(e.date), default: [:]][h] = yes; case .amount(let h, let n): amounts[h, default: [:]][Self.key(e.date)] = n; default: break }
+        }
+        for (h, days) in amounts { for (day, isMuch) in Influence.sides(days) { said[day, default: [:]][h] = isMuch } }
         return said
     }
     func influences(_ value: (DayRecord) -> Double? = { $0.daily.recovery }) -> [Influence] { Influence.all(answers, recovery: byDay(value)) }
@@ -16,11 +20,17 @@ extension Model {
 
     /// One answer a day, so a new one takes the place of the old. Nil takes it back.
     func answer(_ habit: String, _ yes: Bool?, on day: Date) async {
-        let old = Set(entries.filter { e in Calendar.current.isDate(e.date, inSameDayAs: day) && { if case .habit(habit, _) = e.content { true } else { false } }() }.map(\.id))
+        let old = Set(entries.filter { e in Calendar.current.isDate(e.date, inSameDayAs: day) && { switch e.content { case .habit(habit, _), .amount(habit, _): true; default: false } }() }.map(\.id))
         if !old.isEmpty { await remove(old) }
         // Answers for an earlier day lie in its evening.
         if let yes { await put(.habit(habit, yes), at: Calendar.current.isDateInToday(day) ? .now : Calendar.current.startOfDay(for: day).addingTimeInterval(21 * 3_600)) }
     }
+    /// The same for a question with a number.
+    func answer(_ habit: String, amount: Double?, on day: Date) async {
+        await answer(habit, nil, on: day)
+        if let amount { await put(.amount(habit, amount), at: Calendar.current.isDateInToday(day) ? .now : Calendar.current.startOfDay(for: day).addingTimeInterval(21 * 3_600)) }
+    }
+    func amount(_ habit: String, on day: Date) -> Double? { entries.lazy.compactMap { e in if case .amount(habit, let n) = e.content, Calendar.current.isDate(e.date, inSameDayAs: day) { n } else { nil } }.first }
     func change(_ what: (inout Wishes) -> Void) { var w = wishes; what(&w); Task { await set(w) } }
 
     /// Minutes after midnight of the day the night belongs to. Falling asleep before it is negative.
@@ -308,8 +318,8 @@ struct HabitPage: View {
                 row("Heart rate variability", model.influences { $0.daily.avgHrv }.first { $0.habit == habit }) { $0.digits(0) + " ms" }
                 row("Resting heart rate", model.influences { $0.daily.restingHr.map(Double.init) }.first { $0.habit == habit }) { $0.digits(1) + " bpm" }
                 if let deep = model.influences({ $0.daily.deepMin }).first(where: { $0.habit == habit }) { row("Deep sleep", deep) { $0.hoursAndMinutes } }
-            } footer: { if let r = recovery { Text("The night after \(r.withIt) days with it, against \(r.without) days without. Faint values may be chance.") } }
-            if !Habits.notToTry.contains(habit) { SettingsSection { PageLink { TrialPage(habit: habit) } label: { Text("Try it out for 16 days") } } footer: { Text("Switching on purpose tells you more than chance does.") } }
+            } footer: { if let r = recovery, model.wishes.isCounted(habit) { Text("The night after \(r.withIt) days with a lot of it, against \(r.without) days with little or none. Faint values may be chance.") } else if let r = recovery { Text("The night after \(r.withIt) days with it, against \(r.without) days without. Faint values may be chance.") } }
+            if !Habits.notToTry.contains(habit), !model.wishes.isCounted(habit) { SettingsSection { PageLink { TrialPage(habit: habit) } label: { Text("Try it out for 16 days") } } footer: { Text("Switching on purpose tells you more than chance does.") } }
         }
     }
     @ViewBuilder private func row(_ name: LocalizedStringKey, _ i: Influence?, _ text: @escaping (Double) -> String) -> some View {
@@ -346,7 +356,7 @@ struct TrialPage: View {
                 SettingsSection { Button(t.isWith(today) == nil ? "New trial" : "End the trial", role: t.isWith(today) == nil ? nil : .destructive) { model.change { $0.trial = nil } } }
             } else {
                 SettingsSection {
-                    ForEach(Habits.all.map(\.id).filter { !Habits.notToTry.contains($0) } + model.wishes.habits.filter { h in !Habits.all.contains { $0.id == h } }, id: \.self) { h in
+                    ForEach(Habits.all.map(\.id).filter { !Habits.notToTry.contains($0) } + model.wishes.habits.filter { h in !Habits.all.contains { $0.id == h } && !model.wishes.isCounted(h) }, id: \.self) { h in
                         ChoiceRow(isPicked: picked == h) { picked = h } label: { HStack(spacing: 12) { Image(systemName: Habits.icon(h)).foregroundStyle(Color.soft).frame(width: 26); Text(verbatim: Habits.name(h)) }.lineLimit(1) }
                     }
                 } footer: { Text("Two days with it, two without, for 16 days. That way a good week or bad weather doesn't decide the result.") }

@@ -41,15 +41,16 @@ extension EnvironmentValues { @Entry var ground: Ground = .none }
 
 /// Lets a card catch what falls.
 struct Catching: ViewModifier {
+    var corner = 22.0
     @Environment(\.ground) private var ground
     @AppStorage(Season.key) private var season = Season.automatic
     func body(content: Content) -> some View {
-        content.overlay { if ground != .none, let look = season.look { Catcher(look: look, isOpen: ground == .open).allowsHitTesting(false).accessibilityHidden(true) } }
+        content.overlay { if ground != .none, let look = season.look { Catcher(look: look, isOpen: ground == .open, corner: corner).allowsHitTesting(false).accessibilityHidden(true) } }
     }
     private struct Catcher: UIViewRepresentable {
-        let look: Season.Look, isOpen: Bool
+        let look: Season.Look, isOpen: Bool, corner: Double
         func makeUIView(context: Context) -> Ledge { Ledge() }
-        func updateUIView(_ v: Ledge, context: Context) { v.isOpen = isOpen; v.look = look }
+        func updateUIView(_ v: Ledge, context: Context) { v.isOpen = isOpen; v.corner = corner; v.look = look }
     }
 }
 
@@ -166,14 +167,27 @@ struct SeasonPicker: View {
     }
     static let leaves: [UIImage] = [(0xC8452B, true), (0xE08A2C, false), (0xE7B23C, true), (0x9C4A2A, false), (0xD9662B, true)].map { leaf($0.0, isMaple: $0.1) }
     static let pumpkins = [pumpkin(hasFace: true), pumpkin(hasFace: false)]
-    static let bat = draw(CGSize(width: 60, height: 30)) { c in
-        let p = UIBezierPath(); p.move(to: CGPoint(x: 30, y: 25))
-        for s in [1.0, -1.0] {
-            func at(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: 30 + x * s, y: y) }
-            p.move(to: at(0, 26)); p.addQuadCurve(to: at(9, 18), controlPoint: at(3, 19)); p.addQuadCurve(to: at(19, 18), controlPoint: at(14, 13)); p.addQuadCurve(to: at(29, 15), controlPoint: at(24, 12))
-            p.addQuadCurve(to: at(15, 4), controlPoint: at(26, 5)); p.addQuadCurve(to: at(4, 11), controlPoint: at(11, 11)); p.addLine(to: at(4, 5)); p.addLine(to: at(1.6, 9)); p.addLine(to: at(0, 9)); p.close()
-        }
-        c.setFillColor(UIColor(red: 0.07, green: 0.04, blue: 0.1, alpha: 1).cgColor); c.addPath(p.cgPath); c.fillPath()
+    // The bat in pieces: the body, and a wing in two parts, each drawn from the joint it turns around.
+    static let batColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.05, green: 0.03, blue: 0.08, alpha: 1) : UIColor(red: 0.16, green: 0.10, blue: 0.22, alpha: 1) }
+    static let shoulder = CGPoint(x: 1.2, y: -2), wrist = CGPoint(x: 11, y: -9)
+    static let batBody: CGPath = {
+        let p = UIBezierPath(ovalIn: CGRect(x: -2.7, y: -4.4, width: 5.4, height: 11)); p.append(UIBezierPath(ovalIn: CGRect(x: -3, y: -8, width: 6, height: 5.8)))
+        for s in [1.0, -1] { p.move(to: CGPoint(x: 2.9 * s, y: -5.6)); p.addLine(to: CGPoint(x: 2.9 * s, y: -11)); p.addLine(to: CGPoint(x: 0.3 * s, y: -7.6)); p.close() }
+        return p.cgPath
+    }()
+    static let batInner = wing(from: shoulder) { p, at in
+        p.move(to: at(-0.6, -3)); p.addQuadCurve(to: at(11, -9.6), controlPoint: at(5.6, -4.6)); p.addLine(to: at(11.8, -8.6)); p.addLine(to: at(14.2, 4.6)); p.addQuadCurve(to: at(6.6, 5.4), controlPoint: at(10, 0.8)); p.addQuadCurve(to: at(-0.6, 4), controlPoint: at(3.2, 1.8))
+    }
+    static let batOuter = wing(from: wrist) { p, at in
+        p.move(to: at(10.6, -9.6)); p.addQuadCurve(to: at(29, -2.4), controlPoint: at(22, -10.6)); p.addQuadCurve(to: at(22, 2.6), controlPoint: at(24.2, -2.4)); p.addQuadCurve(to: at(14.2, 4.6), controlPoint: at(17.4, -1)); p.addLine(to: at(10.4, 1.4))
+    }
+    private static func wing(from o: CGPoint, _ draw: (UIBezierPath, (Double, Double) -> CGPoint) -> Void) -> CGPath {
+        let p = UIBezierPath(); draw(p) { CGPoint(x: $0 - o.x, y: $1 - o.y) }; p.close(); return p.cgPath
+    }
+    /// The whole bat, for the small pictures.
+    static let bat = draw(CGSize(width: 60, height: 24)) { c in
+        c.setFillColor(UIColor(red: 0.07, green: 0.04, blue: 0.1, alpha: 1).cgColor); c.translateBy(x: 30, y: 13); c.addPath(batBody); c.fillPath()
+        for s in [1.0, -1] { for (p, o) in [(batInner, shoulder), (batOuter, wrist)] { c.saveGState(); c.scaleBy(x: s, y: 1); c.translateBy(x: o.x, y: o.y); c.addPath(p); c.fillPath(); c.restoreGState() } }
     }
 
     private static func draw(_ size: CGSize, _ body: (CGContext) -> Void) -> UIImage {

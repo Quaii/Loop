@@ -54,6 +54,8 @@ struct Shell: View {
     @State private var isTouching = false
     @Environment(\.accessibilityReduceMotion) private var isStill
     @AppStorage(QuickAdds.key) private var quickAdds = QuickAdds()
+    @AppStorage(BarStyle.key) private var barStyle = BarStyle.integrated
+    private var isFloating: Bool { barStyle == .floating }
     private var panelHeight: CGFloat { AddPanel.height(quickAdds.all.count) }
 
     private var width: CGFloat { min(320, screen * 0.8) }
@@ -65,9 +67,10 @@ struct Shell: View {
             Sidebar { sidePages[part] = $0; move(open: false) }.frame(width: width).offset(x: -60).modifier(Moved(by: aside, x: 60)).accessibilityHidden(!isOpen)
             VStack(spacing: 0) {
                 panel.zIndex(1)
-                bar
+                if !isFloating { bar }
             }
             .background(Color.frame.ignoresSafeArea())
+            .overlay(alignment: .bottom) { if isFloating { floating } }
             .overlay { if isOpen { Color.clear.contentShape(.rect).onTapGesture { move(open: false) } } }
             .modifier(Moved(by: aside, x: width)).accessibilityHidden(isOpen)
         }
@@ -125,13 +128,23 @@ struct Shell: View {
             held(.training) { NavigationStack { TrainingPage().navigationDestination(item: side(.training)) { $0.page } } }
             held(.body) { NavigationStack { BodyPage().navigationDestination(item: side(.body)) { $0.page } } }
         }
+        .background { BarRoom(height: isFloating ? BarStyle.height + floatingGap + 6 : 0, pages: "\(seen.count) \(sleepID)").allowsHitTesting(false).accessibilityHidden(true) }
         // The page itself stands still while its edge goes up. Moving it as well would push it below the clock, and iOS would lay out every page anew for each frame.
         .overlay { Color.black.ignoresSafeArea().contentShape(.rect).onTapGesture { add(false) }.gesture(pulling).accessibilityLabel("Close").accessibilityAddTraits(.isButton).modifier(Dimming(by: lift)) }
-        .overlay(alignment: .bottom) { LowerFrame(height: panelHeight).modifier(Moved(by: lift, y: -panelHeight)) }
-        .modifier(PageTop(aside: aside, up: edges.top))
-        .overlay(alignment: .bottom) { AddPanel { add(false) }.contentShape(.rect).highPriorityGesture(pulling).allowsHitTesting(isAdding).accessibilityHidden(!isAdding).modifier(Uncovered(lift: lift, height: panelHeight)) }
-        .overlay(alignment: .bottom) { grabber.offset(y: 15).modifier(Moved(by: lift, y: -panelHeight)) }
+        .overlay(alignment: .bottom) { if !isFloating { LowerFrame(height: panelHeight).modifier(Moved(by: lift, y: -panelHeight)) } }
+        .modifier(PageTop(aside: aside, up: edges.top, down: isFloating ? edges.bottom : nil))
+        .overlay(alignment: .bottom) { if !isFloating { adds.modifier(Uncovered(lift: lift, height: panelHeight)) } }
+        .overlay(alignment: .bottom) { if !isFloating { grabber.offset(y: 15).modifier(Moved(by: lift, y: -panelHeight)) } }
     }
+    private var adds: some View { AddPanel { add(false) }.contentShape(.rect).highPriorityGesture(pulling).allowsHitTesting(isAdding).accessibilityHidden(!isAdding) }
+
+    /// The same bar as a card over the page. It does everything the one in the frame does.
+    private var floating: some View {
+        FloatingBar(lift: lift, panelHeight: panelHeight) { parts.contentShape(.rect).highPriorityGesture(barPull) } panel: { adds } handle: { grabber }
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge).padding(.horizontal, 16).padding(.bottom, floatingGap)
+    }
+    /// From the room the phone needs at the bottom to the card.
+    private var floatingGap: CGFloat { UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 10 }
 
     /// The handle lies right on the lower edge of the page and goes with it, so what a finger takes hold of is what moves.
     private var grabber: some View {
@@ -154,29 +167,30 @@ struct Shell: View {
 
     /// The bar in the frame below the page. A swipe up on it pulls up everything that can be added. The handle on the edge above says so.
     private var bar: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                ForEach(Part.allCases, id: \.self) { p in
-                    Button { go(p) } label: {
-                        VStack(spacing: 6) {
-                            Image(systemName: p.icon).symbolVariant(shown == p ? .fill : .none).font(.system(size: 20, weight: .medium)).frame(height: 24)
-                            ZStack { if shown == p { Capsule().fill(Color.primary).matchedGeometryEffect(id: "line", in: space) } }.frame(width: 18, height: 2.5)
-                        }
-                        .foregroundStyle(shown == p ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft)).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect)
+        parts.padding(.horizontal, 16)
+            .padding(.top, 14).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .contentShape(.rect).highPriorityGesture(barPull)
+    }
+    private var barPull: some Gesture { DragGesture(minimumDistance: 14, coordinateSpace: .global).updating($isLifting) { _, on, _ in on = true }.onChanged(pulled).onEnded(letGo) }
+
+    private var parts: some View {
+        HStack(spacing: 0) {
+            ForEach(Part.allCases, id: \.self) { p in
+                Button { go(p) } label: {
+                    VStack(spacing: 6) {
+                        Image(systemName: p.icon).symbolVariant(shown == p ? .fill : .none).font(.system(size: 20, weight: .medium)).frame(height: 24)
+                        ZStack { if shown == p { Capsule().fill(Color.primary).matchedGeometryEffect(id: "line", in: space) } }.frame(width: 18, height: 2.5)
                     }
-                    .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(shown == p ? .isSelected : [])
+                    .foregroundStyle(shown == p ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft)).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect)
                 }
-                // Only while a workout goes on: the way back to it.
-                if let sport = model.training.session?.sport {
-                    Button { model.training.isPresented = true } label: { Image(systemName: Sports.icon(sport)).font(.system(size: 20, weight: .medium)).foregroundStyle(Tones.good).frame(height: 24).padding(.bottom, 8.5).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect) }
-                        .buttonStyle(CardPress()).accessibilityLabel("Back to the workout")
-                }
+                .buttonStyle(.plain).accessibilityLabel(p.name).accessibilityAddTraits(shown == p ? .isSelected : [])
             }
-            .padding(.horizontal, 16)
+            // Only while a workout goes on: the way back to it.
+            if let sport = model.training.session?.sport {
+                Button { model.training.isPresented = true } label: { Image(systemName: Sports.icon(sport)).font(.system(size: 20, weight: .medium)).foregroundStyle(Tones.good).frame(height: 24).padding(.bottom, 8.5).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect) }
+                    .buttonStyle(CardPress()).accessibilityLabel("Back to the workout")
+            }
         }
-        .padding(.top, 14).padding(.bottom, UIDevice.current.userInterfaceIdiom == .phone && hasIndicator ? -14 : 8).dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .contentShape(.rect)
-        .highPriorityGesture(DragGesture(minimumDistance: 14, coordinateSpace: .global).updating($isLifting) { _, on, _ in on = true }.onChanged(pulled).onEnded(letGo))
     }
 
     private func add(_ open: Bool, speed: CGFloat = 0) { liftFrom = nil; isAdding = open; lift.slide(to: open ? 1 : 0, speed: speed / panelHeight) }
@@ -317,12 +331,12 @@ struct Shell: View {
         case "more": BodyMore(); case "age": BodyAgePage(); case "fitness": FitnessPage(); case "hrv": VariabilityPage(); case "ecg": HeartTracePage(); case "journal": JournalPage(); case "cycle": CyclePage(); case "weight": WeightPage(); case "drinks": DrinksPage(); case "strength": StrengthPage(); case "fastest": FastestPage(); case "costs": SportCostPage(); case "calendar": ScoreCalendar(); case "night": Edited(day: day)
         case "week": WeekPage(); case "goals": GoalsPage(); case "plan": WeekPlanPage(); case "questions": HabitChoice(); case "compare": ComparePage(); case "coach": CoachSettings(); case "backup": BackupPage(); case "alarm": AlarmPage(); case "bandhealth": BandHealthPage(); case "news": WhatsNewPage(); case "import": HistoryPage(); case "credits": CreditsPage(); case "licenses": LicensesPage(); case "bandhealth": BandHealthPage(); case "vibrations": VibrationsPage(); case "profile": ProfilePage(); case "zones": ZonesPage(); case "steps": StepsPage(); case "power": PowerPage(); case "abilities": AbilitiesPage(); case "timeline": TimelinePage(); case "month": MonthPage(month: day); case "homeset": LookPage(); case "city": CityPage(); case "notices": NoticesPage(); case "start": StartWorkoutPage(); case "overview": OverviewPage(); case "vital": VitalPage(vital: .resting, day: day); case "health": BodyPage(); case "load": LoadPage(); case "asked": AskedCoach(); case "trace": TraceTried(); case "report": WeekPage(isMonth: true); case "settings": SettingsPage(); case "band": BandPage()
         case "training": TrainingPage(); case "sleep": ScorePage(score: .sleep, day: day); case "recovery": ScorePage(score: .recovery, day: day); case "strain": ScorePage(score: .strain, day: day); case "need": NeedPage(); case "clock": ClockPage(); case "trial": TrialPage(); case "pause": PausePage(); case "typed": TypedLog(); case "day": TimeOfDayPage(day: day); case "chat": CoachPage(); case "talk": CoachPage().onAppear { Model.shared.coach.open(.init(lines: [.init(isMine: true, text: "Why is my recovery low?"), .init(isMine: false, text: "Your HRV was 48 ms, a bit under your usual 54. You also slept 40 minutes less than you needed."), .init(isMine: false, text: "Here is how it went lately.", charts: [CoachChart(value: "hrv", days: 60)]), .init(isMine: true, text: "And today?"), .init(isMine: false, text: "")])) }; case "sports": SportChoice(sport: .constant("running"))
-        case "route": Opened(back: 2); case "lift": Opened(back: 3)
+        case "ride": LiveOpened(sport: "cycling"); case "edit": Edited(day: Calendar.current.date(byAdding: .day, value: -2, to: today) ?? day, part: .strain); case "route": Opened(back: 2); case "lift": Opened(back: 3)
         default: LiveOpened()
         }
     }
-    private struct Edited: View { let day: Date; @Environment(Model.self) private var model; var body: some View { if let r = model.days[day] { EditDay(day: day, record: r, part: .sleep) } } }
+    private struct Edited: View { let day: Date; var part = Score.sleep; @Environment(Model.self) private var model; var body: some View { if let r = model.days[day] { EditDay(day: day, record: r, part: part) } } }
     private struct Opened: View { let back: Int; @Environment(Model.self) private var model; var body: some View { if let w = model.workouts(on: Calendar.current.date(byAdding: .day, value: -back, to: Calendar.current.startOfDay(for: .now)) ?? .now).first(where: { model.session(of: $0) != nil }) { WorkoutPage(workout: w) } else { Text(verbatim: "none") } } }
-    private struct LiveOpened: View { @Environment(Model.self) private var model; var body: some View { LiveWorkoutPage().onAppear { model.startWorkout("strength", intervals: Intervals(isOn: true)) } } }
+    private struct LiveOpened: View { var sport = "strength"; @Environment(Model.self) private var model; var body: some View { LiveWorkoutPage().onAppear { model.startWorkout(sport, route: sport != "strength", intervals: Intervals(isOn: sport == "strength")) } } }
     #endif
 }

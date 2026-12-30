@@ -8,6 +8,9 @@ struct VibrationsPage: View {
     @AppStorage(RestTimer.zoneKey) private var zones = false
     @AppStorage(Calls.key) private var calls = false
     @State private var edited: Vibration?
+    @AppStorage(Quiet.key) private var isQuiet = false
+    @AppStorage(Quiet.fromKey) private var from = Quiet.usualFrom
+    @AppStorage(Quiet.toKey) private var to = Quiet.usualTo
     private let store = Vibrations.shared
 
     var body: some View {
@@ -25,11 +28,16 @@ struct VibrationsPage: View {
                 Button("New pattern") { edited = Vibration(id: UUID().uuidString, name: "", taps: []) }
             } footer: { Text(isOlder ? "Tap a rhythm, and the band plays it. On a WHOOP 4.0 each buzz is two short ones." : "Tap a rhythm, and the band plays it. How strong it vibrates can't be changed.") }
             SettingsSection("Workout") { ForEach(VibrationEvent.training) { row($0) } }
+            SettingsSection {
+                Toggle("Quiet hours", isOn: $isQuiet).switchTint()
+                if isQuiet { DatePicker("From", selection: clock($from), displayedComponents: .hourAndMinute); DatePicker("To", selection: clock($to), displayedComponents: .hourAndMinute) }
+            } footer: { Text("Only the alarm and a workout vibrate then.") }
             SettingsSection { ForEach(VibrationEvent.day) { row($0) } } header: { Text("Every day") } footer: { Text("The alarm itself is played by the band on its own, always the same way. Strain goal and bedtime come with the next sync, so they can be a few minutes late.") }
         }
         .sheet(item: $edited) { VibrationEditor(pattern: $0, isNew: $0.taps.isEmpty).environment(model) }
     }
 
+    private func clock(_ m: Binding<Int>) -> Binding<Date> { Binding { Calendar.current.startOfDay(for: .now).addingTimeInterval(Double(m.wrappedValue) * 60) } set: { let c = Calendar.current.dateComponents([.hour, .minute], from: $0); m.wrappedValue = (c.hour ?? 0) * 60 + (c.minute ?? 0) } }
     private var isOlder: Bool { model.strap.paired?.family == DeviceFamily.whoop4.rawValue }
 
     private func row(_ e: VibrationEvent) -> some View {

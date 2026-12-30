@@ -261,7 +261,7 @@ struct LogTile: View {
             HStack(alignment: .top, spacing: 8) {
                 LogChip(icon: "drop.fill", name: tr("Water"), amount: nil) { log(.water(ml: 250), "250 ml") }
                 LogChip(icon: "cup.and.saucer.fill", name: tr("Coffee"), amount: nil) { log(.caffeine(mg: 95), "95 mg") }
-                if !isSmall { ForEach(model.wishes.habits.prefix(2), id: \.self) { h in
+                if !isSmall { ForEach(model.wishes.habits.filter { !model.wishes.isCounted($0) }.prefix(2), id: \.self) { h in
                     let isOn = model.hasHabit(h, on: today)
                     // An answer counts once a day. A second tap takes it back.
                     LogChip(icon: Habits.icon(h), name: Habits.name(h), amount: isOn ? tr("Yes") : nil) { count += 1; Task { await model.answer(h, isOn ? nil : true, on: .now) } }

@@ -55,6 +55,8 @@ public struct Entry: Codable, Equatable, Identifiable, Sendable {
         case note(String)
         /// Whether something happened that day.
         case habit(String, Bool)
+        /// The same with a number, as in how many coffees.
+        case amount(String, Double)
         /// 1 to 3, from light to heavy.
         case bleeding(Int)
         case sign(String)

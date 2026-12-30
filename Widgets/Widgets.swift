@@ -1,10 +1,11 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
 @main struct PulseWidgets: WidgetBundle {
     var body: some Widget {
-        ScoresWidget(); SleepWidget(); BedWidget(); HeartWidget(); NightWidget(); DayPulseWidget(); DialWidget(); WorkoutActivity(); CardActivity()
+        ScoresWidget(); SleepWidget(); BedWidget(); HeartWidget(); NightWidget(); DayPulseWidget(); DialWidget(); LogWidget(); WorkoutActivity(); CardActivity()
         if #available(iOS 18, *) { WaterControl(); CoffeeControl(); StartControl(); CoachControl() }
     }
 }
@@ -71,7 +72,7 @@ private struct ScoresView: View {
         VStack(spacing: 6) {
             ZStack {
                 Circle().stroke(Color.primary.opacity(0.12), lineWidth: 7)
-                Circle().trim(from: 0, to: min(max(part, 0), 1)).stroke(color, style: StrokeStyle(lineWidth: 7, lineCap: .round)).rotationEffect(.degrees(-90))
+                Circle().trim(from: 0, to: min(max(part, 0), 1)).stroke(color, style: StrokeStyle(lineWidth: 7, lineCap: .round)).rotationEffect(.degrees(-90)).widgetAccentable()
                 Text(verbatim: v).font(.title3.weight(.semibold)).monospacedDigit().minimumScaleFactor(0.6)
             }
             .frame(width: size, height: size)
@@ -102,7 +103,7 @@ private struct ValueView: View {
             .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
         default:
             VStack(alignment: .leading, spacing: 4) {
-                Label { Text(name) } icon: { Image(systemName: icon) }.font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                Label { Text(name) } icon: { Image(systemName: icon).widgetAccentable() }.font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 Text(verbatim: value).font(.system(size: 32, weight: .semibold)).monospacedDigit()
                 small.font(.footnote).foregroundStyle(.secondary)
@@ -167,7 +168,7 @@ private struct NightView: View {
                     let w = g.size.width / Double(to - from), row = (g.size.height - 7) / 3
                     ForEach(night.indices, id: \.self) { i in
                         let p = night[i]
-                        RoundedRectangle(cornerRadius: 2.5).fill(violet.opacity([0.3, 0.62, 0.8, 1][min(max(p[2], 0), 3)])).frame(width: max(Double(p[1] - p[0]) * w - 1, 1.5), height: 7).offset(x: Double(p[0] - from) * w, y: Double(p[2]) * row)
+                        RoundedRectangle(cornerRadius: 2.5).fill(violet.opacity([0.3, 0.62, 0.8, 1][min(max(p[2], 0), 3)])).frame(width: max(Double(p[1] - p[0]) * w - 1, 1.5), height: 7).offset(x: Double(p[0] - from) * w, y: Double(p[2]) * row).widgetAccentable()
                     }
                 }
                 .environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
@@ -202,7 +203,7 @@ private struct DayPulseView: View {
                 Path { path in
                     for (i, p) in all.enumerated() { if i > 0, all[i - 1][0] == p[0] - 1 { path.addLine(to: at(p)) } else { path.move(to: at(p)) } }
                 }
-                .stroke(red, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                .stroke(red, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)).widgetAccentable()
             }
             .environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
         }
@@ -215,6 +216,8 @@ struct DialWidget: Widget {
     var body: some WidgetConfiguration { picture("dial", "24 hours", "Your night, your workouts and your bedtime on a dial.", [.systemSmall]) { s, now in DialView(s: s, now: now) } }
 }
 private struct DialView: View {
+    /// On a tinted Home Screen every color becomes the same one, so an edge would only make the dot larger.
+    @Environment(\.widgetRenderingMode) private var mode
     let s: Snapshot?, now: Date
     private func part(_ d: Date) -> Double { d.timeIntervalSince(Calendar.current.startOfDay(for: d)) / 86_400 }
     private func part(_ t: Int) -> Double { part(Date(timeIntervalSince1970: Double(t))) }
@@ -236,9 +239,71 @@ private struct DialView: View {
         .padding(6).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     /// An arc may go past midnight.
-    private func arc(_ a: Double, _ b: Double, _ c: Color) -> some View { Circle().trim(from: 0, to: b >= a ? b - a : b - a + 1).stroke(c, style: StrokeStyle(lineWidth: 11, lineCap: .round)).rotationEffect(.degrees(a * 360 - 90)) }
+    private func arc(_ a: Double, _ b: Double, _ c: Color) -> some View { Circle().trim(from: 0, to: b >= a ? b - a : b - a + 1).stroke(c, style: StrokeStyle(lineWidth: 11, lineCap: .round)).rotationEffect(.degrees(a * 360 - 90)).widgetAccentable() }
     private func dot(_ p: Double, _ c: Color, _ size: CGFloat) -> some View {
-        GeometryReader { g in let r = min(g.size.width, g.size.height) / 2, w = p * 2 * .pi - .pi / 2; Circle().fill(c).stroke(Color(uiColor: .systemBackground), lineWidth: 2).frame(width: size, height: size).position(x: g.size.width / 2 + cos(w) * r, y: g.size.height / 2 + sin(w) * r) }
+        GeometryReader { g in let r = min(g.size.width, g.size.height) / 2, w = p * 2 * .pi - .pi / 2; Circle().fill(c).stroke(mode == .fullColor ? Color(uiColor: .systemBackground) : .clear, lineWidth: 2).frame(width: size, height: size).position(x: g.size.width / 2 + cos(w) * r, y: g.size.height / 2 + sin(w) * r) }
+    }
+}
+
+// MARK: Logging
+
+/// Water, coffee and the mood with one tap, without opening the app. The app takes it over the next time it runs.
+struct LogWidget: Widget {
+    private struct Now: TimelineEntry { let date: Date, state: LogState }
+    private struct Source: TimelineProvider {
+        private static let example = LogState(day: .now, water: 1_250, caffeine: 95, mood: 4)
+        func placeholder(in context: Context) -> Now { Now(date: .now, state: Self.example) }
+        func getSnapshot(in context: Context, completion: @escaping (Now) -> Void) { completion(Now(date: .now, state: context.isPreview ? Self.example : .now())) }
+        func getTimeline(in context: Context, completion: @escaping (Timeline<Now>) -> Void) {
+            // A new day begins with nothing.
+            let next = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now + 86_400
+            completion(Timeline(entries: [Now(date: .now, state: .now()), Now(date: next, state: .now(next))], policy: .after(next + 60)))
+        }
+    }
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "log", provider: Source()) { m in
+            LogView(s: m.state).containerBackground(for: .widget) { Color(uiColor: .systemBackground) }.environment(\.locale, m.state.language.map(Locale.init) ?? .current)
+        }
+        .configurationDisplayName("Quick log").description("Water, coffee and your mood with one tap.").supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+private struct LogView: View {
+    let s: LogState
+    @Environment(\.widgetFamily) private var family
+    var body: some View {
+        let water = drink(QuickWaterIntent(), "drop.fill", "Water", "\(Int(s.water)) ml", blue), coffee = drink(QuickCoffeeIntent(), "cup.and.saucer.fill", "Coffee", "\(Int(s.caffeine)) mg", .orange)
+        if family == .systemSmall { VStack(spacing: 8) { water; coffee } }
+        else {
+            VStack(spacing: 10) {
+                HStack(spacing: 8) { water; coffee }
+                HStack(spacing: 0) {
+                    ForEach(1...5, id: \.self) { m in
+                        Button(intent: QuickMoodIntent(m)) { MoodButton(mood: m, isPicked: s.mood == m) }.buttonStyle(.plain).frame(maxWidth: .infinity).accessibilityLabel("Mood \(m) of 5")
+                    }
+                }
+            }
+        }
+    }
+    private func drink(_ what: some AppIntent, _ icon: String, _ name: LocalizedStringKey, _ amount: String, _ color: Color) -> some View {
+        Button(intent: what) {
+            HStack(spacing: 8) {
+                Image(systemName: icon).font(.body.weight(.semibold)).foregroundStyle(color).frame(width: 22).widgetAccentable()
+                VStack(alignment: .leading, spacing: 0) { Text(name).font(.subheadline.weight(.semibold)); Text(verbatim: amount).font(.caption).foregroundStyle(.secondary).monospacedDigit().contentTransition(.numericText()) }
+                Spacer(minLength: 0)
+            }
+            .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 12).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.primary.opacity(0.08), in: .rect(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+    }
+}
+private struct MoodButton: View {
+    let mood: Int, isPicked: Bool
+    @Environment(\.widgetRenderingMode) private var mode
+    var body: some View {
+        // Tinted, light and dark both turn into one color. There the picked face is a ring instead of a full circle.
+        let isFull = isPicked && mode == .fullColor
+        FaceDrawing(mood: mood, ink: isFull ? Color(uiColor: .systemBackground) : .primary).frame(width: 38, height: 38).background(Color.primary.opacity(isFull ? 1 : 0.08), in: .circle)
+            .overlay { if isPicked, !isFull { Circle().strokeBorder(.primary, lineWidth: 2) } }.contentShape(.circle)
     }
 }
 

@@ -33,7 +33,8 @@ extension Model {
             let without = HabitBook.betterWithout.contains(habit)
             // The entries come newest first, and the newest answer counts.
             return entries.reduce(into: [:]) { out, e in
-                guard case .habit(habit, let yes) = e.content, e.date >= first else { return }
+                let said: Bool? = switch e.content { case .habit(habit, let yes): yes; case .amount(habit, let n): n > 0; default: nil }
+                guard let yes = said, e.date >= first else { return }
                 let n = number(c.startOfDay(for: e.date)); if out[n] == nil { out[n] = yes != without ? 1 : 0 }
             }
         }

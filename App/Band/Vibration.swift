@@ -1,3 +1,4 @@
+import Engine
 import Foundation
 import Observation
 
@@ -73,4 +74,15 @@ enum VibrationEvent: String, CaseIterable, Identifiable {
 
     func keep(_ v: Vibration) { if let i = own.firstIndex(where: { $0.id == v.id }) { own[i] = v } else { own.append(v) } }
     func delete(_ v: Vibration) { own.removeAll { $0.id == v.id } }
+}
+
+/// The hours in which the band stays still. The alarm and what belongs to a workout come through.
+enum Quiet {
+    static let key = "quietHours", fromKey = "quietFrom", toKey = "quietTo", usualFrom = 1_320, usualTo = 420
+    static func holds(_ e: VibrationEvent, now: Date = .now) -> Bool {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: key), e != .wake, !VibrationEvent.training.contains(e) else { return false }
+        let c = Calendar.current.dateComponents([.hour, .minute], from: now)
+        return QuietHours(from: d.object(forKey: fromKey) as? Int ?? usualFrom, to: d.object(forKey: toKey) as? Int ?? usualTo).contains((c.hour ?? 0) * 60 + (c.minute ?? 0))
+    }
 }

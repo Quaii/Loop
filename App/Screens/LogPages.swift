@@ -41,7 +41,7 @@ struct RemoveButton: View {
     let id: UUID
     @Environment(Model.self) private var model
     @Environment(\.dismiss) private var dismiss
-    var body: some View { SettingsSection { Button("Delete", role: .destructive) { Task { await model.remove([id]); dismiss() } } } }
+    var body: some View { SettingsSection { Button("Delete", role: .destructive) { Task { await model.delete([id]); dismiss() } } } }
 }
 
 /// A line of a list that can be deleted again.
@@ -55,7 +55,7 @@ struct EntryRow: View {
             name
             Spacer(minLength: 6)
             Text(verbatim: detail).foregroundStyle(Color.soft).monospacedDigit()
-            Button { Task { await model.remove([id]) } } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(Color.soft).accessibilityLabel("Delete")
+            Button { Task { await model.delete([id]) } } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(Color.soft).accessibilityLabel("Delete")
         }
         .lineLimit(1).minimumScaleFactor(0.75)
     }
@@ -207,10 +207,11 @@ struct JournalPage: View {
     /// Entries for an earlier day lie in its evening.
     private var time: Date { Calendar.current.isDateInToday(day) ? .now : day.addingTimeInterval(21 * 3_600) }
     /// Days on which something about the day itself was said.
-    private var written: Set<Date> { Set(model.entries.filter { e in switch e.content { case .mood, .habit, .note: true; default: false } }.map { Calendar.current.startOfDay(for: $0.date) }) }
+    private var written: Set<Date> { Set(model.entries.filter { e in switch e.content { case .mood, .habit, .amount, .note: true; default: false } }.map { Calendar.current.startOfDay(for: $0.date) }) }
 
     var body: some View {
-        let habits = model.wishes.habits, open = habits.filter { answer($0) == nil }
+        let all = model.wishes.habits, habits = all.filter { !model.wishes.isCounted($0) }, counted = all.filter { model.wishes.isCounted($0) }, open = habits.filter { answer($0) == nil }
+        let left = open.count + counted.count { model.amount($0, on: day) == nil }
         SettingsForm(Text("Journal")) {
             HomeCalendar(used: written, selection: $day).padding(.bottom, -18)
             VStack(spacing: 10) {
@@ -223,8 +224,9 @@ struct JournalPage: View {
                     }
                     .padding(.vertical, 6)
                 }
-                Tile("What happened?", "checklist", detail: "\(habits.count - open.count) / \(habits.count)") {
+                Tile("What happened?", "checklist", detail: "\(all.count - left) / \(all.count)") {
                     HabitGrid { ForEach(habits, id: \.self) { h in HabitChip(habit: h, said: answer(h)) { let now = answer(h); say(h, now == nil ? true : now == true ? false : nil) } } }.padding(.top, 5)
+                    if !counted.isEmpty { VStack(spacing: 0) { ForEach(counted, id: \.self) { AmountRow(habit: $0, day: day).id("\($0) \(day)") } }.padding(.top, 2) }
                     HStack {
                         if !open.isEmpty { Button { Task { for h in open { await model.answer(h, false, on: day) } } } label: { Text(open.count == habits.count ? "None of these" : "No to the rest").frame(minHeight: 40).contentShape(.rect) } }
                         Spacer(minLength: 8)
@@ -285,13 +287,37 @@ private struct MoodFace: View {
     let mood: Int, isPicked: Bool
     var body: some View {
         let ink = isPicked ? Color(.systemBackground) : Color.primary
-        Canvas { c, s in
-            let w = s.width
-            for x in [0.36, 0.64] { c.fill(Path(ellipseIn: CGRect(x: w * x - w * 0.045, y: w * 0.37, width: w * 0.09, height: w * 0.11)), with: .color(ink)) }
-            let bend = CGFloat(mood - 3) * 0.1, y = 0.65 - bend * 0.45
-            c.stroke(Path { $0.move(to: .init(x: w * 0.32, y: w * y)); $0.addQuadCurve(to: .init(x: w * 0.68, y: w * y), control: .init(x: w * 0.5, y: w * (y + bend * 1.7))) }, with: .color(ink), style: StrokeStyle(lineWidth: w * 0.06, lineCap: .round))
-        }
+        FaceDrawing(mood: mood, ink: ink)
         .frame(width: 46, height: 46).background(Color.primary.opacity(isPicked ? 1 : 0.08), in: .circle).animation(.quick, value: isPicked)
+    }
+}
+
+/// A question that is answered with a number.
+private struct AmountRow: View {
+    let habit: String, day: Date
+    @Environment(Model.self) private var model
+    @State private var value: Double?
+    @FocusState private var isTyping: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: Habits.icon(habit)).font(.footnote.weight(.medium)).frame(width: 20).accessibilityHidden(true)
+            Text(verbatim: Habits.name(habit)).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.65)
+            Spacer(minLength: 8)
+            TextField(Habits.name(habit), value: $value, format: .number, prompt: Text(verbatim: "–").foregroundStyle(Color.soft)).keyboardType(.decimalPad).multilineTextAlignment(.center).font(.subheadline.weight(.semibold)).monospacedDigit()
+                .focused($isTyping).frame(width: 84, height: 36).background(Color.primary.opacity(0.08), in: .rect(cornerRadius: 12))
+        }
+        .padding(.leading, 12).frame(height: 46).contentShape(.rect).onTapGesture { isTyping = true }
+        .onAppear { value = model.amount(habit, on: day) }
+        .onChange(of: isTyping) { if !isTyping { save() } }
+        // The page can also be left with the keyboard still open.
+        .onDisappear { save() }
+        .toolbar { if isTyping { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { isTyping = false } } } }
+    }
+    private func save() {
+        let new = value.map { min(max($0, 0), 1_000_000) }
+        guard new != model.amount(habit, on: day) else { return }
+        Task { await model.answer(habit, amount: new, on: day) }
     }
 }
 
@@ -303,6 +329,7 @@ struct HabitGrid<Chips: View>: View {
 /// One question as something to tap: filled for yes, crossed out for no, and open while nothing was said.
 struct HabitChip: View {
     let habit: String, said: Bool?
+    var isCounted = false
     let act: () -> Void
     var body: some View {
         Button(action: act) {
@@ -310,6 +337,7 @@ struct HabitChip: View {
                 Image(systemName: said == true ? "checkmark" : said == false ? "xmark" : Habits.icon(habit)).font(.footnote.weight(said == nil ? .medium : .bold)).frame(width: 20).contentTransition(.symbolEffect(.replace))
                 Text(verbatim: Habits.name(habit)).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.65)
                 Spacer(minLength: 0)
+                if isCounted { Image(systemName: "number").font(.caption2.weight(.bold)).opacity(0.7).accessibilityLabel("A number") }
             }
             .foregroundStyle(said == true ? AnyShapeStyle(Color(.systemBackground)) : said == false ? AnyShapeStyle(Color.soft) : AnyShapeStyle(.primary))
             .padding(.horizontal, 12).frame(height: 42).background(Color.primary.opacity(said == true ? 1 : said == false ? 0.04 : 0.08), in: .rect(cornerRadius: 14)).contentShape(.rect)
@@ -321,6 +349,7 @@ struct HabitChip: View {
 struct HabitChoice: View {
     @Environment(Model.self) private var model
     @State private var own = ""
+    @State private var isCounted = false
 
     var body: some View {
         let picked = model.wishes.habits, mine = picked.filter { h in !Habits.all.contains { $0.id == h } }
@@ -331,7 +360,11 @@ struct HabitChoice: View {
                     if !own.trimmingCharacters(in: .whitespaces).isEmpty { Button("Add", action: add).buttonStyle(.plain).fontWeight(.semibold) }
                 }
                 .padding(.horizontal, 14).frame(height: 50).cardSurface()
+                if !own.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Picker("Answer", selection: $isCounted) { Text("Yes or no").tag(false); Text("A number").tag(true) }.pickerStyle(.segmented).labelsHidden().transition(.opacity)
+                }
                 if !mine.isEmpty { grid(mine, picked) }
+                Text("Hold a question to answer it with a number, such as how many coffees.").font(.footnote).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6)
             }
             ForEach(Habits.groups.indices, id: \.self) { i in
                 VStack(alignment: .leading, spacing: 10) {
@@ -343,9 +376,14 @@ struct HabitChoice: View {
         .haptic(.selection, trigger: picked)
     }
     private func grid(_ all: [String], _ picked: [String]) -> some View {
-        HabitGrid { ForEach(all, id: \.self) { h in HabitChip(habit: h, said: picked.contains(h) ? true : nil) { change { if picked.contains(h) { $0.habits.removeAll { $0 == h } } else { $0.habits.append(h) } } } } }
+        HabitGrid { ForEach(all, id: \.self) { h in
+            let counts = model.wishes.isCounted(h)
+            HabitChip(habit: h, said: picked.contains(h) ? true : nil, isCounted: counts) { change { if picked.contains(h) { $0.habits.removeAll { $0 == h } } else { $0.habits.append(h) } } }
+                .contextMenu { Button(counts ? "Answer with yes or no" : "Answer with a number", systemImage: counts ? "checkmark" : "number") { change { count(h, !counts, &$0); if !$0.habits.contains(h) { $0.habits.append(h) } } } }
+        } }
     }
-    private func add() { let n = String(own.trimmingCharacters(in: .whitespaces).prefix(60)); own = ""; if !n.isEmpty { change { if !$0.habits.contains(n) { $0.habits.append(n) } } } }
+    private func add() { let n = String(own.trimmingCharacters(in: .whitespaces).prefix(60)); own = ""; if !n.isEmpty { let counts = isCounted; isCounted = false; change { if !$0.habits.contains(n) { $0.habits.append(n) }; count(n, counts, &$0) } } }
+    private func count(_ h: String, _ on: Bool, _ w: inout Wishes) { let new = (w.counted ?? []).filter { $0 != h } + (on ? [h] : []); w.counted = new.isEmpty ? nil : new }
     private func change(_ what: (inout Wishes) -> Void) { var w = model.wishes; what(&w); Task { await model.set(w) } }
 }
 

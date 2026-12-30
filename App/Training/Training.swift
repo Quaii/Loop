@@ -14,6 +14,8 @@ enum Sports {
         ("other", "figure.mixed.cardio", false)]
     static func isKnown(_ id: String) -> Bool { all.contains { $0.id == id } }
     static func icon(_ id: String) -> String { all.first { $0.id == id }?.icon ?? "figure.run" }
+    /// Sports in which one thinks in speed. Everywhere else it is the time for a kilometer.
+    static let fast: Set<String> = ["cycling", "mountainBiking", "handCycling", "skiing", "snowboarding", "skating", "sailing", "riding", "kayaking", "paddling"]
     static func isOutside(_ id: String) -> Bool { all.first { $0.id == id }?.isOutside ?? false }
     static func name(_ id: String) -> String {
         switch id {
@@ -170,7 +172,9 @@ enum RestTimer {
         if z > 0 || zone > 0 { strap?.play(z > zone ? .zoneUp : .zoneDown) }
         zone = z; newZone = nil
     }
-    func removeSet(_ i: Int) { guard sets.indices.contains(i) else { return }; session?.sets.remove(at: i); keep() }
+    func removeSet(_ i: Int) { guard sets.indices.contains(i) else { return }; let s = sets[i]; session?.sets.remove(at: i); keep(); let began = session?.start
+        Undo.shared.offer { [weak self] in guard let self, session?.start == began, session != nil else { return }; session?.sets.insert(s, at: min(i, sets.count)); keep() }
+    }
 
     /// Ends it. What comes back still has to be saved.
     func finish() -> Session? {
@@ -267,6 +271,13 @@ enum RestTimer {
 extension Model {
     /// The time and pace of a distance in what the person's region uses.
     static func distance(_ meters: Double) -> String { Foundation.Measurement(value: meters, unit: UnitLength.meters).converted(to: Units.isImperial(Units.distance) ? .miles : .kilometers).value.digits(2) + (Units.isImperial(Units.distance) ? " mi" : " km") }
+    /// Speed or pace, as fits the sport.
+    static func tempo(_ sport: String, _ seconds: Int, _ meters: Double) -> String? {
+        guard Sports.fast.contains(sport) else { return pace(seconds, meters) }
+        guard meters > 100, seconds > 0 else { return nil }
+        let isMiles = Units.isImperial(Units.distance)
+        return (meters / Double(seconds) * 3.6 / (isMiles ? 1.609344 : 1)).digits(1) + (isMiles ? " mph" : " km/h")
+    }
     static func pace(_ seconds: Int, _ meters: Double) -> String? {
         guard meters > 100 else { return nil }
         let p = Int(Double(seconds) / (meters / (Units.isImperial(Units.distance) ? 1_609.344 : 1_000)))

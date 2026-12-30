@@ -55,7 +55,7 @@ enum Notices {
         }
     }
 
-    static let unusualKey = "unusualNotice", batteryKey = "batteryNotice", bedKey = "bedNotice"
+    static let unusualKey = "unusualNotice", batteryKey = "batteryNotice", fullKey = "fullNotice", bedKey = "bedNotice"
 
     private static func tell(_ id: String, _ title: String, _ body: String, at: Date? = nil, kind: String = "", isExact: Bool = false) {
         let c = UNMutableNotificationContent()
@@ -80,6 +80,10 @@ enum Notices {
         if charging { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["battery", "evening"]) }
         else if let level, level > 30 { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["battery"]) }
         guard let level else { return }
+        // Once for each time on the charger.
+        let full = "fullNoticeTold"
+        if !charging || level < 95 { UserDefaults.standard.set(false, forKey: full); if !charging { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["full"]) } }
+        else if level >= 99.5, UserDefaults.standard.bool(forKey: fullKey), !UserDefaults.standard.bool(forKey: full) { UserDefaults.standard.set(true, forKey: full); tell("full", tr("Your band is full"), tr("It can come off the charger.")) }
         if level > 30 || charging { UserDefaults.standard.set(false, forKey: told); return }
         guard level <= 20, UserDefaults.standard.bool(forKey: batteryKey), !UserDefaults.standard.bool(forKey: told) else { return }
         UserDefaults.standard.set(true, forKey: told)

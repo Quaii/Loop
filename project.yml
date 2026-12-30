@@ -24,8 +24,8 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     # Scoring a day is far too slow in an unoptimised build.
     SWIFT_OPTIMIZATION_LEVEL: "-O"
-    MARKETING_VERSION: "0.37"
-    CURRENT_PROJECT_VERSION: "43"
+    MARKETING_VERSION: "0.38"
+    CURRENT_PROJECT_VERSION: "44"
 targets:
   Pulse:
     type: application

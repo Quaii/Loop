@@ -27,7 +27,7 @@ import WidgetKit
     private(set) var learned = 0
     private(set) var wishes = Wishes()
     /// What the person entered, the newest first.
-    private(set) var entries: [Entry] = []
+    private(set) var entries: [Entry] = [] { didSet { tellLog() } }
     private(set) var alarm = WakeAlarm.saved ?? WakeAlarm()
     /// Recordings from before the band was connected here. The person says whose they are.
     private(set) var older: Health.Older?
@@ -236,10 +236,24 @@ import WidgetKit
 
     /// What was tapped in Control Center meanwhile.
     private func takeWaiting() async {
-        for w in Waiting.all {
-            do { try await own?.notebook.put([Entry(w.what == .water ? .water(ml: 250) : .caffeine(mg: 95), at: Int(w.at.timeIntervalSince1970))]); w.remove() } catch { problem = error.localizedDescription }
+        for w in Waiting.all.sorted(by: { $0.at < $1.at }) {
+            do {
+                // One mood a day, so the new one takes the place of the old.
+                if w.what.mood != nil, let own { try await own.notebook.remove(Set(await own.notebook.all().filter { e in if case .mood = e.content { Calendar.current.isDate(e.date, inSameDayAs: w.at) } else { false } }.map(\.id))) }
+                try await own?.notebook.put([Entry(w.what.mood.map { .mood($0) } ?? (w.what == .water ? .water(ml: 250) : .caffeine(mg: 95)), at: Int(w.at.timeIntervalSince1970))]); w.remove()
+            } catch { problem = error.localizedDescription }
         }
         entries = await shown?.notebook.all() ?? []
+    }
+
+    /// What the widget for logging shows.
+    private func tellLog() {
+        guard !showsSample, source != .opening else { return }
+        var s = LogState(day: Calendar.current.startOfDay(for: .now), language: AppLanguage.current.locale.identifier)
+        for e in entries.prefix(while: { $0.date >= s.day }) where Calendar.current.isDateInToday(e.date) {
+            switch e.content { case .water(let ml): s.water += ml; case .caffeine(let mg): s.caffeine += mg; case .mood(let m): s.mood = s.mood ?? m; default: break }
+        }
+        if s != LogState.saved, s.save() { WidgetCenter.shared.reloadTimelines(ofKind: "log") }
     }
 
     /// The messages that are due, always about the person's own days.
@@ -351,6 +365,7 @@ import WidgetKit
     }
 
     static func planBackground() {
+        IconActions.tell()
         let r = BGAppRefreshTaskRequest(identifier: refresh)
         r.earliestBeginDate = .now + 2 * 3_600
         try? BGTaskScheduler.shared.submit(r)

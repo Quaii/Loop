@@ -7,8 +7,6 @@ struct SettingsForm<Content: View>: View {
     var title: Text?
     /// The first page of a part has a large header like Home, in place of the bar.
     var header: AnyView?
-    /// What unfolds between the header and the content.
-    var top: AnyView?
     let content: Content
 
     init(_ title: Text? = nil, @ViewBuilder content: () -> Content) { self.title = title; self.content = content() }
@@ -17,7 +15,6 @@ struct SettingsForm<Content: View>: View {
         #if os(iOS)
         ScrollView {
             VStack(spacing: 0) {
-                if let top { top }
                 VStack(alignment: .leading, spacing: 30) {
                     content
                 }
@@ -47,13 +44,6 @@ extension SettingsForm {
         self.init(nil, content: content)
         header = AnyView(HStack(spacing: 8) { HeaderWords(small: small, large: large).accessibilityAddTraits(.isHeader); Spacer(minLength: 8); end() }
             .frame(minHeight: 52).padding(.leading, 20).padding(.trailing, 16).padding(.vertical, 4))
-    }
-    /// With the days beside the title. Their place never depends on the title or on what is at the end, so nothing jumps between two pages.
-    init(_ large: String, middle: some View, top: some View, @ViewBuilder end: () -> some View, @ViewBuilder content: () -> Content) {
-        self.init(nil, content: content)
-        self.top = AnyView(top)
-        header = AnyView(HStack(spacing: 8) { HeaderWords(small: "", large: large).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 16); middle.frame(width: DayStrip.size.width, height: DayStrip.size.height); end().frame(width: 62, alignment: .trailing).padding(.bottom, 16) }
-            .padding(.leading, 20).padding(.trailing, 14).padding(.top, 2))
     }
 }
 

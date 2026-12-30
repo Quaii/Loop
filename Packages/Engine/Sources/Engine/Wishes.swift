@@ -31,6 +31,9 @@ public struct Wishes: Codable, Equatable, Sendable {
     public var sleepShare: Double?
     /// What to reach in a week, at most `WeekGoal.most`.
     public var week: [WeekGoal]?
+    /// Questions that are answered with a number.
+    public var counted: [String]?
+    public func isCounted(_ habit: String) -> Bool { counted?.contains(habit) == true }
     public static let sleepShares = [1, 0.85, 0.7]
 
     public init() {}

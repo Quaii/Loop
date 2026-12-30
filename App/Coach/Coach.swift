@@ -138,7 +138,11 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
     func clear() { stop(); talk = Talk(); trouble = nil }
     func stop() { task?.cancel(); task = nil; isAnswering = false; isLookingUp = false }
     func open(_ t: Talk) { stop(); talk = t; trouble = nil }
-    func remove(_ t: Talk) { talks.removeAll { $0.id == t.id }; write(); if talk.id == t.id { clear() } }
+    func remove(_ t: Talk) {
+        guard let i = talks.firstIndex(where: { $0.id == t.id }) else { return }
+        talks.remove(at: i); write(); if talk.id == t.id { clear() }
+        Undo.shared.offer { [weak self] in guard let self, !talks.contains(where: { $0.id == t.id }) else { return }; talks.insert(t, at: min(i, talks.count)); write() }
+    }
     /// Talks about made-up days aren't kept.
     private func keep(_ isKept: Bool) {
         guard isKept, !talk.lines.isEmpty else { return }

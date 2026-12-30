@@ -171,7 +171,7 @@ struct WorkoutPage: View {
             let session = model.session(of: workout), route = session?.route.flatMap(Route.init(packed:)).flatMap { $0.points.count > 1 ? $0 : nil }
             if let session, let route {
                 HStack(spacing: 10) {
-                    figure("Distance", Model.distance(route.meters)); figure("Duration", LiveWorkoutPage.clock(session.seconds)); figure("Pace", Model.pace(session.seconds, route.meters))
+                    figure("Distance", Model.distance(route.meters)); figure("Duration", LiveWorkoutPage.clock(session.seconds)); figure(Sports.fast.contains(session.sport) ? "Speed" : "Pace", Model.tempo(session.sport, session.seconds, route.meters))
                 }
             }
             if let whole = workout.strain, let pulse = model.pulseStrain(of: workout), whole - pulse > 0.5 { StrainParts(pulse: Scale.strain(pulse), muscles: Scale.strain(whole - pulse), hasSets: session?.sets.isEmpty == false) }

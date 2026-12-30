@@ -7,6 +7,17 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.38", notes: [
+            Note(icon: "dock.rectangle", tone: .plain, text: tr("A floating bar to choose in Appearance. It works just like the one you know.")),
+            Note(icon: "calendar", tone: .stress, text: tr("The calendar shows the whole week again, with the month below the title.")),
+            Note(icon: "arrow.down", tone: .health, text: tr("Pull a first page down to sync your band.")),
+            Note(icon: "arrow.uturn.backward", tone: .plain, text: tr("Take back what you deleted, and change the times of naps and workouts.")),
+            Note(icon: "map.fill", tone: .strain, text: tr("A map while you train, speed for cycling, and the screen stays on.")),
+            Note(icon: "number", tone: .sleep, text: tr("Journal questions that you answer with a number.")),
+            Note(icon: "bell.slash.fill", tone: .stress, text: tr("Quiet hours for the band, and a message when it is full.")),
+            Note(icon: "square.grid.2x2.fill", tone: .heart, text: tr("Log from a widget or by holding the app icon. Widgets also fit a tinted Home Screen.")),
+            Note(icon: "chart.bar.fill", tone: .health, text: tr("Your average for each weekday in Look back.")),
+            Note(icon: "snowflake", tone: .strain, text: tr("Calmer seasons: snow stays until you really shake, leaves settle softly, and bats beat their wings."))]),
         Release(version: "0.37", notes: [
             Note(icon: "snowflake", tone: .strain, text: tr("Winter in Loop: snow piles up on the cards and slides off when it gets too much.")),
             Note(icon: "leaf.fill", tone: .stress, text: tr("In fall leaves settle on the cards, and at Halloween pumpkins and bats come by.")),

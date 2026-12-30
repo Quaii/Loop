@@ -4,15 +4,14 @@ import UIKit
 
 /// Lies on a card and holds what has landed on it. It is part of the card, so it scrolls along to the point.
 final class Ledge: UIView {
-    static let step = 3.0, corner = 22.0
-    var isOpen = false
+    static let step = 3.0, most = 9.0
+    var corner = 22.0, isOpen = false
     var look: Season.Look? { didSet { if look != oldValue { clear(); setNeedsLayout() } } }
     /// How high the snow lies in each column, as it is to be and as it is drawn. The drawn one follows, so that nothing jumps.
     private(set) var snow: [Double] = [], drawn: [Double] = []
     var things: [Thing] = []
     /// What ran over the edges and hasn't dropped yet.
     var spill = (left: 0.0, right: 0.0)
-    var lastY: Double?, lastSpeed = 0.0
     private let body = CAShapeLayer(), shade = CAShapeLayer()
     private var width = 0.0, needsPath = false
 
@@ -30,7 +29,7 @@ final class Ledge: UIView {
         thick = isLight ? 1.9 : 1.3
     }
     private var thick = 1.3
-    override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { SeasonStage.shared.ledges.add(self) } else { lastY = nil } }
+    override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { SeasonStage.shared.ledges.add(self) } }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -44,7 +43,7 @@ final class Ledge: UIView {
     private func seed() {
         switch look {
         case .winter:
-            let a = Double.random(in: 0...6), b = Double.random(in: 0...6), full = Double.random(in: 2.5...6)
+            let a = Double.random(in: 0...6), b = Double.random(in: 0...6), full = Double.random(in: 1.4...3.2)
             snow = (0..<Int(width / Self.step) + 1).map { i in let x = Double(i) * Self.step; return min(cap(x), full * (0.75 + 0.3 * sin(x / 31 + a) + 0.2 * sin(x / 13 + b))) }
             drawn = snow; draw()
         case .fall: for _ in 0..<Int.random(in: 1...max(1, Int(width / 70))) { rest(Thing(.leaf), at: .random(in: 16...width - 16)) }
@@ -56,8 +55,8 @@ final class Ledge: UIView {
     // MARK: Where the surface is
 
     /// How far the round corners lie below the top edge.
-    func edge(_ x: Double) -> Double { let d = min(x, width - x); guard d < Self.corner else { return 0 }; let q = Self.corner - max(d, 0); return Self.corner - (Self.corner * Self.corner - q * q).squareRoot() }
-    func cap(_ x: Double) -> Double { max(0, min(16, (min(x, width - x) - 6) * 0.6)) }
+    func edge(_ x: Double) -> Double { let d = min(x, width - x); guard d < corner else { return 0 }; let q = corner - max(d, 0); return corner - (corner * corner - q * q).squareRoot() }
+    func cap(_ x: Double) -> Double { max(0, min(Self.most, (min(x, width - x) - 6) * 0.45)) }
     func top(_ x: Double) -> Double {
         let i = Int(x / Self.step)
         return edge(x) - (drawn.indices.contains(i) ? drawn[i] : 0)
@@ -70,7 +69,7 @@ final class Ledge: UIView {
     func add(_ area: Double, at x: Double) {
         guard !snow.isEmpty else { return }
         let middle = x / Self.step, spread = 3.6
-        for i in max(0, Int(middle) - 10)...min(snow.count - 1, max(0, Int(middle) + 10)) { let d = (Double(i) - middle) / spread; snow[i] += area / (Self.step * spread * 2.507) * exp(-d * d / 2) }
+        for i in max(0, Int(middle) - 10)...min(snow.count - 1, max(0, Int(middle) + 10)) { let d = (Double(i) - middle) / spread; snow[i] += area / (Self.step * spread * 2.507) * exp(-d * d / 2) * max(0, 1 - snow[i] / Self.most) }
     }
     /// Takes snow away between two places and says how much came off where.
     func take(from a: Double, to b: Double, part: Double) -> [(x: Double, area: Double)] {
@@ -95,7 +94,7 @@ final class Ledge: UIView {
         }
         for i in snow.indices {
             let x = Double(i) * Self.step, over = snow[i] - cap(x)
-            if over > 0, cap(x) < 16 { snow[i] -= over; if x < width / 2 { spill.left += over * Self.step } else { spill.right += over * Self.step } }
+            if over > 0, cap(x) < Self.most { snow[i] -= over; if x < width / 2 { spill.left += over * Self.step } else { spill.right += over * Self.step } }
         }
         let follow = min(1, dt * 4)
         // Drawn rounder than it lies, so that no peak is pointed.
@@ -122,52 +121,117 @@ final class Ledge: UIView {
 
     // MARK: Leaves and pumpkins
 
-    func rest(_ t: Thing, at x: Double) {
-        t.ledge = self; t.x = min(max(x, 8), width - 8); t.vy = 0; things.append(t)
+    /// - Parameter falls: it just came down and settles softly. Otherwise it already lay there.
+    func rest(_ t: Thing, at x: Double, falls: Bool = false) {
+        t.ledge = self; t.x = min(max(x, 8), width - 8); t.vy = 0; t.vx = 0; t.isLoose = false; things.append(t)
         let under = things.filter { $0 !== t && abs($0.x - t.x) < 11 }.count
         t.lift = t.kind == .leaf ? Double(min(under, 3)) * 3 : 0
-        if t.kind == .leaf { t.angle = .random(in: -0.5...0.5) + (Bool.random() ? .pi / 2 : -.pi / 2); t.vx = 0 }
-        layer.addSublayer(t.layer); place(t)
+        if t.kind == .leaf {
+            // It lies on its side, the way it already leans.
+            let half = Double.pi, side = ((t.angle - half / 2) / half).rounded() * half + half / 2
+            t.aim = side + .random(in: -0.4...0.4)
+        }
+        if !falls { t.angle = t.aim; t.lie = 1; t.y = level(t) }
+        layer.addSublayer(t.layer); t.layer.opacity = 1; t.show(at: CGPoint(x: t.x, y: t.y))
     }
-    func place(_ t: Thing) {
-        t.y = edge(t.x) - (t.kind == .leaf ? 3 : t.size * 0.42) - t.lift
-        t.show(at: CGPoint(x: t.x, y: t.y), flat: true)
+    func level(_ t: Thing) -> Double { edge(t.x) - (t.kind == .leaf ? 3 : t.size * 0.42) - t.lift }
+    /// What just landed turns and sinks into its place.
+    func calm(_ t: Thing, _ dt: Double) {
+        guard t.lie < 1 else { return }
+        t.lie = min(1, t.lie + dt * 1.8)
+        let k = t.lie >= 1 ? 1 : min(1, dt * 7)
+        t.angle += (t.aim - t.angle) * k; t.y += (level(t) - t.y) * k
+        t.show(at: CGPoint(x: t.x, y: t.y))
     }
 }
 
-/// A leaf, a pumpkin or a bat.
+/// A leaf or a pumpkin.
 @MainActor final class Thing {
-    enum Kind { case leaf, pumpkin, bat }
-    let kind: Kind, layer = CALayer(), size: Double, phase = Double.random(in: 0...6.28)
+    enum Kind { case leaf, pumpkin }
+    let kind: Kind, layer = CALayer(), size: Double, phase = Double.random(in: 0...6.28), glows: Bool
     var x = 0.0, y = 0.0, vx = 0.0, vy = 0.0, angle = 0.0, spin = 0.0, turn = Double.random(in: 0...6.28), lift = 0.0
-    /// Falls past this many cards before it lands on one.
-    var passes = 0
-    /// Knocked off: it falls in front and doesn't land again.
-    var isLoose = false
+    /// The angle it is to lie at, and how far it has settled there, up to 1.
+    var aim = 0.0, lie = 0.0
+    /// How much of it is seen. It always changes softly.
+    var seen = 0.0
+    /// Knocked off or pushed off: it falls in front of the cards. With `lands` it may come to rest on a lower one.
+    var isLoose = false, lands = false
+    /// Seconds since a pumpkin began to hop.
+    var hop: Double?
     weak var ledge: Ledge?
 
     init(_ kind: Kind) {
         self.kind = kind
         let image: UIImage
         switch kind {
-        case .leaf: image = SeasonArt.leaves.randomElement()!; size = .random(in: 17...25)
-        case .pumpkin: image = SeasonArt.pumpkins[Double.random(in: 0...1) < 0.7 ? 0 : 1]; size = .random(in: 19...26)
-        case .bat: image = SeasonArt.bat; size = .random(in: 24...40)
+        case .leaf: image = SeasonArt.leaves.randomElement()!; size = .random(in: 17...25); glows = false
+        case .pumpkin: glows = Double.random(in: 0...1) < 0.7; image = SeasonArt.pumpkins[glows ? 0 : 1]; size = .random(in: 22...30)
         }
         layer.contents = image.cgImage; layer.contentsScale = 4; layer.allowsEdgeAntialiasing = true
         layer.bounds = CGRect(x: 0, y: 0, width: size, height: size * image.size.height / image.size.width)
-        layer.actions = ["position": NSNull(), "transform": NSNull(), "opacity": NSNull(), "bounds": NSNull(), "contents": NSNull(), "sublayers": NSNull()]
+        if glows { layer.shadowColor = UIColor(red: 1, green: 0.62, blue: 0.2, alpha: 1).cgColor; layer.shadowOffset = .zero; layer.shadowRadius = 9; layer.shadowOpacity = 0.5; layer.shadowPath = CGPath(ellipseIn: layer.bounds.insetBy(dx: 2, dy: 3), transform: nil) }
+        layer.actions = ["position": NSNull(), "transform": NSNull(), "opacity": NSNull(), "bounds": NSNull(), "contents": NSNull(), "sublayers": NSNull(), "shadowOpacity": NSNull()]
     }
-    func show(at p: CGPoint, flat: Bool = false) {
+    func show(at p: CGPoint) {
         layer.position = p
-        switch kind {
-        case .leaf:
-            // A lying leaf is seen from the side, a falling one turns over and over.
-            var m = CATransform3DIdentity; m.m34 = -1 / 120
-            m = CATransform3DRotate(m, flat ? 0.8 : sin(turn) * 1.1, 1, 0, 0); layer.transform = CATransform3DRotate(m, angle, 0, 0, 1)
-        case .pumpkin: layer.transform = CATransform3DMakeRotation(angle, 0, 0, 1)
-        case .bat: layer.transform = CATransform3DScale(CATransform3DMakeRotation(angle, 0, 0, 1), 0.82 + 0.18 * cos(turn), 0.62 + 0.38 * sin(turn), 1)
+        // A falling leaf turns over again and again, a lying one is seen from the side. Flat on purpose: with real depth, leaves that cross each other would flicker.
+        let high = kind == .leaf ? (0.68 + 0.32 * cos(turn)) * (1 - lie) + 0.66 * lie : 1
+        layer.setAffineTransform(CGAffineTransform(scaleX: 1, y: high).rotated(by: angle))
+    }
+    /// The candle inside, never quite still.
+    func glow(_ time: Double) { if glows { layer.shadowOpacity = Float(0.45 + 0.16 * sin(time * 2.3 + phase) + 0.09 * sin(time * 7.1 + phase * 3)) } }
+    /// A little jump with a wobble, and it lands where it was.
+    func jump(_ dt: Double, _ level: Double) {
+        guard let h = hop else { return }
+        let t = h + dt, length = 0.42
+        if t < length { let p = t / length; y = level - 4 * p * (1 - p) * 17; angle = aim * sin(p * .pi) }
+        else if t < 1.1 { let p = t - length; y = level; angle = aim * 0.55 * exp(-p * 6) * sin(p * 22) }
+        else { hop = nil; y = level; angle = 0; show(at: CGPoint(x: x, y: y)); return }
+        hop = t; show(at: CGPoint(x: x, y: y))
+    }
+}
+
+/// A bat with wings that bend twice, at the shoulder and at the wrist. It beats them harder on the way up and glides on the way down.
+@MainActor final class Bat {
+    let layer = CALayer()
+    private var inner: [CAShapeLayer] = [], outer: [CAShapeLayer] = []
+    var x = 0.0, y = 0.0, vy = 0.0, lane = 0.0, way = 1.0, speed = 0.0, hurry = 0.0, seen = 0.0
+    let scale: Double, phase = Double.random(in: 0...6.28)
+    private var beat = Double.random(in: 0...6.28), lean = 0.0
+    var width: Double { 58 * scale }
+
+    init(scale: Double) {
+        self.scale = scale
+        let body = CAShapeLayer(); body.path = SeasonArt.batBody
+        for side in [1.0, -1.0] {
+            let half = CALayer(), a = CAShapeLayer(), b = CAShapeLayer()
+            a.path = SeasonArt.batInner; b.path = SeasonArt.batOuter
+            a.position = SeasonArt.shoulder; b.position = CGPoint(x: SeasonArt.wrist.x - SeasonArt.shoulder.x, y: SeasonArt.wrist.y - SeasonArt.shoulder.y)
+            half.setAffineTransform(CGAffineTransform(scaleX: side, y: 1))
+            a.addSublayer(b); half.addSublayer(a); layer.addSublayer(half); inner.append(a); outer.append(b)
         }
+        layer.addSublayer(body)
+        for l in [body] + inner + outer { l.fillColor = SeasonArt.batColor.cgColor }
+        layer.opacity = 0
+    }
+
+    func fly(_ dt: Double, _ time: Double) {
+        hurry = max(0, hurry - dt * 0.7)
+        // No straight line: two slow waves make the way it wanders.
+        let goal = lane + sin(time * 1.05 + phase) * 24 + sin(time * 2.6 + phase * 2.3) * 10
+        vy += ((goal - y) * 3.2 - vy) * min(1, dt * 5)
+        let fast = speed * (1 + 0.28 * sin(time * 0.8 + phase)) * (1 + hurry * 2)
+        x += way * fast * dt; y += vy * dt
+        let effort = min(1, max(0.22, 0.6 - vy / 70 + hurry))
+        beat += dt * 6.283 * (4.2 + 3 * effort) * (1.25 - 0.25 * scale)
+        let s = sin(beat), late = sin(beat - 1.15), reach = 0.25 + 0.75 * effort
+        // Up quicker and folded, down wide open.
+        let shoulder = (0.06 + 0.60 * s) * reach - 0.12 * (1 - reach), wrist = (0.62 * late + 0.22 * max(0, -cos(beat))) * reach, narrow = 1 - 0.2 * max(0, -cos(beat)) * reach
+        for a in inner { a.setAffineTransform(CGAffineTransform(rotationAngle: shoulder).scaledBy(x: narrow, y: 1)) }
+        for b in outer { b.setAffineTransform(CGAffineTransform(rotationAngle: wrist)) }
+        lean += (min(0.4, max(-0.4, vy / max(fast, 1) * 0.5 + 0.1)) * way - lean) * min(1, dt * 6)
+        layer.position = CGPoint(x: x, y: y - s * 2.2 * scale * reach)
+        layer.setAffineTransform(CGAffineTransform(rotationAngle: lean).scaledBy(x: scale, y: scale))
     }
 }
 
@@ -177,9 +241,9 @@ final class Ledge: UIView {
     weak var back: UIView?, front: UIView?
     let ledges = NSHashTable<Ledge>.weakObjects()
     private final class Flake { let layer = CALayer(); var x = 0.0, y = 0.0, vx = 0.0, vy = 0.0, size = 3.0, phase = 0.0, isClump = false, lands = true, area = 0.0 }
-    private var flakes: [Flake] = [], pool: [Flake] = [], things: [Thing] = []
+    private var flakes: [Flake] = [], pool: [Flake] = [], things: [Thing] = [], bats: [Bat] = []
     private var look: Season.Look?, link: CADisplayLink?, last = 0.0, time = 0.0, next = 0.0
-    private var tilt = 0.0, wind = 0.0, shaken = 0.0
+    private var tilt = 0.0, wind = 0.0, shaken = 0.0, jerks: [(at: Double, way: CGVector)] = []
     private let motion = CMMotionManager()
     private lazy var tap = UIImpactFeedbackGenerator(style: .soft)
     /// A card that can be seen, in the coordinates of the air.
@@ -197,7 +261,7 @@ final class Ledge: UIView {
         guard v === back || back == nil else { return }
         link?.invalidate(); link = nil; motion.stopDeviceMotionUpdates(); empty(); look = nil
     }
-    private func empty() { for f in flakes + pool { f.layer.removeFromSuperlayer() }; for t in things { t.layer.removeFromSuperlayer() }; flakes = []; pool = []; things = [] }
+    private func empty() { for f in flakes + pool { f.layer.removeFromSuperlayer() }; for t in things { t.layer.removeFromSuperlayer() }; for b in bats { b.layer.removeFromSuperlayer() }; flakes = []; pool = []; things = []; bats = []; next = 0 }
 
     // MARK: One moment
 
@@ -211,29 +275,33 @@ final class Ledge: UIView {
         var seen: [Seen] = []
         for g in ledges.allObjects where g.isOpen && g.isWide && g.window === back.window {
             let r = g.convert(g.bounds, to: back)
-            if r.intersects(page), r.maxX > 30, r.minX < size.width - 30 { seen.append(Seen(ledge: g, rect: r)) } else { g.lastY = nil }
+            if r.intersects(page), r.maxX > 30, r.minX < size.width - 30 { seen.append(Seen(ledge: g, rect: r)) }
         }
         CATransaction.begin(); CATransaction.setDisableActions(true)
-        jolt(seen, dt)
         switch look {
         case .winter: snow(seen, size, dt, back, front)
-        case .fall: while things.filter({ !$0.isLoose }).count < 13 { drop(.leaf, size, isFirst: time < 1) }
-        case .halloween:
-            while things.filter({ $0.kind == .bat }).count < 4 { drop(.bat, size, isFirst: time < 1) }
-            if time > next, seen.reduce(0, { $0 + $1.ledge.things.count }) + things.filter({ $0.kind == .pumpkin }).count < 7 { next = time + .random(in: 2.5...5); drop(.pumpkin, size, isFirst: false) }
+        case .fall:
+            if next == 0 { for _ in 0..<5 { drop(size, isFirst: true) } }
+            if time > next, things.count < 9 { next = time + .random(in: 0.9...2.1); drop(size, isFirst: false) }
+            leaves(seen, size, dt)
+        case .halloween: night(seen, size, dt)
         }
-        if look != .winter { move(seen, size, dt, back) }
         CATransaction.commit()
     }
 
-    /// Which way the phone leans, and whether it is being shaken.
+    /// Which way the phone leans, which only bends the wind, and whether it is really being shaken: hard, and to and fro. Picking it up or walking isn't enough.
     private func feel(_ dt: Double) {
         if let m = motion.deviceMotion {
-            tilt += (m.gravity.x - tilt) * min(1, dt * 6)
+            tilt += (m.gravity.x - tilt) * min(1, dt * 3)
             let a = m.userAcceleration, force = (a.x * a.x + a.y * a.y + a.z * a.z).squareRoot()
-            if force > 1.15 { shake(CGVector(dx: a.x / force, dy: -a.y / force)) }
+            jerks.removeAll { time - $0.at > 0.9 }
+            if force > 1.8 {
+                let way = CGVector(dx: a.x / force, dy: -a.y / force)
+                if jerks.last.map({ $0.way.dx * way.dx + $0.way.dy * way.dy < 0 }) ?? true { jerks.append((time, way)) }
+                if jerks.count >= 3 { jerks = []; shake(way) }
+            }
         }
-        wind += (tilt * 70 + sin(time * 0.21) * 9 - wind) * min(1, dt * 2)
+        wind += (tilt * 34 + sin(time * 0.21) * 9 - wind) * min(1, dt * 1.5)
     }
 
     /// Everything on the cards comes off at once.
@@ -245,28 +313,13 @@ final class Ledge: UIView {
             let r = g.convert(g.bounds, to: back)
             guard r.intersects(back.bounds) else { continue }
             if look == .winter, g.amount > 40 { crumble(g.take(from: -20, to: r.width + 20, part: 0.94), of: r, g, way: way, limit: 26); fell = true }
-            for t in g.things { loosen(t, r, CGVector(dx: way.dx * 170 + .random(in: -80...80), dy: .random(in: -260 ... -90))); fell = true }
-            g.things = []
+            if look == .halloween { for t in g.things where t.hop == nil { t.hop = -.random(in: 0...0.12); t.aim = .random(in: 0.12...0.3) * (Bool.random() ? 1 : -1); fell = true } }
+            else { for t in g.things { loosen(t, r, CGVector(dx: way.dx * 170 + .random(in: -80...80), dy: .random(in: -260 ... -90))); fell = true }; g.things = [] }
         }
         for f in flakes where !f.isClump { f.vx += way.dx * .random(in: 80...220); f.vy += .random(in: -90...30) }
-        for t in things where t.kind != .bat { t.vx += way.dx * 150 }
+        for t in things { t.vx += way.dx * 150 }
+        for b in bats { b.hurry = 1; b.lane -= .random(in: 10...50) }
         if fell, UserDefaults.standard.object(forKey: Haptics.key) as? Bool ?? true { tap.impactOccurred() }
-    }
-
-    /// A card that is flung or stopped suddenly loses some of what lies on it.
-    private func jolt(_ seen: [Seen], _ dt: Double) {
-        for s in seen {
-            let g = s.ledge, y = Double(s.rect.minY)
-            defer { g.lastY = y }
-            guard let before = g.lastY else { g.lastSpeed = 0; continue }
-            let speed = (y - before) / dt, jerk = abs(speed - g.lastSpeed); g.lastSpeed = speed
-            guard jerk > 1_100, abs(speed) < 7_000, Double.random(in: 0...1) < 0.3 else { continue }
-            let w = Double(s.rect.width)
-            if look == .winter, g.amount > w * 2 {
-                let from = Double.random(in: 0...w * 0.7)
-                crumble(g.take(from: from, to: from + w * 0.3, part: 0.6), of: s.rect, g, way: CGVector(dx: 0, dy: speed > 0 ? -0.4 : 0), limit: 7)
-            } else if jerk > 2_200, let t = g.things.randomElement() { g.things.removeAll { $0 === t }; loosen(t, s.rect, CGVector(dx: .random(in: -70...70), dy: -140)) }
-        }
     }
 
     // MARK: Snow
@@ -309,7 +362,7 @@ final class Ledge: UIView {
             var over = false, landed = false
             for s in seen where f.x > s.rect.minX && f.x < s.rect.maxX {
                 let x = f.x - s.rect.minX, top = s.rect.minY + s.ledge.top(x)
-                if f.lands, before < top, f.y >= top, x > 9, x < s.rect.width - 9, Double.random(in: 0...1) < (f.isClump ? 0.55 : 0.42) { s.ledge.add(f.isClump ? f.area : f.size * 30, at: x); landed = true; break }
+                if f.lands, before < top, f.y >= top, x > 9, x < s.rect.width - 9, Double.random(in: 0...1) < (f.isClump ? 0.55 : 0.42) { s.ledge.add(f.isClump ? f.area : f.size * 4, at: x); landed = true; break }
                 if f.y > top, f.y < s.rect.maxY { over = true }
             }
             if landed || f.y > h + 12 { if f.isClump { gone.append(ObjectIdentifier(f)); continue }; begin(f, w); f.y = -.random(in: 4...40) }
@@ -326,92 +379,90 @@ final class Ledge: UIView {
                 let area = isLeft ? g.spill.left : g.spill.right; if isLeft { g.spill.left = 0 } else { g.spill.right = 0 }
                 crumble([(isLeft ? 6 : wide - 6, area)], of: s.rect, g, way: CGVector(dx: isLeft ? -0.12 : 0.12, dy: 0), limit: 3, lands: true)
             }
-            // Too much of it, or the phone leans far over: a part slides off, never all at the same moment.
-            let mean = g.amount / wide
-            if mean > 7.6, Double.random(in: 0...1) < dt * 0.8 {
-                let part = wide * .random(in: 0.35...0.6), from = Bool.random() ? 0 : wide - part
-                crumble(g.take(from: from - 14, to: from + part, part: 0.92), of: s.rect, g, way: CGVector(dx: from == 0 ? -0.15 : 0.15, dy: 0), limit: 24, lands: true)
-            } else if abs(tilt) > 0.62, mean > 0.8, Double.random(in: 0...1) < dt * 2.2 {
-                let part = wide * 0.35, from = tilt > 0 ? wide - part : 0
-                crumble(g.take(from: from - 14, to: from + part + 14, part: 0.9), of: s.rect, g, way: CGVector(dx: tilt, dy: 0), limit: 12)
-                // The rest moves up behind it.
-                for p in g.take(from: 0, to: wide, part: 0.3) { g.add(p.area, at: min(max(p.x + tilt * 60, 12), wide - 12)) }
+            // When a lot has gathered, a small piece slides off now and then. Scrolling and leaning leave it alone.
+            if g.amount / wide > 5.2, Double.random(in: 0...1) < dt * 0.05 {
+                let part = wide * .random(in: 0.2...0.35), from = Bool.random() ? 0 : wide - part
+                crumble(g.take(from: from - 14, to: from + part, part: 0.7), of: s.rect, g, way: CGVector(dx: from == 0 ? -0.15 : 0.15, dy: 0), limit: 14, lands: true)
             }
         }
     }
     private func begin(_ f: Flake, _ w: Double) { f.size = 1.6 + pow(.random(in: 0...1), 2) * 4; f.x = .random(in: -20...w + 20); f.vy = 24 + f.size * 9; f.vx = wind }
 
-    // MARK: Leaves, pumpkins and bats
+    // MARK: Leaves
 
-    private func drop(_ kind: Thing.Kind, _ size: CGSize, isFirst: Bool) {
+    private func drop(_ size: CGSize, isFirst: Bool) {
         guard let back else { return }
-        let t = Thing(kind), w = Double(size.width), h = Double(size.height)
-        t.x = .random(in: 10...w - 10); t.y = isFirst ? .random(in: -20...h * 0.9) : -.random(in: 20...140); t.passes = .random(in: 0...4)
-        switch kind {
-        case .leaf: t.vy = .random(in: 38...66)
-        case .pumpkin: t.vy = 60; t.spin = .random(in: -2...2); t.x = .random(in: 40...w - 40)
-        case .bat:
-            let right = Bool.random(); t.vx = (right ? 1 : -1) * .random(in: 34...70)
-            t.x = isFirst ? .random(in: 0...w) : right ? -40 : w + 40; t.y = h * .random(in: 0.08...0.6); t.layer.opacity = 0.75
-        }
+        let t = Thing(.leaf), w = Double(size.width), h = Double(size.height)
+        t.x = .random(in: 10...w - 10); t.y = isFirst ? .random(in: 0...h * 0.4) : -.random(in: 20...40); t.vy = .random(in: 36...58); t.angle = .random(in: 0...6.28); t.layer.opacity = 0
         things.append(t); back.layer.addSublayer(t.layer)
     }
-    private func loosen(_ t: Thing, _ r: CGRect, _ v: CGVector) {
-        t.ledge = nil; t.isLoose = true; t.x += r.minX; t.y += r.minY; t.vx = v.dx; t.vy = v.dy; t.spin = .random(in: -5...5); t.layer.opacity = 1
+    private func loosen(_ t: Thing, _ r: CGRect, _ v: CGVector, lands: Bool = false) {
+        t.ledge = nil; t.isLoose = true; t.lands = lands; t.lie = 0; t.seen = 1; t.x += r.minX; t.y += r.minY; t.vx = v.dx; t.vy = v.dy; t.spin = .random(in: -3...3); t.turn = .pi / 2; t.layer.opacity = 1
         front?.layer.addSublayer(t.layer); t.show(at: CGPoint(x: t.x, y: t.y)); things.append(t)
     }
 
-    private func move(_ seen: [Seen], _ size: CGSize, _ dt: Double, _ back: UIView) {
+    private func leaves(_ seen: [Seen], _ size: CGSize, _ dt: Double) {
         let w = Double(size.width), h = Double(size.height)
-        // What lies on a card rolls when the phone leans.
         for s in seen {
             let g = s.ledge, wide = Double(s.rect.width)
-            for t in g.things {
-                let slips = abs(tilt) > (t.kind == .pumpkin ? 0.2 : 0.5)
-                if slips { t.vx += tilt * (t.kind == .pumpkin ? 420 : 240) * dt }
-                t.vx *= max(0, 1 - (slips ? 0.5 : 3.2) * dt)
-                guard abs(t.vx) > 1.5 else { t.vx = 0; continue }
-                t.x += t.vx * dt; if t.kind == .pumpkin { t.angle += t.vx / (t.size * 0.42) * dt }
-                if t.x < 6 || t.x > wide - 6 { g.things.removeAll { $0 === t }; loosen(t, s.rect, CGVector(dx: t.vx, dy: 10)) } else { g.place(t) }
-            }
-            // Full: the oldest one makes room.
-            let room = look == .fall ? max(2, Int(wide / 30)) : 2
-            if g.things.count > room { let t = g.things.removeFirst(); loosen(t, s.rect, CGVector(dx: t.x < wide / 2 ? -45 : 45, dy: -40)) }
+            for t in g.things { g.calm(t, dt) }
+            // Full: the oldest one makes room and sails down to a lower card.
+            if g.things.count > max(2, Int(wide / 32)), let t = g.things.first, t.lie >= 1 { g.things.removeFirst(); loosen(t, s.rect, CGVector(dx: t.x < wide / 2 ? -30 : 30, dy: -30), lands: true) }
         }
-        var gone: [ObjectIdentifier] = []
+        var gone: Set<ObjectIdentifier> = []
         for t in things {
-            let before = t.y
-            if t.kind == .bat {
-                t.turn += dt * (13 + t.phase); t.x += t.vx * dt; t.y += sin(time * 1.3 + t.phase) * 22 * dt; t.angle = sin(time * 1.3 + t.phase) * 0.16 * (t.vx > 0 ? 1 : -1)
-                if t.x < -60 || t.x > w + 60 { gone.append(ObjectIdentifier(t)); continue }
-            } else if t.isLoose {
-                t.vy += (t.kind == .leaf ? 330 : 820) * dt
-                if t.kind == .leaf { t.vy = min(t.vy, 230); t.turn += dt * 6 }
-                t.vx *= 1 - 0.6 * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.angle += t.spin * dt
-            } else if t.kind == .leaf {
-                let sway = sin(time * 1.5 + t.phase); t.turn += dt * 1.9; t.angle += (sway * 0.9 + 0.25) * dt
-                t.vx *= 1 - 1.2 * dt; t.x += (sway * 40 + wind + t.vx) * dt; t.y += t.vy * (1 + 0.35 * cos(time * 3 + t.phase * 2)) * dt
-            } else { t.vy += 560 * dt; t.x += (t.vx + wind * 0.3) * dt; t.y += t.vy * dt; t.angle += t.spin * dt }
-
-            var over = false
-            if !t.isLoose {
-                let foot = t.kind == .leaf ? 2 : t.size * 0.42
-                for s in seen where t.x > s.rect.minX + 12 && t.x < s.rect.maxX - 12 {
-                    let x = t.x - s.rect.minX, top = s.rect.minY + s.ledge.edge(x)
-                    if t.kind != .bat, before + foot < top, t.y + foot >= top {
-                        if t.passes > 0 { t.passes -= 1 }
-                        else if t.kind == .leaf || t.vy < 90 { gone.append(ObjectIdentifier(t)); t.vx = t.kind == .pumpkin ? t.vx * 0.5 : 0; s.ledge.rest(t, at: x); break }
-                        else { t.y = top - foot - 0.5; t.vy = -t.vy * 0.34; t.vx += .random(in: -26...26); t.spin = t.vx / foot; t.passes = 0 }
-                    }
-                    if t.y > top + 4, t.y < s.rect.maxY + 6 { over = true }
-                }
-                if t.ledge != nil { t.layer.opacity = 1; continue }
+            let before = t.y, sway = sin(time * 1.5 + t.phase)
+            t.turn += dt * 1.9
+            if t.isLoose, !t.lands { t.vy = min(t.vy + 330 * dt, 230); t.vx *= 1 - 0.6 * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.angle += t.spin * dt }
+            else {
+                if t.isLoose { t.vy += (52 - t.vy) * min(1, dt * 2) }
+                t.angle += (sway * 0.9 + 0.25) * dt; t.vx *= 1 - 1.2 * dt
+                t.x += (sway * 40 + wind + t.vx) * dt; t.y += t.vy * (1 + 0.3 * cos(time * 3 + t.phase * 2)) * dt
             }
-            if t.y > h + 40 || t.x < -70 || t.x > w + 70 { gone.append(ObjectIdentifier(t)); continue }
-            if t.kind != .bat { t.layer.opacity = over ? 0.2 : 1 } else { t.layer.opacity = over ? 0.14 : 0.75 }
+            var isBehind = false
+            for s in seen where t.x > s.rect.minX + 10 && t.x < s.rect.maxX - 10 {
+                let x = t.x - s.rect.minX, top = s.rect.minY + s.ledge.edge(x)
+                // Only what is plainly seen lands, so nothing appears out of nowhere.
+                if !t.isLoose || t.lands, t.seen > 0.7, before + 2 < top, t.y + 2 >= top, Double.random(in: 0...1) < (t.isLoose ? 0.45 : 0.75) {
+                    gone.insert(ObjectIdentifier(t)); t.x = x; t.y -= s.rect.minY; s.ledge.rest(t, at: x, falls: true); break
+                }
+                // The narrow gap below a card counts as covered too, or it would light up in between.
+                if t.y > top + 2, t.y < s.rect.maxY + 16 { isBehind = true }
+            }
+            if t.ledge != nil { continue }
+            if !t.isLoose { t.seen += ((isBehind ? 0 : 1) - t.seen) * min(1, dt * (isBehind ? 7 : 3)); t.layer.opacity = Float(t.seen) }
+            // Nobody sees it any more, so a new one can begin at the top.
+            if t.y > h + 40 || t.x < -70 || t.x > w + 70 || isBehind && !t.isLoose && t.seen < 0.02 { gone.insert(ObjectIdentifier(t)); continue }
             t.show(at: CGPoint(x: t.x, y: t.y))
         }
-        if !gone.isEmpty { let ids = Set(gone); things.removeAll { t in guard ids.contains(ObjectIdentifier(t)) else { return false }; if t.ledge == nil { t.layer.removeFromSuperlayer() }; return true } }
+        if !gone.isEmpty { things.removeAll { t in guard gone.contains(ObjectIdentifier(t)) else { return false }; if t.ledge == nil { t.layer.removeFromSuperlayer() }; return true } }
+    }
+
+    // MARK: Halloween
+
+    /// Pumpkins sit on some of the cards with a candle inside, and now and then a few bats come by in the open sky above the cards.
+    private func night(_ seen: [Seen], _ size: CGSize, _ dt: Double) {
+        guard let back else { return }
+        let w = Double(size.width), h = Double(size.height)
+        for s in seen { for t in s.ledge.things { t.glow(time); t.jump(dt, s.ledge.level(t)) } }
+        let first = Double(seen.map(\.rect.minY).filter { $0 > 0 }.min() ?? h * 0.3), low = max(h * 0.17, min(first - 34, h * 0.45))
+        if time > next, bats.count < 4 {
+            let isFirst = next == 0, way = Bool.random() ? 1.0 : -1, lane = Double.random(in: h * 0.1...low), speed = Double.random(in: 58...84)
+            next = time + .random(in: 4...8)
+            for i in 0..<Int.random(in: 1...3) {
+                // Those farther away are smaller and slower.
+                let scale = Double.random(in: 0.55...1.05), b = Bat(scale: scale)
+                b.way = way; b.speed = speed * (0.7 + 0.5 * scale); b.lane = min(low, max(h * 0.08, lane + .random(in: -34...34)))
+                b.x = (isFirst ? w * (way > 0 ? 0.3 : 0.7) : way > 0 ? -30 : w + 30) - way * Double(i) * .random(in: 38...80); b.y = b.lane
+                bats.append(b); back.layer.addSublayer(b.layer)
+            }
+        }
+        for b in bats {
+            b.fly(dt, time)
+            let isBehind = seen.contains { b.x > $0.rect.minX - 6 && b.x < $0.rect.maxX + 6 && b.y > $0.rect.minY - 4 && b.y < $0.rect.maxY + 16 }
+            b.seen += ((isBehind ? 0 : 0.75 + 0.25 * b.scale) - b.seen) * min(1, dt * 4); b.layer.opacity = Float(b.seen)
+        }
+        bats.removeAll { b in guard b.way > 0 ? b.x > w + 50 : b.x < -50 else { return false }; b.layer.removeFromSuperlayer(); return true }
     }
 }
 #endif

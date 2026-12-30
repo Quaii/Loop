@@ -68,13 +68,15 @@ struct Dimming: ViewModifier {
 /// The upper corners of the page, which appear when it is pulled aside. It reaches up behind the clock, past the view's own frame.
 struct PageTop: ViewModifier {
     let aside: Glide, up: CGFloat
-    func body(content: Content) -> some View { content.clipShape(TopShape(up: up, corner: 38 * min(aside.place * 4, 1))) }
+    /// How far the page goes on below when nothing is under it. Then its lower corners are round too.
+    var down: CGFloat?
+    func body(content: Content) -> some View { content.clipShape(TopShape(up: up, down: down, corner: 38 * min(aside.place * 4, 1))) }
 }
 private struct TopShape: Shape {
-    let up: CGFloat, corner: CGFloat
+    let up: CGFloat, down: CGFloat?, corner: CGFloat
     func path(in rect: CGRect) -> Path {
-        let all = CGRect(x: rect.minX, y: rect.minY - up, width: rect.width, height: rect.height + up)
-        return corner == 0 ? Path(all) : UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner, style: .continuous).path(in: all)
+        let all = CGRect(x: rect.minX, y: rect.minY - up, width: rect.width, height: rect.height + up + (down ?? 0)), low = down == nil ? 0 : corner
+        return corner == 0 ? Path(all) : UnevenRoundedRectangle(topLeadingRadius: corner, bottomLeadingRadius: low, bottomTrailingRadius: low, topTrailingRadius: corner, style: .continuous).path(in: all)
     }
 }
 

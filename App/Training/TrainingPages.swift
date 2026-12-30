@@ -14,6 +14,7 @@ struct StartWorkoutPage: View {
     @AppStorage("recordsRoute") private var route = true
     @AppStorage(RestTimer.key) private var rest = 90
     @AppStorage(RestTimer.zoneKey) private var zones = false
+    @AppStorage("screenStaysOn") private var staysOn = true
     @State private var intervals = UserDefaults.standard.data(forKey: "intervals").flatMap { try? JSONDecoder().decode(Intervals.self, from: $0) } ?? Intervals()
 
     var body: some View {
@@ -38,6 +39,7 @@ struct StartWorkoutPage: View {
                 SettingsSection {
                     if sport == "strength" { RowPicker("Rest after a set", selection: $rest) { ForEach([0, 60, 90, 120, 180, 240, -1], id: \.self) { Text(verbatim: RestTimer.name($0)).tag($0) } } }
                     Toggle("Vibrate when the zone changes", isOn: $zones).switchTint()
+                    Toggle("Screen stays on", isOn: $staysOn).switchTint()
                 } footer: { if sport == "strength", rest == RestTimer.byPulse { Text("The band vibrates when your pulse is halfway back to rest, after five minutes at the latest.") } else if zones { Text("Differently for a higher and a lower zone. How is set on the band's page under Vibrations.") } }
                 if model.strap.state != .connected { Note("Without a connected band there is no heart rate now. If you wear it, it sends the workout later.") }
                 if let t = Training.trouble { Note("\(t)") }
@@ -59,6 +61,7 @@ struct LiveWorkoutPage: View {
     @Environment(Model.self) private var model
     @Environment(\.tones) private var tones
     @State private var isEnding = false
+    @AppStorage("screenStaysOn") private var staysOn = true
     @State private var isAddingSet = false
 
     var body: some View {
@@ -84,8 +87,9 @@ struct LiveWorkoutPage: View {
                     .padding(18).cardSurface()
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                         tile("Strain", t.strain.map { $0.digits(1) }); tile("Energy", live?.kcal.map { "\($0.digits(0)) kcal" })
-                        if t.isLocating { tile("Distance", Model.distance(t.meters)); tile("Pace", Model.pace(t.seconds, t.meters)) } else { tile("Average", live?.average.map { "\($0) bpm" }); tile("Laps", "\(t.session?.laps.count ?? 0)") }
+                        if t.isLocating { tile("Distance", Model.distance(t.meters)); tile(Sports.fast.contains(sport) ? "Speed" : "Pace", Model.tempo(sport, t.seconds, t.meters)) } else { tile("Average", live?.average.map { "\($0) bpm" }); tile("Laps", "\(t.session?.laps.count ?? 0)") }
                     }
+                    if t.isLocating || t.points.count > 1 { LiveMap(points: t.points) }
                     if sport == "strength" { strength(t) }
                 }
                 .lineLimit(1).padding(.horizontal, 16).padding(.bottom, 24)
@@ -110,6 +114,7 @@ struct LiveWorkoutPage: View {
             }
         }
         .sheet(isPresented: $isAddingSet) { AddSet() }
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = staysOn }.onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .haptic(.impact, trigger: t.session?.laps.count).haptic(.impact, trigger: t.pausedAt)
     }
 

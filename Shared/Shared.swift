@@ -94,7 +94,11 @@ struct SkipRestIntent: LiveActivityIntent {
 
 /// What was tapped in Control Center while the app wasn't open. The app takes it over the next time it runs.
 struct Waiting: Codable {
-    enum What: String, Codable { case water, coffee }
+    enum What: String, Codable {
+        case water, coffee, mood1, mood2, mood3, mood4, mood5
+        init?(mood: Int) { self.init(rawValue: "mood\(mood)") }
+        var mood: Int? { rawValue.hasPrefix("mood") ? Int(rawValue.dropFirst(4)) : nil }
+    }
     let id: UUID, what: What, at: Date
     private static var folder: URL? { SharedFolder.url?.appending(path: "waiting", directoryHint: .isDirectory) }
 

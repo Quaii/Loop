@@ -20,6 +20,8 @@ struct EditDay: View {
 
     /// Always the newest, because every change is calculated at once.
     private var now: DayRecord { model.days[day] ?? record }
+    /// Also those that were only recorded in the app.
+    private var workouts: [WorkoutRow] { model.workouts(on: day) }
     private var isImported: Bool { record.origin != .band }
 
     var body: some View {
@@ -40,14 +42,16 @@ struct EditDay: View {
                 let naps = NightCourse.naps(now)
                 SettingsSection("Naps") {
                     ForEach(naps, id: \.time) { nap in
-                        HStack(spacing: 10) {
-                            Text(verbatim: "\(nap.time.lowerBound.clockTime) – \(nap.time.upperBound.clockTime)").monospacedDigit()
-                            Spacer(minLength: 0)
-                            Text(verbatim: nap.asleep.hoursAndMinutes).foregroundStyle(Color.soft).monospacedDigit()
-                            Button { correct { c in c.naps?.removeAll { $0.overlaps(nap.time) }; c.removedNaps = (c.removedNaps ?? []) + [nap.time] } } label: { Image(systemName: "trash") }
-                                .buttonStyle(.borderless).foregroundStyle(.red).accessibilityLabel("Remove nap")
+                        let others = naps.map(\.time).filter { $0 != nap.time } + [now.night].compactMap { $0 }
+                        TimesEditor(time: nap.time, range: dayRange, length: 300...18_000, isFree: { t in !others.contains { $0.overlaps(t) } }) { t in correct { $0.moveNap(nap.time, to: t) } } label: { open in
+                            HStack(spacing: 10) {
+                                open(Text(verbatim: "\(nap.time.lowerBound.clockTime) – \(nap.time.upperBound.clockTime)"))
+                                Spacer(minLength: 0)
+                                Text(verbatim: nap.asleep.hoursAndMinutes).foregroundStyle(Color.soft).monospacedDigit()
+                                Button { Task { await model.delete(from: record) { c in c.naps?.removeAll { $0.overlaps(nap.time) }; c.removedNaps = (c.removedNaps ?? []) + [nap.time] } } } label: { Image(systemName: "trash") }
+                                    .buttonStyle(.borderless).foregroundStyle(.red).accessibilityLabel("Remove nap")
+                            }
                         }
-                        .lineLimit(1)
                     }
                     DatePicker("Start", selection: $from, in: dayRange)
                     DatePicker("End", selection: $to, in: dayRange)
@@ -55,9 +59,9 @@ struct EditDay: View {
                         .disabled(to.timeIntervalSince(from) < 300 || to.timeIntervalSince(from) > 18_000 || seconds(from, to).lowerBound < now.night?.upperBound ?? 0 || naps.contains { $0.time.overlaps(seconds(from, to)) })
                 }
             }
-            if part == .strain, !now.workouts.isEmpty {
+            if part == .strain, !workouts.isEmpty {
                 SettingsSection {
-                    ForEach(now.workouts, id: \.startTs) { w in WorkoutEditor(workout: w, canRemove: !isImported, correct: correct).id("\(w.startTs)-\(w.endTs)") }
+                    ForEach(workouts, id: \.startTs) { w in WorkoutEditor(workout: w, record: record, others: workouts.filter { $0.startTs != w.startTs }.map { $0.startTs..<max($0.startTs + 1, $0.endTs) }, range: day...max(min(day.addingTimeInterval(108_000), .now), day), canChange: !isImported || w.source == "app", correct: correct).id("\(w.startTs)-\(w.endTs)") }
                 }
             }
             if part == .strain, !isImported {
@@ -108,23 +112,50 @@ struct EditDay: View {
     }
 }
 
+/// A row whose time can be tapped to change it. The two times then unfold below.
+private struct TimesEditor<Row: View>: View {
+    let time: Range<Int>, range: ClosedRange<Date>, length: ClosedRange<Int>
+    /// Whether nothing else lies there.
+    let isFree: (Range<Int>) -> Bool, save: (Range<Int>) -> Void
+    @ViewBuilder let label: (_ open: @escaping (Text) -> AnyView) -> Row
+    @State private var isOpen = false
+    @State private var from = Date.now
+    @State private var to = Date.now
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            label { t in AnyView(Button { from = time.lowerBound.date; to = time.upperBound.date; withAnimation(.quick) { isOpen.toggle() } } label: {
+                HStack(spacing: 5) { t.monospacedDigit(); Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Color.soft).rotationEffect(.degrees(isOpen ? 180 : 0)) }.frame(minHeight: 30).contentShape(.rect)
+            }.buttonStyle(.plain).accessibilityHint("Change the times")) }
+            if isOpen {
+                let start = Int(from.timeIntervalSince1970), new = start..<max(start + 1, Int(to.timeIntervalSince1970))
+                DatePicker("Start", selection: $from, in: range)
+                DatePicker("End", selection: $to, in: range)
+                Button("Save") { withAnimation(.quick) { isOpen = false }; save(new) }.fontWeight(.semibold).buttonStyle(.borderless).frame(minHeight: 34).disabled(to <= from || !length.contains(new.count) || new == time || !isFree(new))
+            }
+        }
+        .lineLimit(1)
+    }
+}
+
 private struct WorkoutEditor: View {
-    let workout: WorkoutRow, canRemove: Bool
+    let workout: WorkoutRow, record: DayRecord, others: [Range<Int>], range: ClosedRange<Date>, canChange: Bool
+    @Environment(Model.self) private var model
     let correct: (@escaping (inout Correction) -> Void) -> Void
     @State private var name = ""
     @FocusState private var isTyping: Bool
 
     var body: some View {
         let time = workout.startTs..<max(workout.startTs + 1, workout.endTs)
-        HStack(spacing: 10) {
+        TimesEditor(time: time, range: range, length: 60...43_200, isFree: { t in !others.contains { $0.overlaps(t) } }) { t in Task { await model.move(workout, in: record, to: t) } } label: { open in HStack(spacing: 10) {
             TextField("Workout", text: $name).focused($isTyping).submitLabel(.done).onAppear { name = workout.sport.isEmpty ? "" : workout.name }
                 .onChange(of: isTyping) { if !isTyping, name != workout.name { let n = name.trimmingCharacters(in: .whitespaces); correct { c in c.names.removeAll { $0.time.overlaps(time) }; c.names.append(.init(time: time, name: n)) } } }
-            Text(verbatim: workout.startTs.clockTime).foregroundStyle(Color.soft).monospacedDigit()
-            if canRemove {
-                Button { correct { c in c.added.removeAll { $0.time.overlaps(time) }; c.names.removeAll { $0.time.overlaps(time) }; c.removed.append(time) } } label: { Image(systemName: "trash") }
+            let clock = Text(verbatim: "\(workout.startTs.clockTime) – \(workout.endTs.clockTime)").foregroundStyle(Color.soft)
+            if canChange { open(clock) } else { clock.monospacedDigit() }
+            if canChange {
+                Button { Task { await model.delete(workout, from: record) } } label: { Image(systemName: "trash") }
                     .buttonStyle(.borderless).foregroundStyle(.red).accessibilityLabel("Remove workout")
             }
-        }
-        .lineLimit(1)
+        } }
     }
 }

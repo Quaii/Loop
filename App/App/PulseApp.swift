@@ -2,6 +2,7 @@ import Handoff
 import SwiftUI
 
 @main struct PulseApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = Model.shared
     @AppStorage(Color.colorfulKey) private var colorful = true
     @AppStorage(AppLanguage.key) private var language = AppLanguage.system

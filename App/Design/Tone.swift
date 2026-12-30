@@ -181,6 +181,7 @@ extension View {
     func scenicPage<Header: View>(isFirst: Bool = false, @ViewBuilder header: () -> Header) -> some View {
         let header = header()
         return softTop().scrollIndicators(.hidden).environment(\.ground, isFirst ? .open : .none)
+            .modifier(PullToSync(isOn: isFirst))
             .mask {
                 GeometryReader { space in
                     VStack(spacing: 0) {

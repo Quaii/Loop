@@ -21,8 +21,13 @@ public struct Tables: Sendable {
     public init(_ days: [DayRecord], workouts: [String: [WorkoutRow]], entries: [Entry], offset: (Int) -> Int = Health.offset) {
         var cycles: [[String]] = [], sleeps: [[String]] = [], trainings: [[String]] = [], journal: [[String]] = []
         let known = Dictionary(days.map { ($0.day, $0) }, uniquingKeysWith: { $1 })
-        let answers = Dictionary(grouping: entries.compactMap { e -> (day: String, habit: String, yes: Bool, at: Int)? in
-            if case .habit(let h, let yes) = e.content { (Vault.key(Vault.day(e.at + offset(e.at))), h, yes, e.at) } else { nil }
+        let answers = Dictionary(grouping: entries.compactMap { e -> (day: String, habit: String, yes: Bool, at: Int, note: String)? in
+            let day = Vault.key(Vault.day(e.at + offset(e.at)))
+            switch e.content {
+            case .habit(let h, let yes): return (day, h, yes, e.at, "")
+            case .amount(let h, let n): return (day, h, n > 0, e.at, Self.n(n, n == n.rounded() ? 0 : 1))
+            default: return nil
+            }
         }, by: \.day)
 
         for day in Set(known.keys).union(workouts.keys).union(answers.keys).sorted() {
@@ -52,8 +57,8 @@ public struct Tables: Sendable {
                     + (1...5).map { Self.n(zones[String($0)], 1) } + [Self.n(w.distanceM)])
             }
             // The last word on a question counts.
-            let said = Dictionary((answers[day] ?? []).sorted { $0.at < $1.at }.map { ($0.habit, $0.yes) }, uniquingKeysWith: { $1 })
-            for (h, yes) in said.sorted(by: { $0.key < $1.key }) { journal.append([start, place, HabitBook.question(h), yes ? "true" : "false", ""]) }
+            let said = Dictionary((answers[day] ?? []).sorted { $0.at < $1.at }.map { ($0.habit, ($0.yes, $0.note)) }, uniquingKeysWith: { $1 })
+            for (h, a) in said.sorted(by: { $0.key < $1.key }) { journal.append([start, place, HabitBook.question(h), a.0 ? "true" : "false", a.1]) }
         }
         let stages = "Asleep duration (min),In bed duration (min),Light sleep duration (min),Deep (SWS) duration (min),REM duration (min),Awake duration (min),Sleep efficiency %,Sleep consistency %,Sleep need (min),Sleep debt (min)"
         files = [

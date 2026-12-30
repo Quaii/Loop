@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.37, taken from the code. Every new version updates this list.
+Version 0.38, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet
@@ -10,7 +10,7 @@ Version 0.37, taken from the code. Every new version updates this list.
 - Three circles: sleep, recovery and strain, for any day
 - One sentence about the day
 - 22 cards, which can be moved and removed, most of them in several sizes: Sleep, HRV, Resting pulse, Breathing rate, Skin temperature, Blood oxygen (imported only), Regularity, Missing sleep, Heart rate, Stress, Steps, Energy, Strain goal, A line from the coach, Quick log, Energy left, Steps compared to usual, The day so far, Heart rate zones, Recovery this week, Workouts, Tonight
-- Calendar beside the title, with week, month and year
+- Calendar with the whole week under the title, which opens into month and year
 - Swipe-up menu with up to eight shortcuts, and a sidebar
 
 ## Sleep
@@ -19,6 +19,7 @@ Version 0.37, taken from the code. Every new version updates this list.
 - Stages: awake, light, deep and REM (estimate)
 - Lay down, fell asleep, woke up, got up. All four can be corrected (estimate)
 - Naps, found by itself or added by hand
+- The times of a nap can be changed
 - Heart rate of the night, and what stood out that night
 - Efficiency, regularity and missing sleep, with how many nights it takes to catch up
 - Sleep need from your usual need, strain, missing sleep and naps. It can learn from your own nights
@@ -43,7 +44,10 @@ Version 0.37, taken from the code. Every new version updates this list.
 - Finds workouts by itself and asks what they were
 - 75 sports
 - Live workout with heart rate, zones, strain, energy, laps and pause
-- Route with map, distance, pace, climb and splits
+- Route with map, distance, pace (speed for cycling and other fast sports), climb and splits
+- Map while you train, with where you are and where you came from (untried)
+- The screen stays on while you train, can be switched off
+- Start and end of a workout can be corrected, its route is cut to them
 - Intervals with vibrations for work and rest
 - Strength: 24 exercises and your own, sets, repetitions, weight, and a rest timer by time or by heart rate
 - Saved strength workouts to do again (untried from start to end on an iPhone)
@@ -70,6 +74,7 @@ Version 0.37, taken from the code. Every new version updates this list.
 
 ## Journal and drinks
 
+- Questions answered with a number, such as how many coffees
 - Mood, a note, 44 ready-made questions in groups, and any of your own
 - What affects your recovery, and when it may be chance
 - Trying out a habit for 16 days, with a result
@@ -80,6 +85,7 @@ Version 0.37, taken from the code. Every new version updates this list.
 
 - Averages, highlights and trends
 - Calendar in the colors of your scores
+- Average by weekday
 - Timeline of months
 - Week and month report as PDF
 - Comparing two values, also with the next day
@@ -96,11 +102,13 @@ Version 0.37, taken from the code. Every new version updates this list.
 
 - WHOOP 4.0, 5.0 and MG, with battery pack
 - Syncs by itself when near, also while the app is closed
+- Pull a first page down to sync
 - Battery, charging, whether it is worn, firmware version
 - "How is my band doing?" with what is wrong and what to do
 - Double tap: workout, lap, water, coffee, mark the moment or find the iPhone
 - Vibrates when the iPhone rings
 - Vibrations of your own for 13 occasions, tapped in by hand
+- Quiet hours, in which only the alarm and a workout vibrate
 - Power saving
 - A name of your own. A 4.0 also shows it in Bluetooth (untried)
 - Restart, on 5.0 and MG (untried)
@@ -108,11 +116,12 @@ Version 0.37, taken from the code. Every new version updates this list.
 
 ## Outside the app
 
-- Widgets: scores, sleep, bedtime, heart, night, heart rate, 24 hours
+- Widgets: scores, sleep, bedtime, heart, night, heart rate, 24 hours, and one to log water, coffee and your mood. They also fit a tinted Home Screen (untried)
+- Hold the app icon: start a workout, water, coffee, sync
 - Lock Screen and Dynamic Island: workout, bedtime, alarm and snooze, syncing, and one value that always stays (untried in parts)
 - Control Center from iOS 18: water, coffee, start a workout, coach
 - Shortcuts and Siri: recovery, water, coffee, start a workout, sync
-- Notifications: morning message, bedtime, battery, unusual values
+- Notifications: morning message, bedtime, battery, band is full (untried), unusual values
 
 ## Data
 
@@ -127,7 +136,9 @@ Version 0.37, taken from the code. Every new version updates this list.
 ## Look and language
 
 - Dark, light and late night, which can also switch by itself
-- Seasons (off, automatic, winter, fall, Halloween): snow, leaves or pumpkins land on the cards of the first pages, slide off when it gets too much, react to tilting (untried) and fall when the iPhone is shaken
+- Seasons (off, automatic, winter, fall, Halloween): snow gathers slowly on the cards, leaves land on them, pumpkins sit on them while bats fly by. A real shake makes snow and leaves fall and the pumpkins hop
+- Two bars to choose from: in the frame below the page, or floating as a card
+- Undo for a few seconds after deleting something
 - Backgrounds, colorful values, ten app icons, haptics
 - 11 languages, own units
 - Sample data to look around, an introduction, and what is new in each version

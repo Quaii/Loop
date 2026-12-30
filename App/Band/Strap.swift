@@ -180,7 +180,7 @@ import WhoopProtocol
         let clean = Band.clean(name)
         p.nickname = clean.isEmpty ? nil : clean; keep(p); band?.rename(clean)
     }
-    func play(_ e: VibrationEvent) { if let v = Vibrations.shared.pattern(e) { play(v) } }
+    func play(_ e: VibrationEvent) { if !Quiet.holds(e), let v = Vibrations.shared.pattern(e) { play(v) } }
     /// Plays a rhythm. A new one takes the place of one that still goes on.
     func play(_ v: Vibration) {
         playing?.cancel()

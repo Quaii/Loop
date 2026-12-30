@@ -143,7 +143,7 @@ struct AskWorkout: View {
         HStack(spacing: 10) {
             Text("Was this a workout?").font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 4)
-            Button { change { c in c.added.removeAll { $0.time.overlaps(time) }; c.removed.append(time) } } label: { pill("No") }.buttonStyle(CardPress())
+            Button { Task { await model.delete(workout, from: record) } } label: { pill("No") }.buttonStyle(CardPress())
             Menu {
                 ForEach(model.usualSports(6), id: \.self) { s in Button(Sports.name(s), systemImage: Sports.icon(s)) { name(s, time) } }
                 Button("More", systemImage: "ellipsis") { picksMore = true }
