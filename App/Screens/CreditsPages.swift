@@ -6,7 +6,7 @@ struct CreditsPage: View {
     private static let first = Maker(user: "ryanbr", project: "noop", part: "Where it all began")
     private static let others = [
         Maker(user: "DX23876", project: "noop_forge", part: "Protocol and calculations"), Maker(user: "b-nnett", project: "goose", part: "WHOOP 5.0 and MG"),
-        Maker(user: "johnmiddleton12", project: "my-whoop", part: "WHOOP 4.0"), Maker(user: "OpenStrap", project: "edge", part: "Reading the ECG"), Maker(user: "majcheradam", project: "whoop-formulas", part: "Formulas of the scores"), Maker(user: "kbank918", project: "BioLog", part: "Strain and regularity"),
+        Maker(user: "johnmiddleton12", project: "my-whoop", part: "WHOOP 4.0"), Maker(user: "OpenStrap", project: "edge", part: "Reading the ECG"), Maker(user: "majcheradam", project: "whoop-formulas", part: "Formulas of the scores"), Maker(user: "kbank918", project: "BioLog", part: "Strain and regularity"), Maker(user: "gdorgian", project: "aura", part: "Sleep stages and steps"),
     ]
 
     var body: some View {
@@ -85,7 +85,7 @@ struct LicensesPage: View {
         Work(name: "BioLog", by: "@kbank918", user: "kbank918", license: .polyform, file: "LICENSE", use: "Strain and regularity", notice: [noop]),
         Work(name: "OpenStrap", by: "@OpenStrap", user: "OpenStrap", license: .mit, file: "OpenStrap-LICENSE.txt", use: "Reading the ECG"),
         Work(name: "whoop-formulas", by: "@majcheradam", user: "majcheradam", license: .mit, file: "whoop-formulas-LICENSE.txt", use: "Formulas of the scores"),
-        Work(name: "Aura", by: "@gdorgian", user: "gdorgian", license: .polyform, file: "LICENSE", use: "Falling asleep and getting up",
+        Work(name: "Aura", by: "@gdorgian", user: "gdorgian", license: .polyform, file: "LICENSE", use: "Sleep stages and steps",
              notice: [noop, "Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop", "Required Notice: Copyright 2026 gdorgian (Aura) – https://github.com/gdorgian/aura – https://x.com/Busy__K"]),
         Work(name: "Zhoop", by: "@hackyguru", user: "hackyguru", license: .polyform, file: "LICENSE", use: "Its icon on the import page", notice: [noop]),
         Work(name: "Atria", by: "@adidshaft", user: "adidshaft", license: .mit, file: "Atria-LICENSE.txt", use: "Its icon on the import page"),
@@ -97,7 +97,7 @@ struct LicensesPage: View {
             NavigationLink { LicenseText(title: "Loop", file: "LICENSE", notice: [Self.noop, Self.forge]) } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack { Text(verbatim: "Loop").font(.title3.weight(.bold)); Spacer(minLength: 8); badge(.polyform) }
-                    Text("Loop contains parts of NOOP and NOOP Forge. That is why it may be used and passed on, but not to earn money.").font(.subheadline).foregroundStyle(Color.soft).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Text("Loop contains parts of NOOP, NOOP Forge and Aura. That is why it may be used and passed on, but not to earn money.").font(.subheadline).foregroundStyle(Color.soft).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
             }

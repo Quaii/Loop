@@ -41,7 +41,7 @@ struct BandPage: View {
             if phase == .active, !Task.isCancelled { strap.setLive(true) }
         }
         .onAppear { strap.setPatient(true) }
-        .onDisappear { strap.setPatient(false); strap.setLive(false); strap.stopSearching() }
+        .onDisappear { strap.forgetNaming(); strap.setPatient(false); strap.setLive(false); strap.stopSearching() }
     }
 
     static func kind(_ family: String) -> String { family == DeviceFamily.whoop4.rawValue ? "WHOOP 4.0" : "WHOOP 5.0 / MG" }
@@ -63,7 +63,8 @@ struct BandPage: View {
                 }
                 .font(.subheadline).foregroundStyle(Color.soft)
                 let small = [model.showsSample ? tr("Made-up band") : nil, facts.firmware.map { tr("Firmware") + " " + $0 }].compactMap { $0 }.joined(separator: " · ")
-                if isNaming { Text(isFour(band) ? "The band also shows it in Bluetooth. It restarts for that." : "Only Loop shows it. In Bluetooth the band keeps its own name.").font(.footnote).foregroundStyle(Color.soft).lineLimit(2).multilineTextAlignment(.center) }
+                if isNaming { Text(isFour(band) ? "The band also shows it in Bluetooth. It restarts for that." : "Loop also asks the band to show it in Bluetooth, with up to 15 letters. That is an experiment.").font(.footnote).foregroundStyle(Color.soft).lineLimit(2).multilineTextAlignment(.center) }
+                else if let n = strap.naming { Text(n == .waiting ? "Telling the band the new name" : n == .done ? "The band took the new name." : "The band keeps its own name in Bluetooth. Only Loop shows the new one.").font(.footnote).foregroundStyle(Color.soft).lineLimit(2).multilineTextAlignment(.center) }
                 else if !small.isEmpty { Text(verbatim: small).font(.footnote).foregroundStyle(Color.soft).monospacedDigit() }
             }
             .lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity)
@@ -78,7 +79,11 @@ struct BandPage: View {
                 if strap.state == .refused { action("Try again", "arrow.clockwise") { strap.retry() } }
                 else {
                     action("Sync now", "arrow.triangle.2.circlepath") { strap.syncNow() }.disabled(!isNear)
-                    action("Vibrate", "iphone.radiowaves.left.and.right") { strap.buzz() }.disabled(!isNear)
+                    // The clock ends a rhythm, so somebody has to look at it.
+                    TimelineView(.periodic(from: .now, by: 1)) { _ in
+                        if strap.isBuzzing { action("Stop", "stop.fill") { if strap.isAlarmOn { model.stopAlarm() } else { strap.stopBuzz() } }.disabled(!isNear) }
+                        else { action("Vibrate", "iphone.radiowaves.left.and.right") { strap.buzz() }.disabled(!isNear) }
+                    }
                 }
             }
         }

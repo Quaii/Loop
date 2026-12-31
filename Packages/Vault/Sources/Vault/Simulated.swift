@@ -35,8 +35,10 @@ public enum Simulated {
             s.gravity.append(GravitySample(ts: ts, x: a.0, y: a.1, z: a.2, dynAccel: abs(g.normal()) * shake))
             temp += (asleep ? 3480 - temp : 3320 - temp) * 0.0006 + g.normal() * 0.8
             s.skinTemp.append(SkinTempSample(ts: ts, raw: Int(temp + g.normal() * 2)))
-            if busy || (!asleep && still > 0 && g.unit() < 0.3) { steps += busy ? 2 : 1 }
-            s.steps.append(StepSample(ts: ts, counter: steps & 0xFFFF, activityClass: busy ? 2 : still > 0 ? 1 : 0))
+            // A walk of four minutes every hour, and in between the hand moves now and then, which the band counts as well.
+            let walks = !asleep && !busy && t % 3_600 < 240
+            if busy || walks { steps += 2 } else if !asleep, still > 0, g.unit() < 0.03 { steps += 1 }
+            s.steps.append(StepSample(ts: ts, counter: steps & 0xFFFF, activityClass: busy ? 2 : walks || still > 0 ? 1 : 0))
             s.sleepState.append(SleepStateSample(ts: ts, state: asleep ? 2 : 0, rawByte: asleep ? 0x21 : 0x01))
             if t % 600 == 0 { s.battery.append(BatterySample(ts: ts, soc: 80 - Double(t) / 6_000, mv: 3_950 - t / 700, charging: false)) }
             if extras {

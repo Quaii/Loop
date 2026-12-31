@@ -27,6 +27,8 @@ extension SleepStager {
         case standard
         /// `SleepStagerV2` with `RestlessTerm.remOnly`: sustained small movements count against REM (#59, Lab only).
         case restless
+        /// `SleepStagerAura`, corrected with the band's own sleep signal where there is one (`withBand`). What Loop uses.
+        case aura
         /// `SleepStagerTrained`, ayiskakov's model fitted to open polysomnography (Lab only).
         case trained
 
@@ -44,8 +46,10 @@ extension SleepStager {
     /// The one place a V2-family night is staged: every caller that used to call `SleepStagerV2.stageSession`
     /// stages through here, so a recipe choice cannot reach detection and miss the edit heal, or the reverse.
     public static func stageV2Family(_ recipe: StagingRecipe, start: Int, end: Int, grav: [GravitySample],
-                                     hr: [HRSample], rr: [RRInterval], resp: [RespSample]) -> [StageSegment] {
+                                     hr: [HRSample], rr: [RRInterval], resp: [RespSample], band: [(ts: Int, state: Int)] = []) -> [StageSegment] {
         switch recipe {
+        case .aura:
+            return withBand(SleepStagerAura.stageSession(start: start, end: end, grav: grav, hr: hr, rr: rr, resp: resp), start: start, end: end, gravity: grav, band: band)
         case .standard:
             return SleepStagerV2.stageSession(start: start, end: end, grav: grav, hr: hr, rr: rr, resp: resp)
         case .restless:

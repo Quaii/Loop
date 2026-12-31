@@ -497,7 +497,13 @@ private struct CardLook {
                 .font(.subheadline).lineLimit(1).minimumScaleFactor(0.7)
             }
         case .alarm:
-            if goal == nil, state.snooze != nil { Button(intent: SnoozeIntent()) { Text("Snooze").font(.headline).frame(maxWidth: .infinity) }.buttonStyle(.bordered).tint(.primary) }
+            if goal == nil {
+                HStack(spacing: 10) {
+                    if state.snooze != nil { Button(intent: SnoozeIntent()) { Text("Snooze").font(.headline).frame(maxWidth: .infinity) } }
+                    Button(intent: StopAlarmIntent()) { Text("Stop").font(.headline).frame(maxWidth: .infinity) }
+                }
+                .lineLimit(1).minimumScaleFactor(0.7).buttonStyle(.bordered).tint(.primary)
+            }
         }
     }
 }

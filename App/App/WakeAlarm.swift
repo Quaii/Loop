@@ -1,3 +1,5 @@
+import Link
+import WhoopProtocol
 import Foundation
 
 /// When the band wakes the person. It only holds a single time, so the next one is always sent again.
@@ -27,6 +29,11 @@ struct WakeAlarm: Codable, Equatable {
     var snooze: Int?
     /// When it comes again after that.
     var later: Date?
+    /// How it feels on a 5.0 or MG and for how many seconds. Nil is the way it always was.
+    var feel: WakeFeel?, seconds: Int?
+    var wake: Wake { Wake(feel: feel ?? .normal, seconds: seconds ?? 30) }
+    /// The alarm whose vibration may still be going on.
+    func buzzing(_ now: Date = .now) -> Date? { isSnoozed(now) ? nil : rang(now).flatMap { now.timeIntervalSince($0) < Double(seconds ?? 30) + 5 ? $0 : nil } }
 
     private static let key = "alarm"
     /// Nil if the person never set one. Then the band keeps whatever another app gave it.

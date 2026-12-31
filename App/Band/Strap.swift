@@ -45,6 +45,14 @@ import WhoopProtocol
     @ObservationIgnored private var watch: Task<Void, Never>?
     @ObservationIgnored private var band: Band?
     @ObservationIgnored private var alarm: Date??
+    @ObservationIgnored private var wished = Wake()
+    /// Until when a rhythm goes on, and which alarm was stopped, for the button that stops it.
+    fileprivate(set) var playsUntil: Date?
+    fileprivate(set) var stoppedAlarm: Date?
+    /// Whether a 5.0 or MG took over the name it was just given.
+    enum Naming: Equatable { case waiting, done, refused }
+    fileprivate(set) var naming: Naming?
+    @ObservationIgnored private var nameWatch: Task<Void, Never>?
     @ObservationIgnored private var decision: Task<Void, Never>?
     @ObservationIgnored private var asks = false
 
@@ -53,8 +61,8 @@ import WhoopProtocol
     init() { paired = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(Paired.self, from: $0) } }
 
     /// Has to run right at the start of the app, also when iOS starts it unseen because the band has something to say.
-    func start(alarm: Date??) {
-        self.alarm = alarm
+    func start(alarm: Date??, wake: Wake? = nil) {
+        self.alarm = alarm; wished = wake ?? Wake()
         if paired != nil { open() }
     }
 
@@ -86,9 +94,10 @@ import WhoopProtocol
         handlers.beats = { [weak self] b in Task { @MainActor in self?.beats(b) } }
         handlers.tapped = { [weak self] in Task { @MainActor in self?.tapped() } }
         handlers.trace = { [weak self] t in Task { @MainActor in self?.trace = t } }
+        handlers.named = { [weak self] ok in Task { @MainActor in self?.nameWatch?.cancel(); self?.naming = ok ? .done : .refused } }
         handlers.stale = { [weak self] s in Task { @MainActor in self?.isStale = s } }
         handlers.step = { [weak self] s in let at = Date.now; Task { @MainActor in self?.record(s, at) } }
-        band = Band(paired: paired, alarm: alarm, synced: lastSync, handlers: handlers)
+        band = Band(paired: paired, alarm: alarm, wake: wished, synced: lastSync, handlers: handlers)
         band?.setPatient(isPatient)
         setRhythm()
     }
@@ -160,6 +169,15 @@ import WhoopProtocol
     /// For the times iOS wakes the app by itself: only when the chosen time has passed.
     func syncIfDue() { if lastSync.map({ abs(Date.now.timeIntervalSince($0)) >= Rhythm.current.seconds(battery: paired?.facts.battery) - 60 }) ?? true { syncNow() } }
     func buzz(_ times: Int = 2) { band?.buzz(times) }
+    /// Lets the band play what the alarm would.
+    func feel(_ f: WakeFeel) { playing?.cancel(); band?.buzz(like: f); playsUntil = .now + 4 }
+    func stopBuzz() {
+        playing?.cancel(); playsUntil = nil; stoppedAlarm = WakeAlarm.saved?.buzzing()
+        band?.stopBuzz()
+    }
+    /// The alarm vibrates right now, as far as the clock can tell, and nobody has stopped it.
+    var isAlarmOn: Bool { WakeAlarm.saved?.buzzing().map { $0 != stoppedAlarm } ?? false }
+    var isBuzzing: Bool { isAlarmOn || playsUntil.map { $0 > .now } ?? false }
 
     /// Only the band itself can say that it starts anew: by letting go of the connection. One in the middle of a transfer ends that first, which took nine seconds in NOOP's tests.
     func restart() { band?.restart(); awaitRestart() }
@@ -179,11 +197,17 @@ import WhoopProtocol
         guard var p = paired else { return }
         let clean = Band.clean(name)
         p.nickname = clean.isEmpty ? nil : clean; keep(p); band?.rename(clean)
+        guard p.family != DeviceFamily.whoop4.rawValue, state == .connected, !clean.isEmpty else { naming = nil; return }
+        naming = .waiting; nameWatch?.cancel()
+        // No answer is no yes.
+        nameWatch = Task { [weak self] in try? await Task.sleep(for: .seconds(12)); if !Task.isCancelled { self?.naming = .refused } }
     }
+    func forgetNaming() { nameWatch?.cancel(); naming = nil }
     func play(_ e: VibrationEvent) { if !Quiet.holds(e), let v = Vibrations.shared.pattern(e) { play(v) } }
     /// Plays a rhythm. A new one takes the place of one that still goes on.
     func play(_ v: Vibration) {
         playing?.cancel()
+        playsUntil = .now + (v.beats.last ?? 0) + Vibration.beat
         let start = ContinuousClock.now
         playing = Task { [weak self] in
             for c in v.commands {
@@ -202,9 +226,9 @@ import WhoopProtocol
     func setNextAlarm(_ a: WakeAlarm?) {
         guard let a else { return }
         let at = a.next()
-        guard alarm != .some(at) else { return }
-        alarm = .some(at)
-        band?.setAlarm(at)
+        guard alarm != .some(at) || wished != a.wake else { return }
+        alarm = .some(at); wished = a.wake
+        band?.setAlarm(at, a.wake)
     }
 }
 
@@ -236,7 +260,7 @@ final class SampleStrap: Strap {
         step = Task { try? await Task.sleep(for: .seconds(seconds)); if !Task.isCancelled { what() } }
     }
 
-    override func start(alarm: Date??) {}
+    override func start(alarm: Date??, wake: Wake? = nil) {}
     override func canLook() async -> Bool { true }
     override func search() {
         found = []; mustChoose = false; state = .searching
@@ -257,6 +281,11 @@ final class SampleStrap: Strap {
     override func buzz(_ times: Int = 2) {
         guard Haptics.isOn else { return }
         Task { let g = UIImpactFeedbackGenerator(style: .heavy); for _ in 0..<times { g.impactOccurred(); try? await Task.sleep(for: .seconds(Vibration.beat)) } }
+    }
+    override func feel(_ f: WakeFeel) {
+        playsUntil = .now + 2
+        guard Haptics.isOn else { return }
+        Task { let g = UIImpactFeedbackGenerator(style: f == .gentle ? .soft : f == .normal ? .medium : .heavy); for _ in 0..<3 { g.impactOccurred(); try? await Task.sleep(for: .seconds(0.6)) } }
     }
     override func setLive(_ on: Bool) {
         if !on, keepsLive || keepsPulse { return }
@@ -291,7 +320,11 @@ final class SampleStrap: Strap {
         awaitRestart()
         then(2.5) { [weak self] in self?.state = .connecting; self?.moved(.connecting); self?.then(3) { self?.state = .connected; self?.moved(.connected); self?.setLive(true) } }
     }
-    override func rename(_ name: String) { let n = Band.clean(name); paired?.nickname = n.isEmpty ? nil : n }
+    override func rename(_ name: String) {
+        let n = Band.clean(name); paired?.nickname = n.isEmpty ? nil : n
+        guard !n.isEmpty else { naming = nil; return }
+        naming = .waiting; Task { [weak self] in try? await Task.sleep(for: .seconds(1.5)); self?.naming = .done }
+    }
     override func retry() {}
     override func wake() {}
     override func setRhythm() {}

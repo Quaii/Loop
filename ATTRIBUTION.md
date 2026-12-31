@@ -3,10 +3,11 @@
 Loop is an independent, unofficial project. It is not affiliated with, endorsed by or connected to WHOOP, Inc.
 "WHOOP" only names the hardware it works with.
 
-- `Packages/WhoopProtocol` is an unchanged copy from **NOOP Forge** (DX23876/noop_forge, commit a43a820d9bff51f888d6c343b80945e7dee79751), a fork of **NOOP** (ryanbr/noop).
+- `Packages/WhoopProtocol` is a copy from **NOOP Forge** (DX23876/noop_forge, commit a43a820d9bff51f888d6c343b80945e7dee79751), a fork of **NOOP** (ryanbr/noop). Changed: `HapticPayloads.swift`, for the feel and the length of the alarm.
 - `Packages/Analytics/Sources/Analytics/StepsEstimate.swift` is a shortened version of its StepsEstimateEngine.
 - `Packages/Analytics` is the scoring core of the same commit, without its database, its strength training and what depended on them.
   Changed: `ResultTypes.swift`, `DayMath.swift`, `HealthspanWindow.swift`, `OuraRespScale.swift`, `StrideLength.swift` and the paths in the tests.
+- `SleepStagerAura.swift` in the same folder is the sleep stager of **Aura** (gdorgian/aura, a NOOP fork, PolyForm Noncommercial), unchanged apart from its name. `WalkSteps.swift` is written new after the rule and the numbers of its `WalkCounter`. `BandSleep.swift` is Loop's own.
 - `Packages/Vault/Sources/Vault/RRTransportReconciler.swift` is a copy from the same commit.
 - `Packages/Engine/Sources/Engine/Formulas.swift` is written in Swift after the formulas of **whoop-formulas** (majcheradam/whoop-formulas, MIT), with its constants. The day's strain and the regularity of sleep use the constants of **BioLog** (kbank918, a NOOP fork, PolyForm Noncommercial).
 - `Packages/Engine/Sources/Engine/NightAfter.swift` is written new. The idea and the limits follow NOOP Forge's `SessionEcho.swift`.

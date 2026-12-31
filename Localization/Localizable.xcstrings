@@ -3003,6 +3003,77 @@
         }
       }
     },
+    "%lld s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld с"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ث"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld秒"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld초"
+          }
+        }
+      }
+    },
     "%lld sets": {
       "extractionState": "manual",
       "localizations": {
@@ -8553,7 +8624,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nochmal, wenn ich wieder einschlafe"
+            "value": "Nochmal, falls ich einschlafe"
           }
         },
         "fr": {
@@ -21459,6 +21530,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "필요한 수면 중 얼마나 채울지 고르면 취침 시간이 그에 맞춰집니다."
+          }
+        }
+      }
+    },
+    "Choose how the band's alarm feels, gentle, normal or strong, and how long it vibrates. For the 5.0 and MG, as an experiment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose how the band's alarm feels, gentle, normal or strong, and how long it vibrates. For the 5.0 and MG, as an experiment."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähl, wie sich der Wecker des Bands anfühlt, sanft, normal oder stark, und wie lange er vibriert. Für 5.0 und MG, als Experiment."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez la sensation du réveil du bracelet, douce, normale ou forte, et sa durée. Pour le 5.0 et le MG, à titre d'expérience."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige cómo se siente la alarma de la pulsera, suave, normal o fuerte, y cuánto vibra. Para la 5.0 y la MG, como experimento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha como o alarme da pulseira vibra, suave, normal ou forte, e por quanto tempo. Para a 5.0 e a MG, como experimento."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz, jak wibruje budzik opaski: łagodnie, normalnie czy mocno, i jak długo. Dla 5.0 i MG, jako eksperyment."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите, как вибрирует будильник браслета: мягко, обычно или сильно, и как долго. Для 5.0 и MG, в виде эксперимента."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر إحساس منبّه السوار، خفيف أو عادي أو قوي، ومدة اهتزازه. لسواري 5.0 وMG، كتجربة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择手环闹钟的感觉：轻柔、普通或强，以及振动多久。适用于 5.0 和 MG，属于实验功能。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドのアラームの感触（やさしい、ふつう、強い）と長さを選べます。5.0とMG向けの実験的な機能です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드 알람의 느낌(부드럽게, 보통, 강하게)과 진동 시간을 고르세요. 5.0과 MG용 실험 기능입니다."
           }
         }
       }
@@ -35876,6 +36018,77 @@
         }
       }
     },
+    "Gentle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sanft"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Douce"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suave"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suave"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Łagodna"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мягкая"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفيف"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻柔"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やさしい"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부드럽게"
+          }
+        }
+      }
+    },
     "Get a key": {
       "extractionState": "manual",
       "localizations": {
@@ -42049,6 +42262,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "WHOOP 5.0와 MG의 통신"
+          }
+        }
+      }
+    },
+    "How the alarm itself feels is set on its own page. Bedtime comes with the next sync, so it can be a few minutes late.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How the alarm itself feels is set on its own page. Bedtime comes with the next sync, so it can be a few minutes late."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie sich der Wecker selbst anfühlt, stellst du auf seiner eigenen Seite ein. Die Schlafenszeit kommt mit dem nächsten Sync, also vielleicht ein paar Minuten später."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sensation du réveil lui-même se règle sur sa propre page. L'heure du coucher arrive avec la prochaine synchro, donc parfois quelques minutes plus tard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se siente la alarma se ajusta en su propia página. La hora de dormir llega con la próxima sincronización, así que puede tardar unos minutos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sensação do alarme é ajustada na página dele. A hora de dormir chega com a próxima sincronização, então pode atrasar alguns minutos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To, jak czuć sam budzik, ustawisz na jego stronie. Pora snu przychodzi z następną synchronizacją, więc może się spóźnić o kilka minut."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ощущение самого будильника настраивается на его странице. Время сна приходит со следующей синхронизацией, поэтому может опоздать на несколько минут."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُضبط إحساس المنبّه نفسه في صفحته. ويأتي وقت النوم مع المزامنة التالية، فقد يتأخر بضع دقائق."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "闹钟本身的振动感在它自己的页面设置。就寝提醒随下次同步到来，可能会晚几分钟。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームの感触は専用のページで設定します。就寝の合図は次の同期で届くため、数分遅れることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알람의 느낌은 알람 페이지에서 정합니다. 취침 알림은 다음 동기화 때 오므로 몇 분 늦을 수 있습니다."
           }
         }
       }
@@ -53058,6 +53342,77 @@
         }
       }
     },
+    "Loop also asks the band to show it in Bluetooth, with up to 15 letters. That is an experiment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop also asks the band to show it in Bluetooth, with up to 15 letters. That is an experiment."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop bittet das Band auch, ihn in Bluetooth zu zeigen, mit bis zu 15 Buchstaben. Das ist ein Experiment."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop demande aussi au bracelet de l'afficher en Bluetooth, avec 15 lettres au plus. C'est une expérience."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop también pide a la pulsera que lo muestre en Bluetooth, con hasta 15 letras. Es un experimento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Loop também pede à pulseira que o mostre no Bluetooth, com até 15 letras. É um experimento."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop prosi też opaskę, by pokazała ją w Bluetooth, do 15 liter. To eksperyment."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop также просит браслет показывать его в Bluetooth, до 15 букв. Это эксперимент."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يطلب Loop من السوار أيضًا إظهاره في البلوتوث، بما لا يزيد عن 15 حرفًا. هذه تجربة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 也会请手环在蓝牙中显示它，最多 15 个字母。这是实验功能。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetoothにも表示するようバンドに頼みます（最大15文字）。実験的な機能です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop이 밴드에 블루투스에서도 표시하도록 요청합니다(최대 15자). 실험 기능입니다."
+          }
+        }
+      }
+    },
     "Loop backup": {
       "extractionState": "manual",
       "localizations": {
@@ -53129,6 +53484,77 @@
         }
       }
     },
+    "Loop can ask a 5.0 or MG to show its new name in Bluetooth too. Whether it does is still an experiment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop can ask a 5.0 or MG to show its new name in Bluetooth too. Whether it does is still an experiment."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop kann ein 5.0 oder MG bitten, den neuen Namen auch in Bluetooth zu zeigen. Ob es das tut, ist noch ein Experiment."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop peut demander à un 5.0 ou MG d'afficher aussi son nouveau nom en Bluetooth. Le résultat reste une expérience."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop puede pedir a una 5.0 o MG que muestre su nuevo nombre también en Bluetooth. Que lo haga es aún un experimento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Loop pode pedir a uma 5.0 ou MG que mostre o novo nome também no Bluetooth. Se ela o fará ainda é um experimento."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop może poprosić 5.0 lub MG, by pokazała nową nazwę także w Bluetooth. Czy to zrobi, to wciąż eksperyment."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop может попросить 5.0 или MG показывать новое имя и в Bluetooth. Сработает ли это, пока эксперимент."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لـ Loop أن يطلب من 5.0 أو MG إظهار اسمه الجديد في البلوتوث أيضًا. ولا يزال ذلك تجربة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 可以请 5.0 或 MG 在蓝牙中也显示新名称。能否成功仍属实验。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5.0やMGに、新しい名前をBluetoothでも表示するよう頼めます。うまくいくかはまだ実験段階です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop이 5.0이나 MG에 새 이름을 블루투스에서도 표시하도록 요청할 수 있습니다. 실제로 되는지는 아직 실험입니다."
+          }
+        }
+      }
+    },
     "Loop contains parts of NOOP and NOOP Forge. That is why it may be used and passed on, but not to earn money.": {
       "extractionState": "manual",
       "localizations": {
@@ -53196,6 +53622,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loop에는 NOOP와 NOOP Forge의 일부가 들어 있어요. 그래서 사용하고 나눌 수 있지만 돈을 버는 데는 쓸 수 없어요."
+          }
+        }
+      }
+    },
+    "Loop contains parts of NOOP, NOOP Forge and Aura. That is why it may be used and passed on, but not to earn money.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop contains parts of NOOP, NOOP Forge and Aura. That is why it may be used and passed on, but not to earn money."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop enthält Teile von NOOP, NOOP Forge und Aura. Deshalb darf es genutzt und weitergegeben werden, aber nicht, um Geld zu verdienen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop contient des parties de NOOP, NOOP Forge et Aura. On peut donc l'utiliser et le transmettre, mais pas pour gagner de l'argent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop contiene partes de NOOP, NOOP Forge y Aura. Por eso se puede usar y compartir, pero no para ganar dinero."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Loop contém partes do NOOP, do NOOP Forge e do Aura. Por isso pode ser usado e repassado, mas não para ganhar dinheiro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop zawiera części NOOP, NOOP Forge i Aura. Dlatego można go używać i przekazywać dalej, ale nie w celach zarobkowych."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop содержит части NOOP, NOOP Forge и Aura. Поэтому им можно пользоваться и делиться, но не зарабатывать на нём."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتوي Loop على أجزاء من NOOP وNOOP Forge وAura. لذلك يمكن استخدامه ومشاركته، ولكن ليس لكسب المال."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 包含 NOOP、NOOP Forge 和 Aura 的部分内容，因此可以使用和转发，但不能用于盈利。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LoopにはNOOP、NOOP Forge、Auraの一部が含まれています。そのため利用や再配布はできますが、営利目的には使えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop에는 NOOP, NOOP Forge, Aura의 일부가 들어 있어요. 그래서 사용하고 나눌 수 있지만 돈을 버는 데는 쓸 수 없어요."
           }
         }
       }
@@ -62217,6 +62714,77 @@
         }
       }
     },
+    "Normal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normale"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normalna"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычная"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عادي"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "普通"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふつう"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보통"
+          }
+        }
+      }
+    },
     "Not a medical check": {
       "extractionState": "manual",
       "localizations": {
@@ -68532,6 +69100,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "다른 폴더 선택"
+          }
+        }
+      }
+    },
+    "Pick one, and the band plays it. This is an experiment, so feel it on your wrist before you count on it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick one, and the band plays it. This is an experiment, so feel it on your wrist before you count on it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähl eine aus, und das Band spielt sie ab. Das ist ein Experiment, also spür sie am Handgelenk, bevor du dich darauf verlässt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez-en une et le bracelet la joue. C'est une expérience : essayez-la au poignet avant de compter dessus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una y la pulsera la reproduce. Es un experimento, así que pruébala en la muñeca antes de confiar en ella."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha uma e a pulseira a reproduz. É um experimento, então sinta no pulso antes de confiar nela."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz jedną, a opaska ją odtworzy. To eksperyment, więc sprawdź ją na nadgarstku, zanim na niej polegasz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите, и браслет её воспроизведёт. Это эксперимент, поэтому проверьте на запястье, прежде чем полагаться на неё."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر نوعًا ليشغّله السوار. هذه تجربة، فجرّبه على معصمك قبل أن تعتمد عليه."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择一种，手环就会播放。这是实验功能，请先在手腕上感受，再依靠它。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選ぶとバンドが再生します。実験的な機能なので、頼る前に手首で確かめてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하나를 고르면 밴드가 재생합니다. 실험 기능이니 믿고 쓰기 전에 손목에서 느껴 보세요."
           }
         }
       }
@@ -80393,6 +81032,148 @@
         }
       }
     },
+    "Sleep stages and steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep stages and steps"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlafphasen und Schritte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phases de sommeil et pas"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fases del sueño y pasos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fases do sono e passos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazy snu i kroki"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фазы сна и шаги"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراحل النوم والخطوات"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠阶段和步数"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠段階と歩数"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수면 단계와 걸음 수"
+          }
+        }
+      }
+    },
+    "Sleep stages are worked out in a new way, and the band's own signal helps to find the time you were awake.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep stages are worked out in a new way, and the band's own signal helps to find the time you were awake."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlafphasen werden auf neue Art berechnet, und das eigene Signal des Bands hilft zu erkennen, wann du wach warst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les phases de sommeil sont calculées autrement, et le signal du bracelet aide à trouver les moments où vous étiez éveillé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fases del sueño se calculan de otra forma, y la señal de la propia pulsera ayuda a saber cuándo estabas despierto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As fases do sono são calculadas de um jeito novo, e o sinal da própria pulseira ajuda a achar o tempo em que você ficou acordado."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazy snu są obliczane w nowy sposób, a sygnał samej opaski pomaga znaleźć czas czuwania."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фазы сна рассчитываются по-новому, а собственный сигнал браслета помогает найти время бодрствования."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحسب مراحل النوم بطريقة جديدة، وتساعد إشارة السوار نفسه في معرفة وقت استيقاظك."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠阶段采用新的计算方式，手环自身的信号有助于找出你醒着的时间。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠段階の計算方法が新しくなり、バンド自身の信号が起きていた時間を見つける助けになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수면 단계를 새로운 방식으로 계산하고, 밴드 자체 신호로 깨어 있던 시간을 더 잘 찾아요."
+          }
+        }
+      }
+    },
     "Sleep times": {
       "extractionState": "manual",
       "localizations": {
@@ -83730,6 +84511,77 @@
         }
       }
     },
+    "Steps only count when you really walk, not when you just move your hand.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps only count when you really walk, not when you just move your hand."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritte zählen nur, wenn du wirklich gehst, nicht wenn du nur die Hand bewegst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les pas ne comptent que si vous marchez vraiment, pas si vous bougez seulement la main."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los pasos solo cuentan cuando caminas de verdad, no cuando solo mueves la mano."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os passos só contam quando você anda de verdade, não quando só mexe a mão."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kroki liczą się tylko wtedy, gdy naprawdę idziesz, a nie gdy tylko ruszasz ręką."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаги считаются, только когда вы действительно идёте, а не просто двигаете рукой."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تُحسب الخطوات إلا عندما تمشي فعلاً، وليس عند تحريك يدك فقط."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有真正走路时才计步，只是动动手不算。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実際に歩いたときだけ歩数に数え、手を動かしただけでは数えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손만 움직일 때가 아니라 실제로 걸을 때만 걸음으로 세요."
+          }
+        }
+      }
+    },
     "Still catching up": {
       "extractionState": "manual",
       "localizations": {
@@ -83939,6 +84791,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "중지"
+          }
+        }
+      }
+    },
+    "Stop the band while it vibrates: tap it twice, or tap Stop on your iPhone. Taking a call stops it too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the band while it vibrates: tap it twice, or tap Stop on your iPhone. Taking a call stops it too."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopp das Band, während es vibriert: Tippe zweimal darauf oder auf Stopp am iPhone. Auch wenn du einen Anruf annimmst, hört es auf."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêtez le bracelet quand il vibre : touchez-le deux fois, ou touchez Arrêter sur l'iPhone. Prendre un appel l'arrête aussi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detén la pulsera mientras vibra: tócala dos veces o toca Parar en el iPhone. También para al contestar una llamada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pare a pulseira enquanto ela vibra: toque nela duas vezes ou toque em Parar no iPhone. Atender uma ligação também a para."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatrzymaj opaskę, gdy wibruje: stuknij ją dwa razy albo stuknij Zatrzymaj na iPhonie. Odebranie połączenia też ją zatrzymuje."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановите браслет, пока он вибрирует: коснитесь его дважды или нажмите «Стоп» на iPhone. Ответ на звонок тоже его останавливает."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف السوار أثناء اهتزازه: انقر عليه مرتين، أو اضغط «إيقاف» على iPhone. والرد على مكالمة يوقفه أيضًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手环振动时可以停止：双击手环，或在 iPhone 上轻点停止。接听来电也会停止。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "振動中のバンドを止められます。2回タップするか、iPhoneで停止をタップ。電話に出ても止まります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드가 진동할 때 멈출 수 있습니다. 두 번 탭하거나 iPhone에서 중지를 누르세요. 전화를 받아도 멈춥니다."
           }
         }
       }
@@ -85430,6 +86353,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "스트레칭"
+          }
+        }
+      }
+    },
+    "Strong": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stark"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerte"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forte"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mocna"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сильная"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قوي"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "強い"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "강하게"
           }
         }
       }
@@ -87067,6 +88061,77 @@
         }
       }
     },
+    "Tap a rhythm, and the band plays it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a rhythm, and the band plays it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf einen Rhythmus, und das Band spielt ihn ab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez un rythme et le bracelet le joue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca un ritmo y la pulsera lo reproduce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque em um ritmo e a pulseira o reproduz."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuknij rytm, a opaska go odtworzy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коснитесь ритма, и браслет его воспроизведёт."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط على إيقاع ليشغّله السوار."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点一种节奏，手环就会播放。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リズムをタップすると、バンドが再生します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "리듬을 탭하면 밴드가 재생합니다."
+          }
+        }
+      }
+    },
     "Tap a rhythm, and the band plays it. How strong it vibrates can't be changed.": {
       "extractionState": "manual",
       "localizations": {
@@ -87702,6 +88767,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "청록색"
+          }
+        }
+      }
+    },
+    "Telling the band the new name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telling the band the new name"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Band bekommt den neuen Namen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoi du nouveau nom au bracelet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando el nuevo nombre a la pulsera"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando o novo nome à pulseira"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przekazywanie opasce nowej nazwy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Передаём браслету новое имя"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ إرسال الاسم الجديد إلى السوار"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在把新名称告诉手环"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい名前をバンドに送信中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드에 새 이름을 보내는 중"
           }
         }
       }
@@ -90404,6 +91540,77 @@
         }
       }
     },
+    "The band keeps its own name in Bluetooth. Only Loop shows the new one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The band keeps its own name in Bluetooth. Only Loop shows the new one."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Bluetooth behält das Band seinen eigenen Namen. Nur Loop zeigt den neuen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Bluetooth, le bracelet garde son propre nom. Seul Loop affiche le nouveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Bluetooth la pulsera conserva su propio nombre. Solo Loop muestra el nuevo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Bluetooth a pulseira mantém o próprio nome. Só o Loop mostra o novo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W Bluetooth opaska zachowuje własną nazwę. Nową pokazuje tylko Loop."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В Bluetooth браслет сохраняет своё имя. Новое показывает только Loop."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتفظ السوار باسمه في البلوتوث. الاسم الجديد يظهر في Loop فقط."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手环在蓝牙中保留自己的名称，只有 Loop 显示新名称。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetoothではバンド自身の名前のままです。新しい名前はLoopだけに表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "블루투스에서는 밴드의 원래 이름이 유지됩니다. 새 이름은 Loop에만 표시됩니다."
+          }
+        }
+      }
+    },
     "The band refused the connection. Close the WHOOP app, remove the band from the Bluetooth settings of this iPhone, and tap the band until its light blinks blue. Then try again.": {
       "extractionState": "manual",
       "localizations": {
@@ -90897,6 +92104,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "밴드는 가까이 있으면 앱이 닫혀 있어도 자동으로 동기화됩니다. 앱을 쓸어 종료하면 iOS가 이를 중단합니다."
+          }
+        }
+      }
+    },
+    "The band took the new name.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The band took the new name."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Band hat den neuen Namen übernommen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bracelet a pris le nouveau nom."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pulsera aceptó el nuevo nombre."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pulseira aceitou o novo nome."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opaska przyjęła nową nazwę."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браслет принял новое имя."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قبل السوار الاسم الجديد."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手环已采用新名称。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドが新しい名前を受け取りました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드가 새 이름을 받아들였습니다."
           }
         }
       }
@@ -103681,6 +104959,148 @@
         }
       }
     },
+    "Vibrates for": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrates for"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibriert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibre pendant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibra durante"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibra por"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wibruje przez"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрирует"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدة الاهتزاز"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "振动时长"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "振動の長さ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진동 시간"
+          }
+        }
+      }
+    },
+    "Vibration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibration"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibration"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibration"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibración"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibração"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wibracja"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрация"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاهتزاز"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "振动"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "振動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진동"
+          }
+        }
+      }
+    },
     "Vibrations": {
       "extractionState": "manual",
       "localizations": {
@@ -114682,6 +116102,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "일어난 뒤 밴드가 밤 데이터를 보내면 회복도를 알려 드립니다."
+          }
+        }
+      }
+    },
+    "Your resting heart rate is now the average in deep sleep, closer to WHOOP. It reads a few beats higher than before.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your resting heart rate is now the average in deep sleep, closer to WHOOP. It reads a few beats higher than before."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Ruhepuls ist jetzt der Durchschnitt im Tiefschlaf, näher an WHOOP. Er liegt ein paar Schläge höher als vorher."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre pouls au repos est maintenant la moyenne en sommeil profond, plus proche de WHOOP. Il est de quelques battements plus élevé qu'avant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu pulso en reposo es ahora la media en sueño profundo, más cerca de WHOOP. Sale unas pulsaciones más alto que antes."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua frequência em repouso agora é a média no sono profundo, mais perto do WHOOP. Ela fica alguns batimentos acima de antes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tętno spoczynkowe to teraz średnia ze snu głębokiego, bliżej WHOOP. Jest o kilka uderzeń wyższe niż wcześniej."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пульс в покое теперь — среднее за глубокий сон, ближе к WHOOP. Он на несколько ударов выше, чем раньше."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبضك أثناء الراحة هو الآن متوسط النوم العميق، وأقرب إلى WHOOP. وهو أعلى ببضع نبضات من قبل."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静息心率现在取深睡期间的平均值，更接近 WHOOP，会比以前高几下。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安静時心拍数は深い睡眠中の平均になり、WHOOPに近づきました。以前より数拍高く表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "안정 시 심박수는 이제 깊은 수면 중 평균이라 WHOOP에 더 가까워요. 전보다 몇 회 높게 나와요."
           }
         }
       }

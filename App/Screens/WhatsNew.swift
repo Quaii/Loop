@@ -17,6 +17,14 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.44", notes: [
+            Note(icon: "alarm.fill", tone: .stress, text: tr("Choose how the band's alarm feels, gentle, normal or strong, and how long it vibrates. For the 5.0 and MG, as an experiment.")),
+            Note(icon: "stop.fill", tone: .heart, text: tr("Stop the band while it vibrates: tap it twice, or tap Stop on your iPhone. Taking a call stops it too.")),
+            Note(icon: "pencil", tone: .plain, text: tr("Loop can ask a 5.0 or MG to show its new name in Bluetooth too. Whether it does is still an experiment.")),
+            Note(.better, icon: "moon.fill", tone: .sleep, text: tr("Sleep stages are worked out in a new way, and the band's own signal helps to find the time you were awake.")),
+            Note(.better, icon: "figure.walk", tone: .health, text: tr("Steps only count when you really walk, not when you just move your hand.")),
+            Note(.better, icon: "heart.fill", tone: .heart, text: tr("Your resting heart rate is now the average in deep sleep, closer to WHOOP. It reads a few beats higher than before.")),
+        ]),
         Release(version: "0.43", notes: [
             Note(icon: "drop.fill", tone: .heart, text: tr("Blood oxygen from the band itself, as an experiment. Only some 5.0 and MG bands send it.")),
             Note(.better, icon: "calendar", tone: .strain, text: tr("All goals are in one place now: Your week, on Training. Steps, water, workouts and weight moved there.")),

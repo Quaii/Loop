@@ -2,7 +2,7 @@ import Engine
 import Foundation
 import Observation
 
-/// A rhythm the band plays. Its motor knows one buzz of fixed strength, so what makes one pattern different from another is when the buzzes come.
+/// A rhythm the band plays. It plays one kind of buzz here, so what makes one pattern different from another is when the buzzes come.
 struct Vibration: Codable, Identifiable, Equatable {
     var id: String, name: String
     /// When each buzz starts, in seconds from the first.

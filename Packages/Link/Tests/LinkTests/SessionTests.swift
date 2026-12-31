@@ -6,6 +6,8 @@ import XCTest
 final class FakeBand {
     let family: DeviceFamily, at: Int
     var stored: [Int], perRound = 3, perPart = 40, clock: Int?, out: [[UInt8]] = [], heard: [UInt8] = [], silentAfter = Int.max, takesShort = true
+    /// The last thing each command carried, and the commands it turns down.
+    var bodies: [UInt8: [UInt8]] = [:], refuses: Set<UInt8> = []
     private var offered = 0, left = 0, parts = 0
 
     init(_ family: DeviceFamily, stored: [Int], clock: Int? = nil) { self.family = family; self.stored = stored; self.clock = clock; at = family == .whoop5 ? 8 : 4 }
@@ -38,7 +40,8 @@ final class FakeBand {
         XCTAssertTrue(verifyFrame(f, family: family).ok)
         let seq = f[at + 1], cmd = f[at + 2], body = Array(f[(at + 3)...])
         heard.append(cmd)
-        func say(_ b: [UInt8]) { out.append(wrap(family == .whoop5 ? 38 : 36, 9, cmd, [seq, 1] + b)) }
+        bodies[cmd] = body
+        func say(_ b: [UInt8]) { out.append(wrap(family == .whoop5 ? 38 : 36, 9, cmd, [seq, refuses.contains(cmd) ? 0 : 1] + b)) }
         switch cmd {
         case 10:
             // Older firmware only takes the long form, and acknowledges both.
@@ -58,7 +61,7 @@ final class FakeBand {
 }
 
 final class SessionTests: XCTestCase {
-    private var saved: [Streams] = [], syncs: [Sync] = [], now = 1_790_000_000.0, saveWorks = true, refused = false, traces: [Trace] = [], taps: [Int] = []
+    private var saved: [Streams] = [], syncs: [Sync] = [], now = 1_790_000_000.0, saveWorks = true, refused = false, names: [Bool] = [], traces: [Trace] = [], taps: [Int] = []
 
     /// Lets phone and band talk until both are done or the time is up.
     private func run(_ s: inout Session, _ b: FakeBand, _ first: [Act], until: Double) {
@@ -80,6 +83,7 @@ final class SessionTests: XCTestCase {
                 case .refused: refused = true
                 case let .trace(t): traces.append(t)
                 case let .tap(t): taps.append(t)
+                case let .named(ok): names.append(ok)
                 case .pulse, .facts, .log: break
                 }
             }
@@ -177,14 +181,51 @@ final class SessionTests: XCTestCase {
             XCTAssertTrue(s.restart(now: now).isEmpty); XCTAssertTrue(s.rename("Kim", now: now).isEmpty)
             run(&s, b, s.start(now: now), until: now + 30)
             // Never by itself.
-            XCTAssertFalse(b.heard.contains(29)); XCTAssertFalse(b.heard.contains(77))
+            XCTAssertTrue(Set(b.heard).isDisjoint(with: [29, 77, 122, 140]))
             run(&s, b, s.restart(now: now) + s.rename("Kim", now: now), until: now + 5)
-            XCTAssertEqual(b.heard.contains(29), family == .whoop5); XCTAssertEqual(b.heard.contains(77), family == .whoop4)
+            XCTAssertEqual(b.heard.contains(29), family == .whoop5); XCTAssertEqual(b.heard.contains(77), family == .whoop4); XCTAssertEqual(b.heard.contains(140), family == .whoop5)
         }
         var s = Session(family: .whoop4)
         run(&s, FakeBand(.whoop4, stored: []), s.start(now: now), until: now + 30)
         guard case let .write(f, true)? = s.rename("Kim", now: now).first else { return XCTFail() }
         XCTAssertEqual(Array(f[6..<13]), [77, 0, 0] + Array("Kim".utf8) + [0])
+    }
+
+    func testALaterBandSaysWhetherItTookTheName() {
+        for refuses in [false, true] {
+            let b = FakeBand(.whoop5, stored: [])
+            if refuses { b.refuses = [140] }
+            var s = Session(family: .whoop5); names = []
+            run(&s, b, s.start(now: now), until: now + 30)
+            run(&s, b, s.rename("Kim's band at home", now: now), until: now + 5)
+            XCTAssertEqual(names, [!refuses])
+            // At most 15 bytes, and how many comes first.
+            let name = Array("Kim's band at h".utf8)
+            XCTAssertEqual(Array(b.bodies[140]!.prefix(17)), [1, 15] + name)
+        }
+    }
+
+    func testAnAlarmFeelsAsWishedAndABuzzCanBeStopped() {
+        for family in [DeviceFamily.whoop4, .whoop5] {
+            let b = FakeBand(family, stored: [], clock: 1_790_000_000)
+            var s = Session(family: family)
+            XCTAssertTrue(s.stopBuzz(now: now).isEmpty)
+            run(&s, b, s.start(now: now), until: now + 30)
+            run(&s, b, s.setAlarm(Date(timeIntervalSince1970: now + 9_000), Wake(feel: .gentle, seconds: 500), now: now), until: now + 5)
+            let body = b.bodies[66]!
+            if family == .whoop5 {
+                XCTAssertEqual(Array(body[8..<20]), WakeFeel.gentle.effects + [0, 0, 7, 120])
+                run(&s, b, s.buzz(like: .strong, now: now), until: now + 5)
+                XCTAssertEqual(Array(b.bodies[19]!.prefix(12)), [1] + WakeFeel.strong.effects + [0, 0, 2])
+            } else { XCTAssertEqual(Array(body[5..<9]), [0, 0, 0, 0]) }
+            run(&s, b, s.stopBuzz(now: now), until: now + 5)
+            XCTAssertEqual(b.bodies[122]!.first, family == .whoop5 ? 1 : 0)
+            // Stopping a buzz never takes the alarm away.
+            XCTAssertFalse(b.heard.contains(69))
+        }
+        // What the band accepts: no effect above 251.
+        XCTAssertTrue(WakeFeel.allCases.allSatisfy { $0.effects.count == 8 && $0.effects.allSatisfy { $0 <= 251 } })
+        XCTAssertEqual(AlarmPayload.setAlarmRev4(wakeEpochMs: 1_700_000_000_123).suffix(12), [47, 152, 0, 0, 0, 0, 0, 0, 0, 0, 7, 30])
     }
 
     func testANameFitsAndTheBandStaysTheSame() {

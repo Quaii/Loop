@@ -77,11 +77,14 @@ public struct Person: Codable, Equatable, Sendable {
 /// never the whole history, so it takes as long after three years as in the first week.
 public enum Scorer {
     /// Raised whenever the calculations change what comes out of them.
-    public static let recipe = 13
+    public static let recipe = 14
     /// A night can begin long before the day it belongs to.
     static let lookback = 30 * 3_600
     /// Results older than this stay as they are, unless the person asks for a new calculation.
     public static let settledAfterDays = 7
+    /// Since this recipe the resting heart rate is measured in deep sleep and reads higher. A day is compared with the four weeks before it,
+    /// so those are calculated anew as well, or every night would look unusual.
+    static let newPulse = 14, comparedDays = 36
 
     /// Sleep, stages, heart rate values and workouts come from Forge's calculations. Recovery, sleep score, sleep need and the day's
     /// strain come from `Formulas`, because those are closer to WHOOP's.
@@ -116,7 +119,7 @@ public enum Scorer {
         var given: [SleepSession] = []
         if let n = correction?.night, n.count >= 1_200 {
             func part<T>(_ v: [T], _ ts: (T) -> Int) -> [T] { v.filter { n.contains(ts($0)) } }
-            let stages = SleepStager.stageV2Family(.standard, start: n.lowerBound, end: n.upperBound, grav: part(s.gravity) { $0.ts }, hr: part(s.hr) { $0.ts }, rr: part(s.rr) { $0.ts }, resp: part(s.resp) { $0.ts })
+            let stages = SleepStager.stageV2Family(.aura, start: n.lowerBound, end: n.upperBound, grav: part(s.gravity) { $0.ts }, hr: part(s.hr) { $0.ts }, rr: part(s.rr) { $0.ts }, resp: part(s.resp) { $0.ts }, band: s.sleepState.map { ($0.ts, $0.state) })
             let asleep = stages.filter { !SleepStageVocabulary.isWake($0.stage) }.reduce(0) { $0 + $1.end - $1.start }
             given = [SleepSession(start: n.lowerBound, end: n.upperBound, efficiency: Double(asleep) / Double(n.count), stages: stages, restingHR: nil, avgHRV: nil)]
         }
@@ -131,19 +134,21 @@ public enum Scorer {
             baselines: AnalyticsEngine.ProfileBaselines(hrv: base.hrv, restingHR: base.restingHR, resp: base.resp.usable ? base.resp : nil),
             maxHR: highest, tzOffsetSeconds: offset,
             wristOff: AnalyticsEngine.offWristIntervals(events: s.events, windowEnd: end, hr: s.hr),
-            bandSleepState: s.sleepState.map { ($0.ts, $0.state) }, providedSleep: given, deepHrvWindow: true, workoutPeakMET: ceiling, method: .v3) }
+            bandSleepState: s.sleepState.map { ($0.ts, $0.state) }, providedSleep: given, deepHrvWindow: true, workoutPeakMET: ceiling, method: .v3, stagingRecipe: .aura) }
         var r = analyze(given)
         // An alarm the person noticed ends the night, or a part of it. Times they entered themself count more.
         let alarms = AfterAlarm.times(s.events), waking = given.isEmpty && !alarms.isEmpty ? AfterAlarm.corrected(r.sleepSessions.filter { b in r.mainNightBlocks.contains { $0.start < b.end && b.start < $0.end } }, alarms: alarms, s.gravity) : nil
         if let waking { r = analyze([waking.session]) }
 
+        // The search for sleep above needs the lowest five minutes. Everything shown and compared goes by the calm of deep sleep.
+        let rest = RestingPulse.of(r.sleepSessions.filter { b in r.mainNightBlocks.contains { $0.start < b.end && b.start < $0.end } }, s.hr) ?? r.daily.restingHr
         let main = r.mainNightBlocks.map { $0.start..<$0.end }
         let night = main.isEmpty ? nil : main.map(\.lowerBound).min()!..<main.map(\.upperBound).max()!
         // WHOOP measures HRV in deep sleep. A night without any reads about 14 % higher as a whole, so it is brought down to match.
         let hrv = r.daily.avgHrv ?? r.cachedSleep.filter { s in night?.contains(s.startTs) == true }.compactMap(\.avgHrv).max().map { $0 * 0.86 }
         let healthy = before.filter { !ill.contains($0.day) }
-        let resting = healthy.suffix(28).compactMap(\.daily.restingHr).map(Double.init) + (before.isEmpty ? [r.daily.restingHr].compactMap { $0 }.map(Double.init) : [])
-        let calm = resting.isEmpty ? Double(r.daily.restingHr ?? 60) : resting.reduce(0, +) / Double(resting.count)
+        let resting = healthy.suffix(28).compactMap(\.daily.restingHr).map(Double.init) + (before.isEmpty ? [rest].compactMap { $0 }.map(Double.init) : [])
+        let calm = resting.isEmpty ? Double(rest ?? 60) : resting.reduce(0, +) / Double(resting.count)
 
         func named(_ time: Range<Int>) -> String { correction?.names.last { $0.time.overlaps(time) }?.name ?? "" }
 
@@ -165,7 +170,7 @@ public enum Scorer {
         if until > end { more = await vault.read(band, from: end + 1, to: until, [.heart, .steps, .motion]) }
         func whole<T>(_ v: [T], _ m: [T], _ ts: (T) -> Int) -> [T] { (v + m).filter { ts($0) >= from && ts($0) <= until } }
         let whilePulse = whole(s.hr, more.hr) { $0.ts }
-        var steps = StepsCounter.stepsInWindow(whole(s.steps, more.steps) { $0.ts })
+        var steps = counted(whole(s.steps, more.steps) { $0.ts }, person)
         if steps == nil, family == .whoop4, let factor = person.stepsPerMotion { steps = StepsEstimate.steps(motion: StepsEstimate.motion(whole(s.gravity, more.gravity) { $0.ts }), factor: factor) }
         if let n = steps, let scale = person.scale(family) { steps = Int((Double(n) * scale).rounded()) }
 
@@ -202,7 +207,7 @@ public enum Scorer {
         // A day is never easier than its hardest workout.
         let strain = max(load, rows.compactMap(\.strain).max() ?? 0)
 
-        var record = DayRecord(day: day, origin: .band, recipe: recipe, daily: r.daily.with(avgHrv: hrv, recovery: recovery, strain: strain).with(steps: steps), sleeps: sleeps.sorted { $0.startTs < $1.startTs },
+        var record = DayRecord(day: day, origin: .band, recipe: recipe, daily: r.daily.with(avgHrv: hrv, recovery: recovery, strain: strain).with(steps: steps, resting: rest), sleeps: sleeps.sorted { $0.startTs < $1.startTs },
                                workouts: rows, rest: performance, needHours: need.map { $0 / 60 })
         record.night = night
         record.bed = BedTimes.find(main.sorted { $0.lowerBound < $1.lowerBound }, given: correction?.night, s, family: family)
@@ -239,13 +244,21 @@ public enum Scorer {
         return good.count < 60 ? nil : Double(good.reduce(0, +)) / Double(good.count)
     }
 
+    /// On the wrist only real walks count, not every movement of the hand. Elsewhere the number is brought in line with the phone instead.
+    static func counted(_ v: [StepSample], _ person: Person) -> Int? {
+        guard person.place ?? .wrist == .wrist, let walks = WalkSteps.find(v) else { return StepsCounter.stepsInWindow(v) }
+        return walks.reduce(0) { $0 + $1.steps }
+    }
+
     /// Steps of each hour of the calendar day, for comparing with other days.
     static func stepHours(_ steps: [StepSample], _ gravity: [GravitySample], start: Int, _ person: Person) -> [Int]? {
-        let byHour = Dictionary(grouping: steps) { ($0.ts - start) / 3_600 }, moved = Dictionary(grouping: gravity) { ($0.ts - start) / 3_600 }
+        let walks = person.place ?? .wrist == .wrist ? WalkSteps.find(steps) : nil
+        let byHour = Dictionary(grouping: steps) { ($0.ts - start) / 3_600 }, walked = walks.map { Dictionary(grouping: $0) { ($0.ts - start) / 3_600 } }, moved = Dictionary(grouping: gravity) { ($0.ts - start) / 3_600 }
         let all = (0..<24).map { h -> Int in
             var n = 0.0
             // The last count before the hour belongs to it, or the steps in between are lost.
-            if let v = byHour[h] { n = Double(StepsCounter.stepsInWindow((h > 0 ? byHour[h - 1]?.max { $0.ts < $1.ts } : nil).map { [$0] + v } ?? v) ?? 0) }
+            if let walked { n = Double(walked[h]?.reduce(0) { $0 + $1.steps } ?? 0) }
+            else if let v = byHour[h] { n = Double(StepsCounter.stepsInWindow((h > 0 ? byHour[h - 1]?.max { $0.ts < $1.ts } : nil).map { [$0] + v } ?? v) ?? 0) }
             else if let g = moved[h], let factor = person.stepsPerMotion { n = Double(StepsEstimate.steps(motion: StepsEstimate.motion(g), factor: factor) ?? 0) }
             return Int((n * (person.scale(byHour.isEmpty ? .whoop4 : .whoop5) ?? 1)).rounded())
         }
@@ -256,7 +269,7 @@ public enum Scorer {
     private static func nap(_ n: Range<Int>, _ s: Streams) -> CachedSleepSession {
         func part<T>(_ v: [T], _ ts: (T) -> Int) -> [T] { v.filter { n.contains(ts($0)) } }
         let hr = part(s.hr) { $0.ts }
-        let stages = hr.count < 60 ? [] : SleepStager.stageV2Family(.standard, start: n.lowerBound, end: n.upperBound, grav: part(s.gravity) { $0.ts }, hr: hr, rr: part(s.rr) { $0.ts }, resp: part(s.resp) { $0.ts })
+        let stages = hr.count < 60 ? [] : SleepStager.stageV2Family(.aura, start: n.lowerBound, end: n.upperBound, grav: part(s.gravity) { $0.ts }, hr: hr, rr: part(s.rr) { $0.ts }, resp: part(s.resp) { $0.ts }, band: part(s.sleepState) { $0.ts }.map { ($0.ts, $0.state) })
         // The person says they slept, so a reading of only being awake doesn't count.
         let asleep = stages.filter { !SleepStageVocabulary.isWake($0.stage) }.reduce(0) { $0 + $1.end - $1.start }, json = asleep * 3 < n.count ? nil : try? JSONSerialization.data(withJSONObject: stages.map { ["start": $0.start, "end": $0.end, "stage": $0.stage] as [String: Any] }, options: .sortedKeys)
         return CachedSleepSession(startTs: n.lowerBound, endTs: n.upperBound, efficiency: json == nil ? 0.9 : Double(asleep) / Double(n.count), restingHr: nil, avgHrv: nil, stagesJSON: json.flatMap { String(data: $0, encoding: .utf8) })
@@ -300,9 +313,9 @@ extension DailyMetric {
 }
 
 extension DailyMetric {
-    func with(steps: Int?) -> DailyMetric {
+    func with(steps: Int?, resting: Int?) -> DailyMetric {
         DailyMetric(day: day, totalSleepMin: totalSleepMin, efficiency: efficiency, deepMin: deepMin, remMin: remMin, lightMin: lightMin,
-                    disturbances: disturbances, restingHr: restingHr, avgHrv: avgHrv, recovery: recovery, strain: strain, exerciseCount: exerciseCount,
+                    disturbances: disturbances, restingHr: resting, avgHrv: avgHrv, recovery: recovery, strain: strain, exerciseCount: exerciseCount,
                     spo2Pct: spo2Pct, skinTempDevC: skinTempDevC, respRateBpm: respRateBpm, steps: steps, activeKcalEst: activeKcalEst,
                     spo2Red: spo2Red, spo2Ir: spo2Ir, avgSdnn: avgSdnn, energyCoverageSeconds: energyCoverageSeconds, skinTempC: skinTempC, sleepHrOnly: sleepHrOnly)
     }

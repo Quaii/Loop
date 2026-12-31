@@ -1895,7 +1895,7 @@ public enum SleepStager {
             }
             let rawStages = method.usesV2Stages
                 ? stageV2Family(stagingRecipe, start: p.start, end: p.end, grav: grav,
-                                hr: hrS, rr: rrS, resp: respS)
+                                hr: hrS, rr: rrS, resp: respS, band: bandSleepState)
                 : stageSession(start: p.start, end: p.end, grav: grav,
                                hr: hrS, rr: rrS, resp: respS)
             // Band sleep_state WAKE-veto: recover INTERIOR false-wake epochs the strap's OWN band

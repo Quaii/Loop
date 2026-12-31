@@ -7,10 +7,10 @@ import Foundation
     static let key = "buzzOnCall"
     private let observer = CXCallObserver()
     private var ringing: UUID?, task: Task<Void, Never>?
-    private let buzz: () -> Void
+    private let buzz: () -> Void, quiet: () -> Void
 
-    init(buzz: @escaping () -> Void) {
-        self.buzz = buzz
+    init(buzz: @escaping () -> Void, quiet: @escaping () -> Void) {
+        self.buzz = buzz; self.quiet = quiet
         super.init()
         observer.setDelegate(self, queue: .main)
     }
@@ -20,7 +20,7 @@ import Foundation
         Task { @MainActor in changed(id, rings) }
     }
     private func changed(_ id: UUID, _ rings: Bool) {
-        if !rings { if ringing == id { ringing = nil; task?.cancel(); task = nil }; return }
+        if !rings { if ringing == id { ringing = nil; task?.cancel(); task = nil; quiet() }; return }
         guard ringing == nil, UserDefaults.standard.bool(forKey: Self.key) else { return }
         ringing = id
         task = Task { for _ in 0..<6 where !Task.isCancelled { buzz(); try? await Task.sleep(for: .seconds(4)) } }

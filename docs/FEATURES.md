@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.43, taken from the code. Every new version updates this list.
+Version 0.44, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet
@@ -17,7 +17,7 @@ Version 0.43, taken from the code. Every new version updates this list.
 ## Sleep
 
 - Sleep score, with what added to it or took from it
-- Stages: awake, light, deep and REM (estimate)
+- Stages: awake, light, deep and REM, with the band's own signal for the time awake (estimate)
 - Lay down, fell asleep, woke up, got up. All four can be corrected (estimate)
 - Naps, found by itself or added by hand
 - The times of a nap can be changed
@@ -34,6 +34,8 @@ Version 0.43, taken from the code. Every new version updates this list.
 ## Alarm and bedtime
 
 - The band wakes you by vibrating, with days and times of your own (experimental on 5.0 and MG)
+- How the alarm feels (gentle, normal, strong) and how long it vibrates, 30 to 120 seconds (5.0 and MG, experimental)
+- Stop the vibration: double tap, the message, the Lock Screen or the page of the band
 - Another time for one day
 - Earlier once you have slept enough, off when you are already up, again if you fall back asleep
 - Snooze, also by double tap (untried)
@@ -66,7 +68,7 @@ Version 0.43, taken from the code. Every new version updates this list.
 
 ## Body
 
-- Resting heart rate, HRV, breathing rate and skin temperature against your usual range. Breathing is an estimate, and so is skin temperature on a 4.0
+- Resting heart rate (the average in deep sleep), HRV, breathing rate and skin temperature against your usual range. Breathing is an estimate, and so is skin temperature on a 4.0
 - Blood oxygen as some 5.0 and MG bands send it for the night. It counts in no score (experimental, untried on a real band)
 - Notice when values are unusual, or several nights in a row
 - Says when two or more values have slowly got worse over a week
@@ -114,9 +116,9 @@ Version 0.43, taken from the code. Every new version updates this list.
 - Quiet hours, in which only the alarm and a workout vibrate
 - Buzz after sitting too long, in hours you choose (untried on a real band)
 - Power saving
-- A name of your own, changed right beside it. A 4.0 also shows it in Bluetooth (untried)
+- A name of your own, changed right beside it. A 4.0 also shows it in Bluetooth, a 5.0 or MG is asked to (both untried)
 - Restart, on 5.0 and MG (untried)
-- Worn on the wrist, upper arm or elsewhere, and steps that learn from the iPhone
+- Worn on the wrist, upper arm or elsewhere, and steps that learn from the iPhone. On the wrist a 5.0 or MG only counts real walks
 
 ## Outside the app
 

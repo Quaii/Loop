@@ -30,8 +30,8 @@ struct VibrationsPage: View {
                     }
                 }
                 Button("New pattern") { edited = Vibration(id: UUID().uuidString, name: "", taps: []) }
-            } footer: { Text(isOlder ? "Tap a rhythm, and the band plays it. On a WHOOP 4.0 each buzz is two short ones." : "Tap a rhythm, and the band plays it. How strong it vibrates can't be changed.") }
-            SettingsSection { row(.wake); row(.call); row(.bed) } footer: { Text("The alarm itself is played by the band on its own, always the same way. Bedtime comes with the next sync, so it can be a few minutes late.") }
+            } footer: { Text(isOlder ? "Tap a rhythm, and the band plays it. On a WHOOP 4.0 each buzz is two short ones." : "Tap a rhythm, and the band plays it.") }
+            SettingsSection { row(.wake); row(.call); row(.bed) } footer: { Text(isOlder ? "The alarm itself is played by the band on its own, always the same way. Bedtime comes with the next sync, so it can be a few minutes late." : "How the alarm itself feels is set on its own page. Bedtime comes with the next sync, so it can be a few minutes late.") }
             SettingsSection {
                 Toggle("Heart rate zones", isOn: $zones).switchTint()
                 Toggle("Intervals and rest", isOn: $intervals).switchTint()

@@ -34,6 +34,12 @@ public enum Trace: Equatable, Sendable {
     public var isOver: Bool { switch self { case .done, .failed: true; default: false } }
 }
 
+/// What the alarm of the band does when it goes off. Only a WHOOP 5.0 or MG takes it over, a 4.0 always buzzes the same way.
+public struct Wake: Equatable, Sendable {
+    public var feel: WakeFeel, seconds: Int
+    public init(feel: WakeFeel = .normal, seconds: Int = 30) { self.feel = feel; self.seconds = seconds }
+}
+
 /// How far the transfer of stored data is.
 public enum Sync: Equatable, Sendable {
     case idle, running(upTo: Date?), done(Date)
@@ -61,6 +67,8 @@ public enum Act: Sendable {
     /// Somebody tapped the band twice, at this time.
     case tap(Int)
     case trace(Trace)
+    /// The band took a new name over, or turned it down.
+    case named(Bool)
     /// The band did not accept this phone.
     case refused
     case log(String)
@@ -97,7 +105,7 @@ public struct Session {
     private var frames: [[UInt8]] = [], number = 0, waiting: (number: Int, end: [UInt8], trim: UInt32, rows: Int, last: Int?)?, complete = false
     private var rounds = 0, rows = 0, last: Int?, trim: UInt32?, before: UInt32?
     /// The wake time to keep on the band: nil leaves the band's own alone, `.some(nil)` clears it.
-    private var alarm: Date??
+    private var alarm: Date??, wake = Wake()
     private var live = false
     /// Seconds between two rounds of history. The band keeps everything until then, so asking less often only saves power.
     public private(set) var rhythm: Double
@@ -111,9 +119,9 @@ public struct Session {
     }
     private var tracing: Tracing?
 
-    public init(family: DeviceFamily, facts: Facts = Facts(), alarm: Date?? = nil, rhythm: Double = 900, synced: Double? = nil, isWanted: Bool = false) {
+    public init(family: DeviceFamily, facts: Facts = Facts(), alarm: Date?? = nil, wake: Wake = Wake(), rhythm: Double = 900, synced: Double? = nil, isWanted: Bool = false) {
         self.rhythm = max(rhythm, 300); self.synced = synced; self.isWanted = isWanted
-        self.family = family; self.facts = facts; self.alarm = alarm
+        self.family = family; self.facts = facts; self.alarm = alarm; self.wake = wake
     }
 
     /// When `tick` wants to be called.
@@ -239,8 +247,8 @@ public struct Session {
         return take()
     }
 
-    public mutating func setAlarm(_ at: Date?, now: Double) -> [Act] {
-        alarm = .some(at)
+    public mutating func setAlarm(_ at: Date?, _ wake: Wake = Wake(), now: Double) -> [Act] {
+        alarm = .some(at); self.wake = wake
         // In the middle of a transfer it could get in the way of the history.
         if phase == .ready { if quiet != nil { armBy = armBy ?? now + Self.alarmWaits } else { arm(now) } }
         return take()
@@ -255,6 +263,21 @@ public struct Session {
         return take()
     }
 
+    /// Plays what the alarm would, to try it. A WHOOP 4.0 has only one way to buzz.
+    public mutating func buzz(like feel: WakeFeel, now: Double) -> [Act] {
+        guard family == .whoop5 else { return buzz(3, now: now) }
+        guard phase == .ready else { return [] }
+        send(.maverickBuzz, MaverickHaptics.sample(feel), confirmed: true)
+        return take()
+    }
+
+    /// Ends a buzz that still goes on. The alarm that is stored for another day stays.
+    public mutating func stopBuzz(now: Double) -> [Act] {
+        guard phase == .ready else { return [] }
+        send(.stopBuzz, [family == .whoop5 ? 1 : 0], confirmed: true)
+        return take()
+    }
+
     /// Starts the band anew. What it has stored stays, the connection ends and comes back by itself. A WHOOP 4.0 ignores this, so it isn't sent to one.
     public mutating func restart(now: Double) -> [Act] {
         guard phase == .ready, family == .whoop5, tracing == nil else { return [] }
@@ -262,10 +285,16 @@ public struct Session {
         return take()
     }
 
-    /// The name a WHOOP 4.0 shows in Bluetooth. It starts anew to take it over. Nobody has confirmed the command of the later bands, so they never get one.
+    /// The name the band shows in Bluetooth. A WHOOP 4.0 starts anew to take it over. The later ones have a command of their own with room
+    /// for 15 bytes, which nobody has confirmed yet, so what the band answers counts.
     public mutating func rename(_ name: String, now: Double) -> [Act] {
         let name = Band.clean(name)
-        guard phase == .ready, family == .whoop4, !name.isEmpty else { return [] }
+        guard phase == .ready, !name.isEmpty else { return [] }
+        if family == .whoop5 {
+            let short = Array(Band.clean(name, most: 15).utf8)
+            send(.rename5, [1, UInt8(short.count)] + short, confirmed: true)
+            return take()
+        }
         send(.rename, [0, 0] + Array(name.utf8) + [0], confirmed: true)
         return take()
     }
@@ -435,7 +464,7 @@ public struct Session {
     private mutating func arm(_ now: Double) {
         guard let alarm else { return }
         if family == .whoop5 {
-            if let alarm { send(.setAlarm, AlarmPayload.setAlarmRev4(wakeEpochMs: Int64(alarm.timeIntervalSince1970 * 1000)), confirmed: true) } else {
+            if let alarm { send(.setAlarm, AlarmPayload.setAlarmRev4(wakeEpochMs: Int64(alarm.timeIntervalSince1970 * 1000), feel: wake.feel, seconds: wake.seconds), confirmed: true) } else {
                 send(.clearAlarm, AlarmPayload.disableRev2(), confirmed: true)
             }
         } else if let alarm {
@@ -458,6 +487,8 @@ public struct Session {
             apply(out, now)
         }
         switch c {
+        // 1 is done and 0 is refused. Anything else only says that it is at it.
+        case .rename5: if f.count > at + 4, f[at + 4] < 2 { acts.append(.named(f[at + 4] == 1)) }
         case .battery: if let b = p.parsed["battery_pct"]?.doubleValue, 0...100 ~= b { note { $0.battery = b } }
         case .version: if let v = p.parsed["fw_harvard"]?.stringValue { note { $0.firmware = v } }
         case .hello4: if let s = Whoop4HelloSerial.decode(payload: body) { note { $0.serial = s } }

@@ -68,7 +68,7 @@ extension Health {
         let today = Vault.day(now + Self.offset(now))
         var changed: [DayRecord] = []
         // A new version of the app calculates more, or better. The last days get that too.
-        let old = await results.all().filter { $0.origin == .band && $0.recipe < Scorer.recipe }.compactMap { Vault.day(key: $0.day) }.filter { $0 > today - Scorer.settledAfterDays }
+        let old = await results.all().filter { $0.origin == .band && $0.recipe < Scorer.recipe }.compactMap { r in Vault.day(key: r.day).flatMap { $0 > today - (r.recipe < Scorer.newPulse ? Scorer.comparedDays : Scorer.settledAfterDays) ? $0 : nil } }
         if !old.isEmpty { try mark(Set(old)) }
         var left = most
         while left > 0, let d = unscored.min() {

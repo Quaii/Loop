@@ -60,6 +60,8 @@ public final class Band: NSObject, @unchecked Sendable {
         public var beats: @Sendable ([Double]) -> Void = { _ in }
         public var tapped: @Sendable () -> Void = {}
         public var trace: @Sendable (Trace) -> Void = { _ in }
+        /// Whether a 5.0 or MG took the new name over.
+        public var named: @Sendable (Bool) -> Void = { _ in }
         /// The phone still has a pairing the band no longer knows. Only the person can remove it, in the Settings app.
         public var stale: @Sendable (Bool) -> Void = { _ in }
         /// A step of the connection, in words for whoever looks for a fault. Never has a name, a number of the band or a value of the body.
@@ -85,15 +87,15 @@ public final class Band: NSObject, @unchecked Sendable {
     private var central: CBCentralManager!, peripheral: CBPeripheral?, session: Session?, paired: Paired?, connection = 0
     private var write: CBCharacteristic?, channels: [CBCharacteristic] = [], open: Set<CBUUID> = [], parts: [CBUUID: Reassembler] = [:]
     private var found: [UUID: (Found, CBPeripheral)] = [:], searching = false, searches = 0, refusals = 0, timer: DispatchWorkItem?
-    private var alarm: Date??, rhythm = 900.0, live = false, rateChannel: CBCharacteristic?, unsent: [[UInt8]] = [], told: [CBUUID: String] = [:], taps: [Int] = [], isTracing = false
+    private var alarm: Date??, wake = Wake(), rhythm = 900.0, live = false, rateChannel: CBCharacteristic?, unsent: [[UInt8]] = [], told: [CBUUID: String] = [:], taps: [Int] = [], isTracing = false
     /// When a transfer last reached the present, and whether one is wished for as soon as there is a connection.
     private var synced: Double?, isWanted = false
     private var state = State.none { didSet { if state != oldValue { handlers.state(state) } } }
 
     /// Creating it asks for Bluetooth, so do that when the person wants a band.
-    public init(paired: Paired?, alarm: Date??, synced: Date? = nil, handlers: Handlers) {
+    public init(paired: Paired?, alarm: Date??, wake: Wake = Wake(), synced: Date? = nil, handlers: Handlers) {
         self.synced = paired == nil ? nil : synced?.timeIntervalSince1970
-        self.paired = paired; self.alarm = alarm; self.handlers = handlers
+        self.paired = paired; self.alarm = alarm; self.wake = wake; self.handlers = handlers
         super.init()
         var options: [String: Any] = [CBCentralManagerOptionShowPowerAlertKey: false]
         #if os(iOS)
@@ -146,23 +148,25 @@ public final class Band: NSObject, @unchecked Sendable {
     /// How many seconds lie between two rounds of history.
     public func setRhythm(_ seconds: Double) { queue.async { guard self.rhythm != seconds else { return }; self.rhythm = seconds; self.run { $0.setRhythm(seconds, now: $1) } } }
     public func buzz(_ times: Int = 2) { queue.async { self.run { $0.buzz(times, now: $1) } } }
+    public func buzz(like feel: WakeFeel) { queue.async { self.run { $0.buzz(like: feel, now: $1) } } }
+    public func stopBuzz() { queue.async { self.run { $0.stopBuzz(now: $1) } } }
     public func restart() { queue.async { self.run { $0.restart(now: $1) } } }
     /// Nil takes the person's name for it away again.
     public func rename(_ name: String?) {
         queue.async {
             guard let p = self.paired else { return }
-            let name = name.map(Self.clean).flatMap { $0.isEmpty ? nil : $0 }
+            let name = name.map { Self.clean($0) }.flatMap { $0.isEmpty ? nil : $0 }
             self.paired?.nickname = name
             self.handlers.paired(self.paired!)
-            guard let name, self.state == .connected, p.family == DeviceFamily.whoop4.rawValue else { return }
+            guard let name, self.state == .connected else { return }
             Self.remember(p.id, for: p.peripheral)
             self.run { $0.rename(name, now: $1) }
         }
     }
-    /// As long as fits in what a band sends out, 24 bytes, without cutting a letter in half.
-    public static func clean(_ name: String) -> String {
+    /// As long as fits in what a WHOOP 4.0 sends out, 24 bytes, without cutting a letter in half.
+    public static func clean(_ name: String, most: Int = 24) -> String {
         var n = String(String.UnicodeScalarView(name.unicodeScalars.map { CharacterSet.controlCharacters.contains($0) && $0 != "\u{200D}" ? " " : $0 })).trimmingCharacters(in: .whitespacesAndNewlines)
-        while n.utf8.count > 24 { n.removeLast() }
+        while n.utf8.count > most { n.removeLast() }
         return n.trimmingCharacters(in: .whitespaces)
     }
     /// A renamed band no longer has its serial number in its name. Without this it would count as another one when it is paired again.
@@ -175,7 +179,7 @@ public final class Band: NSObject, @unchecked Sendable {
 
     public func startTrace(leftWrist: Bool) { queue.async { if self.state == .connected { self.run { $0.startTrace(leftWrist: leftWrist, now: $1) } } else { self.handlers.trace(.failed(.lost)) } } }
     public func stopTrace() { queue.async { self.run { $0.stopTrace(now: $1) } } }
-    public func setAlarm(_ at: Date?) { queue.async { self.alarm = .some(at); self.run { $0.setAlarm(at, now: $1) } } }
+    public func setAlarm(_ at: Date?, _ wake: Wake = Wake()) { queue.async { self.alarm = .some(at); self.wake = wake; self.run { $0.setAlarm(at, wake, now: $1) } } }
 
     /// The pulse of this moment. Costs the band power, so only while somebody looks at it.
     public func setLive(_ on: Bool) {
@@ -315,6 +319,7 @@ public final class Band: NSObject, @unchecked Sendable {
             handlers.sync(s)
         case let .tap(t): if !taps.contains(t) { taps.append(t); taps = taps.suffix(20); handlers.tapped() }
         case let .trace(t): isTracing = !t.isOver; handlers.trace(t)
+        case let .named(ok): report(ok ? "Name taken over" : "Name refused"); handlers.named(ok)
         case .refused: turnedDown()
         case let .log(t): log.info("\(t)")
         }
@@ -420,7 +425,7 @@ extension Band: CBCentralManagerDelegate, CBPeripheralDelegate {
             channels = all.filter { $0.uuid != write?.uuid && $0.properties.contains(.notify) }
             channels.forEach { parts[$0.uuid] = Reassembler(family: family) }
             guard write != nil, session == nil else { return }
-            session = Session(family: family, facts: paired?.facts ?? Facts(), alarm: alarm, rhythm: rhythm, synced: synced, isWanted: isWanted)
+            session = Session(family: family, facts: paired?.facts ?? Facts(), alarm: alarm, wake: wake, rhythm: rhythm, synced: synced, isWanted: isWanted)
             isWanted = false
             if live { run { $0.setLive(true, now: $1) } }
             report("First message, \(family.rawValue)")

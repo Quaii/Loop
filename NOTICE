@@ -1,12 +1,14 @@
 Loop: notices for the work it contains
 =======================================
 
-Loop contains parts of NOOP and NOOP Forge, which are licensed under the PolyForm Noncommercial License 1.0.0
+Loop contains parts of NOOP, NOOP Forge and Aura, which are licensed under the PolyForm Noncommercial License 1.0.0
 (see LICENSE). Loop as a whole is therefore passed on under that license, for noncommercial use only.
-Whoever passes on any part of it must include the license and both of these lines:
+Whoever passes on any part of it must include the license and these lines:
 
 Required Notice: Copyright 2026 NoopApp
 Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop_forge
+Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop
+Required Notice: Copyright 2026 gdorgian (Aura) – https://github.com/gdorgian/aura – https://x.com/Busy__K
 
 OpenStrap: https://github.com/OpenStrap/edge
   License: MIT (release v0.10.0), full text in Licenses/OpenStrap-LICENSE.txt
@@ -19,6 +21,10 @@ whoop-formulas: https://github.com/majcheradam/whoop-formulas
 BioLog: https://github.com/kbank918/BioLog
   License: PolyForm Noncommercial License 1.0.0 (it is a fork of NOOP, see above)
   Used for: the constants of the day's strain and of the regularity of sleep, in Packages/Engine/Sources/Engine/Formulas.swift.
+
+Aura: https://github.com/gdorgian/aura
+  License: PolyForm Noncommercial License 1.0.0 (it is a fork of NOOP, see above)
+  Used for: sleep stages, in Packages/Analytics/Sources/Analytics/SleepStagerAura.swift, and the rule for counting steps, in WalkSteps.swift beside it.
 
 Weather data by Open-Meteo.com: https://open-meteo.com
   License: CC BY 4.0. Asked for only after a city was picked.

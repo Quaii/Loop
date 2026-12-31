@@ -68,12 +68,19 @@ struct SnoozeIntent: LiveActivityIntent {
 }
 
 /// The buttons on the Lock Screen. They run inside the app, which sets what they do.
+struct StopAlarmIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Stop"
+    static var isDiscoverable = false
+    func perform() async throws -> some IntentResult { await MainActor.run { WorkoutControl.stopAlarm() }; return .result() }
+}
+
 enum WorkoutControl {
     enum Act { case pause, lap, longer, skip }
     @MainActor static var act: (Act) -> Void = { _ in }
     @MainActor static var begin: () async -> Void = {}
     @MainActor static var coach: () -> Void = {}
     @MainActor static var snooze: () -> Void = {}
+    @MainActor static var stopAlarm: () -> Void = {}
 }
 
 struct PauseWorkoutIntent: LiveActivityIntent {

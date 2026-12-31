@@ -89,7 +89,7 @@ import WidgetKit
         ownStrap.arrived = { [weak self] in self?.calculate() }
         ownStrap.tapped = { [weak self] in self?.tapped(own) }
         ownStrap.changedFacts = { [weak self] in self?.ownStrap.setRhythm(); if let f = self?.ownStrap.paired?.facts { self?.watchBattery(f.battery.map { Double($0) }, f.charging == true); Notices.battery(f.battery.map { Double($0) }, charging: f.charging == true) } }
-        calls = Calls { [weak self] in self?.ownStrap.play(.call) }
+        calls = Calls { [weak self] in self?.ownStrap.play(.call) } quiet: { [weak self] in self?.ownStrap.stopBuzz() }
         WorkoutControl.begin = { [weak self] in
             guard let self else { return }
             await start()
@@ -99,9 +99,10 @@ import WidgetKit
         }
         WorkoutControl.coach = { [weak self] in self?.opensCoach = true }
         WorkoutControl.snooze = { [weak self] in self?.snooze(); if let a = WakeAlarm.saved { Cards.alarm(a) } }
+        WorkoutControl.stopAlarm = { [weak self] in self?.stopAlarm() }
         WakeMessages.shared.begin()
         own?.forgetCopy(); goesBack = own?.goesBack
-        ownStrap.start(alarm: WakeAlarm.saved.map { $0.next() })
+        ownStrap.start(alarm: WakeAlarm.saved.map { $0.next() }, wake: WakeAlarm.saved?.wake)
     }
 
     func start() async {
@@ -377,12 +378,18 @@ import WidgetKit
     @discardableResult func snooze() -> Bool {
         guard var a = WakeAlarm.saved, let minutes = a.snooze, a.isRinging(), !a.isSnoozed() else { return false }
         a.later = .now + Double(minutes) * 60
+        ownStrap.stopBuzz()
         set(a)
         return true
     }
 
+    /// Ends the vibration of the alarm that rings right now. The next one stays as it is.
+    func stopAlarm() { ownStrap.stopBuzz(); Cards.stopAlarm() }
+
     private func tapped(_ own: Health?) {
         if snooze() { return }
+        // Whoever taps a band that is vibrating wants it to stop, and nothing else.
+        if ownStrap.isAlarmOn { stopAlarm(); return }
         let now = Int(Date.now.timeIntervalSince1970)
         func keep(_ c: Entry.Content) { Task { await put([Entry(c, at: now)], in: own); ownStrap.play(.logged) } }
         switch DoubleTap.current {

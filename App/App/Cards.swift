@@ -73,6 +73,9 @@ import SwiftUI
         end(waiting)
     }
 
+    /// The person is awake, so the card of the alarm that rang goes. One that waits for the next stays.
+    static func stopAlarm() { end(all(.alarm).filter { !isWaiting($0) }) }
+
     // MARK: What is always there
 
     private static var toldPulse = Date.distantPast

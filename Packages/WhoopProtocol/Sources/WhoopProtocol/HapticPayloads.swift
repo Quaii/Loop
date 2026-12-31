@@ -19,7 +19,24 @@ import Foundation
 /// The canonical WHOOP waveform-effect pair, used by both the notification buzz and the wake alarm.
 private let waveformEffects: [UInt8] = [47, 152, 0, 0, 0, 0, 0, 0]
 
+/// How the wake alarm of a WHOOP 5.0 or MG feels. `normal` is the pair the official app sends. The other two are read from the
+/// numbers of a common motor driver, in which 47 is a full buzz, 50 one at 40 percent, and 128 + n a pause of n hundredths of a second.
+/// That 47 and 152 fit this reading is all that supports it, so both have to be felt on the wrist first.
+public enum WakeFeel: String, CaseIterable, Codable, Sendable {
+    case gentle, normal, strong
+    public var effects: [UInt8] {
+        switch self {
+        case .gentle: [50, 228, 0, 0, 0, 0, 0, 0]
+        case .normal: waveformEffects
+        case .strong: [47, 47, 47, 152, 0, 0, 0, 0]
+        }
+    }
+}
+
 public enum MaverickHaptics {
+    /// Three rounds of what the alarm would play, right now.
+    public static func sample(_ feel: WakeFeel) -> [UInt8] { [0x01] + feel.effects + [0x00, 0x00, 0x02] }
+
     /// 12-byte payload for RUN_HAPTIC_PATTERN_MAVERICK (cmd 19/0x13) — a buzz on a 5/MG strap:
     /// `[REVISION_1][waveFormEffect1..8][loopControlForEffects u16 LE = 0][overallLoop]`.
     ///
@@ -78,7 +95,9 @@ public enum AlarmPayload {
     ///   [6..7]   u16 LE subseconds = (ms % 1000) * 32768 / 1000   (1/32768-s fixed point)
     ///   [8..19]  haptic pattern: 8 effects + u16 LE loopControl(0) + overallLoop(7) + duration(30)
     /// ```
-    public static func setAlarmRev4(wakeEpochMs: Int64, alarmId: UInt8 = 1) -> [UInt8] {
+    ///
+    /// With `overallLoop` 7 the band only takes 30 to 120 seconds, so anything else is brought into that range.
+    public static func setAlarmRev4(wakeEpochMs: Int64, alarmId: UInt8 = 1, feel: WakeFeel = .normal, seconds length: Int = 30) -> [UInt8] {
         // Clamp rather than trap (matches armStrapAlarm's WHOOP4 posture for absurd dates).
         let seconds = UInt32(clamping: wakeEpochMs / 1000)
         let subseconds = UInt16(clamping: (max(0, wakeEpochMs % 1000) * 32768) / 1000)
@@ -86,8 +105,8 @@ public enum AlarmPayload {
                 UInt8(seconds & 0xFF), UInt8((seconds >> 8) & 0xFF),
                 UInt8((seconds >> 16) & 0xFF), UInt8((seconds >> 24) & 0xFF),
                 UInt8(subseconds & 0xFF), UInt8((subseconds >> 8) & 0xFF)]
-            + waveformEffects
-            + [0x00, 0x00, 0x07, 30]   // loopControl u16 LE, overallLoop=7, duration=30 s
+            + feel.effects
+            + [0x00, 0x00, 0x07, UInt8(min(max(length, 30), 120))]   // loopControl u16 LE, overallLoop=7, duration in seconds
     }
 
     /// DISABLE_ALARM (cmd 69) REVISION_2 body `[0x02, 0xFF]` (the 5/MG form).

@@ -1,5 +1,6 @@
 import Engine
 import SwiftUI
+import WhoopProtocol
 
 /// Everything that can be set, one line each with what is set now. The details are one tap away.
 struct SettingsPage: View {
@@ -199,6 +200,16 @@ struct AlarmPage: View {
                         .onChange(of: model.alarm.secondTry) { if model.alarm.secondTry != nil { Task { await SecondTry.ask(); SecondTry.set(model.alarm) } } }
                 } footer: { SecondTry.ringsAloud ? Text("Earlier only when you have slept enough, and your set time still counts. The iPhone rings like its own alarm, also when it is silent. Earlier and off need the band near your iPhone.") : Text("Earlier only when you have slept enough, and your set time still counts. Before iOS 26 the iPhone can only send a message, which stays quiet when it is silent. Earlier and off need the band near your iPhone.") }
             }
+            if isNew, model.alarm.isActive() {
+                SettingsSection {
+                    RowPicker("Vibration", selection: Binding { model.alarm.feel ?? .normal } set: { f in change { $0.feel = f == .normal ? nil : f }; model.strap.feel(f) }) {
+                        ForEach(WakeFeel.allCases, id: \.self) { Text(Self.name($0)).tag($0) }
+                    }
+                    RowPicker("Vibrates for", selection: Binding { model.alarm.seconds ?? 30 } set: { s in change { $0.seconds = s == 30 ? nil : s } }) {
+                        ForEach([30, 60, 90, 120], id: \.self) { Text("\($0) s").tag($0) }
+                    }
+                } footer: { Text("Pick one, and the band plays it. This is an experiment, so feel it on your wrist before you count on it.") }
+            }
             SettingsSection {
                 Toggle("Time for bed", isOn: $remindsOfBed).switchTint().onChange(of: remindsOfBed) { Task { if remindsOfBed { remindsOfBed = await Notices.ask() }; model.planMessages() } }
                 if remindsOfBed {
@@ -218,6 +229,7 @@ struct AlarmPage: View {
         return Calendar.current.date(bySettingHour: t / 60, minute: t % 60, second: 0, of: d) ?? d
     }
 
+    private static func name(_ f: WakeFeel) -> LocalizedStringKey { switch f { case .gentle: "Gentle"; case .normal: "Normal"; case .strong: "Strong" } }
     private static var week: [Int] { (0..<7).map { (Calendar.current.firstWeekday - 1 + $0) % 7 + 1 } }
     private static func name(_ day: Int) -> String {
         var c = Calendar.current; c.locale = AppLanguage.current.locale
