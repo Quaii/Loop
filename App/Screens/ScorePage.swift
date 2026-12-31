@@ -245,5 +245,5 @@ private struct NightAfterRows: View {
 
 extension WorkoutRow {
     var name: String { Sports.name(sport) }
-    var span: ClosedRange<Date> { Date(timeIntervalSince1970: Double(startTs))...Date(timeIntervalSince1970: Double(max(endTs, startTs + 1))) }
+    var span: ClosedRange<Date> { startTs.date...max(endTs.date, startTs.date.addingTimeInterval(1)) }
 }

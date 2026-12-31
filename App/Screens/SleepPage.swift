@@ -66,6 +66,7 @@ struct SleepDay: View {
         }
         .task(id: Shown(day: day, night: model.days[day]?.night)) {
             pulse = []
+            await model.lookForMissing(day)
             if let n = model.days[day].flatMap(NightCourse.init) { pulse = await model.pulse(in: n.start.date...n.end.date) }
         }
     }
@@ -226,10 +227,13 @@ private struct DayName: View {
 struct NoResults: View {
     let score: Score, day: Date
     var namesDay = false
+    @Environment(Model.self) private var model
     var body: some View {
         CircleTop { BigRing(score: score, value: nil, size: 124) } words: {
-            Text("No results for this day.").font(.title3.weight(.semibold))
+            Text(verbatim: model.emptyDay(day)).font(.title3.weight(.semibold))
             if namesDay { DayName(day: day) }
+            if model.whyMissing(day) != nil, let why = model.reason(score, on: day) { Text(verbatim: why).font(.footnote).foregroundStyle(Color.soft).lineLimit(3) }
         }
+        .task(id: day) { await model.lookForMissing(day) }
     }
 }

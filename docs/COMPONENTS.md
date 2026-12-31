@@ -19,7 +19,7 @@ What in Loop is somebody else's work, what was changed in it, and how it is used
 | [Aura](https://github.com/gdorgian/aura), a fork of NOOP | PolyForm Noncommercial 1.0.0 | commit `a39423b` for sleep stages and steps | Sleep stages, falling asleep and getting up, counting steps |
 | [BioLog](https://github.com/kbank918/BioLog), a fork of NOOP | PolyForm Noncommercial 1.0.0 | constants only | Strain of the day, regularity |
 | [whoop-formulas](https://github.com/majcheradam/whoop-formulas) | MIT | formulas and constants | Recovery, sleep score, sleep need |
-| [OpenHoop](https://github.com/DarioDML/OpenHoop), its folder `packages` | Apache 2.0 | commit `17b04af`, rules only | Right times after an empty battery, asking again for damaged history |
+| [OpenHoop](https://github.com/DarioDML/OpenHoop), its folder `packages` | Apache 2.0 | commit `17b04af`, rules only | Right times after an empty battery, asking again for damaged history, the time zone of past days |
 | [OpenStrap](https://github.com/OpenStrap/edge) | MIT up to v0.10.0, AGPL since | v0.10.0, by way of Forge | Reading the ECG |
 | [my-whoop](https://github.com/johnmiddleton12/my-whoop) | none given on GitHub | only by way of NOOP, which took over its protocol package | WHOOP 4.0 |
 | [goose](https://github.com/b-nnett/goose) | none given on GitHub | facts, by way of NOOP | WHOOP 5.0 and MG |
@@ -87,6 +87,7 @@ Our own code. These parts follow somebody else's:
 | `Packages/Link/Sources/Link/Clock` (3 files) | Same | Forge's `StrandCore` |
 | `Packages/Vault/Sources/Vault/RRTransportReconciler.swift` | Same | Forge's `WhoopStore` |
 | `Packages/Link/Sources/Link/History.swift` and `end` in `Session.swift` | Rewritten after `clockRestart.ts` and `damagedHistory.ts`, 0.45 | OpenHoop |
+| `Packages/Engine/Sources/Engine/Zones.swift` | Rewritten after the idea of `tzTimeline.ts`, 0.45 | OpenHoop |
 | Two recorded frames in the tests of `Link` | Copied data | Forge's test captures |
 | The rest of `Link` and `Vault` | Our own. Order of the steps after Forge | |
 

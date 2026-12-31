@@ -115,7 +115,9 @@ extension Health {
     public var hasMore: Bool { let now = Int(Date().timeIntervalSince1970), today = Vault.day(now + Self.offset(now)); return unscored.contains { $0 <= today } }
 
     private func score(_ d: Int) async -> DayRecord? {
-        let key = Vault.key(d), offset = Self.offset(d * 86_400), start = d * 86_400 - offset, seconds = (d + 1) * 86_400 - Self.offset((d + 1) * 86_400) - start
+        let key = Vault.key(d), offset = Self.offset(d * 86_400), start = d * 86_400 - offset, seconds = Self.begins(d + 1) - start
+        // Flying over the date line can leave a day out.
+        guard seconds > 0 else { return nil }
         // Of two bands worn on one day, the one with more recorded.
         var best: (String, Int)?
         for b in await vault.bands() where !Claim.isAside(b) {
@@ -152,7 +154,7 @@ extension Health {
         var known = Self.read([String: StepsEstimate.Day].self, folder, "steps") ?? [:]
         for (day, steps) in phone where steps > 300 {
             guard let d = Vault.day(key: day) else { continue }
-            let start = d * 86_400 - Self.offset(d * 86_400), s = await vault.read(band, from: start, to: start + 86_399, [.heart, .motion])
+            let start = Self.begins(d), s = await vault.read(band, from: start, to: start + 86_399, [.heart, .motion])
             // A band that lay on the table for half the day would teach the wrong thing.
             guard Set(s.hr.map { $0.ts / 3_600 }).count >= 14 else { continue }
             known[day] = .init(motion: StepsEstimate.motion(s.gravity), steps: Double(steps))
@@ -169,7 +171,7 @@ extension Health {
         var known = Self.read([String: Double].self, folder, "place") ?? [:]
         for (day, steps) in phone where steps > 1_000 {
             guard let d = Vault.day(key: day) else { continue }
-            let start = d * 86_400 - Self.offset(d * 86_400), s = await vault.read(band, from: start, to: start + 86_399, [.heart, .steps])
+            let start = Self.begins(d), s = await vault.read(band, from: start, to: start + 86_399, [.heart, .steps])
             guard Set(s.hr.map { $0.ts / 3_600 }).count >= 14, let own = StepsCounter.stepsInWindow(s.steps), own > 200 else { continue }
             known[day] = Double(steps) / Double(own)
         }
@@ -206,9 +208,6 @@ extension Health {
     }
 
     private func note() throws { try Data(unscored.union(unsaved).sorted().map(String.init).joined(separator: " ").utf8).write(to: folder.appendingPathComponent("unscored"), options: .atomic) }
-
-    /// How far the phone's place is ahead of UTC at a time.
-    public static func offset(_ t: Int) -> Int { TimeZone.current.secondsFromGMT(for: Date(timeIntervalSince1970: Double(t))) }
 
     private func keep(_ frames: [[UInt8]], _ band: String) throws {
         let dir = folder.appendingPathComponent("unread"), now = dir.appendingPathComponent("\(Vault.safe(band)).bin"), before = dir.appendingPathComponent("\(Vault.safe(band)).before.bin")

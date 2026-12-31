@@ -47,7 +47,7 @@ private struct DayContent: View, Equatable {
             VStack(spacing: 10) {
                 RingRow(sleep: Score.sleep.value(record), recovery: Score.recovery.value(record), strain: Score.strain.value(record), day: day)
                 if !isEmpty { Words(day: day, record: record) }
-                else if !model.days.isEmpty, !Calendar.current.isDateInToday(day) { Text("No results for this day.").font(.headline).lineLimit(1).minimumScaleFactor(0.7) }
+                else if !model.days.isEmpty, !Calendar.current.isDateInToday(day) { Text(verbatim: model.emptyDay(day)).font(.headline).lineLimit(1).minimumScaleFactor(0.7).task(id: day) { await model.lookForMissing(day) } }
             }
             .padding(.bottom, 12).allowsHitTesting(!editing.isHome)
             CardBoard(cards: cards, limit: limit, stage: stage)
@@ -63,7 +63,7 @@ private struct DayContent: View, Equatable {
     var isLoading = false
     let model: Model
 
-    var energy: EnergyDay? { EnergyDay(record, dayStart: Int(day.timeIntervalSince1970), now: min(Int(Date.now.timeIntervalSince1970), Int(day.timeIntervalSince1970) + 86_400)) }
+    var energy: EnergyDay? { EnergyDay(record, dayStart: day.recorded, now: min(Int(Date.now.timeIntervalSince1970), day.recorded + 86_400)) }
     var pace: StepsPace? { model.stepsPace(on: day, record) }
 
     /// What was not measured is left out. The page without any values shows its cards all the same.
@@ -385,7 +385,7 @@ private struct PulseTile: View {
         for m in marks.sorted(by: { rank($0) < rank($1) }) where out.allSatisfy({ abs($0.at.timeIntervalSince(m.at)) > span * 0.075 }) { out.append(m) }
         return out.compactMap { m in
             // The highest beat around it, so that the sign stands clear of the line.
-            let near = points.filter { abs(Double($0.start) - m.at.timeIntervalSince1970) < span * 0.03 }.map(\.bpm).max()
+            let near = points.filter { abs($0.start.date.timeIntervalSince1970 - m.at.timeIntervalSince1970) < span * 0.03 }.map(\.bpm).max()
             return near.map { (m, $0) }
         }
     }
@@ -586,7 +586,7 @@ struct PulseCard: View {
     private let isDay: Bool
     private struct Shown: Equatable { let span: ClosedRange<Date>, points: [PulsePoint], workouts: [ClosedRange<Date>], marks: [String], color: Color }
     private var picked: PulsePoint? {
-        touched.flatMap { t in points.min { abs(Double($0.start) - t.timeIntervalSince1970) < abs(Double($1.start) - t.timeIntervalSince1970) } }
+        touched.flatMap { t in points.min { abs($0.start.date.timeIntervalSince1970 - t.timeIntervalSince1970) < abs($1.start.date.timeIntervalSince1970 - t.timeIntervalSince1970) } }
     }
 
     /// What was going on at that time: a workout, the night, or whatever happened within a quarter of an hour.

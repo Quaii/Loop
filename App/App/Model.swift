@@ -84,6 +84,7 @@ import WidgetKit
         let own = own
         ownStrap.take = { chunk, band in
             guard let own else { throw CocoaError(.fileWriteUnknown) }
+            try? await own.note()
             try await own.take(chunk.streams, unread: chunk.unread, from: band, chunk.family, connected: Int(Date.now.timeIntervalSince1970))
         }
         ownStrap.arrived = { [weak self] in self?.calculate() }
@@ -122,6 +123,7 @@ import WidgetKit
         UserDefaults.standard.set(false, forKey: Self.sampleKey)
         showsSample = false
         shown = own
+        try? await own?.note()
         await read()
         source = .own
     }
@@ -143,6 +145,41 @@ import WidgetKit
         wishes = await shown?.wishes ?? Wishes()
         let results = await shown?.days() ?? []
         days = Dictionary(results.compactMap { r in Self.date(r.day).map { ($0, r) } }, uniquingKeysWith: { $1 })
+        // What was missing may have come.
+        let known = Array(missing.keys.map(\.day)); missing = [:]
+        for d in Set(known + [Calendar.current.startOfDay(for: .now)]) { await lookForMissing(d) }
+    }
+
+    /// The phone may have come to another time zone. Then the days have to be read anew, because they are kept by when they begin here.
+    func noteZone() async {
+        guard let own, source != .opening else { return }
+        let before = await own.zones
+        try? await own.note()
+        guard await own.zones != before else { return }
+        await read(); calculate()
+    }
+
+    // MARK: What is missing
+
+    private struct Gap: Hashable { let day: Date, isNight: Bool }
+    /// Why days and nights have no results, for those that were looked at.
+    private var missing: [Gap: Missing?] = [:]
+
+    /// Has to be called for a day that is shown. Nothing is looked up for days that have everything.
+    func lookForMissing(_ day: Date) async {
+        guard let shown, day <= .now, days[day]?.origin ?? .band == .band else { return }
+        let r = days[day]
+        for isNight in [false, true] where missing[Gap(day: day, isNight: isNight)] == nil && (isNight ? r?.night == nil : r == nil) {
+            let found = await shown.missing(on: Self.key(day), night: isNight, synced: strap.lastSync)
+            if source == .own || showsSample { missing[Gap(day: day, isNight: isNight)] = .some(found) }
+        }
+    }
+
+    func whyMissing(_ day: Date, night: Bool = false) -> Missing? { (night ? days[day]?.night == nil : days[day] == nil) ? missing[Gap(day: day, isNight: night)] ?? nil : nil }
+
+    /// What stands on a page in place of the results of a day.
+    func emptyDay(_ day: Date) -> String {
+        switch whyMissing(day) { case .onItsWay?: tr("Not arrived yet"); case .notWorn?: tr("Band not worn"); case .flat?: tr("The battery was empty"); case nil: tr("No results for this day.") }
     }
 
     // MARK: Calculating
@@ -196,6 +233,7 @@ import WidgetKit
         guard !isErasing else { return }
         Self.planBackground()
         guard let own else { return }
+        try? await own.note()
         ownStrap.syncIfDue()
         // iOS gives half a minute. The rest is done the next time, or as soon as the app is opened.
         _ = try? await own.update(most: 2)
@@ -335,7 +373,7 @@ import WidgetKit
         s.asleep = r.daily.totalSleepMin; s.variability = r.daily.avgHrv; s.resting = r.daily.restingHr; s.language = AppLanguage.current.locale.identifier
         if r.day == Self.key(.now) { let start = Calendar.current.startOfDay(for: .now), earlier = await own.days().filter { $0.day < r.day }.sorted { $0.day < $1.day }.suffix(28); let t = tonight(r, Array(earlier), start); s.bed = t?.bed; s.need = t?.aimHours }
         if let n = NightCourse(r), n.pieces.count > 1 { s.night = n.pieces.map { [$0.start, $0.end, NightCourse.Stage.allCases.firstIndex(of: $0.stage) ?? 0] } }
-        let start = Calendar.current.startOfDay(for: .now), from = Int(start.timeIntervalSince1970)
+        let start = Calendar.current.startOfDay(for: .now), from = start.recorded
         // In halves of an hour, so that the widgets aren't drawn anew for every heartbeat.
         s.pulseDay = start; s.pulse = Dictionary(grouping: await own.pulse(from: from, to: Int(Date.now.timeIntervalSince1970) / 1_800 * 1_800 - 1)) { ($0.start - from) / 1_800 }.map { [$0.key, Int(($0.value.reduce(0) { $0 + $1.bpm } / Double($0.value.count)).rounded())] }.sorted { $0[0] < $1[0] }
         s.workouts = await own.results.day(Self.key(start))?.workouts.map { [$0.startTs, $0.endTs] }
@@ -350,7 +388,7 @@ import WidgetKit
 
     /// Into what is on show, so everything can also be tried in the sample.
     func put(_ new: [Entry]) async { await put(new, in: shown); await weigh() }
-    func put(_ content: Entry.Content, at: Date = .now) async { await put([Entry(content, at: Int(at.timeIntervalSince1970))]) }
+    func put(_ content: Entry.Content, at: Date = .now) async { await put([Entry(content, at: at.recorded)]) }
     /// The calculations go by the newest weight that was entered.
     private func weigh() async {
         guard !showsSample, let kg = entries.lazy.compactMap({ e in if case .weight(let kg, _) = e.content { kg } else { nil } }).first, abs(kg - person.weightKg) >= 0.1 else { return }
@@ -481,7 +519,7 @@ import WidgetKit
         let all = days.values.sorted { $0.day < $1.day }, notes = entries
         var trained: [String: [WorkoutRow]] = [:]
         for d in Set(days.keys).union(ownSessions.map { Calendar.current.startOfDay(for: $0.start.date) }) {
-            let w = workouts(on: d); if !w.isEmpty { let t = Int(d.timeIntervalSince1970) + 43_200; trained[Vault.key(Vault.day(t + Health.offset(t)))] = w }
+            let w = workouts(on: d); if !w.isEmpty { trained[Self.key(d)] = w }
         }
         let workouts = trained
         return await Task.detached(priority: .userInitiated) {
@@ -548,11 +586,11 @@ import WidgetKit
     /// The pulse of a whole day.
     func pulse(on day: Date) async -> [PulsePoint] {
         let end = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day
-        return await shown?.pulse(from: Int(day.timeIntervalSince1970), to: Int(end.timeIntervalSince1970) - 1) ?? []
+        return await shown?.pulse(from: day.recorded, to: end.recorded - 1) ?? []
     }
 
     func pulse(in span: ClosedRange<Date>) async -> [PulsePoint] {
-        let from = Int(span.lowerBound.timeIntervalSince1970), to = Int(span.upperBound.timeIntervalSince1970)
+        let from = span.lowerBound.recorded, to = span.upperBound.recorded
         return await shown?.pulse(from: from, to: to, step: max(15, (to - from) / 120)) ?? []
     }
 
@@ -576,7 +614,7 @@ import WidgetKit
     private func tonight(_ today: DayRecord, _ earlier: [DayRecord], _ day: Date) -> Tonight? {
         guard !today.isRunning(), today.daily.totalSleepMin != nil else { return nil }
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day
-        let wakes = (earlier + [today]).compactMap { r in r.night.map { n in let end = Date(timeIntervalSince1970: Double(n.upperBound)); return Int(end.timeIntervalSince(Calendar.current.startOfDay(for: end))) } }
+        let wakes = (earlier + [today]).compactMap { r in r.night.map { n in let end = n.upperBound.date; return Int(end.timeIntervalSince(Calendar.current.startOfDay(for: end))) } }
         let alarm = alarm.next(after: max(.now, today.night.map { Date(timeIntervalSince1970: Double($0.upperBound)) } ?? .now))
         guard let wake = alarm.flatMap({ Calendar.current.isDate($0, inSameDayAs: tomorrow) ? $0 : nil }) ?? Tonight.usualWake(wakes).map({ tomorrow.addingTimeInterval(Double($0)) }) else { return nil }
         return Tonight(today: today, before: earlier, formulas: formulas, wake: wake, share: wishes.sleepShare ?? 1)

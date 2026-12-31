@@ -34,7 +34,7 @@ extension Model {
     func change(_ what: (inout Wishes) -> Void) { var w = wishes; what(&w); Task { await set(w) } }
 
     /// Minutes after midnight of the day the night belongs to. Falling asleep before it is negative.
-    fileprivate func clock(_ t: Int, _ day: Date) -> Int { Int((Double(t) - day.timeIntervalSince1970) / 60) }
+    fileprivate func clock(_ t: Int, _ day: Date) -> Int { Int(t.date.timeIntervalSince(day) / 60) }
     var bodyClock: BodyClock? {
         let from = Date.now.addingTimeInterval(-28 * 86_400), ill = illDays
         let nights = days.filter { $0.key > from && !ill.contains($0.value.day) && !$0.value.isRunning() }.compactMap { d, r in r.night.map { (day: Vault.day(key: r.day) ?? 0, asleep: clock($0.lowerBound, d), up: clock($0.upperBound, d)) } }.sorted { $0.day < $1.day }

@@ -22,8 +22,16 @@ extension Double {
     }
 }
 
+extension Date {
+    /// The moment behind a date that was shown or picked, see `Int.date`.
+    var recorded: Int { Health.moment(self) }
+}
+
 extension Int {
-    var date: Date { Date(timeIntervalSince1970: Double(self)) }
+    /// As the clock on the wall showed it then, also after a trip into another time zone.
+    var date: Date { Health.shown(self) }
+    /// The true moment, for what doesn't show it: other apps and anything that counts on from it.
+    var moment: Date { Date(timeIntervalSince1970: Double(self)) }
     var clockTime: String { date.formatted(.inApp.hour().minute()) }
 }
 

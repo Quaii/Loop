@@ -113,6 +113,8 @@ public struct Session {
     private var clock = StrapClockExchange(), asked: [UInt8: Int] = [:]
     /// The first question for the time, which the exchange below doesn't know about.
     private var probe: UInt8?
+    /// The band said that it lost the time. It is set again as soon as nothing else is going on, and not over and over.
+    private var lostTime = false, setAgain = -Double.infinity
     private var device = 0, wall = 0, oldest: Int?, newest: Int?
     /// When the next round of history is asked for, and until when an answer has to come.
     private var next: Double?, quiet: Double?
@@ -242,8 +244,22 @@ public struct Session {
         if let t = tracing {
             if let g = t.gate, g.deadline <= now { answered(false, now) }
             else if t.gate == nil, t.end == nil, t.until <= now { stop(.failed(.noTouch), now) }
-        } else if let n = next, n <= now, phase == .ready, quiet == nil { ask(now) }
+        } else {
+            if lostTime, phase == .ready, quiet == nil, !clock.isBusy, now - setAgain > 60 { setClockAgain(now) }
+            if let n = next, n <= now, phase == .ready, quiet == nil { ask(now) }
+        }
         return take()
+    }
+
+    private mutating func setClockAgain(_ now: Double) {
+        lostTime = false; setAgain = now
+        acts.append(.log("The band lost the time, it is set again"))
+        func four(_ v: Double) -> [UInt8] { let n = UInt32(clamping: Int(v)); return (0..<4).map { UInt8(truncatingIfNeeded: n >> (8 * $0)) } }
+        // Read first, as on connecting: that tells what the recordings since then are dated by.
+        if family == .whoop5 { send(.getClock, []); send(.setClock, SetClockPayload.withSubseconds(epochMs: Int64(now * 1000))) }
+        else { probe = send(.getClock, [0]); send(.setClock, four(now) + [0, 0, 0, 0], confirmed: true); send(.setClock, four(now) + [0, 0, 0, 0, 0], confirmed: true) }
+        // An alarm goes by the same clock.
+        arm(now)
     }
 
     /// The chunk is safely on disk, or could not be written.
@@ -631,6 +647,8 @@ public struct Session {
     /// Events also come with the history. Only fresh ones say how things are now.
     private mutating func event(_ p: ParsedFrame, _ f: [UInt8], _ now: Double) {
         guard let name = p.parsed["event"]?.stringValue else { return }
+        // Its own date can't be right, so this comes before the look at that.
+        if name.hasPrefix("RTC_LOST") { lostTime = true }
         if let t = p.parsed["event_timestamp"]?.intValue {
             guard abs(now - Double(t)) < 120 else { return }
             if family == .whoop4, quiet == nil { let out = clock.liveTime(t, now: now); apply(out, now) }

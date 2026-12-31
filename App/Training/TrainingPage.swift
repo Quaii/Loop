@@ -173,7 +173,7 @@ private struct StrainTop: View {
     var body: some View {
         let record = model.days[day], strain = record.flatMap(Score.strain.value), plan = model.plan(on: day), isToday = Calendar.current.isDateInToday(day)
         CircleTop { BigRing(score: .strain, value: strain, size: 124) } words: {
-            Text(verbatim: record == nil && !isToday ? tr("No results for this day.") : Score.word(.strain, strain, isRunning: false)).font(.title2.weight(.semibold))
+            Text(verbatim: record == nil && !isToday ? model.emptyDay(day) : Score.word(.strain, strain, isRunning: false)).font(.title2.weight(.semibold))
             if let plan {
                 let goal = "\(plan.target.lowerBound.digits(0)) – \(plan.target.upperBound.digits(0))"
                 Text(verbatim: plan.kind == .rest ? tr("Rest until you feel well again") : tr("Goal: \(goal)")).font(.subheadline).foregroundStyle(Color.soft).monospacedDigit()

@@ -32,9 +32,10 @@ import SwiftUI
                     #endif
                     await model.start()
                 }
+                .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in Task { await model.noteZone() } }
                 .onOpenURL { model.keeper.offered = Pairing(link: $0) }
                 .onChange(of: phase) {
-                    if phase == .active { model.wake(); LateNight.shared.look(); Task { await HomeIcon.tidy(); await Updates.shared.ask() } }
+                    if phase == .active { Task { await model.noteZone() }; model.wake(); LateNight.shared.look(); Task { await HomeIcon.tidy(); await Updates.shared.ask() } }
                     if phase == .background { Model.planBackground() }
                 }
         }

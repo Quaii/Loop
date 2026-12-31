@@ -61,7 +61,7 @@ import Vault
         }
         let told = Set(UserDefaults.standard.stringArray(forKey: "appleHealthWeights") ?? []), weights = entries.filter { e in if case .weight = e.content { e.source == nil && !told.contains(e.id.uuidString) } else { false } }
         if !weights.isEmpty, may(Self.quantity(.bodyMass)) {
-            try await store.save(weights.compactMap { e in if case .weight(let kg, _) = e.content { HKQuantitySample(type: Self.quantity(.bodyMass), quantity: .init(unit: .gramUnit(with: .kilo), doubleValue: kg), start: e.date, end: e.date) } else { nil } })
+            try await store.save(weights.compactMap { e in if case .weight(let kg, _) = e.content { HKQuantitySample(type: Self.quantity(.bodyMass), quantity: .init(unit: .gramUnit(with: .kilo), doubleValue: kg), start: e.at.moment, end: e.at.moment) } else { nil } })
             UserDefaults.standard.set(Array(told) + weights.map(\.id.uuidString), forKey: "appleHealthWeights")
         }
     }
@@ -106,7 +106,7 @@ import Vault
             all.append(HKQuantitySample(type: Self.quantity(id), quantity: .init(unit: unit, doubleValue: v), start: from, end: to, metadata: mark))
         }
         if let n = r.night {
-            let from = n.lowerBound.date, to = n.upperBound.date
+            let from = n.lowerBound.moment, to = n.upperBound.moment
             add(.restingHeartRate, Self.bpm, r.daily.restingHr.map(Double.init), from, to)
             add(.heartRateVariabilitySDNN, .secondUnit(with: .milli), r.daily.avgSdnn, from, to)
             add(.respiratoryRate, Self.bpm, r.daily.respRateBpm, from, to)
@@ -115,32 +115,32 @@ import Vault
         if may(HKCategoryType(.sleepAnalysis)), let night = NightCourse(r) {
             for p in night.pieces where p.end > p.start {
                 let v: HKCategoryValueSleepAnalysis = switch p.stage { case .wake: .awake; case .rem: .asleepREM; case .light: .asleepCore; case .deep: .asleepDeep }
-                all.append(HKCategorySample(type: HKCategoryType(.sleepAnalysis), value: v.rawValue, start: p.start.date, end: p.end.date, metadata: mark))
+                all.append(HKCategorySample(type: HKCategoryType(.sleepAnalysis), value: v.rawValue, start: p.start.moment, end: p.end.moment, metadata: mark))
             }
-            for nap in NightCourse.naps(r) { all.append(HKCategorySample(type: HKCategoryType(.sleepAnalysis), value: HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue, start: nap.time.lowerBound.date, end: nap.time.upperBound.date, metadata: mark)) }
+            for nap in NightCourse.naps(r) { all.append(HKCategorySample(type: HKCategoryType(.sleepAnalysis), value: HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue, start: nap.time.lowerBound.moment, end: nap.time.upperBound.moment, metadata: mark)) }
         }
         if isOver, let day = Vault.day(key: r.day) {
             // Not always 24 hours: twice a year the clock is changed.
             let start = day * 86_400 - Health.offset(day * 86_400), end = (day + 1) * 86_400 - Health.offset((day + 1) * 86_400)
-            for p in await health.pulse(from: start, to: end - 1) { add(.heartRate, Self.bpm, p.bpm, p.start.date, (p.start + 299).date) }
+            for p in await health.pulse(from: start, to: end - 1) { add(.heartRate, Self.bpm, p.bpm, p.start.moment, (p.start + 299).moment) }
         }
         if !all.isEmpty { try await store.save(all); new += all }
         guard may(.workoutType()) else { return }
-        for w in r.workouts where w.endTs > w.startTs && w.endTs.date < .now {
+        for w in r.workouts where w.endTs > w.startTs && w.endTs.moment < .now {
             let c = HKWorkoutConfiguration()
             c.activityType = Self.kinds[w.sport] ?? .other
             let b = HKWorkoutBuilder(healthStore: store, configuration: c, device: nil)
-            try await b.beginCollection(at: w.startTs.date)
-            if let k = w.energyKcal, may(Self.quantity(.activeEnergyBurned)) { let energy = HKQuantitySample(type: Self.quantity(.activeEnergyBurned), quantity: .init(unit: .kilocalorie(), doubleValue: k), start: w.startTs.date, end: w.endTs.date, metadata: mark); try await b.addSamples([energy]); new.append(energy) }
+            try await b.beginCollection(at: w.startTs.moment)
+            if let k = w.energyKcal, may(Self.quantity(.activeEnergyBurned)) { let energy = HKQuantitySample(type: Self.quantity(.activeEnergyBurned), quantity: .init(unit: .kilocalorie(), doubleValue: k), start: w.startTs.moment, end: w.endTs.moment, metadata: mark); try await b.addSamples([energy]); new.append(energy) }
             try await b.addMetadata(mark)
-            try await b.endCollection(at: w.endTs.date)
+            try await b.endCollection(at: w.endTs.moment)
             guard let made = try await b.finishWorkout() else { continue }
             new.append(made)
             guard may(HKSeriesType.workoutRoute()) else { continue }
             let session = entries.lazy.compactMap { e -> Workout? in if case .workout(let s) = e.content, s.start < w.endTs, w.startTs < s.end { s } else { nil } }.first
             if let route = session?.route.flatMap(Route.init(packed:)), route.points.count > 1 {
                 let b = HKWorkoutRouteBuilder(healthStore: store, device: nil)
-                try await b.insertRouteData(route.points.map { CLLocation(coordinate: .init(latitude: $0.lat, longitude: $0.lon), altitude: $0.alt, horizontalAccuracy: 10, verticalAccuracy: 10, timestamp: $0.t.date) })
+                try await b.insertRouteData(route.points.map { CLLocation(coordinate: .init(latitude: $0.lat, longitude: $0.lon), altitude: $0.alt, horizontalAccuracy: 10, verticalAccuracy: 10, timestamp: $0.t.moment) })
                 try await b.finishRoute(with: made, metadata: mark)
             }
         }

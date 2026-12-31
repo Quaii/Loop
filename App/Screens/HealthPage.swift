@@ -142,7 +142,7 @@ struct BodyPage: View {
 
     /// One value off for one night happens to everyone about once a week, just by chance. It is named, but nothing is made of it.
     private func words(_ s: HealthSummary?, _ day: Date) -> (large: String, small: String) {
-        guard let s, let r = model.days[day] else { return (Calendar.current.isDateInToday(day) || model.days.isEmpty ? tr("No night yet") : tr("No results for this day."), "") }
+        guard let s, let r = model.days[day] else { return (Calendar.current.isDateInToday(day) || model.days.isEmpty ? tr("No night yet") : model.emptyDay(day), "") }
         if s.outside.count > 1 { return (tr("\(s.outside.count) values are unusual"), s.outside.map(\.shortName).formatted(.list(type: .and).locale(AppLanguage.current.locale))) }
         if picked == nil, let c = model.slowChange { return (tr("A slow change this week"), tr("\(c.shortNames), against the weeks before")) }
         if let v = s.outside.first, let now = v.value(r), let range = model.range(v, before: day) {

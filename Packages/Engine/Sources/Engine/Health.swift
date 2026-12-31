@@ -30,6 +30,9 @@ public actor Health {
     /// What a band had recorded before it was connected here, and what the person said about it.
     public internal(set) var claims: [String: Claim] = [:]
 
+    /// Where the phone was. Nil until it was asked for, as with the sample.
+    public internal(set) var zones: Zones?
+
     public init(folder: URL) throws {
         self.folder = folder
         Self.mend(folder)
@@ -156,6 +159,7 @@ public actor Health {
         person = Self.read(Person.self, folder, "person") ?? person
         corrections = Self.read([String: Correction].self, folder, "corrections") ?? corrections
         families = Self.read([String: String].self, folder, "bands") ?? families
+        try? joinZones()
     }
 
     public func set(_ w: Wishes) async throws {

@@ -112,6 +112,9 @@ Version 0.45, taken from the code. Every new version updates this list.
 - Asks again for a part of the history that arrives damaged or with gaps, before the band erases it
 - Gives recordings their real time when the band's clock started anew after an empty battery (untried on a real band)
 - Says in the introduction and on its page if the band's firmware keeps the recordings from other apps, or until when it still sends them
+- Every day keeps the time zone it was spent in, also after a trip
+- Days and nights without results say why, if the band knows: not arrived yet, not worn, or an empty battery
+- Sets the time again when the band loses it while connected (untried on a real band)
 - Pull a first page down to sync. On Today the ring of the battery shows it
 - Battery, charging, whether it is worn, and the firmware version below its name
 - "How is my band doing?" with what is wrong and what to do

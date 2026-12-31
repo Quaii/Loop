@@ -157,6 +157,23 @@ final class LossTests: XCTestCase {
         XCTAssertEqual(ClockRestart.adding(50, now: t + 61, to: a).count, 2); XCTAssertEqual(ClockRestart.adding(t, now: t, to: a), a)
     }
 
+    func testATimeLostWhileConnectedIsSetAgain() {
+        for family in DeviceFamily.allCases {
+            let b = FakeBand(family, stored: Array(1_789_999_000..<1_789_999_040), clock: 1_790_000_000); var (s, a) = start(b)
+            run(&s, b, a, until: now + 60)
+            func sets() -> Int { b.heard.filter { $0 == Command.setClock.rawValue }.count }
+            let before = sets(); XCTAssertGreaterThan(before, 0)
+            b.clock = 500
+            func lose() -> [UInt8] { b.wrap(48, 0, 13, [0, 0xF4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]) }
+            run(&s, b, s.received(lose(), now: now), until: now + 5)
+            let after = sets(); XCTAssertGreaterThan(after, before, "\(family)")
+            XCTAssertEqual(s.facts.restarts?.last?.band, 500, "\(family)")
+            // Said over and over, it isn't answered each time.
+            for _ in 0..<5 { run(&s, b, s.received(lose(), now: now), until: now + 1) }
+            XCTAssertEqual(sets(), after)
+        }
+    }
+
     func testTheLock() {
         func facts(_ firmware: String) -> Facts { var f = Facts(); f.firmware = firmware; return f }
         XCTAssertEqual(["50.35.3.0", "50.41.1.0", "50.42.0.0", "50.44.1.0", "51.1.0.0", "41.17.6.0", ""].map { facts($0).canLock }, [false, false, true, true, true, false, false])

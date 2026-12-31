@@ -15286,6 +15286,77 @@
         }
       }
     },
+    "Band not worn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Band not worn"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Band nicht getragen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bracelet non porté"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulsera sin poner"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulseira não usada"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opaska nienoszona"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браслет не носили"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار لم يُرتدَ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未佩戴手环"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンド未装着"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드를 차지 않음"
+          }
+        }
+      }
+    },
     "Band on": {
       "extractionState": "manual",
       "localizations": {
@@ -25936,6 +26007,77 @@
         }
       }
     },
+    "Days and nights without results say why, if the band knows: not arrived yet, not worn, or an empty battery.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days and nights without results say why, if the band knows: not arrived yet, not worn, or an empty battery."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage und Nächte ohne Ergebnisse sagen, warum, wenn das Band es weiß: noch nicht angekommen, nicht getragen oder Akku leer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les jours et les nuits sans résultats disent pourquoi, si le bracelet le sait : pas encore arrivés, bracelet non porté ou batterie vide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los días y las noches sin resultados dicen por qué, si la pulsera lo sabe: aún no ha llegado, no la llevabas o la batería estaba agotada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dias e noites sem resultados dizem o motivo, se a pulseira souber: ainda não chegou, não foi usada ou bateria vazia."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dni i noce bez wyników mówią dlaczego, jeśli opaska to wie: jeszcze nie dotarły, nie była noszona albo bateria była pusta."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дни и ночи без результатов объясняют причину, если браслет её знает: ещё не пришло, браслет не носили или батарея была разряжена."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام والليالي بلا نتائج توضح السبب إن كان السوار يعرفه: لم تصل بعد، أو لم يُرتدَ السوار، أو كانت البطارية فارغة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有结果的日子和夜晚会说明原因（如果手环知道）：尚未传来、未佩戴或没电。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果のない日や夜は、バンドにわかる場合は理由を表示します。まだ届いていない、着けていなかった、電池切れのどれかです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결과가 없는 낮과 밤은 밴드가 알면 이유를 알려 줘요. 아직 도착하지 않음, 차지 않음, 배터리 없음."
+          }
+        }
+      }
+    },
     "Days compared": {
       "extractionState": "manual",
       "localizations": {
@@ -31683,6 +31825,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "매일 자동으로"
+          }
+        }
+      }
+    },
+    "Every day keeps the time zone you spent it in, so your older nights stay where they were after a trip.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every day keeps the time zone you spent it in, so your older nights stay where they were after a trip."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Tag behält die Zeitzone, in der du ihn verbracht hast. So bleiben ältere Nächte nach einer Reise, wo sie waren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque jour garde le fuseau horaire où vous l'avez passé : après un voyage, vos nuits plus anciennes restent à leur place."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada día conserva la zona horaria en la que lo pasaste, así tus noches anteriores siguen en su sitio después de un viaje."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada dia mantém o fuso horário em que você o passou, então suas noites antigas ficam no lugar depois de uma viagem."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każdy dzień zachowuje strefę czasową, w której minął, więc starsze noce po podróży zostają na swoim miejscu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каждый день сохраняет часовой пояс, в котором вы его провели, поэтому после поездки прошлые ночи остаются на своих местах."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتفظ كل يوم بالمنطقة الزمنية التي قضيته فيها، فتبقى لياليك السابقة في مكانها بعد السفر."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每一天都会保留你当时所在的时区，旅行之后，以前的夜晚不会移位。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの日も過ごした場所のタイムゾーンのまま残るので、旅行の後も以前の夜はずれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하루하루가 보냈던 곳의 시간대를 유지해서, 여행 후에도 지난 밤들이 그대로 있어요."
           }
         }
       }
@@ -43757,6 +43970,77 @@
         }
       }
     },
+    "If the band loses the time while it is connected, Loop sets it again right away.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the band loses the time while it is connected, Loop sets it again right away."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verliert das Band die Uhrzeit, während es verbunden ist, stellt Loop sie sofort wieder ein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si le bracelet perd l'heure pendant qu'il est connecté, Loop la règle aussitôt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si la pulsera pierde la hora mientras está conectada, Loop la ajusta enseguida."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se a pulseira perder a hora enquanto está conectada, o Loop acerta de novo na hora."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli opaska zgubi czas podczas połączenia, Loop od razu go ustawia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если браслет собьёт время, пока подключён, Loop сразу установит его снова."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا فقد السوار الوقت وهو متصل، يضبطه Loop من جديد فورًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手环在连接期间丢失时间时，Loop 会马上重新设置。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続中にバンドの時刻が失われると、Loop がすぐに合わせ直します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결된 동안 밴드가 시간을 잃으면 Loop가 바로 다시 맞춰요."
+          }
+        }
+      }
+    },
     "If the steps are always too many or too few: walk 1,000 steps and see how many are added. With 1,250, set 80 %.": {
       "extractionState": "manual",
       "localizations": {
@@ -43966,6 +44250,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "이전에 다른 iPhone에서 Loop를 사용했다면."
+          }
+        }
+      }
+    },
+    "If you wore the band, everything is still on it and comes with the next sync.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you wore the band, everything is still on it and comes with the next sync."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du das Band getragen hast, ist alles noch darauf und kommt mit dem nächsten Sync."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous portiez le bracelet, tout y est encore et arrivera à la prochaine synchronisation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si llevabas la pulsera, todo sigue en ella y llegará con la próxima sincronización."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se você usou a pulseira, tudo ainda está nela e chega na próxima sincronização."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli opaska była na nadgarstku, wszystko nadal na niej jest i dotrze przy następnej synchronizacji."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если вы носили браслет, всё ещё хранится на нём и придёт при следующей синхронизации."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا كنت ترتدي السوار، فكل شيء ما زال عليه وسيصل مع المزامنة التالية."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你戴着手环，数据都还在手环里，下次同步时就会传来。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドを着けていたなら、記録はすべてバンドに残っていて、次の同期で届きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드를 차고 있었다면 모두 밴드에 남아 있고 다음 동기화 때 도착해요."
           }
         }
       }
@@ -63917,6 +64272,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "의료 검사가 아니에요"
+          }
+        }
+      }
+    },
+    "Not arrived yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not arrived yet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht angekommen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore arrivé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no ha llegado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não chegou"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeszcze nie dotarło"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё не пришло"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يصل بعد"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未传来"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ届いていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 도착하지 않았어요"
           }
         }
       }
@@ -92818,6 +93244,77 @@
         }
       }
     },
+    "The band records nothing while its battery is empty.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The band records nothing while its battery is empty."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit leerem Akku zeichnet das Band nichts auf."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bracelet n'enregistre rien quand sa batterie est vide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pulsera no graba nada con la batería agotada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pulseira não grava nada com a bateria vazia."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opaska niczego nie nagrywa, gdy bateria jest pusta."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С разряженной батареей браслет ничего не записывает."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يسجل السوار شيئًا عندما تكون بطاريته فارغة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手环没电时不会记录任何数据。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電池が切れている間、バンドは何も記録しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배터리가 비어 있으면 밴드는 아무것도 기록하지 않아요."
+          }
+        }
+      }
+    },
     "The band refused the connection. Close the WHOOP app, remove the band from the Bluetooth settings of this iPhone, and tap the band until its light blinks blue. Then try again.": {
       "extractionState": "manual",
       "localizations": {
@@ -93954,6 +94451,219 @@
         }
       }
     },
+    "The band was off your wrist for most of this night.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The band was off your wrist for most of this night."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Band war die meiste Zeit dieser Nacht nicht an deinem Handgelenk."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bracelet n'était pas à votre poignet la plus grande partie de la nuit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pulsera no estuvo en tu muñeca la mayor parte de esta noche."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pulseira ficou fora do seu pulso na maior parte desta noite."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przez większość tej nocy opaski nie było na nadgarstku."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Большую часть этой ночи браслета не было на руке."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يكن السوار على معصمك معظم هذه الليلة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一晚手环大多不在你的手腕上。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この夜の大半、バンドは手首から外れていました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 밤 대부분 밴드가 손목에 없었어요."
+          }
+        }
+      }
+    },
+    "The band was off your wrist for most of this time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The band was off your wrist for most of this time."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Band war die meiste Zeit nicht an deinem Handgelenk."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bracelet n'était pas à votre poignet la plupart du temps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pulsera no estuvo en tu muñeca la mayor parte de este tiempo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pulseira ficou fora do seu pulso na maior parte desse tempo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przez większość tego czasu opaski nie było na nadgarstku."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Большую часть этого времени браслета не было на руке."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يكن السوار على معصمك معظم هذا الوقت."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这段时间手环大多不在你的手腕上。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この時間の大半、バンドは手首から外れていました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 시간 대부분 밴드가 손목에 없었어요."
+          }
+        }
+      }
+    },
+    "The band's battery was empty this night.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The band's battery was empty this night."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Akku des Bands war in dieser Nacht leer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La batterie du bracelet était vide cette nuit-là."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La batería de la pulsera estaba agotada esta noche."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bateria da pulseira estava vazia nesta noite."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tej nocy bateria opaski była pusta."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В эту ночь батарея браслета была разряжена."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كانت بطارية السوار فارغة في هذه الليلة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一晚手环没电了。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この夜、バンドの電池は切れていました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 밤에 밴드 배터리가 비어 있었어요."
+          }
+        }
+      }
+    },
     "The band's firmware keeps its recordings from other apps. The live heart rate may still work, the history doesn't.": {
       "extractionState": "manual",
       "localizations": {
@@ -94234,6 +94944,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "오늘 화면의 배터리가 설정에서와 같은 링으로 바뀌었습니다."
+          }
+        }
+      }
+    },
+    "The battery was empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The battery was empty"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Akku war leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La batterie était vide"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La batería estaba agotada"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bateria estava vazia"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bateria była pusta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Батарея была разряжена"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كانت البطارية فارغة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电量已耗尽"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電池が切れていました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배터리가 비어 있었어요"
           }
         }
       }
@@ -96506,6 +97287,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "한 날 %lld일과 안 한 날 %lld일 뒤의 밤을 비교합니다. 흐린 값은 우연일 수 있습니다."
+          }
+        }
+      }
+    },
+    "The night hasn't arrived from the band yet. It comes with the next sync.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The night hasn't arrived from the band yet. It comes with the next sync."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Nacht ist noch nicht vom Band angekommen. Sie kommt mit dem nächsten Sync."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nuit n'est pas encore arrivée du bracelet. Elle viendra avec la prochaine synchronisation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La noche aún no ha llegado de la pulsera. Vendrá con la próxima sincronización."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A noite ainda não chegou da pulseira. Ela vem na próxima sincronização."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noc jeszcze nie dotarła z opaski. Pojawi się przy następnej synchronizacji."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ночь ещё не пришла с браслета. Она придёт при следующей синхронизации."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تصل الليلة من السوار بعد. ستصل مع المزامنة التالية."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一晚的数据还没从手环传来，下次同步时就会到。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この夜の記録はまだバンドから届いていません。次の同期で届きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 밤의 기록이 아직 밴드에서 오지 않았어요. 다음 동기화 때 도착해요."
           }
         }
       }

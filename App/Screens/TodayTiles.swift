@@ -53,20 +53,38 @@ extension Model {
 
     /// Why a score is missing. Nil when it is there.
     func reason(_ score: Score, on day: Date) -> String? {
+        if days[day] == nil, let why = whyMissing(day), strap.paired != nil {
+            switch why {
+            case .onItsWay: return tr("If you wore the band, everything is still on it and comes with the next sync.")
+            case .notWorn: return tr("The band was off your wrist for most of this time.")
+            case .flat: return tr("The band records nothing while its battery is empty.")
+            }
+        }
         guard let r = days[day] else { return Calendar.current.isDateInToday(day) ? strap.paired == nil ? tr("No band is connected.") : tr("The band hasn't sent anything from today yet.") : tr("The band has no recording of this day.") }
         guard score.value(r) == nil else { return nil }
         if r.isRunning(), score == .sleep || score == .recovery { return tr("It comes when you have been up for a while.") }
         if r.night == nil, score == .sleep || score == .recovery, Calendar.current.isDateInToday(day), Calendar.current.component(.hour, from: .now) < 11 { return tr("The night isn't over yet.") }
         switch score {
-        case .sleep: return tr("No night was found. The band has to be worn while you sleep, and charged.")
-        case .recovery:
-            if r.daily.totalSleepMin == nil { return tr("Recovery needs a night with the band on.") }
-            if r.daily.avgHrv == nil { return tr("There were too few clean heartbeats this night. Wear the band a little tighter.") }
-            let left = 4 - days.values.filter { $0.day < r.day && $0.daily.avgHrv != nil }.count
-            return left > 0 ? tr("It compares you with yourself. Nights still needed: \(left)") : nil
+        case .sleep, .recovery:
+            if r.night == nil, let why = whyMissing(day, night: true) {
+                switch why {
+                case .onItsWay: return tr("The night hasn't arrived from the band yet. It comes with the next sync.")
+                case .notWorn: return tr("The band was off your wrist for most of this night.")
+                case .flat: return tr("The band's battery was empty this night.")
+                }
+            }
+            if score == .recovery { return whyNoRecovery(r) }
+            return tr("No night was found. The band has to be worn while you sleep, and charged.")
         case .strain: return tr("There is too little heart rate from this day.")
         case .stress: return tr("It takes about four quiet hours awake to know your calm pulse.")
         }
+    }
+
+    private func whyNoRecovery(_ r: DayRecord) -> String? {
+        if r.daily.totalSleepMin == nil { return tr("Recovery needs a night with the band on.") }
+        if r.daily.avgHrv == nil { return tr("There were too few clean heartbeats this night. Wear the band a little tighter.") }
+        let left = 4 - days.values.filter { $0.day < r.day && $0.daily.avgHrv != nil }.count
+        return left > 0 ? tr("It compares you with yourself. Nights still needed: \(left)") : nil
     }
 }
 

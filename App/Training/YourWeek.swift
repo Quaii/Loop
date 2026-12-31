@@ -19,7 +19,7 @@ extension WeekGoal {
 }
 
 extension Model {
-    private func number(_ d: Date) -> Int { let t = Int(d.timeIntervalSince1970) + 43_200; return Vault.day(t + Health.offset(t)) }
+    private func number(_ d: Date) -> Int { Vault.day(key: Model.key(d)) ?? 0 }
 
     /// The days a goal is judged by, back to a month before `day`.
     func course(_ kind: WeekGoal.Kind, _ habit: String? = nil, until day: Date) -> WeekGoal.Course {

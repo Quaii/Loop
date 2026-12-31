@@ -89,6 +89,7 @@ extension Health {
         // A band that was connected meanwhile is still known.
         families = (Self.read([String: String].self, folder, "bands") ?? [:]).merging(bands) { a, _ in a }; try write(families, "bands")
         claims = (Self.read([String: Claim].self, folder, "claims") ?? [:]).merging(answers) { _, b in b }; try write(claims, "claims")
+        try joinZones()
         try mark(Set(old))
     }
 

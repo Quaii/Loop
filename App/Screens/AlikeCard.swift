@@ -52,7 +52,7 @@ extension Model {
         let evening = Calendar.current.date(byAdding: .day, value: -1, to: day) ?? day
         if (workouts(on: evening) + workouts(on: day)).contains(where: { $0.endTs < night.lowerBound && night.lowerBound - $0.endTs < 3 * 3_600 }) { return Habits.name("lateWorkout") }
         if caffeine(at: night.lowerBound.date) >= 40 { return Habits.name("lateCaffeine") }
-        if let c = bodyClock, Int((Double(night.lowerBound) - day.timeIntervalSince1970) / 60) - c.asleep >= 75 { return tr("Late to bed") }
+        if let c = bodyClock, Int(night.lowerBound.date.timeIntervalSince(day) / 60) - c.asleep >= 75 { return tr("Late to bed") }
         return nil
     }
 

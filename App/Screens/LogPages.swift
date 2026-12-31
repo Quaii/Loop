@@ -13,7 +13,7 @@ enum Mass {
     static func short(_ kg: Double) -> String { let v = (shown(kg) * 10).rounded() / 10; return text(kg, v == v.rounded() ? 0 : 1) }
 }
 
-extension Entry { var date: Date { Date(timeIntervalSince1970: Double(at)) } }
+extension Entry { var date: Date { at.date } }
 
 /// Entered values over time.
 struct EntryLine: View {
@@ -118,7 +118,7 @@ extension Model {
         return all.isEmpty ? nil : all.reduce(0, +)
     }
     /// How much caffeine is still in the body.
-    func caffeine(at: Date) -> Double { Caffeine.left(entries.filter { $0.at > Int(at.timeIntervalSince1970) - 172_800 }.compactMap { e in if case .caffeine(let mg) = e.content { (at: e.at, mg: Double(mg)) } else { nil } }, at: Int(at.timeIntervalSince1970)) }
+    func caffeine(at: Date) -> Double { Caffeine.left(entries.filter { $0.at > at.recorded - 172_800 }.compactMap { e in if case .caffeine(let mg) = e.content { (at: e.at, mg: Double(mg)) } else { nil } }, at: Int(at.timeIntervalSince1970)) }
 }
 
 struct DrinksPage: View {

@@ -77,7 +77,7 @@ struct EditDay: View {
         .task {
             guard !isReady else { return }
             isReady = true
-            if let n = now.night { asleep = Date(timeIntervalSince1970: Double(n.lowerBound)); awake = Date(timeIntervalSince1970: Double(n.upperBound)) }
+            if let n = now.night { asleep = n.lowerBound.date; awake = n.upperBound.date }
             else { asleep = day.addingTimeInterval(-3_600); awake = day.addingTimeInterval(7 * 3_600) }
             lay = now.bed?.lay?.date ?? asleep; up = now.bed?.up?.date ?? awake
             // A time found by itself can lie a little beyond the night.
@@ -92,7 +92,7 @@ struct EditDay: View {
     /// Only what was really changed is kept, so that the rest still follows the recordings.
     private func save() {
         let night = seconds(asleep, awake), isNew = now.night.map { abs($0.lowerBound - night.lowerBound) >= 60 || abs($0.upperBound - night.upperBound) >= 60 } ?? true
-        let from = Int(lay.timeIntervalSince1970), to = Int(up.timeIntervalSince1970), old = now.bed
+        let from = lay.recorded, to = up.recorded, old = now.bed
         correct { c in
             if isNew { c.night = night }
             if abs((old?.lay ?? night.lowerBound) - from) >= 60 { c.lay = from }
@@ -102,7 +102,7 @@ struct EditDay: View {
 
     private var nightRange: ClosedRange<Date> { day.addingTimeInterval(-12 * 3_600)...max(min(day.addingTimeInterval(18 * 3_600), .now), day) }
     private var dayRange: ClosedRange<Date> { day...max(min(day.addingTimeInterval(86_399), .now), day) }
-    private func seconds(_ a: Date, _ b: Date) -> Range<Int> { let s = Int(a.timeIntervalSince1970); return s..<max(s + 1, Int(b.timeIntervalSince1970)) }
+    private func seconds(_ a: Date, _ b: Date) -> Range<Int> { let s = a.recorded; return s..<max(s + 1, b.recorded) }
 
     private func correct(_ change: @escaping (inout Correction) -> Void) {
         Task {
@@ -128,7 +128,7 @@ private struct TimesEditor<Row: View>: View {
                 HStack(spacing: 5) { t.monospacedDigit(); Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Color.soft).rotationEffect(.degrees(isOpen ? 180 : 0)) }.frame(minHeight: 30).contentShape(.rect)
             }.buttonStyle(.plain).accessibilityHint("Change the times")) }
             if isOpen {
-                let start = Int(from.timeIntervalSince1970), new = start..<max(start + 1, Int(to.timeIntervalSince1970))
+                let start = from.recorded, new = start..<max(start + 1, to.recorded)
                 DatePicker("Start", selection: $from, in: range)
                 DatePicker("End", selection: $to, in: range)
                 Button("Save") { withAnimation(.quick) { isOpen = false }; save(new) }.fontWeight(.semibold).buttonStyle(.borderless).frame(minHeight: 34).disabled(to <= from || !length.contains(new.count) || new == time || !isFree(new))

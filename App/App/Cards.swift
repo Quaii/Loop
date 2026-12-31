@@ -148,7 +148,7 @@ enum AlwaysShown: String, CaseIterable {
                 let v = r.flatMap(Score.recovery.value), tone = v.map { v in switch Scale.recovery(v) { case .high: "green"; case .medium: "yellow"; case .low: "pulse" } }
                 return .init(icon: "arrow.clockwise.heart.fill", name: tr("Recovery"), text: v.map { "\($0.digits(0)) %" } ?? "–", tone: tone ?? "green")
             case .steps: return .init(icon: "figure.walk", name: tr("Steps"), text: r?.daily.steps.map { Double($0).digits(0) } ?? "–", tone: "steps")
-            case .energy: return .init(icon: "battery.75percent", name: tr("Energy left"), text: r.flatMap { EnergyDay($0, dayStart: Int(day.timeIntervalSince1970), now: Int(Date.now.timeIntervalSince1970)) }.map { "\($0.now.digits(0)) %" } ?? "–", tone: "energy")
+            case .energy: return .init(icon: "battery.75percent", name: tr("Energy left"), text: r.flatMap { EnergyDay($0, dayStart: day.recorded, now: Int(Date.now.timeIntervalSince1970)) }.map { "\($0.now.digits(0)) %" } ?? "–", tone: "energy")
             case .pulse: return .init(icon: "heart.fill", name: tr("Heart rate"), text: beat.map(String.init) ?? "–", tone: "pulse")
             default: return .init(icon: "bolt.fill", name: tr("Strain"), text: r.flatMap(Score.strain.value)?.digits(1) ?? "–", tone: "strain")
             }
