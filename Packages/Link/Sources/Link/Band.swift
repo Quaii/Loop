@@ -468,7 +468,10 @@ extension Band: CBCentralManagerDelegate, CBPeripheralDelegate {
             paired?.model = model
             handlers.paired(paired!)
         default:
-            for f in parts[c.uuid]?.feed(b) ?? [] { run { $0.received(f, now: $1) } }
+            guard let part = parts[c.uuid] else { return }
+            let drops = part.headerChecksumDrops + part.belowMinimumLengthDrops, all = part.feed(b)
+            if part.headerChecksumDrops + part.belowMinimumLengthDrops > drops { session?.skipped() }
+            for f in all { run { $0.received(f, now: $1) } }
         }
     }
 }

@@ -24,6 +24,7 @@ struct BandPage: View {
                 Text(trouble)
                 if strap.state == .refused { ShareLink(item: strap.report) { Text("Share the connection log") }.choiceRow() }
             } }
+            else if let warning = strap.paired?.facts.warning { SettingsSection { Text(warning) } }
             if let o = model.older { OlderRows(older: o) }
             if let band = strap.paired, !isFinding { known(band) } else { BandFinder() }
         }

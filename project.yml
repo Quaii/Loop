@@ -30,7 +30,7 @@ targets:
   Pulse:
     type: application
     platform: iOS
-    sources: [App, Shared, AppIcons, {path: NOTICE, buildPhase: resources}, {path: LICENSE, buildPhase: resources}, {path: Licenses/OpenStrap-LICENSE.txt, buildPhase: resources}, {path: Licenses/whoop-formulas-LICENSE.txt, buildPhase: resources}, {path: Licenses/Atria-LICENSE.txt, buildPhase: resources}, Localization/Localizable.xcstrings, Localization/iPhone/InfoPlist.xcstrings, Localization/iPhone/AppShortcuts.xcstrings]
+    sources: [App, Shared, AppIcons, {path: NOTICE, buildPhase: resources}, {path: LICENSE, buildPhase: resources}, {path: Licenses/OpenStrap-LICENSE.txt, buildPhase: resources}, {path: Licenses/whoop-formulas-LICENSE.txt, buildPhase: resources}, {path: Licenses/Atria-LICENSE.txt, buildPhase: resources}, {path: Licenses/OpenHoop-LICENSE.txt, buildPhase: resources}, Localization/Localizable.xcstrings, Localization/iPhone/InfoPlist.xcstrings, Localization/iPhone/AppShortcuts.xcstrings]
     dependencies:
       - package: Engine
       - package: Analytics

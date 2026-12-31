@@ -243,6 +243,10 @@ final class SampleStrap: Strap {
     private static var band: Paired {
         var p = Paired(peripheral: found.id, family: found.family.rawValue, name: tr("Sample band"), id: "sample", model: "5.0")
         p.facts.battery = 76; p.facts.charging = false; p.facts.worn = true; p.facts.firmware = "50.35.3.0"
+        #if targetEnvironment(simulator)
+        // To look at what a band with a lock shows, with `-sampleLock closed` or `open`.
+        if let lock = UserDefaults.standard.string(forKey: "sampleLock") { p.facts.firmware = "50.44.1.0"; p.facts.locked = lock == "closed"; p.facts.passEnds = lock == "open" ? .now.addingTimeInterval(31 * 86_400) : nil }
+        #endif
         p.facts.pack = 57; p.facts.packSeen = .distantFuture; p.facts.charging = true
         return p
     }

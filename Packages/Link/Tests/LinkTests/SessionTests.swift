@@ -5,10 +5,10 @@ import XCTest
 /// A band made of code. It keeps records until they are acknowledged, like a real one.
 final class FakeBand {
     let family: DeviceFamily, at: Int
-    var stored: [Int], perRound = 3, perPart = 40, clock: Int?, out: [[UInt8]] = [], heard: [UInt8] = [], silentAfter = Int.max, takesShort = true
+    var stored: [Int], perRound = 3, perPart = 40, clock: Int?, out: [[UInt8]] = [], heard: [UInt8] = [], silentAfter = Int.max, takesShort = true, step = 1, onlyEndAgain = false
     /// The last thing each command carried, and the commands it turns down.
     var bodies: [UInt8: [UInt8]] = [:], refuses: Set<UInt8> = []
-    private var offered = 0, left = 0, parts = 0
+    private var offered = 0, left = 0, parts = 0, pending = 0
 
     init(_ family: DeviceFamily, stored: [Int], clock: Int? = nil) { self.family = family; self.stored = stored; self.clock = clock; at = family == .whoop5 ? 8 : 4 }
 
@@ -22,6 +22,8 @@ final class FakeBand {
         var f = stride(from: 0, to: hex.count, by: 2).map { UInt8(String(hex[$0...$0 + 1]), radix: 16)! }
         let u = family == .whoop5 ? 15 : 11
         for (i, b) in le(t).enumerated() { f[u + i] = b }
+        // A 5.0 numbers its records.
+        if family == .whoop5 { for (i, b) in le(t * step).enumerated() { f[11 + i] = b } }
         let c = crc32(f, at, f.count - 4)
         for i in 0..<4 { f[f.count - 4 + i] = UInt8(truncatingIfNeeded: c >> (8 * UInt32(i))) }
         return f
@@ -31,7 +33,9 @@ final class FakeBand {
     func offer() {
         guard left > 0, !stored.isEmpty, parts < silentAfter else { if parts < silentAfter { out.append(meta(3, [UInt8](repeating: 0, count: 14))) }; return }
         left -= 1; parts += 1; offered = min(perPart, stored.count)
-        out += stored.prefix(offered).map(record)
+        // Some bands may not repeat the records of a part that is still waiting for its answer.
+        if pending == 0 { out += stored.prefix(offered).map(record) }
+        pending = 0
         out.append(meta(2, le(stored[offered - 1]) + [0, 0] + (family == .whoop5 ? [0, 0, 0, 0] : [0, 0, 0, 0]) + le(stored[offered - 1]) + [7, 7, 7, 7]))
     }
 
@@ -48,6 +52,7 @@ final class FakeBand {
             if family == .whoop4, takesShort || f.count == 20 { clock = (0..<4).reduce(0) { $0 | Int(body[$1]) << (8 * $1) } }
             say([])
         case 11: if let clock { say(le(clock) + [0, 0]) }
+        case 20: left = 0; if onlyEndAgain { pending = offered }; offered = 0; say([0])
         case 22: left = perRound; out.append(meta(1, [UInt8](repeating: 0, count: 14))); offer()
         case 23:
             XCTAssertEqual(Array(body[5..<9]), [7, 7, 7, 7])

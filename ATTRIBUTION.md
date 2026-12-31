@@ -13,6 +13,7 @@ Loop is an independent, unofficial project. It is not affiliated with, endorsed 
 - `Packages/Engine/Sources/Engine/NightAfter.swift` is written new. The idea and the limits follow NOOP Forge's `SessionEcho.swift`.
 - `Packages/Engine/Sources/Engine/Import/Columns.swift` is the table of translated column names from NOOP Forge's `CSVParsing.swift`.
 - `Packages/Link/Sources/Link/Clock` holds three unchanged files from NOOP Forge's `StrandCore`: `StrapClockExchange.swift`, `StrapClockVerdict.swift` and `ClockPolicy.swift`.
+- `Packages/Link/Sources/Link/History.swift` and the part of `Session.swift` that asks again for damaged history are written new in Swift after **OpenHoop** (DarioDML/OpenHoop, its folder `packages`, Apache License 2.0): `clockRestart.ts` and `damagedHistory.ts` of commit 17b04af.
 - `Packages/Engine/Sources/Engine/Stress.swift` is written new, but its curve and the two edges between low, medium and high follow NOOP Forge's `DaytimeStress.swift`.
 - The two recorded frames in `Packages/Link/Tests/LinkTests/Records.swift` come from NOOP Forge's test captures.
 - The pictures of the bands and of the battery pack in `App/Band/Bands.xcassets` belong to WHOOP, Inc. All rights stay with WHOOP. They are **not** covered by this project's license, which gives nobody a right to use them.

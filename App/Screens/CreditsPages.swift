@@ -7,6 +7,7 @@ struct CreditsPage: View {
     private static let others = [
         Maker(user: "DX23876", project: "noop_forge", part: "Protocol and calculations"), Maker(user: "b-nnett", project: "goose", part: "WHOOP 5.0 and MG"),
         Maker(user: "johnmiddleton12", project: "my-whoop", part: "WHOOP 4.0"), Maker(user: "OpenStrap", project: "edge", part: "Reading the ECG"), Maker(user: "majcheradam", project: "whoop-formulas", part: "Formulas of the scores"), Maker(user: "kbank918", project: "BioLog", part: "Strain and regularity"), Maker(user: "gdorgian", project: "aura", part: "Sleep stages and steps"),
+        Maker(user: "DarioDML", project: "OpenHoop", part: "Safe syncing"),
     ]
 
     var body: some View {
@@ -70,7 +71,7 @@ private struct Sign: View {
 /// Which license each part is under. A tap opens its whole text.
 struct LicensesPage: View {
     private enum License: String {
-        case polyform = "PolyForm Noncommercial", mit = "MIT", openData = "CC BY 4.0"
+        case polyform = "PolyForm Noncommercial", mit = "MIT", apache = "Apache 2.0", openData = "CC BY 4.0"
     }
     private struct Work: Identifiable {
         let name: String, by: String, user: String?, license: License, file: String?, use: LocalizedStringKey
@@ -87,6 +88,7 @@ struct LicensesPage: View {
         Work(name: "whoop-formulas", by: "@majcheradam", user: "majcheradam", license: .mit, file: "whoop-formulas-LICENSE.txt", use: "Formulas of the scores"),
         Work(name: "Aura", by: "@gdorgian", user: "gdorgian", license: .polyform, file: "LICENSE", use: "Sleep stages and steps",
              notice: [noop, "Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop", "Required Notice: Copyright 2026 gdorgian (Aura) – https://github.com/gdorgian/aura – https://x.com/Busy__K"]),
+        Work(name: "OpenHoop", by: "@DarioDML", user: "DarioDML", license: .apache, file: "OpenHoop-LICENSE.txt", use: "Safe syncing"),
         Work(name: "Zhoop", by: "@hackyguru", user: "hackyguru", license: .polyform, file: "LICENSE", use: "Its icon on the import page", notice: [noop]),
         Work(name: "Atria", by: "@adidshaft", user: "adidshaft", license: .mit, file: "Atria-LICENSE.txt", use: "Its icon on the import page"),
         Work(name: "Open-Meteo", by: "open-meteo.com", user: nil, license: .openData, file: nil, use: "Weather"),

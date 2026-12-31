@@ -109,6 +109,9 @@ Version 0.45, taken from the code. Every new version updates this list.
 - WHOOP 4.0, 5.0 and MG, with battery pack
 - Syncs by itself when near, also while the app is closed
 - Says when nothing has arrived for half a day, also after the app was swiped away (with the battery message on)
+- Asks again for a part of the history that arrives damaged or with gaps, before the band erases it
+- Gives recordings their real time when the band's clock started anew after an empty battery (untried on a real band)
+- Says in the introduction and on its page if the band's firmware keeps the recordings from other apps, or until when it still sends them
 - Pull a first page down to sync. On Today the ring of the battery shows it
 - Battery, charging, whether it is worn, and the firmware version below its name
 - "How is my band doing?" with what is wrong and what to do

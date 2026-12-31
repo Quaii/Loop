@@ -26,6 +26,11 @@ Aura: https://github.com/gdorgian/aura
   License: PolyForm Noncommercial License 1.0.0 (it is a fork of NOOP, see above)
   Used for: sleep stages, in Packages/Analytics/Sources/Analytics/SleepStagerAura.swift, and the rule for counting steps, in WalkSteps.swift beside it.
 
+OpenHoop: https://github.com/DarioDML/OpenHoop
+  License: Apache License 2.0 (its folder packages), full text in Licenses/OpenHoop-LICENSE.txt
+  Used for: how records from after a restart of the band's clock get their time, and asking again for damaged parts,
+  in Packages/Link/Sources/Link/History.swift and Session.swift. Written anew in Swift.
+
 Weather data by Open-Meteo.com: https://open-meteo.com
   License: CC BY 4.0. Asked for only after a city was picked.
 

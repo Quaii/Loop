@@ -8470,6 +8470,77 @@
         }
       }
     },
+    "After the battery has run empty, the band's clock starts anew. What it records until the next sync now gets its real time instead of being lost.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the battery has run empty, the band's clock starts anew. What it records until the next sync now gets its real time instead of being lost."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach einem leeren Akku beginnt die Uhr des Bands von vorn. Was es bis zum nächsten Sync aufzeichnet, bekommt jetzt seine echte Zeit, statt verloren zu gehen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après une batterie vide, l'horloge du bracelet repart de zéro. Ce qu'il enregistre jusqu'à la synchronisation suivante reçoit maintenant sa vraie heure au lieu d'être perdu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando la batería se agota, el reloj de la pulsera empieza de cero. Lo que graba hasta la siguiente sincronización recibe ahora su hora real en vez de perderse."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois que a bateria acaba, o relógio da pulseira recomeça do zero. O que ela grava até a próxima sincronização agora recebe a hora certa em vez de se perder."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po rozładowaniu baterii zegar opaski zaczyna od nowa. To, co nagra do następnej synchronizacji, dostaje teraz prawdziwy czas, zamiast przepaść."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда батарея садится полностью, часы браслета начинают отсчёт заново. То, что он запишет до следующей синхронизации, теперь получает настоящее время, а не теряется."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد نفاد البطارية تبدأ ساعة السوار من جديد. ما يسجله حتى المزامنة التالية يحصل الآن على وقته الحقيقي بدلًا من أن يضيع."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电量耗尽后，手环的时钟会重新开始。到下次同步之前的记录现在会得到真实时间，而不会丢失。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電池が切れると、バンドの時計は最初からになります。次の同期までの記録は、失われずに正しい時刻が付くようになりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배터리가 다 떨어지면 밴드의 시계가 처음부터 다시 시작돼요. 다음 동기화까지의 기록은 이제 사라지지 않고 실제 시간을 받아요."
+          }
+        }
+      }
+    },
     "After the flight in the time of the place. Seek light in the evening there.": {
       "extractionState": "manual",
       "localizations": {
@@ -43615,6 +43686,77 @@
         }
       }
     },
+    "If a part of the history arrives damaged or with gaps, Loop asks for it again before the band erases it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If a part of the history arrives damaged or with gaps, Loop asks for it again before the band erases it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommt ein Teil des Verlaufs beschädigt oder lückenhaft an, fragt Loop noch einmal danach, bevor das Band ihn löscht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si une partie de l'historique arrive abîmée ou incomplète, Loop la redemande avant que le bracelet ne l'efface."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si una parte del historial llega dañada o con huecos, Loop la pide otra vez antes de que la pulsera la borre."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se uma parte do histórico chega danificada ou com falhas, o Loop pede de novo antes que a pulseira a apague."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli część historii dotrze uszkodzona lub z lukami, Loop prosi o nią ponownie, zanim opaska ją usunie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если часть истории приходит повреждённой или с пропусками, Loop запрашивает её снова, прежде чем браслет её сотрёт."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا وصل جزء من السجل تالفًا أو ناقصًا، يطلبه Loop مرة أخرى قبل أن يمسحه السوار."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果某段历史记录损坏或有缺失，Loop 会在手环删除之前再次请求。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "履歴の一部が壊れていたり抜けていたりすると、バンドが消す前に Loop がもう一度求めます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록 일부가 손상되거나 빠진 채로 오면, 밴드가 지우기 전에 Loop가 다시 요청해요."
+          }
+        }
+      }
+    },
     "If the steps are always too many or too few: walk 1,000 steps and see how many are added. With 1,250, set 80 %.": {
       "extractionState": "manual",
       "localizations": {
@@ -46526,6 +46668,77 @@
         }
       }
     },
+    "It sends its recordings until %@. After that it only goes on once the WHOOP app has been connected to it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It sends its recordings until %@. After that it only goes on once the WHOOP app has been connected to it again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es sendet seine Aufzeichnungen bis %@. Danach geht es erst weiter, wenn die WHOOP-App wieder mit ihm verbunden war."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il envoie ses enregistrements jusqu'au %@. Ensuite, il ne continue qu'après une nouvelle connexion avec l'app WHOOP."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía sus grabaciones hasta el %@. Después solo sigue cuando la app de WHOOP se haya vuelto a conectar con ella."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ela envia as gravações até %@. Depois só continua quando o app do WHOOP se conectar a ela de novo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysyła nagrania do %@. Potem działa dalej dopiero po ponownym połączeniu z aplikacją WHOOP."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Он отправляет записи до %@. После этого он продолжит, только когда к нему снова подключится приложение WHOOP."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرسل تسجيلاته حتى %@. بعد ذلك لا يتابع إلا بعد أن يتصل به تطبيق WHOOP مرة أخرى."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它会发送记录到 %@。之后需要 WHOOP 应用再次连接它才能继续。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@まで記録を送ります。その後は、WHOOP アプリがもう一度接続するまで止まります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@까지 기록을 보내요. 그 뒤에는 WHOOP 앱이 다시 연결되어야 계속돼요."
+          }
+        }
+      }
+    },
     "It starts with the best a night can reach. Then each line takes points away.": {
       "extractionState": "manual",
       "localizations": {
@@ -47236,6 +47449,77 @@
         }
       }
     },
+    "It works now, but its firmware can keep the recordings from other apps later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It works now, but its firmware can keep the recordings from other apps later."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es funktioniert jetzt, aber seine Firmware kann die Aufzeichnungen später vor anderen Apps zurückhalten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il fonctionne pour l'instant, mais son firmware peut plus tard refuser les enregistrements aux autres apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora funciona, pero más adelante su firmware puede negar las grabaciones a otras apps."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora funciona, mas depois o firmware dela pode negar as gravações a outros apps."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teraz działa, ale jej oprogramowanie może później odmówić nagrań innym aplikacjom."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас он работает, но позже его прошивка может перестать отдавать записи другим приложениям."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل الآن، لكن برنامجه الثابت قد يحجب التسجيلات عن التطبيقات الأخرى لاحقًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在可以使用，但它的固件以后可能不再把记录交给其他应用。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は使えますが、ファームウェアが後でほかのアプリに記録を渡さなくなることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 되지만, 나중에 펌웨어가 다른 앱에 기록을 주지 않을 수 있어요."
+          }
+        }
+      }
+    },
     "Its battery is at %lld %%.": {
       "extractionState": "manual",
       "localizations": {
@@ -47374,6 +47658,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "배터리가 밤새 버티지 못합니다."
+          }
+        }
+      }
+    },
+    "Its firmware keeps the recordings from other apps, so sleep, recovery and strain would stay empty. Only the live heart rate may work. You can still look around and import your WHOOP history.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its firmware keeps the recordings from other apps, so sleep, recovery and strain would stay empty. Only the live heart rate may work. You can still look around and import your WHOOP history."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seine Firmware gibt die Aufzeichnungen nicht an andere Apps weiter, deshalb blieben Schlaf, Erholung und Belastung leer. Nur der Live-Puls geht vielleicht. Du kannst dich trotzdem umsehen und deinen WHOOP-Verlauf importieren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son firmware ne transmet pas les enregistrements aux autres apps : le sommeil, la récupération et l'effort resteraient vides. Seule la fréquence cardiaque en direct peut fonctionner. Vous pouvez quand même explorer l'app et importer votre historique WHOOP."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su firmware no entrega las grabaciones a otras apps, así que el sueño, la recuperación y el esfuerzo quedarían vacíos. Solo puede que funcione el pulso en directo. Aun así puedes echar un vistazo e importar tu historial de WHOOP."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O firmware dela não entrega as gravações a outros apps, então sono, recuperação e esforço ficariam vazios. Talvez só a frequência cardíaca ao vivo funcione. Você ainda pode explorar o app e importar seu histórico do WHOOP."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jej oprogramowanie nie przekazuje nagrań innym aplikacjom, więc sen, regeneracja i obciążenie pozostałyby puste. Może działać tylko tętno na żywo. Nadal możesz się rozejrzeć i zaimportować historię z WHOOP."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Его прошивка не отдаёт записи другим приложениям, поэтому сон, восстановление и нагрузка остались бы пустыми. Возможно, будет работать только текущий пульс. Вы всё равно можете осмотреться и импортировать историю WHOOP."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برنامجه الثابت لا يعطي التسجيلات لتطبيقات أخرى، لذلك سيبقى النوم والتعافي والإجهاد فارغة. قد يعمل النبض المباشر فقط. لا يزال بإمكانك تصفح التطبيق واستيراد سجلك من WHOOP."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它的固件不会把记录交给其他应用，因此睡眠、恢复和负荷会一直是空的。可能只有实时心率可用。你仍然可以随便看看，并导入你的 WHOOP 历史记录。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファームウェアは記録をほかのアプリに渡さないため、睡眠、回復、負荷は空のままになります。使えるのはライブの心拍数だけかもしれません。アプリを見て回ったり、WHOOP の履歴を読み込んだりはできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 펌웨어는 기록을 다른 앱에 주지 않아서 수면, 회복, 부하가 비어 있게 돼요. 실시간 심박수만 될 수도 있어요. 그래도 둘러보고 WHOOP 기록을 가져올 수 있어요."
           }
         }
       }
@@ -76488,6 +76843,77 @@
         }
       }
     },
+    "Safe syncing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safe syncing"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicheres Synchronisieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisation sûre"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización segura"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronização segura"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezpieczna synchronizacja"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надёжная синхронизация"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مزامنة آمنة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全同步"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全な同期"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "안전한 동기화"
+          }
+        }
+      }
+    },
     "Sage": {
       "extractionState": "manual",
       "localizations": {
@@ -95161,6 +95587,77 @@
         }
       }
     },
+    "The introduction says right away if the firmware of your band won't work with Loop, and the band's page says until when it still sends its recordings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The introduction says right away if the firmware of your band won't work with Loop, and the band's page says until when it still sends its recordings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Einführung sagt sofort, wenn die Firmware deines Bands nicht mit Loop funktioniert, und die Seite des Bands, bis wann es seine Aufzeichnungen noch sendet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'introduction dit tout de suite si le firmware de votre bracelet ne fonctionne pas avec Loop, et la page du bracelet indique jusqu'à quand il envoie encore ses enregistrements."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La introducción dice enseguida si el firmware de tu pulsera no funciona con Loop, y la página de la pulsera hasta cuándo sigue enviando sus grabaciones."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A introdução diz na hora se o firmware da sua pulseira não funciona com o Loop, e a página da pulseira até quando ela ainda envia as gravações."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wprowadzenie od razu mówi, jeśli oprogramowanie twojej opaski nie działa z Loop, a strona opaski, do kiedy wysyła ona nagrania."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введение сразу говорит, если прошивка вашего браслета не работает с Loop, а страница браслета показывает, до какого дня он ещё отправляет записи."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخبرك المقدمة فورًا إذا كان البرنامج الثابت لسوارك لا يعمل مع Loop، وتوضح صفحة السوار حتى متى يرسل تسجيلاته."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你的手环固件无法与 Loop 配合使用，引导会马上告诉你；手环页面会显示它还能发送记录到什么时候。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドのファームウェアが Loop で使えない場合は、最初の案内ですぐにわかります。バンドのページには、いつまで記録を送るかが出ます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드의 펌웨어가 Loop에서 안 되면 소개 화면에서 바로 알려 주고, 밴드 페이지에서는 언제까지 기록을 보내는지 보여 줘요."
+          }
+        }
+      }
+    },
     "The key couldn't be saved.": {
       "extractionState": "manual",
       "localizations": {
@@ -98778,6 +99275,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 밴드는 가상입니다. 실제 밴드를 연결했을 때의 화면을 보여 줍니다."
+          }
+        }
+      }
+    },
+    "This band won't work with Loop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This band won't work with Loop"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Band funktioniert nicht mit Loop"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce bracelet ne fonctionne pas avec Loop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta pulsera no funciona con Loop"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta pulseira não funciona com o Loop"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta opaska nie zadziała z Loop"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот браслет не работает с Loop"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا السوار لا يعمل مع Loop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这条手环无法与 Loop 配合使用"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このバンドは Loop では使えません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 밴드는 Loop에서 쓸 수 없어요"
           }
         }
       }

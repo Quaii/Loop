@@ -29,7 +29,7 @@ struct BandFinder: View {
             details
         }
         .animation(.move, value: strap.state).animation(.move, value: strap.found).animation(.move, value: strap.mustChoose).animation(.fade, value: turn)
-        .haptic(.success, trigger: isConnected)
+        .animation(.move, value: strap.paired?.facts.locked).haptic(.success, trigger: isConnected)
         .task(id: strap.state) { if strap.state == .none, strap.paired == nil { strap.search() } }
         .task { while !Task.isCancelled { try? await Task.sleep(for: .seconds(3.5)); if family == nil { turn = 1 - turn } } }
         .onChange(of: isConnected, initial: true) { strap.setLive(isConnected) }
@@ -63,6 +63,7 @@ struct BandFinder: View {
         case .refused: return strap.isStale ? tr("Forget the old pairing") : tr("Tap it until it blinks blue")
         default: break
         }
+        if isConnected, strap.paired?.facts.locked == true { return tr("This band won't work with Loop") }
         if let band = strap.paired { return isConnected ? tr("\(BandPage.kind(band)) connected") : tr("\(BandPage.kind(band)) found") }
         return strap.mustChoose ? tr("Which one is yours?") : strap.isHeld ? tr("Another app has it") : tr("Looking for your band")
     }
@@ -73,8 +74,21 @@ struct BandFinder: View {
         case .refused: return strap.isStale ? strap.trouble ?? "" : tr("The band is there but isn't in pairing mode yet. The app keeps trying.")
         default: break
         }
+        if isConnected, let facts = strap.paired?.facts {
+            if facts.locked { return tr("Its firmware keeps the recordings from other apps, so sleep, recovery and strain would stay empty. Only the live heart rate may work. You can still look around and import your WHOOP history.") }
+            if let warning = facts.warning { return warning }
+        }
         if strap.paired != nil { return isConnected ? tr("From now on it sends everything by itself.") : tr("Keep it close. Tap Pair if your iPhone asks.") }
         return strap.mustChoose ? tr("There are several bands around you. The closest is on top.")
             : strap.isHeld ? tr("Your band is still connected to WHOOP, NOOP or a similar app. Close that app and it goes on here by itself.") : tr("The app sees by itself which one you have and connects it.")
+    }
+}
+
+extension Facts {
+    /// Said while the band still sends everything but its firmware can stop that.
+    var warning: String? {
+        guard !locked, canLock else { return nil }
+        guard let passEnds, passEnds > .now else { return tr("It works now, but its firmware can keep the recordings from other apps later.") }
+        return tr("It sends its recordings until \(passEnds.formatted(.inApp.day().month(.wide))). After that it only goes on once the WHOOP app has been connected to it again.")
     }
 }
