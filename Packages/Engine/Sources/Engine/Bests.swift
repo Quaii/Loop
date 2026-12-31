@@ -2,27 +2,6 @@ import Analytics
 import Foundation
 import Vault
 
-/// How much a person could lift once, exercise by exercise.
-public struct LiftCourse: Equatable, Sendable, Identifiable {
-    public struct Point: Equatable, Sendable { public let at: Int, best: Double, volume: Double }
-    public let exercise: String
-    /// One for each workout, the oldest first.
-    public let points: [Point]
-    public var id: String { exercise }
-    public var best: Point? { points.max { ($0.best, -$0.at) < ($1.best, -$1.at) } }
-
-    /// The exercise done last comes first. Sets without a weight say nothing about strength.
-    public static func all(_ sessions: [Session]) -> [LiftCourse] {
-        var found: [String: [Point]] = [:]
-        for s in sessions.sorted(by: { $0.start < $1.start }) {
-            for (name, sets) in Dictionary(grouping: s.sets.filter { $0.kg > 0 && $0.reps > 0 }, by: \.exercise) {
-                found[name, default: []].append(Point(at: s.start, best: sets.map(\.best).max() ?? 0, volume: sets.reduce(0) { $0 + $1.kg * Double($1.reps) }))
-            }
-        }
-        return found.map { LiftCourse(exercise: $0, points: $1) }.sorted { ($0.points.last?.at ?? 0, $1.exercise) > ($1.points.last?.at ?? 0, $0.exercise) }
-    }
-}
-
 extension Route {
     /// The least seconds in which this distance was covered anywhere on the way. Nil if the way is shorter.
     public func fastest(_ length: Double) -> Int? {

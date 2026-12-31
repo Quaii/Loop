@@ -11,10 +11,13 @@ public enum Vital: CaseIterable, Identifiable, Sendable {
         case .variability: r.daily.avgHrv
         case .resting: r.daily.restingHr.map(Double.init)
         case .breathing: r.daily.respRateBpm
-        case .oxygen: r.daily.spo2Pct
+        case .oxygen: r.daily.spo2Pct ?? r.ownOxygen
         case .warmth: r.daily.skinTempC
         }
     }
+
+    /// The band's own blood oxygen isn't confirmed. It is shown, but it never says that a night was unusual.
+    public func isTrial(_ r: DayRecord) -> Bool { self == .oxygen && r.daily.spo2Pct == nil && r.ownOxygen != nil }
 
     /// Half the width a range has at least. Very even weeks would otherwise make every small change look unusual.
     var least: Double { switch self { case .variability: 6; case .resting: 3; case .breathing: 0.8; case .oxygen: 1.5; case .warmth: 0.5 } }

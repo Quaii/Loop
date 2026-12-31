@@ -35,7 +35,7 @@ struct HealthSummary {
     var isKnown: Bool { measured > 0 && compared == measured }
 
     @MainActor init(_ r: DayRecord, day: Date, model: Model) {
-        let all = r.isRunning() ? [] : Vital.allCases.filter { $0.value(r) != nil }
+        let all = r.isRunning() ? [] : Vital.allCases.filter { !$0.isTrial(r) && $0.value(r) != nil }
         let ranges = all.compactMap { v in model.range(v, before: day).map { (v, $0) } }
         measured = all.count; compared = ranges.count
         outside = ranges.filter { v, range in !v.isUsual(v.value(r)!, range) }.map(\.0)
@@ -94,7 +94,7 @@ private struct BodyCards: BoardCards {
     var natural: [BodyCard] { let first = outside.compactMap { BodyCard($0) }; return first + BodyCard.allCases.filter { !first.contains($0) } }
 
     func has(_ card: BodyCard) -> Bool {
-        // Nobody but WHOOP can work out blood oxygen, so it is only there when an import brought it.
+        // Not every band sends blood oxygen, so it is only there on nights that have it.
         if let v = card.vital { return v != .oxygen || record.flatMap(v.value) != nil }
         return card == .stress ? StressOf.day(model, picked) != nil : Weeks.has(model, day)
     }
@@ -103,7 +103,7 @@ private struct BodyCards: BoardCards {
     @ViewBuilder func link(_ card: BodyCard, _ size: CardSize) -> some View {
         if !has(card) { NoValue(name: card.name, icon: card.icon) }
         else if let v = card.vital {
-            let now = record.flatMap(v.value), tile = VitalTile(vital: v, now: now, range: model.range(v, before: day))
+            let now = record.flatMap(v.value), tile = VitalTile(vital: v, now: now, range: record.map(v.isTrial) == true ? nil : model.range(v, before: day), isTrial: record.map(v.isTrial) == true)
             if now == nil { tile } else { NavigationLink { VitalPage(vital: v, day: day) } label: { tile }.buttonStyle(CardPress()) }
         } else if card == .stress { StressOf(picked: picked) } else { Weeks(day: day) }
     }
@@ -282,7 +282,7 @@ struct VitalPage: View {
     @State private var pulse: [PulsePoint] = []
 
     var body: some View {
-        let now = model.days[day].flatMap { $0.isRunning() ? nil : vital.value($0) }, range = model.range(vital, before: day), tone: Tone = vital == .resting ? .heart : .health
+        let now = model.days[day].flatMap { $0.isRunning() ? nil : vital.value($0) }, isTrial = model.days[day].map(vital.isTrial) == true, range = isTrial ? nil : model.range(vital, before: day), tone: Tone = vital == .resting ? .heart : .health
         SettingsForm(Text(vital.name)) {
             VStack(alignment: .leading, spacing: 4) {
                 Figure(now.map { vital.text($0) } ?? "–", font: .system(size: 44), unit: .title3)
@@ -295,7 +295,7 @@ struct VitalPage: View {
                 SpanTiles(day: day, value: { $0.isRunning() ? nil : vital.value($0) }) { vital.text($0) }
             }
             if [.resting, .variability].contains(vital), !pulse.isEmpty, let night = model.days[day].flatMap(NightCourse.init) { Part("Heart rate that night") { PulseCard(span: night.start.date...night.end.date, points: pulse, workouts: []) } }
-            let goes = model.influences { vital.value($0) }.filter(\.isClear).prefix(4)
+            let goes = (isTrial ? [] : model.influences { vital.value($0) }).filter(\.isClear).prefix(4)
             if !goes.isEmpty {
                 SettingsSection {
                     ForEach(Array(goes)) { i in
@@ -310,7 +310,7 @@ struct VitalPage: View {
                     }
                 } header: { Text("Linked habits") } footer: { Text("From your journal: how this value differs the night after. It shows what goes together, not what causes it.") }
             }
-            SettingsSection { Text(vital.meaning).font(.subheadline).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true) } header: { Text("What it says") } footer: { Text("Measured while you sleep. The marked part is where about 19 of 20 nights lay in the last four weeks. The small number is how far you are from your average. This is not a medical check.") }
+            SettingsSection { Text(vital.meaning).font(.subheadline).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true) } header: { Text("What it says") } footer: { if isTrial { Text("Your band works this out itself on some nights. How exact it is isn't known, so it counts in no score and no message.") } else { Text("Measured while you sleep. The marked part is where about 19 of 20 nights lay in the last four weeks. The small number is how far you are from your average. This is not a medical check.") } }
         }
         .task(id: day) { if [.resting, .variability].contains(vital), let n = model.days[day].flatMap(NightCourse.init) { pulse = await model.pulse(in: n.start.date...n.end.date) } }
     }
@@ -331,6 +331,8 @@ extension Vital {
 /// A value of the night as a card like those on Home, with the place it has in its usual range.
 private struct VitalTile: View {
     let vital: Vital, now: Double?, range: ClosedRange<Double>?
+    /// The band's own number, which nobody has confirmed.
+    var isTrial = false
     private var name: LocalizedStringKey { switch vital { case .variability: "HRV"; case .resting: "Resting pulse"; case .breathing: "Breathing rate"; case .oxygen: "Blood oxygen"; case .warmth: "Skin temperature" } }
 
     var body: some View {
@@ -344,7 +346,7 @@ private struct VitalTile: View {
             }
             .lineLimit(1)
             Spacer(minLength: 0)
-            if let (n, r) = known { UsualBar(vital: vital, range: r, now: n) } else { Capsule().fill(Color.primary.opacity(0.08)).frame(height: 8).padding(.vertical, 3) }
+            if let (n, r) = known { UsualBar(vital: vital, range: r, now: n) } else if isTrial { Text("Experimental").font(.footnote).foregroundStyle(Color.soft).frame(height: 14) } else { Capsule().fill(Color.primary.opacity(0.08)).frame(height: 8).padding(.vertical, 3) }
         }
     }
 }
@@ -358,6 +360,7 @@ private struct VitalRow: View {
 
     private var word: String {
         guard let now else { return record == nil ? "" : record?.origin == .band ? tr("Too few clean readings that night") : tr("Not part of the import") }
+        if let record, vital.isTrial(record) { return tr("Experimental") }
         guard let range else { return tr("Your usual range is known after five nights") }
         return vital.isUsual(now, range) ? tr("As usual") : now > range.upperBound ? tr("Higher than usual") : tr("Lower than usual")
     }

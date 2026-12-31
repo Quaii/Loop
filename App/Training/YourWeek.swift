@@ -7,12 +7,13 @@ extension WeekGoal {
     @MainActor var name: String {
         switch kind {
         case .sleep: tr("Sleep a night"); case .strain: tr("Strain a day"); case .strength: tr("Strength time")
+        case .steps: tr("Steps a day"); case .water: tr("Water a day"); case .workouts: tr("Workouts a week"); case .weight: tr("Weight")
         case .habit: habit.map { HabitBook.betterWithout.contains($0) ? tr("Without: \(Habits.name($0))") : Habits.name($0) } ?? tr("Habit")
         }
     }
-    @MainActor var icon: String { switch kind { case .sleep: "moon.fill"; case .strain: "bolt.fill"; case .strength: "dumbbell.fill"; case .habit: habit.map(Habits.icon) ?? "checklist" } }
-    var tone: Tone { switch kind { case .sleep: .sleep; case .strain: .strain; case .strength: .heart; case .habit: .health } }
-    func text(_ v: Double) -> String { switch kind { case .sleep: (v * 60).hoursAndMinutes; case .strain: v.digits(1); case .strength: v.hoursAndMinutes; case .habit: v.digits(0) } }
+    @MainActor var icon: String { switch kind { case .sleep: "moon.fill"; case .strain: "bolt.fill"; case .strength: "dumbbell.fill"; case .steps: "figure.walk"; case .water: "drop.fill"; case .workouts: "figure.run"; case .weight: "scalemass.fill"; case .habit: habit.map(Habits.icon) ?? "checklist" } }
+    var tone: Tone { switch kind { case .sleep: .sleep; case .strain: .strain; case .strength: .heart; case .steps: .steps; case .workouts: .strain; case .water, .habit: .health; case .weight: .plain } }
+    func text(_ v: Double) -> String { switch kind { case .sleep: (v * 60).hoursAndMinutes; case .strain: v.digits(1); case .strength: v.hoursAndMinutes; case .water: "\((v / 1_000).digits(2)) l"; case .weight: Mass.text(v); case .steps, .workouts, .habit: v.digits(0) } }
     /// With its unit, where the number alone wouldn't say it.
     @MainActor func words(_ v: Double) -> String { kind == .habit ? tr("\(Int(v)) of 7 days") : text(v) }
 }
@@ -28,6 +29,16 @@ extension Model {
         case .sleep: return .init(shown.compactMap { d in days[d].flatMap { r in r.isRunning() ? nil : r.daily.totalSleepMin.map { (number(d), $0 / 60) } } }, uniquingKeysWith: { a, _ in a })
         case .strain: return .init(shown.compactMap { d in days[d]?.daily.strain.map { (number(d), Scale.strain($0)) } }, uniquingKeysWith: { a, _ in a })
         case .strength: return .init(shown.compactMap { d in let m = strengthMinutes(on: d); return m > 0 ? (number(d), m) : nil }, uniquingKeysWith: { a, _ in a })
+        case .steps: return .init(shown.compactMap { d in days[d]?.daily.steps.map { (number(d), Double($0)) } }, uniquingKeysWith: { a, _ in a })
+        case .workouts: return .init(shown.compactMap { d in let n = workouts(on: d).count; return n > 0 ? (number(d), Double(n)) : nil }, uniquingKeysWith: { a, _ in a })
+        case .water:
+            let first = shown.last ?? day
+            return entries.reduce(into: [:]) { out, e in if case .water(let ml) = e.content, e.date >= first { out[number(c.startOfDay(for: e.date)), default: 0] += Double(ml) } }
+        case .weight:
+            // Entered now and then, so the last one before the end of the week counts however old it is.
+            let end = c.date(byAdding: .day, value: 1, to: last) ?? last
+            let all = entries.compactMap { e -> (at: Date, kg: Double)? in if case .weight(let kg, _) = e.content, e.date < end { (e.date, kg) } else { nil } }
+            return all.max { $0.at < $1.at }.map { [number(c.startOfDay(for: $0.at)): $0.kg] } ?? [:]
         case .habit:
             guard let habit, let first = shown.last else { return [:] }
             let without = HabitBook.betterWithout.contains(habit)
@@ -61,9 +72,9 @@ struct YourWeek: View {
 
     var body: some View {
         let goals = model.wishes.week ?? [], week = model.week(of: day), today = model.todayNumber
-        let now = goals.map { g in g.reached(model.course(g.kind, g.habit, until: day), week: week, today: today) }, met = goals.indices.count { (now[$0] ?? 0) >= goals[$0].target - 1e-6 }
+        let now = goals.map { g in g.reached(model.course(g.kind, g.habit, until: day), week: week, today: today) }, judged = goals.indices.filter { goals[$0].kind != .weight }, met = judged.count { (now[$0] ?? 0) >= goals[$0].target - 1e-6 }
         NavigationLink { WeekPlanPage() } label: {
-            Tile("Your week", "calendar", detail: goals.isEmpty ? "" : "\(met) / \(goals.count)") {
+            Tile("Your week", "calendar", detail: judged.isEmpty ? "" : "\(met) / \(judged.count)") {
                 if goals.isEmpty { Text("Set goals for your week").font(.headline).lineLimit(1).minimumScaleFactor(0.7) }
                 else { VStack(spacing: 11) { ForEach(goals.indices, id: \.self) { row(goals[$0], now[$0]) } }.padding(.top, 5) }
             }
@@ -79,7 +90,8 @@ struct YourWeek: View {
                 Text(verbatim: "/ " + g.text(g.target)).foregroundStyle(Color.soft)
             }
             .font(.subheadline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
-            Gauge(part: (now ?? 0) / g.target, color: tones(g.tone))
+            // A weight is reached from either side, so a bar would say nothing.
+            if g.kind != .weight { Gauge(part: (now ?? 0) / g.target, color: tones(g.tone)) }
         }
         .accessibilityElement(children: .combine)
     }
@@ -102,7 +114,7 @@ struct WeekPlanPage: View {
                                 Text(verbatim: g.name); Spacer(minLength: 6)
                                 Text(verbatim: now.map(g.text) ?? "–").fontWeight(.semibold).monospacedDigit()
                             }
-                            Gauge(part: (now ?? 0) / g.target, color: tones(g.tone))
+                            if g.kind != .weight { Gauge(part: (now ?? 0) / g.target, color: tones(g.tone)) }
                             HStack(spacing: 10) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Goal: \(g.words(g.target))")
@@ -116,7 +128,7 @@ struct WeekPlanPage: View {
                         }
                         .lineLimit(1).minimumScaleFactor(0.75).padding(.vertical, 3)
                     }
-                } footer: { Text("Sleep and strain are averages of the week, the others add up. A new week begins empty.") }
+                } footer: { Text("What is meant for a day is an average of the week, the others add up. A new week begins empty.") }
             }
             if goals.count < WeekGoal.most {
                 let open = WeekGoal.Kind.allCases.filter { k in k != .habit && !goals.contains { $0.kind == k } }
@@ -130,7 +142,8 @@ struct WeekPlanPage: View {
     }
 
     private func offer(_ kind: WeekGoal.Kind, _ habit: String? = nil) -> some View {
-        let g = WeekGoal(kind, WeekGoal.suggested(kind, model.course(kind, habit, until: .now), today: model.todayNumber), habit: habit)
+        let course = model.course(kind, habit, until: .now)
+        let g = WeekGoal(kind, kind == .weight && course.isEmpty ? (model.person.weightKg * 2).rounded() / 2 : WeekGoal.suggested(kind, course, today: model.todayNumber), habit: habit)
         return Button {
             change { if $0.count < WeekGoal.most { $0.append(g) } }
         } label: {

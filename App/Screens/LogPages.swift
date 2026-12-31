@@ -127,7 +127,7 @@ struct DrinksPage: View {
     @State private var count = 0
 
     var body: some View {
-        let start = Calendar.current.startOfDay(for: .now), water = Double(model.water(on: .now)), goal = model.wishes.goals.first { $0.kind == .water }?.target
+        let start = Calendar.current.startOfDay(for: .now), water = Double(model.water(on: .now)), goal = model.wishes.week?.first { $0.kind == .water }?.target
         let days = (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0 - 6, to: start) }, body = model.caffeine(at: .now)
         SettingsForm(Text("Drinks")) {
             VStack(spacing: 10) {

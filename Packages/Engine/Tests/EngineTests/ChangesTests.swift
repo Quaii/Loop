@@ -51,5 +51,4 @@ final class ChangesTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Entry.self, from: JSONEncoder().encode(e)), e)
     }
 
-    func testWeekdays() { XCTAssertEqual(Weekdays.average([(2, 60), (2, 80), (3, 50)]), [2: 70, 3: 50]) }
 }

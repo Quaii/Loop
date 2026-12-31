@@ -53,7 +53,6 @@ struct OverviewPage: View {
     @AppStorage("overviewSpan") private var span = Span.month
     @AppStorage("overviewMeasure") private var measure = Measure.recovery
     @State private var touched: Date?
-    @State private var weekday: Int?
     @State private var kept = Kept()
     private final class Kept { var points: [String: [Point]] = [:] }
 
@@ -90,13 +89,10 @@ struct OverviewPage: View {
                 large
                 QuickRow {
                     QuickTile("Calendar", "square.grid.3x3.fill", .health) { ScoreCalendar() }
-                    QuickTile("Timeline", "calendar", .sleep) { TimelinePage() }
                     QuickTile("Report", "doc.text.fill", .strain) { WeekPage() }
-                    QuickTile("Compare", "circle.grid.cross.fill", .stress) { ComparePage() }
                 }
                 SettingsSection { ForEach(Measure.allCases.filter { $0 != measure }) { row($0) } }
             }
-            weekdays
             best
         }
         .toolbar {
@@ -168,32 +164,6 @@ struct OverviewPage: View {
             .lineLimit(1).minimumScaleFactor(0.7).contentShape(.rect).accessibilityElement(children: .combine)
         }
         .choiceRow()
-    }
-
-    /// The picked value from Monday to Sunday. Today isn't over yet, so it doesn't count.
-    @ViewBuilder private var weekdays: some View {
-        let c = Calendar.current, days = model.days.filter { $0.key >= ago(length - 1) && $0.key < today }.compactMap { d, r in measure.value(r).map { (weekday: c.component(.weekday, from: d), value: $0) } }
-        if days.count >= 14 {
-            let mean = Weekdays.average(days), order = (0..<7).map { ($0 + c.firstWeekday - 1) % 7 + 1 }, top = mean.max { $0.value < $1.value }?.key, shown = weekday.flatMap { mean[$0] == nil ? nil : $0 } ?? top
-            Part("Average by weekday") {
-                VStack(alignment: .leading, spacing: 14) {
-                    if let shown, let v = mean[shown] { Headline(value: measure.text(v), caption: c.standaloneWeekdaySymbols[shown - 1] + (weekday == nil || shown == top ? " · " + tr("highest") : ""), isWide: true) }
-                    HStack(alignment: .bottom, spacing: 8) {
-                        ForEach(order, id: \.self) { d in
-                            Button { withAnimation(.quick) { weekday = d } } label: {
-                                VStack(spacing: 7) {
-                                    RoundedRectangle(cornerRadius: 7).fill(d == shown ? tones(measure.tone) : tones.isOn ? tones(measure.tone).opacity(0.32) : .quiet).frame(height: max(4, 84 * (mean[d] ?? 0) / max(mean[top ?? d] ?? 1, 0.001)))
-                                    Text(verbatim: c.veryShortStandaloneWeekdaySymbols[d - 1]).font(.caption.weight(d == shown ? .bold : .medium)).foregroundStyle(d == shown ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft))
-                                }
-                                .frame(maxWidth: .infinity).frame(height: 106, alignment: .bottom).contentShape(.rect)
-                            }
-                            .buttonStyle(.plain).accessibilityLabel(Text(verbatim: c.standaloneWeekdaySymbols[d - 1])).accessibilityValue(Text(verbatim: mean[d].map(measure.text) ?? "–"))
-                        }
-                    }
-                }
-                .padding(16).cardSurface().haptic(.selection, trigger: weekday)
-            }
-        }
     }
 
     /// The days that stand out, each opening its page.

@@ -82,9 +82,9 @@ struct ProfilePage: View {
                 SexRow()
                 RowPicker("Height", selection: model.bind(\.heightCm, .height, isImperial)) { rows(.height, 120...230, isImperial) }
                 RowPicker("Weight", selection: model.bind(\.weightKg, .weight, isImperial)) { rows(.weight, 30...220, isImperial) }
-            }
+                RowPicker("Waist", selection: model.bind(\.waistCm, isImperial)) { Text("No answer").tag(0); rows(.length, 50...180, isImperial) }
+            } footer: { Text("Your waist makes fitness and body age better.") }
             SettingsSection {
-                PageLink { MeasuresPage() } label: { row("Body measurements", "ruler.fill", .steps, p.tapeFat.map { "≈ \($0.digits(0)) %" }) }
                 PageLink { ZonesPage() } label: { row("Heart rate zones", "heart.fill", .heart, p.zoneStarts == nil ? tr("Automatic") : tr("Your own")) }
                 PageLink { StepsPage() } label: { row("Steps", "figure.walk", .health, p.stepScale.map { "\(Int(($0 * 100).rounded())) %" } ?? tr("Automatic")) }
                 PageLink { UnitsPage() } label: { row("Units", "scalemass.fill", .strain, isImperial ? "lb, ft" : "kg, cm") }
@@ -103,24 +103,6 @@ private struct LargeName: View {
     @AppStorage(OwnName.key) private var name = ""
     var body: some View {
         TextField("Name", text: $name, prompt: Text("Your name").foregroundStyle(Color.soft)).font(.title2.weight(.bold)).textContentType(.givenName).submitLabel(.done).onSubmit { name = OwnName.tidy(name) }
-    }
-}
-
-private struct MeasuresPage: View {
-    @Environment(Model.self) private var model
-    var body: some View {
-        let p = model.person, isImperial = Units.isImperial(Units.body)
-        SettingsForm(Text("Body measurements")) {
-            SettingsSection {
-                measure("Waist", \.waistCm, 50...180, isImperial)
-                measure("Neck", \.neckCm, 25...60, isImperial)
-                if p.sex != "male" { measure("Hip", \.hipCm, 60...180, isImperial) }
-                if let fat = p.tapeFat { LabeledContent("Body fat") { Text(verbatim: "≈ \(fat.digits(0)) %") } }
-            } footer: { Text("Your waist makes fitness and body age better. With waist and neck, and hip for women, body fat can be estimated, to about 4 points.") }
-        }
-    }
-    private func measure(_ name: LocalizedStringKey, _ path: WritableKeyPath<Person, Double?>, _ range: ClosedRange<Double>, _ isImperial: Bool) -> some View {
-        RowPicker(name, selection: model.bind(path, isImperial)) { Text("No answer").tag(0); rows(.length, range, isImperial) }
     }
 }
 

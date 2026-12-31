@@ -3,13 +3,14 @@ import SwiftUI
 import Vault
 
 extension Model {
-    /// Days in a row on which every daily goal was reached.
+    /// Weeks in a row in which everything planned for the week was reached. This one counts as soon as it is.
     var goalStreak: Int {
-        let goals = wishes.goals.filter { [.sleep, .steps, .energy, .water].contains($0.kind) }, today = Calendar.current.startOfDay(for: .now)
+        let goals = (wishes.week ?? []).filter { $0.kind != .weight }
         guard !goals.isEmpty else { return 0 }
         return Streak.days(until: 0) { i in
-            guard i > -400, let d = Calendar.current.date(byAdding: .day, value: i, to: today), days[d] != nil else { return nil }
-            return goals.allSatisfy { g in (reached(g.kind, on: d) ?? 0) >= g.target }
+            guard i > -53, let d = Calendar.current.date(byAdding: .weekOfYear, value: i, to: .now) else { return false }
+            let week = week(of: d)
+            return goals.allSatisfy { $0.isMet(course($0.kind, $0.habit, until: d), week: week, today: todayNumber) }
         }
     }
     /// Weeks in a row with a workout. Days would punish rest.
@@ -35,7 +36,7 @@ struct Flame: View {
     private final class Place { var frame = CGRect.zero }
 
     var body: some View {
-        let all = [(model.trainedWeeks, 2, tr("Weeks in a row with training")), (model.trainedDays, 3, tr("Training days in a row")), (model.goalStreak, 2, tr("Days in a row with all goals met"))].filter { $0.0 >= $0.1 }
+        let all = [(model.trainedWeeks, 2, tr("Weeks in a row with training")), (model.trainedDays, 3, tr("Training days in a row")), (model.goalStreak, 2, tr("Weeks in a row with all goals met"))].filter { $0.0 >= $0.1 }
         if let first = all.first {
             Button { show(true) } label: {
                 HStack(spacing: 5) {
@@ -58,18 +59,18 @@ struct Flame: View {
 
 /// What the page about training is made of, in the order it begins with.
 enum TrainingCard: String, BoardCard {
-    case heart, zones, steps, workouts, load, trained, week, weekZones, fitness, goals, halfYear
+    case heart, zones, steps, workouts, load, trained, week, weekZones, fitness, halfYear
     static let board = ".training"
     var name: LocalizedStringKey {
         switch self {
         case .heart: "Heart rate"; case .zones: "Heart rate zones"; case .steps: "Steps"; case .workouts: "Workouts"; case .load: "Training load"; case .trained: "Trained"; case .week: "Your week"
-        case .weekZones: "Zones this week"; case .fitness: "Fitness"; case .goals: "Goals"; case .halfYear: "Half a year"
+        case .weekZones: "Zones this week"; case .fitness: "Fitness"; case .halfYear: "Half a year"
         }
     }
     var icon: String {
         switch self {
         case .heart: "heart.fill"; case .zones: "chart.bar.fill"; case .steps: "figure.walk"; case .workouts: "figure.run"; case .load: "chart.bar.fill"; case .trained: "stopwatch.fill"; case .week: "calendar"
-        case .weekZones: "heart.fill"; case .fitness: "lungs.fill"; case .goals: "target"; case .halfYear: "square.grid.3x3.fill"
+        case .weekZones: "heart.fill"; case .fitness: "lungs.fill"; case .halfYear: "square.grid.3x3.fill"
         }
     }
     var usualSize: CardSize { [.zones, .steps, .load, .trained].contains(self) ? .small : .medium }
@@ -91,7 +92,7 @@ private struct TrainingCards: BoardCards {
         case .load: model.load != nil
         case .weekZones: WeekZones.has(model, day)
         case .fitness: model.fitness != nil
-        case .trained, .week, .goals, .halfYear: true
+        case .trained, .week, .halfYear: true
         }
     }
 
@@ -110,7 +111,6 @@ private struct TrainingCards: BoardCards {
             case .week: YourWeek(day: day)
             case .weekZones: WeekZones(day: day)
             case .fitness: FitnessTile()
-            case .goals: GoalsTile(day: day)
             case .halfYear: HalfYear()
             }
         }

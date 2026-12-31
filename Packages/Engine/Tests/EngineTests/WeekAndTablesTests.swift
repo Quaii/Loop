@@ -25,8 +25,13 @@ final class WeekAndTablesTests: XCTestCase {
         XCTAssertEqual(WeekGoal.suggested(.strength, [195: 60, 188: 60, 181: 60, 174: 60], today: 200), 60)
         XCTAssertEqual(WeekGoal.suggested(.habit, days(1), today: 200), 7); XCTAssertEqual(WeekGoal.suggested(.habit, days(0), today: 200), 1)
         // Too few days, and none that are long ago or still go on.
-        for k in WeekGoal.Kind.allCases { XCTAssertEqual(WeekGoal.suggested(k, [200: 99, 150: 99], today: 200), k.usual); XCTAssertTrue(k.range.contains(k.usual)) }
+        for k in WeekGoal.Kind.allCases where k != .weight { XCTAssertEqual(WeekGoal.suggested(k, [200: 99, 150: 99], today: 200), k.usual); XCTAssertTrue(k.range.contains(k.usual)) }
         XCTAssertNil(WeekGoal.lately(.sleep, days(8, 4), today: 200))
+        XCTAssertEqual(WeekGoal.suggested(.steps, days(7_900), today: 200), 8_500); XCTAssertEqual(WeekGoal.suggested(.weight, [150: 81.2], today: 200), 81)
+        // Today's steps only count once they help, workouts add up, and the last weight counts even when it is older than the week.
+        XCTAssertEqual(WeekGoal(.steps, 9_000).reached([100: 9_000, 101: 11_000, 102: 500], week: 100..<107, today: 102), 10_000)
+        XCTAssertEqual(WeekGoal(.workouts, 3).reached([99: 1, 100: 2, 102: 1], week: 100..<107, today: 102), 3)
+        let weight = WeekGoal(.weight, 80); XCTAssertEqual(weight.reached([60: 82, 90: 81], week: 100..<107, today: 102), 81); XCTAssertFalse(weight.isMet([90: 81], week: 100..<107, today: 102))
     }
 
     func testOlderSettingsStillOpen() throws {

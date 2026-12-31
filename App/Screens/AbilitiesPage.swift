@@ -33,7 +33,7 @@ struct AbilitiesPage: View {
         .init(id: "energy", name: "Energy", icon: "flame.fill", tone: .strain, can: [.estimate, .estimate, .estimate]),
         .init(id: "workouts", name: "Workouts", icon: "figure.run", tone: .strain, can: [.estimate, .estimate, .estimate]),
         .init(id: "ecg", name: "ECG", icon: "waveform.path.ecg.rectangle.fill", tone: .heart, can: [.no, .no, .trial]),
-        .init(id: "oxygen", name: "Blood oxygen", icon: "drop.fill", tone: .heart, can: [.no, .no, .no]),
+        .init(id: "oxygen", name: "Blood oxygen", icon: "drop.fill", tone: .heart, can: [.no, .trial, .trial]),
         .init(id: "pressure", name: "Blood pressure", icon: "gauge.with.needle.fill", tone: .strain, can: [.no, .no, .no]),
     ]
 
@@ -59,7 +59,7 @@ struct AbilitiesPage: View {
                 Text("Good to know").font(.subheadline.weight(.semibold)).foregroundStyle(Color.soft).padding(.leading, 6).accessibilityAddTraits(.isHeader)
                 note("One app at a time", "link", "While WHOOP, NOOP or a similar app is connected to the band, nothing arrives here.")
                 note("Careful with updates", "arrow.down.circle.fill", "From firmware 50.43 on, a band keeps its recordings from other apps. Don't update the band in the WHOOP app if you want to use it here.")
-                note("Blood oxygen", "drop.fill", "The band sends blood oxygen only as raw light values that nobody outside WHOOP can turn into percent. Days imported from WHOOP have it.")
+                note("Blood oxygen", "drop.fill", "Some 5.0 and MG bands send a percentage for the night, others don't. How exact it is isn't known. With a 4.0 only days imported from WHOOP have it.")
                 note("Not a medical check", "cross.case.fill", "All values are estimates for everyday life.")
             }
         }

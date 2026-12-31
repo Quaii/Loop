@@ -62,6 +62,8 @@ public struct DayRecord: Codable, Equatable, Sendable {
     public var pulseStrain: [Int: Double]?
     /// Minutes awake in bed after the band's alarm, which are not part of the sleep.
     public var afterAlarm: Int?
+    /// Blood oxygen in percent as a 5.0 or MG seems to work it out itself. Not confirmed, so it is kept apart from WHOOP's own number and nothing is scored with it.
+    public var ownOxygen: Double?
 
     public init(day: String, origin: Origin, recipe: Int, daily: DailyMetric, sleeps: [CachedSleepSession] = [],
                 workouts: [WorkoutRow] = [], rest: Double? = nil, needHours: Double? = nil) {

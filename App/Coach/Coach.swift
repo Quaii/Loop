@@ -228,7 +228,7 @@ struct CoachTrouble: LocalizedError { let text: String; var errorDescription: St
             if !gone.isEmpty { out.append("Missing on \(Model.key(d)), and why: " + gone.joined(separator: " ")) }
         }
         if let f = model.fitness { out.append("Estimated VO2max \(n(f.oxygen, 1)), body age \(n(f.age, 1)).") }
-        if !model.wishes.goals.isEmpty { out.append("Goals: " + model.wishes.goals.map { "\($0.kind.rawValue) \(n($0.target, 1))" }.joined(separator: ", ")) }
+        if let goals = model.wishes.week, !goals.isEmpty { out.append("Goals of the week: " + goals.map { "\($0.kind.rawValue)\($0.habit.map { " " + $0 } ?? "") \(n($0.target, 1))" }.joined(separator: ", ")) }
         return out.joined(separator: "\n")
     }
 

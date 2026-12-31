@@ -19,15 +19,6 @@ struct BestsTests {
         #expect(Route(points: []).fastest(1_000) == nil)
     }
 
-    @Test func liftsByExercise() {
-        var a = Session(sport: "strength", start: 1_000, end: 2_000), b = Session(sport: "strength", start: 9_000, end: 9_900)
-        a.sets = [LiftSet(exercise: "squat", reps: 5, kg: 80), LiftSet(exercise: "pullup", reps: 8, kg: 0)]
-        b.sets = [LiftSet(exercise: "squat", reps: 1, kg: 100), LiftSet(exercise: "squat", reps: 5, kg: 60)]
-        let all = LiftCourse.all([b, a])
-        #expect(all.count == 1 && all[0].points.map(\.at) == [1_000, 9_000])
-        #expect(all[0].best?.best == 100 && all[0].points[1].volume == 400)
-    }
-
     @Test func planIsWorkedOff() {
         let p = LiftPlan(name: "A", sets: [LiftSet(exercise: "squat", reps: 5, kg: 80), LiftSet(exercise: "squat", reps: 5, kg: 85), LiftSet(exercise: "bench", reps: 8, kg: 50)])
         #expect(p.left(after: [LiftSet(exercise: "squat", reps: 4, kg: 82)]) == Array(p.sets.dropFirst()))

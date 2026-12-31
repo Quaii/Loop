@@ -29,6 +29,8 @@ final class ScorerTests: XCTestCase {
             XCTAssertEqual(Double(r.daily.restingHr ?? 0), 52, accuracy: 6)
             XCTAssertNotNil(r.daily.avgHrv); XCTAssertNotNil(r.daily.strain)
             XCTAssertEqual(r.workouts.count, 1)
+            // The simulated band says 96 while it sleeps.
+            XCTAssertEqual(r.ownOxygen ?? 0, 96, accuracy: 0.01); XCTAssertNil(r.daily.spo2Pct); XCTAssertTrue(Vital.oxygen.isTrial(r))
             // The workout is exertion, not stress. The rest of the day is a gentle wave above calm.
             let s = try XCTUnwrap(r.stress)
             print("  stress", s.average, "low", s.low, "medium", s.medium, "high", s.high, "calm", s.calm ?? -1, "zones", r.zones ?? [])
@@ -45,6 +47,14 @@ final class ScorerTests: XCTestCase {
         XCTAssertEqual(tidied.sealed, 7)
         let packed = await all()
         XCTAssertEqual(packed, loose)
+    }
+
+    func testOwnOxygenNeedsEnoughOfTheNight() {
+        func some(_ n: Int, _ v: Int, from: Int = 1_000) -> [V18AuxSample] { (0..<n).map { V18AuxSample(ts: from + $0, auxByte82: v) } }
+        let night = 0..<30_000
+        // Codes and the zeros in between are no percentages, and neither is what comes after the night.
+        XCTAssertEqual(Scorer.ownOxygen(some(60, 95) + some(60, 97, from: 2_200) + some(90, 160, from: 3_400) + some(500, 0, from: 5_000) + some(90, 71, from: 40_000), night), 96)
+        XCTAssertNil(Scorer.ownOxygen(some(59, 95), night)); XCTAssertNil(Scorer.ownOxygen(some(900, 0), night)); XCTAssertNil(Scorer.ownOxygen([], night))
     }
 
     func testMotionInSmallStepsGivesTheSameNight() async throws {

@@ -36,16 +36,17 @@ struct Vibration: Codable, Identifiable, Equatable {
 
 /// Everything the band vibrates for.
 enum VibrationEvent: String, CaseIterable, Identifiable {
-    case zoneUp, zoneDown, work, pause, finished, rest, lap, call, wake, logged, workout, goal, bed, sit
+    case zoneUp, zoneDown, work, pause, finished, rest, lap, call, wake, logged, workout, bed, sit
     var id: Self { self }
-    static let training = [zoneUp, zoneDown, work, pause, finished, rest, lap], day = [wake, call, logged, workout, goal, bed]
+    static let training = [zoneUp, zoneDown, work, pause, finished, rest, lap], intervals = [work, pause, finished, rest]
+    /// Those with a rhythm to pick. The others are signs with a meaning of their own, which would be lost if they could sound alike.
+    static let picked = [wake, call, bed, sit]
 
     /// The pattern as long as the person hasn't picked another. Nil is silent.
     var usual: String? {
-        switch self { case .zoneUp, .work, .workout: "2"; case .zoneDown, .pause, .lap, .logged: "1"; case .finished: "4"; case .rest, .call: "3"; case .wake: "5"; case .goal, .bed, .sit: nil }
+        switch self { case .zoneUp, .work, .workout: "2"; case .zoneDown, .pause, .lap, .logged: "1"; case .finished: "4"; case .rest, .call: "3"; case .wake: "5"; case .bed, .sit: nil }
     }
-    /// The switch that this belongs to somewhere else in the app.
-    var toggle: String? { switch self { case .zoneUp, .zoneDown: RestTimer.zoneKey; case .call: Calls.key; default: nil } }
+    static let intervalsKey = "buzzOnIntervals"
     /// Somebody who counts on being woken must not turn it off by accident.
     var canBeOff: Bool { self != .wake }
 }
@@ -66,6 +67,9 @@ enum VibrationEvent: String, CaseIterable, Identifiable {
 
     /// The id of the pattern for this, or `off`. A pattern that was deleted gives way to the usual one.
     func choice(_ e: VibrationEvent) -> String {
+        guard VibrationEvent.picked.contains(e) else {
+            return VibrationEvent.intervals.contains(e) && UserDefaults.standard.object(forKey: VibrationEvent.intervalsKey) as? Bool == false ? Self.off : e.usual ?? Self.off
+        }
         let id = picked[e.rawValue] ?? e.usual ?? Self.off
         return id == Self.off || all.contains { $0.id == id } ? id : e.usual ?? Self.off
     }

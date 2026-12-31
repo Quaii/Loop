@@ -29,14 +29,14 @@ public enum Sample {
                     r.sleeps = [CachedSleepSession(startTs: s.startTs, endTs: s.endTs, efficiency: s.efficiency, restingHr: s.restingHr, avgHrv: s.avgHrv, stagesJSON: json)]
                     r.daily = r.daily.with(light: asleep - deep - rem, deep: deep, rem: rem, wakes: 5)
                 }
+                r.ownOxygen = r.ownOxygen ?? 96.2
                 days.append(r)
                 _ = try await health.results.save([r])
             }
         }
         try await health.notebook.put(notes(today, now: now, offset: offset, days: days))
         var w = Wishes()
-        w.goals = [.init(.sleep, 8), .init(.steps, 9_000), .init(.workouts, 3), .init(.water, 2_000)]
-        w.week = [WeekGoal(.sleep, 7.5), WeekGoal(.strain, 10.5), WeekGoal(.strength, 60), WeekGoal(.habit, 5, habit: "alcohol")]; w.tracksCycle = true
+        w.week = [WeekGoal(.sleep, 7.5), WeekGoal(.strain, 10.5), WeekGoal(.steps, 9_000), WeekGoal(.strength, 60), WeekGoal(.habit, 5, habit: "alcohol")]; w.tracksCycle = true
         try await health.set(w)
         return health
     }
@@ -132,6 +132,7 @@ public enum Sample {
                          rest: min(98, asleep / 5), needHours: 8)
         r.night = start..<t
         // From the day itself, so that everything else in the sample stays as it was.
+        r.ownOxygen = 95.4 + Double(d * 5 % 13) / 8
         r.bed = BedTimes(lay: start - (9 + d * 7 % 17) * 60, asleep: start, woke: t, up: t + (4 + d * 11 % 23) * 60)
         let average = min(max(1.05 + g.normal() * 0.25, 0.4), 2), high = Int(max(0, average - 0.6) * 90), medium = Int(average * 260)
         r.consistency = min(max(84 + g.normal() * 6, 55), 98)

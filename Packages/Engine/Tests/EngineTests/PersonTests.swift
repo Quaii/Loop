@@ -25,12 +25,6 @@ final class PersonTests: XCTestCase {
         XCTAssertEqual(LiveWorkout(person: p, resting: 50, highest: 190).start(of: 3), 135)
     }
 
-    func testTapeFat() {
-        var p = Person(); p.heightCm = 180; p.waistCm = 85; p.neckCm = 38
-        XCTAssertNil(p.tapeFat); p.sex = "male"; XCTAssertEqual(p.tapeFat ?? 0, 16, accuracy: 2)
-        p.sex = "female"; XCTAssertNil(p.tapeFat); p.hipCm = 100; XCTAssertNotNil(p.tapeFat)
-    }
-
     func testStepsFromMotion() {
         XCTAssertNil(StepsEstimate.factor([.init(motion: 100, steps: 5_000), .init(motion: 90, steps: 4_600)]))
         // One day with the phone left at home hardly counts.

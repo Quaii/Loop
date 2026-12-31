@@ -49,39 +49,6 @@ struct FitnessTile: View {
     }
 }
 
-/// How far the goals of the day are. A weight isn't reached in a day, so it is only on the page itself.
-struct GoalsTile: View {
-    let day: Date
-    @Environment(Model.self) private var model
-    @Environment(\.tones) private var tones
-    var body: some View {
-        let goals = model.wishes.goals.filter { $0.kind != .protein && $0.kind != .weight }, now = goals.map { model.reached($0.kind, on: day) ?? 0 }
-        NavigationLink { GoalsPage() } label: {
-            Tile("Goals", "target", detail: goals.isEmpty ? "" : "\(goals.indices.count { now[$0] >= goals[$0].target }) / \(goals.count)") {
-                if goals.isEmpty { Text("Set yourself a goal").font(.headline).lineLimit(1).minimumScaleFactor(0.7) }
-                else {
-                    VStack(spacing: 11) {
-                        ForEach(goals.indices, id: \.self) { i in
-                            let g = goals[i]
-                            VStack(spacing: 6) {
-                                HStack(spacing: 6) {
-                                    Text(g.kind.name); Spacer(minLength: 6)
-                                    Text(verbatim: g.kind.text(now[i])).fontWeight(.semibold)
-                                    Text(verbatim: "/ " + g.kind.text(g.target)).foregroundStyle(Color.soft)
-                                }
-                                .font(.subheadline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
-                                Gauge(part: now[i] / max(g.target, 1), color: tones(g.kind.tone))
-                            }
-                        }
-                    }
-                    .padding(.top, 5)
-                }
-            }
-        }
-        .buttonStyle(CardPress())
-    }
-}
-
 /// Half a year with a small square for each day. The longer the training, the brighter it is. A tap picks a day, and from there it goes to the workout.
 struct HalfYear: View {
     @Environment(Model.self) private var model

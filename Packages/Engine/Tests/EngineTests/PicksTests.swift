@@ -71,9 +71,13 @@ final class PicksTests: XCTestCase {
     }
 
     func testOldWishesCanStillBeRead() throws {
-        let old = #"{"goals":[{"kind":"protein","target":110},{"kind":"steps","target":9000}],"habits":["alcohol"],"tracksCycle":true}"#
-        let w = try JSONDecoder().decode(Wishes.self, from: Data(old.utf8)); XCTAssertEqual(w.goals.count, 2); XCTAssertNil(w.pauses)
-        XCTAssertFalse(Wishes.Goal.Kind.offered.contains(.protein))
+        let old = #"{"goals":[{"kind":"protein","target":110},{"kind":"steps","target":9000},{"kind":"sleep","target":8},{"kind":"energy","target":2300}],"habits":["alcohol"],"tracksCycle":true,"week":[{"kind":"sleep","target":7.5}]}"#
+        var w = try JSONDecoder().decode(Wishes.self, from: Data(old.utf8)); XCTAssertNil(w.pauses); XCTAssertTrue(w.tracksCycle)
+        // The goals of the day went into the week, and the one of the week for the same thing stays.
+        XCTAssertEqual(w.week, [WeekGoal(.sleep, 7.5), WeekGoal(.steps, 9_000)])
+        w.week = nil; w.counted = ["coffee"]; w.sleepShare = 0.85
+        let written = try JSONEncoder().encode(w); XCTAssertEqual(try JSONDecoder().decode(Wishes.self, from: written), w)
+        XCTAssertTrue(String(decoding: written, as: UTF8.self).contains("\"goals\":[]"), "an older version still needs it")
     }
 
     func testThePlanFollowsRecoveryAndLoad() throws {

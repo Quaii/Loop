@@ -284,8 +284,7 @@ import WidgetKit
         if wishes.pause(on: today.day) != .ill { Notices.unusual(today, before: earlier, cycle: await own.cycle()); await slowly(own, today) }
         let bed = tonight(today, earlier, start)?.bed
         Notices.bed(bed); Cards.bed(bed)
-        // Both once a day, and only while it is still news.
-        if !showsSample, today.stillAsleep != true, let plan = plan(on: start), plan.kind != .rest, let strain = Score.strain.value(today), strain >= plan.target.lowerBound { once(.goal, today.day) }
+        // Once a day, and only while it is still news.
         if let bed, (0..<2_700).contains(Date.now.timeIntervalSince(bed)), today.stillAsleep != true { once(.bed, today.day) }
         Notices.evening(outlook.empty?.date, until: alarm.next().flatMap { $0.timeIntervalSinceNow < 86_400 && $0.timeIntervalSinceNow > 21_600 ? $0 : nil }, charging: ownStrap.paired?.facts.charging == true)
     }

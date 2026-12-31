@@ -9393,6 +9393,77 @@
         }
       }
     },
+    "All goals are in one place now: Your week, on Training. Steps, water, workouts and weight moved there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All goals are in one place now: Your week, on Training. Steps, water, workouts and weight moved there."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Ziele sind jetzt an einem Ort: Deine Woche im Training. Schritte, Wasser, Trainings und Gewicht sind dorthin umgezogen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les objectifs sont réunis dans Votre semaine, sur la page Entraînement. Pas, eau, entraînements et poids y ont été déplacés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los objetivos están ahora en un solo sitio: Tu semana, en Entreno. Pasos, agua, entrenamientos y peso se han movido allí."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as metas estão agora em um só lugar: Sua semana, em Treino. Passos, água, treinos e peso foram para lá."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie cele są teraz w jednym miejscu: Twój tydzień w Treningu. Trafiły tam kroki, woda, treningi i waga."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все цели теперь в одном месте: «Ваша неделя» на странице «Тренировки». Туда перешли шаги, вода, тренировки и вес."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل الأهداف الآن في مكان واحد: أسبوعك في صفحة التدريب. انتقلت إليه الخطوات والماء والتمارين والوزن."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有目标现在集中在训练页的“你的一周”。步数、饮水、训练和体重都移到了那里。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標はすべてトレーニングの「今週の目標」にまとまりました。歩数、水分、ワークアウト、体重もそこにあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 목표가 이제 운동의 '나의 한 주' 한곳에 있어요. 걸음 수, 물, 운동, 체중도 그곳으로 옮겼어요."
+          }
+        }
+      }
+    },
     "All goals, days in a row": {
       "extractionState": "manual",
       "localizations": {
@@ -16844,6 +16915,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "혈중 산소"
+          }
+        }
+      }
+    },
+    "Blood oxygen from the band itself, as an experiment. Only some 5.0 and MG bands send it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blood oxygen from the band itself, as an experiment. Only some 5.0 and MG bands send it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blutsauerstoff direkt vom Band, als Experiment. Nur manche Bänder der Modelle 5.0 und MG senden ihn."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’oxygène sanguin mesuré par le bracelet lui-même, à titre expérimental. Seuls certains 5.0 et MG l’envoient."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxígeno en sangre de la propia pulsera, como experimento. Solo algunas 5.0 y MG lo envían."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxigênio no sangue da própria pulseira, como experimento. Só algumas 5.0 e MG enviam."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tlen we krwi z samej opaski, eksperymentalnie. Wysyłają go tylko niektóre opaski 5.0 i MG."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кислород в крови от самого браслета, в виде эксперимента. Его передают только некоторые 5.0 и MG."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكسجين الدم من السوار نفسه، كتجربة. ترسله بعض أساور 5.0 و MG فقط."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自手环本身的血氧，实验功能。仅部分 5.0 和 MG 手环会发送。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンド自身が測る血中酸素を試験的に表示します。送るのは5.0とMGの一部だけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드가 직접 측정한 혈중 산소를 실험적으로 보여줘요. 일부 5.0 및 MG 밴드만 보내요."
           }
         }
       }
@@ -44893,6 +45035,77 @@
         }
       }
     },
+    "Intervals and rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervals and rest"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalle und Pausen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalles et repos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalos y descanso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalos e descanso"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interwały i odpoczynek"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Интервалы и отдых"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفترات والراحة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "间歇与休息"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インターバルと休憩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인터벌과 휴식"
+          }
+        }
+      }
+    },
     "Intervals done": {
       "extractionState": "manual",
       "localizations": {
@@ -48585,6 +48798,77 @@
         }
       }
     },
+    "Last workouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last workouts"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Trainings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derniers entraînements"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos entrenamientos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos treinos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnie treningi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние тренировки"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر التمارين"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近的训练"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近のワークアウト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 운동"
+          }
+        }
+      }
+    },
     "Lasts until about": {
       "extractionState": "manual",
       "localizations": {
@@ -52202,6 +52486,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "돌아보기에 점수 색으로 된 캘린더가 있습니다."
+          }
+        }
+      }
+    },
+    "Look back is simpler: your values, the calendar and one report.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look back is simpler: your values, the calendar and one report."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Rückblick ist einfacher: deine Werte, der Kalender und ein Bericht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La rétrospective est plus simple : vos valeurs, le calendrier et un rapport."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirar atrás es más simple: tus valores, el calendario y un informe."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olhar para trás ficou mais simples: seus valores, o calendário e um relatório."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spojrzenie wstecz jest prostsze: twoje wartości, kalendarz i jeden raport."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обзор прошлого стал проще: ваши значения, календарь и один отчёт."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظرة إلى الوراء أبسط: قيمك والتقويم وتقرير واحد."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回顾更简洁：你的数值、日历和一份报告。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "振り返りがシンプルに：あなたの値、カレンダー、レポート1つです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "돌아보기가 더 간단해졌어요. 내 수치, 캘린더, 보고서 하나예요."
           }
         }
       }
@@ -81245,6 +81600,77 @@
         }
       }
     },
+    "Some 5.0 and MG bands send a percentage for the night, others don't. How exact it is isn't known. With a 4.0 only days imported from WHOOP have it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some 5.0 and MG bands send a percentage for the night, others don't. How exact it is isn't known. With a 4.0 only days imported from WHOOP have it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manche Bänder der Modelle 5.0 und MG senden für die Nacht einen Prozentwert, andere nicht. Wie genau er ist, ist nicht bekannt. Beim 4.0 haben ihn nur Tage, die aus WHOOP importiert wurden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains bracelets 5.0 et MG envoient un pourcentage pour la nuit, d’autres non. Sa précision n’est pas connue. Avec un 4.0, seuls les jours importés de WHOOP l’ont."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas pulseras 5.0 y MG envían un porcentaje de la noche, otras no. No se sabe lo exacto que es. Con una 4.0 solo lo tienen los días importados de WHOOP."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algumas pulseiras 5.0 e MG enviam uma porcentagem da noite, outras não. Não se sabe quão exata é. Com uma 4.0, só os dias importados do WHOOP têm esse valor."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niektóre opaski 5.0 i MG wysyłają wartość procentową za noc, inne nie. Nie wiadomo, jak jest dokładna. Przy 4.0 mają ją tylko dni zaimportowane z WHOOP."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Некоторые браслеты 5.0 и MG передают процент за ночь, другие — нет. Точность неизвестна. С 4.0 значение есть только у дней, импортированных из WHOOP."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعض أساور 5.0 و MG ترسل نسبة مئوية عن الليل، وبعضها لا يرسلها. دقتها غير معروفة. مع 4.0 تظهر فقط في الأيام المستوردة من WHOOP."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分 5.0 和 MG 手环会发送夜间百分比，其他则不会。准确度未知。4.0 仅在从 WHOOP 导入的日期中有此数值。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5.0とMGの一部のバンドは夜の割合を送りますが、送らないものもあります。正確さは分かっていません。4.0ではWHOOPから読み込んだ日だけにあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부 5.0 및 MG 밴드는 밤 동안의 백분율을 보내고, 일부는 보내지 않아요. 정확도는 알려지지 않았어요. 4.0은 WHOOP에서 가져온 날에만 있어요."
+          }
+        }
+      }
+    },
     "Some names are different here: Charge is Recovery, Rest is Sleep and Effort is Strain. Strain goes up to 21, so 55 of 100 is 11.6 here.": {
       "extractionState": "manual",
       "localizations": {
@@ -83091,6 +83517,77 @@
         }
       }
     },
+    "Steps a day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps a day"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritte am Tag"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas par jour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasos al día"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passos por dia"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kroki dziennie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаги в день"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوات يوميًا"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日步数"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1日の歩数"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하루 걸음 수"
+          }
+        }
+      }
+    },
     "Steps against your usual day": {
       "extractionState": "manual",
       "localizations": {
@@ -84365,6 +84862,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "근력에서 웨이트부터 요가까지 주별 근력 운동 시간을 보여 줍니다."
+          }
+        }
+      }
+    },
+    "Strength shows your time and your last workouts, without one-rep max.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength shows your time and your last workouts, without one-rep max."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krafttraining zeigt deine Zeit und deine letzten Trainings, ohne Maximalkraft."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musculation affiche votre temps et vos derniers entraînements, sans le maximum sur une répétition."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza muestra tu tiempo y tus últimos entrenamientos, sin el máximo de una repetición."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musculação mostra seu tempo e seus últimos treinos, sem a carga máxima de uma repetição."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trening siłowy pokazuje czas i ostatnie treningi, bez maksimum na jedno powtórzenie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На странице «Силовая» видны время и последние тренировки, без максимума на одно повторение."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرض تمارين القوة وقتك وآخر تمارينك، دون الحد الأقصى لتكرار واحد."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "力量训练页显示时长和最近的训练，不再显示单次最大重量。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筋トレには時間と最近のワークアウトが表示され、1回の最大重量はなくなりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "근력 운동에는 시간과 최근 운동이 표시되고 1회 최대 중량은 없어졌어요."
           }
         }
       }
@@ -88128,6 +88696,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "웹 주소가 아닙니다."
+          }
+        }
+      }
+    },
+    "The alarm itself is played by the band on its own, always the same way. Bedtime comes with the next sync, so it can be a few minutes late.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The alarm itself is played by the band on its own, always the same way. Bedtime comes with the next sync, so it can be a few minutes late."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Wecker spielt das Band selbst ab, immer gleich. Die Schlafenszeit kommt mit der nächsten Synchronisierung und kann deshalb ein paar Minuten später sein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le réveil est joué par le bracelet lui-même, toujours de la même façon. L’heure du coucher arrive avec la prochaine synchronisation et peut avoir quelques minutes de retard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La alarma la hace la propia pulsera, siempre igual. La hora de dormir llega con la siguiente sincronización y puede retrasarse unos minutos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O alarme é tocado pela própria pulseira, sempre do mesmo jeito. A hora de dormir chega com a próxima sincronização e pode atrasar alguns minutos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budzik odtwarza sama opaska, zawsze tak samo. Pora snu przychodzi z kolejną synchronizacją, więc może się spóźnić o kilka minut."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будильник воспроизводит сам браслет, всегда одинаково. Время сна приходит со следующей синхронизацией и может опоздать на несколько минут."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المنبه يشغّله السوار بنفسه وبالطريقة نفسها دائمًا. وقت النوم يصل مع المزامنة التالية، لذا قد يتأخر بضع دقائق."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "闹钟由手环自行振动，方式始终相同。就寝提醒随下次同步送达，可能晚几分钟。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームはバンドが自分で鳴らし、いつも同じです。就寝の合図は次の同期で届くため、数分遅れることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알람은 밴드가 직접 울리며 항상 같아요. 취침 시간은 다음 동기화 때 오므로 몇 분 늦을 수 있어요."
           }
         }
       }
@@ -100486,6 +101125,77 @@
         }
       }
     },
+    "Twice for a higher zone or the start of work, once for a lower zone or a rest.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twice for a higher zone or the start of work, once for a lower zone or a rest."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zweimal für eine höhere Zone oder den Beginn der Belastung, einmal für eine niedrigere Zone oder eine Pause."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux fois pour une zone plus haute ou le début de l’effort, une fois pour une zone plus basse ou un repos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos veces para una zona más alta o el inicio del esfuerzo, una vez para una zona más baja o un descanso."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duas vezes para uma zona mais alta ou o início do esforço, uma vez para uma zona mais baixa ou um descanso."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dwa razy przy wyższej strefie lub początku wysiłku, raz przy niższej strefie lub odpoczynku."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дважды — зона выше или начало нагрузки, один раз — зона ниже или отдых."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرتين لمنطقة أعلى أو بداية الجهد، ومرة لمنطقة أدنى أو للراحة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进入更高区间或开始发力时振动两次，进入更低区间或休息时振动一次。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高いゾーンや運動の開始は2回、低いゾーンや休憩は1回です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 높은 구간이나 운동 시작은 두 번, 더 낮은 구간이나 휴식은 한 번 울려요."
+          }
+        }
+      }
+    },
     "Twice when you get into a higher zone, once for a lower one.": {
       "extractionState": "manual",
       "localizations": {
@@ -103042,6 +103752,77 @@
         }
       }
     },
+    "Vibrations fit on one short page.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrations fit on one short page."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrationen passen jetzt auf eine kurze Seite."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les vibrations tiennent sur une page courte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las vibraciones caben en una página corta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As vibrações cabem em uma página curta."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wibracje mieszczą się na jednej krótkiej stronie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрации теперь на одной короткой странице."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاهتزازات الآن في صفحة قصيرة واحدة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "振动设置现在只有一个简短的页面。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バイブレーションが短い1ページにまとまりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진동 설정이 짧은 한 페이지에 모였어요."
+          }
+        }
+      }
+    },
     "Volleyball": {
       "extractionState": "manual",
       "localizations": {
@@ -104462,6 +105243,77 @@
         }
       }
     },
+    "Water a day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water a day"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser am Tag"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau par jour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua al día"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Água por dia"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woda dziennie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вода в день"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الماء يوميًا"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日饮水"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1日の水分"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하루 물 섭취량"
+          }
+        }
+      }
+    },
     "Water polo": {
       "extractionState": "manual",
       "localizations": {
@@ -105030,6 +105882,77 @@
         }
       }
     },
+    "Weeks in a row with all goals met": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weeks in a row with all goals met"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wochen in Folge mit allen Zielen erreicht"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaines d’affilée avec tous les objectifs atteints"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas seguidas con todos los objetivos cumplidos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas seguidas com todas as metas atingidas"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tygodnie z rzędu ze wszystkimi celami"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недель подряд со всеми целями"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسابيع متتالية مع تحقيق كل الأهداف"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连续达成所有目标的周数"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての目標を達成した連続週数"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 목표를 달성한 연속 주"
+          }
+        }
+      }
+    },
     "Weeks in a row with training": {
       "extractionState": "manual",
       "localizations": {
@@ -105594,6 +106517,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "무슨 일이 있었나요?"
+          }
+        }
+      }
+    },
+    "What is meant for a day is an average of the week, the others add up. A new week begins empty.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is meant for a day is an average of the week, the others add up. A new week begins empty."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tageswerte sind der Durchschnitt der Woche, die anderen werden zusammengezählt. Eine neue Woche beginnt leer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les valeurs par jour sont une moyenne de la semaine, les autres s’additionnent. Une nouvelle semaine commence à zéro."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los valores diarios son la media de la semana, los demás se suman. Una semana nueva empieza vacía."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os valores por dia são a média da semana, os outros se somam. Uma nova semana começa vazia."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartości dzienne to średnia z tygodnia, pozostałe się sumują. Nowy tydzień zaczyna się od zera."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дневные значения — это среднее за неделю, остальные складываются. Новая неделя начинается с нуля."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القيم اليومية هي متوسط الأسبوع، والباقي يُجمع. يبدأ الأسبوع الجديد فارغًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日的数值取一周平均，其余的累加。新的一周从零开始。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1日ごとの値は週の平均、そのほかは合計です。新しい週は空から始まります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하루 기준 값은 주간 평균이고 나머지는 합산돼요. 새로운 주는 빈 상태로 시작해요."
           }
         }
       }
@@ -111988,6 +112982,77 @@
         }
       }
     },
+    "Your band works this out itself on some nights. How exact it is isn't known, so it counts in no score and no message.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your band works this out itself on some nights. How exact it is isn't known, so it counts in no score and no message."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Band berechnet das in manchen Nächten selbst. Wie genau es ist, ist nicht bekannt, deshalb zählt es in keinem Wert und keiner Mitteilung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre bracelet calcule cette valeur lui-même certaines nuits. Sa précision n’est pas connue, elle ne compte donc dans aucun score ni aucun message."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu pulsera lo calcula por sí misma algunas noches. No se sabe lo exacto que es, así que no cuenta en ninguna puntuación ni aviso."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua pulseira calcula isso sozinha em algumas noites. Não se sabe quão exato é, então não conta em nenhuma pontuação nem aviso."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opaska w niektóre noce oblicza to sama. Nie wiadomo, jak dokładnie, więc nie liczy się to w żadnym wyniku ani powiadomieniu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В некоторые ночи браслет рассчитывает это сам. Точность неизвестна, поэтому значение не входит ни в оценки, ни в уведомления."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحسب سوارك هذه القيمة بنفسه في بعض الليالي. دقتها غير معروفة، لذلك لا تدخل في أي نتيجة أو إشعار."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手环在部分夜晚会自行计算此数值。准确度未知，因此不计入任何评分或通知。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドが夜によって自分で計算する値です。正確さは分かっていないため、スコアや通知には使われません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드가 일부 밤에 직접 계산하는 값이에요. 정확도가 알려지지 않아 점수나 알림에는 쓰이지 않아요."
+          }
+        }
+      }
+    },
     "Your body": {
       "extractionState": "manual",
       "localizations": {
@@ -113759,6 +114824,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "평소 범위는 5일 밤 후에 알 수 있어요"
+          }
+        }
+      }
+    },
+    "Your waist makes fitness and body age better.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your waist makes fitness and body age better."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit deinem Taillenumfang werden Fitness und Körperalter genauer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre tour de taille rend la forme et l’âge corporel plus précis."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cintura hace más precisos la forma física y la edad corporal."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua cintura deixa o condicionamento e a idade corporal mais precisos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obwód talii poprawia dokładność kondycji i wieku ciała."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обхват талии делает оценку формы и возраста тела точнее."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محيط خصرك يجعل اللياقة وعمر الجسم أدق."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "填写腰围可让体能和身体年龄更准确。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウエストを入れると、体力と体年齢がより正確になります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허리둘레를 입력하면 체력과 신체 나이가 더 정확해져요."
           }
         }
       }

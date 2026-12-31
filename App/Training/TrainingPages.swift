@@ -219,8 +219,6 @@ struct SessionParts: View {
                 }
                 LabeledContent("Total weight lifted") { Text(verbatim: Mass.text(session.volume, 0)).monospacedDigit() }
             } header: { Text("Sets") }
-            let best = Dictionary(grouping: session.sets.filter { $0.kg > 0 }, by: \.exercise).compactMapValues { $0.map(\.best).max() }.sorted { $0.key < $1.key }
-            if !best.isEmpty { SettingsSection { ForEach(best, id: \.key) { b in LabeledContent { Text(verbatim: Mass.text(b.value, 0)).monospacedDigit() } label: { Text(verbatim: Lifts.name(b.key)) }.lineLimit(1) } } header: { Text("One-rep max") } footer: { Text("Estimated from your sets.") } }
         }
         if !session.sets.isEmpty { KeepPlan(sets: session.sets) }
         if !session.laps.isEmpty { SettingsSection("Laps") { ForEach(Array(session.laps.enumerated()), id: \.offset) { i, at in LabeledContent { Text(verbatim: LiveWorkoutPage.clock(at - (i > 0 ? session.laps[i - 1] : 0))).monospacedDigit() } label: { Text(verbatim: "\(i + 1)").monospacedDigit() } } } }

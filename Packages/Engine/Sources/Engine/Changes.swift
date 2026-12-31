@@ -54,10 +54,3 @@ public struct QuietHours: Equatable, Sendable {
     public init(from: Int, to: Int) { self.from = from; self.to = to }
     public func contains(_ minute: Int) -> Bool { from <= to ? minute >= from && minute < to : minute >= from || minute < to }
 }
-
-/// The average of each weekday, 1 for Sunday to 7 for Saturday.
-public enum Weekdays {
-    public static func average(_ values: [(weekday: Int, value: Double)]) -> [Int: Double] {
-        Dictionary(grouping: values, by: \.weekday).mapValues { v in v.reduce(0) { $0 + $1.value } / Double(v.count) }
-    }
-}

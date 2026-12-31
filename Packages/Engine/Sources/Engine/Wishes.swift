@@ -3,22 +3,6 @@ import Vault
 
 /// What the person wants to reach and to keep track of. Kept with the settings, so a backup has it.
 public struct Wishes: Codable, Equatable, Sendable {
-    public struct Goal: Codable, Equatable, Hashable, Sendable, Identifiable {
-        public enum Kind: String, Codable, CaseIterable, Sendable {
-            case sleep, steps, energy, workouts, water, protein, weight
-            /// Food isn't tracked any more. The name stays, so that older files can be read.
-            public static let offered = allCases.filter { $0 != .protein }
-            /// Counted over the week instead of the day.
-            public var isWeekly: Bool { self == .workouts }
-            public var usual: Double { switch self { case .sleep: 8; case .steps: 10_000; case .energy: 2_300; case .workouts: 3; case .water: 2_000; case .protein: 110; case .weight: 70 } }
-            public var step: Double { switch self { case .sleep: 0.25; case .steps: 500; case .energy: 50; case .workouts: 1; case .water: 250; case .protein: 5; case .weight: 0.5 } }
-            public var range: ClosedRange<Double> { switch self { case .sleep: 5...12; case .steps: 1_000...40_000; case .energy: 1_000...6_000; case .workouts: 1...14; case .water: 500...6_000; case .protein: 20...300; case .weight: 30...250 } }
-        }
-        public var kind: Kind, target: Double
-        public var id: Kind { kind }
-        public init(_ kind: Kind, _ target: Double) { self.kind = kind; self.target = target }
-    }
-    public var goals: [Goal] = []
     /// Which habits the journal asks about, by their names in `Habit` or in the person's own words.
     public var habits: [String] = ["alcohol", "lateMeal", "lateCaffeine", "stress"]
     public var tracksCycle = false
@@ -37,6 +21,33 @@ public struct Wishes: Codable, Equatable, Sendable {
     public static let sleepShares = [1, 0.85, 0.7]
 
     public init() {}
+
+    private enum Keys: String, CodingKey { case goals, habits, tracksCycle, pauses, trial, plans, sleepShare, week, counted }
+    /// Goals for a day, as they were until version 0.42. They live on in the week. Food and energy have no goal any more.
+    private struct Older: Codable { var kind: String, target: Double }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        habits = try c.decode([String].self, forKey: .habits); tracksCycle = try c.decode(Bool.self, forKey: .tracksCycle)
+        pauses = try c.decodeIfPresent([Pause].self, forKey: .pauses); trial = try c.decodeIfPresent(Trial.self, forKey: .trial)
+        plans = try c.decodeIfPresent([LiftPlan].self, forKey: .plans); sleepShare = try c.decodeIfPresent(Double.self, forKey: .sleepShare)
+        counted = try c.decodeIfPresent([String].self, forKey: .counted)
+        var all = try c.decodeIfPresent([WeekGoal].self, forKey: .week) ?? []
+        for g in try c.decodeIfPresent([Older].self, forKey: .goals) ?? [] {
+            guard let kind = WeekGoal.Kind(rawValue: g.kind), !all.contains(where: { $0.kind == kind }) else { continue }
+            all.append(WeekGoal(kind, g.target))
+        }
+        week = all.isEmpty ? nil : all
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: Keys.self)
+        // An older version of the app needs the name to be there.
+        try c.encode([Older](), forKey: .goals)
+        try c.encode(habits, forKey: .habits); try c.encode(tracksCycle, forKey: .tracksCycle)
+        try c.encodeIfPresent(pauses, forKey: .pauses); try c.encodeIfPresent(trial, forKey: .trial); try c.encodeIfPresent(plans, forKey: .plans)
+        try c.encodeIfPresent(sleepShare, forKey: .sleepShare); try c.encodeIfPresent(week, forKey: .week); try c.encodeIfPresent(counted, forKey: .counted)
+    }
 }
 
 /// Whether something the person does goes along with better or worse nights.
@@ -187,7 +198,7 @@ public enum Warning {
         let isNew = cycle.flatMap { c in Vault.day(key: r.day).flatMap(c.phase) } == .after && before.last.flatMap { l in Vault.day(key: l.day).flatMap { cycle?.phase($0) } } != .after
         let found = Vital.allCases.filter { v in
             if isNew, [.warmth, .resting, .variability].contains(v) { return false }
-            guard let now = v.value(r), let range = v.usual(before) else { return false }
+            guard !v.isTrial(r), let now = v.value(r), let range = v.usual(before) else { return false }
             switch v { case .variability, .oxygen: return now < range.lowerBound; case .resting, .breathing, .warmth: return now > range.upperBound }
         }
         return found.count >= 2 ? found : []

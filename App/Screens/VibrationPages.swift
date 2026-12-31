@@ -6,6 +6,7 @@ import WhoopProtocol
 struct VibrationsPage: View {
     @Environment(Model.self) private var model
     @AppStorage(RestTimer.zoneKey) private var zones = false
+    @AppStorage(VibrationEvent.intervalsKey) private var intervals = true
     @AppStorage(Calls.key) private var calls = false
     @State private var edited: Vibration?
     @AppStorage(Quiet.key) private var isQuiet = false
@@ -30,7 +31,11 @@ struct VibrationsPage: View {
                 }
                 Button("New pattern") { edited = Vibration(id: UUID().uuidString, name: "", taps: []) }
             } footer: { Text(isOlder ? "Tap a rhythm, and the band plays it. On a WHOOP 4.0 each buzz is two short ones." : "Tap a rhythm, and the band plays it. How strong it vibrates can't be changed.") }
-            SettingsSection("Workout") { ForEach(VibrationEvent.training) { row($0) } }
+            SettingsSection { row(.wake); row(.call); row(.bed) } footer: { Text("The alarm itself is played by the band on its own, always the same way. Bedtime comes with the next sync, so it can be a few minutes late.") }
+            SettingsSection {
+                Toggle("Heart rate zones", isOn: $zones).switchTint()
+                Toggle("Intervals and rest", isOn: $intervals).switchTint()
+            } header: { Text("Workout") } footer: { Text("Twice for a higher zone or the start of work, once for a lower zone or a rest.") }
             SettingsSection {
                 row(.sit)
                 if store.choice(.sit) != Vibrations.off {
@@ -43,7 +48,6 @@ struct VibrationsPage: View {
                 Toggle("Quiet hours", isOn: $isQuiet).switchTint()
                 if isQuiet { DatePicker("From", selection: clock($from), displayedComponents: .hourAndMinute); DatePicker("To", selection: clock($to), displayedComponents: .hourAndMinute) }
             } footer: { Text("Only the alarm and a workout vibrate then.") }
-            SettingsSection { ForEach(VibrationEvent.day) { row($0) } } header: { Text("Every day") } footer: { Text("The alarm itself is played by the band on its own, always the same way. Strain goal and bedtime come with the next sync, so they can be a few minutes late.") }
         }
         .sheet(item: $edited) { VibrationEditor(pattern: $0, isNew: $0.taps.isEmpty).environment(model) }
     }
@@ -58,28 +62,20 @@ struct VibrationsPage: View {
         }
     }
 
-    /// Picking one plays it right away, and turns on what it belongs to.
+    /// Picking one plays it right away. Calls have a switch of their own.
     private func choice(_ e: VibrationEvent) -> Binding<String> {
         Binding {
-            if e.toggle == RestTimer.zoneKey, !zones { return Vibrations.off }
-            if e.toggle == Calls.key, !calls { return Vibrations.off }
-            return store.choice(e)
+            e == .call && !calls ? Vibrations.off : store.choice(e)
         } set: { id in
-            // Turning the zones on for one way must not turn on the other as well.
-            if e.toggle == RestTimer.zoneKey, !zones, id != Vibrations.off { store.set(e == .zoneUp ? .zoneDown : .zoneUp, Vibrations.off); zones = true }
-            if e.toggle == Calls.key { calls = id != Vibrations.off }
+            if e == .call { calls = id != Vibrations.off }
             store.set(e, id)
-            if e.toggle == RestTimer.zoneKey, store.choice(.zoneUp) == Vibrations.off, store.choice(.zoneDown) == Vibrations.off { zones = false; store.set(.zoneUp, "2"); store.set(.zoneDown, "1") }
             if e == .sit { model.strap.setRhythm() }
             if let v = store.all.first(where: { $0.id == id }) { model.strap.play(v) }
         }
     }
 
     private func name(_ e: VibrationEvent) -> LocalizedStringKey {
-        switch e {
-        case .zoneUp: "Into a higher zone"; case .zoneDown: "Into a lower zone"; case .work: "Interval: work"; case .pause: "Interval: rest"; case .finished: "Intervals finished"; case .rest: "Rest is over"; case .lap: "Lap"
-        case .wake: "Waking you again"; case .call: "iPhone rings"; case .logged: "Entry by double tap"; case .workout: "Workout by double tap"; case .goal: "Strain goal reached"; case .bed: "Bedtime"; case .sit: "Sitting too long"
-        }
+        switch e { case .wake: "Waking you again"; case .call: "iPhone rings"; case .bed: "Bedtime"; case .sit: "Sitting too long"; default: "Vibrate" }
     }
 }
 

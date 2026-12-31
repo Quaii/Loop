@@ -6,29 +6,31 @@ extension Model {
     var ownSessions: [Session] { entries.compactMap { if case .workout(let s) = $0.content { s } else { nil } } }
 }
 
-/// The estimated most for one repetition of each exercise, workout after workout.
+/// The time spent on strength week by week, and the last workouts with their sets.
 struct StrengthPage: View {
     @Environment(Model.self) private var model
-    @Environment(\.tones) private var tones
 
     var body: some View {
-        let all = LiftCourse.all(model.ownSessions), weeks = model.strengthWeeks(12), hasTime = weeks.contains { $0.value > 0 }
+        let weeks = model.strengthWeeks(12), last = Array(model.days.keys.sorted(by: >).lazy.flatMap { model.workouts(on: $0).reversed() }.filter { StrengthTime.counts($0.sport) }.prefix(8))
         SettingsForm(Text("Strength")) {
-            if hasTime { StrengthTimeTile(weeks: weeks) }
-            if all.isEmpty, hasTime { Note("Add your sets with their weight in a strength workout, and your lifts appear here too.") }
-            else if all.isEmpty { Empty(icon: "dumbbell.fill", title: "No sets yet", text: "Start a strength workout and add your sets with their weight.") }
+            if last.isEmpty { Empty(icon: "dumbbell.fill", title: "No sets yet", text: "Start a strength workout and add your sets with their weight.") }
             else {
-                VStack(spacing: 10) { ForEach(all) { card($0) } }
-                Note("The most you could lift once, estimated from weight and repetitions. The best set of each workout counts.")
+                StrengthTimeTile(weeks: weeks)
+                SettingsSection("Last workouts") {
+                    ForEach(last, id: \.startTs) { w in
+                        let sets = model.ownSessions.first { $0.start < w.endTs && w.startTs < $0.end }?.sets.count ?? 0
+                        PageLink { WorkoutPage(workout: w) } label: {
+                            HStack(spacing: 8) {
+                                Text(verbatim: w.startTs.date.formatted(.inApp.weekday(.abbreviated).day().month(.abbreviated)))
+                                Spacer(minLength: 6)
+                                if sets > 0 { Text("\(sets) sets").foregroundStyle(Color.soft) }
+                                Text(verbatim: (Double(w.endTs - w.startTs) / 60).hoursAndMinutes).fontWeight(.semibold)
+                            }
+                            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
+                        }
+                    }
+                }
             }
-        }
-    }
-
-    private func card(_ l: LiftCourse) -> some View {
-        let last = l.points[l.points.count - 1], before = l.points.count > 1 ? l.points[0] : nil, change = before.map { last.best - $0.best } ?? 0
-        return Tile(Text(verbatim: Lifts.name(l.exercise)), "dumbbell.fill", detail: last.at.date.formatted(.inApp.day().month(.abbreviated))) {
-            Headline(value: Mass.text(last.best, 0), caption: before == nil ? tr("first time") : abs(change) < 0.5 ? tr("same as at the start") : (change > 0 ? "+" : "−") + Mass.text(abs(change), 0) + " " + tr("since the start"), isWide: true, font: .title2)
-            if l.points.count > 2 { FlowChart(points: l.points.map { .init(at: $0.at.date, value: $0.best) }, color: tones(.strain), height: 70, least: 5) }
         }
     }
 }

@@ -39,11 +39,6 @@ public struct Person: Codable, Equatable, Sendable {
         set { let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: newValue); birthYear = c.year ?? birthYear; birthMonth = c.month; birthDay = c.day }
     }
 
-    /// Body fat in percent from the tape measure, off by about 4 points. Nil without the measures it needs.
-    public var tapeFat: Double? {
-        guard let neckCm, let waistCm, sex != "nonbinary" else { return nil }
-        return NavyBodyFat.percent(equation: sex == "female" ? .female : .male, heightCm: heightCm, neckCm: neckCm, waistCm: waistCm, hipCm: hipCm)
-    }
 
     /// What counted steps are multiplied with. The estimate for a WHOOP 4.0 has already learned where the band is.
     func scale(_ family: DeviceFamily) -> Double? {
@@ -82,7 +77,7 @@ public struct Person: Codable, Equatable, Sendable {
 /// never the whole history, so it takes as long after three years as in the first week.
 public enum Scorer {
     /// Raised whenever the calculations change what comes out of them.
-    public static let recipe = 12
+    public static let recipe = 13
     /// A night can begin long before the day it belongs to.
     static let lookback = 30 * 3_600
     /// Results older than this stay as they are, unless the person asks for a new calculation.
@@ -224,6 +219,7 @@ public enum Scorer {
         record.stepHours = stepHours(today(s.steps) { $0.ts }, family == .whoop4 ? today(s.gravity) { $0.ts } : [], start: start, person)
         if correction?.night == nil, waking?.isCut != true, let night, let last = s.hr.map(\.ts).max(), last - night.upperBound < 1_800 { record.stillAsleep = true; record.bed?.woke = nil; record.bed?.up = nil }
         record.consistency = consistency
+        record.ownOxygen = night.flatMap { ownOxygen(s.v18Aux, $0) }
         record.pulseStrain = pulseStrain.isEmpty ? nil : pulseStrain
         record.stress = StressScorer.score(start: start, pulse: pulse, gravity: today(s.gravity) { $0.ts }, sleeps: sleeps.map { $0.effectiveStartTs..<max($0.endTs, $0.effectiveStartTs) },
                                            workouts: rows.map { $0.startTs..<max($0.endTs, $0.startTs) }, before: before)
@@ -234,6 +230,13 @@ public enum Scorer {
         }
         record.peak = rows.compactMap { w in StrainScorer.sustainedPeak(pulse.filter { $0.ts >= w.startTs && $0.ts <= w.endTs }) }.max()
         return record
+    }
+
+    /// The band measures for half a minute every twenty minutes of sleep. Between 70 and 100 the byte is a percentage, everything else in it is a code.
+    /// Nil for a night with too few of them, and for bands that send none.
+    static func ownOxygen(_ v: [V18AuxSample], _ night: Range<Int>) -> Double? {
+        let good = v.filter { night.contains($0.ts) }.compactMap(\.auxByte82).filter { 70...100 ~= $0 }
+        return good.count < 60 ? nil : Double(good.reduce(0, +)) / Double(good.count)
     }
 
     /// Steps of each hour of the calendar day, for comparing with other days.

@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.42, taken from the code. Every new version updates this list.
+Version 0.43, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet
@@ -9,7 +9,7 @@ Version 0.42, taken from the code. Every new version updates this list.
 
 - Three circles: sleep, recovery and strain, for any day
 - One sentence about the day
-- 22 cards, which can be moved and removed, most of them in several sizes: Sleep, HRV, Resting pulse, Breathing rate, Skin temperature, Blood oxygen (imported only), Regularity, Missing sleep, Heart rate, Stress, Steps, Energy, Strain goal, A line from the coach, Quick log, Energy left, Steps compared to usual, The day so far, Heart rate zones, Recovery this week, Workouts, Tonight
+- 22 cards, which can be moved and removed, most of them in several sizes: Sleep, HRV, Resting pulse, Breathing rate, Skin temperature, Blood oxygen (when there is one), Regularity, Missing sleep, Heart rate, Stress, Steps, Energy, Strain goal, A line from the coach, Quick log, Energy left, Steps compared to usual, The day so far, Heart rate zones, Recovery this week, Workouts, Tonight
 - On Sleep, Training and Body the days stand in the line of the title. Pulled down they open into month and year
 - The cards of Sleep, Training and Body can be moved, removed and added again as well
 - Swipe-up menu with up to eight shortcuts, and a sidebar
@@ -56,17 +56,18 @@ Version 0.42, taken from the code. Every new version updates this list.
 - How fast the pulse falls after a hard workout: after 1, 2 and 5 minutes
 - Strength: 24 exercises and your own, sets, repetitions, weight, and a rest timer by time or by heart rate
 - Saved strength workouts to do again (untried from start to end on an iPhone)
-- One-rep max, strength over time, fastest distances from 1 km to the marathon
+- Strength time and the last strength workouts, fastest distances from 1 km to the marathon
 - What each sport costs you the next morning, and the night after each workout
 - Training load, 7 days against 4 weeks
 - Heart rate zones of the day and the week, with zones of your own
-- Your week: up to four goals for sleep, strain, strength time and habits, with targets from the last 30 days
+- Your week: up to six goals for sleep, strain, steps, workouts, strength time, water, weight and habits, with targets from the last 30 days
 - Strength time week by week, from lifting to yoga
 - Half a year of training at a glance, and streaks for training and goals
 
 ## Body
 
 - Resting heart rate, HRV, breathing rate and skin temperature against your usual range. Breathing is an estimate, and so is skin temperature on a 4.0
+- Blood oxygen as some 5.0 and MG bands send it for the night. It counts in no score (experimental, untried on a real band)
 - Notice when values are unusual, or several nights in a row
 - Says when two or more values have slowly got worse over a week
 - Stress from 0 to 3 through the day (estimate)
@@ -74,7 +75,7 @@ Version 0.42, taken from the code. Every new version updates this list.
 - Fitness as VO₂max (estimate)
 - One-minute HRV measurement
 - ECG on the MG, kept and shared as PDF (experimental)
-- Weight and body fat, also estimated from body measurements
+- Weight and body fat, as you enter them
 - Cycle: phases, next period, signs, and values judged by the phase
 - Marking days as ill or night shift, so they don't count as usual
 
@@ -91,11 +92,7 @@ Version 0.42, taken from the code. Every new version updates this list.
 
 - Averages, highlights and trends
 - Calendar in the colors of your scores
-- Average by weekday
-- Timeline of months
-- Week and month report as PDF
-- Comparing two values, also with the next day
-- Goals for sleep, steps, energy, workouts, water and weight
+- One report for a week or a month, also as PDF
 
 ## Coach (off until you choose who answers)
 
@@ -113,7 +110,7 @@ Version 0.42, taken from the code. Every new version updates this list.
 - "How is my band doing?" with what is wrong and what to do
 - Double tap: workout, lap, water, coffee, mark the moment or find the iPhone
 - Vibrates when the iPhone rings
-- Vibrations of your own for 14 occasions, tapped in by hand
+- Vibrations for waking you again, calls, bedtime and sitting too long, with rhythms of your own tapped in by hand, and switches for zones and intervals
 - Quiet hours, in which only the alarm and a workout vibrate
 - Buzz after sitting too long, in hours you choose (untried on a real band)
 - Power saving
@@ -155,5 +152,6 @@ Version 0.42, taken from the code. Every new version updates this list.
 
 - **WHOOP has it, Loop doesn't:** waking when recovery is green, guided breathing, pregnancy, charts in landscape, heart rate for other devices
 - **WHOOP has more of it:** moving time, hiding the circles, a streak for wearing the band, a report for doctors, charts on the Mac, more journal questions (300 against 44)
-- **The band doesn't give it:** blood oxygen can't be read outside of WHOOP, and blood pressure can't be worked out reliably
+- **The band doesn't give it:** a blood oxygen value that is confirmed, and blood pressure, which can't be worked out reliably
+- **Taken out in 0.43:** the second set of goals, body fat from the tape measure, comparing two values, one-rep max, timeline and weekday averages
 - **Left out on purpose:** irregular rhythm messages, blood tests, workouts made by AI, teams, services such as Strava, pulse over photos and videos

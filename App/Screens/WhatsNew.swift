@@ -17,6 +17,13 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.43", notes: [
+            Note(icon: "drop.fill", tone: .heart, text: tr("Blood oxygen from the band itself, as an experiment. Only some 5.0 and MG bands send it.")),
+            Note(.better, icon: "calendar", tone: .strain, text: tr("All goals are in one place now: Your week, on Training. Steps, water, workouts and weight moved there.")),
+            Note(.better, icon: "dumbbell.fill", tone: .heart, text: tr("Strength shows your time and your last workouts, without one-rep max.")),
+            Note(.better, icon: "waveform", tone: .health, text: tr("Vibrations fit on one short page.")),
+            Note(.better, icon: "chart.xyaxis.line", tone: .sleep, text: tr("Look back is simpler: your values, the calendar and one report.")),
+        ]),
         Release(version: "0.42", notes: [
             Note(icon: "alarm.fill", tone: .stress, text: tr("Lying awake after the alarm no longer counts as sleep.")),
             Note(icon: "square.on.square", tone: .sleep, text: tr("Nights like this one: the three most alike, and how the days after them went.")),
