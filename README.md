@@ -21,7 +21,7 @@ works out sleep, recovery and strain on your iPhone, and keeps it all there.
 
 <br>
 
-<img src="docs/images/hero.png" width="860" alt="Loop on three iPhones: sleep in light mode, the home page half light and half dark, and training in dark mode">
+<img src="docs/images/hero.png" width="860" alt="Loop on three iPhones: sleep in light mode, the home page half light and half dark, and training in dark mode. The bar at the bottom is part of the frame in the middle and floats on the other two">
 
 <sub>The values in these pictures are made up.</sub>
 
@@ -126,6 +126,8 @@ From iOS 26 on, bed and alarm appear by themselves, even when Loop is closed.
 ### Dark mode
 
 <p align="center"><img src="docs/images/dark.png" width="860" alt="Four pages in dark mode: home, sleep, body and the coach"></p>
+
+The bar at the bottom comes in two forms: in the frame, as on the first page, or floating, as on the next two. You choose in Appearance.
 
 ### Ten icons, one loop
 

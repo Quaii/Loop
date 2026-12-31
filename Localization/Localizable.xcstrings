@@ -17700,6 +17700,77 @@
         }
       }
     },
+    "Body age is as large as the rings on the other pages, and softer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body age is as large as the rings on the other pages, and softer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Körperalter ist so groß wie die Ringe auf den anderen Seiten, und weicher."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’âge corporel est aussi grand que les anneaux des autres pages, et plus doux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La edad corporal es tan grande como los anillos de las otras páginas, y más suave."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A idade corporal tem o tamanho dos anéis das outras páginas e está mais suave."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiek ciała jest tak duży jak pierścienie na innych stronach i łagodniejszy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возраст тела теперь такого же размера, как кольца на других страницах, и выглядит мягче."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصبح عمر الجسم بحجم الحلقات في الصفحات الأخرى وأكثر نعومة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身体年龄现在与其他页面的圆环一样大，也更柔和。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体の年齢がほかのページのリングと同じ大きさになり、よりやわらかくなりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신체 나이가 다른 페이지의 링과 같은 크기가 되었고 더 부드러워졌습니다."
+          }
+        }
+      }
+    },
     "Body begins with your body age.": {
       "extractionState": "manual",
       "localizations": {

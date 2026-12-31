@@ -11,17 +11,18 @@ extension Model {
     var load: TrainingLoad? { TrainingLoad(Dictionary(days.values.compactMap { r in r.daily.strain.map { (r.day, $0) } }, uniquingKeysWith: { $1 }), on: Self.key(.now)) }
 }
 
-/// A soft shape that never quite settles, lit from its edge, with fine dust drifting outwards in it. The calmer the shape, the younger the body.
+/// A soft shape that never quite settles, like colored light that is strongest at its edge and clears towards the middle, with fine dust drifting outwards in it. The calmer the shape, the younger the body.
 /// It stands still when the person asked for less motion. As long as the age isn't known it is an empty circle.
 struct AgeOrb: View {
     let age: Double?, own: Double
-    var size: CGFloat = 250
+    /// How wide the shape itself is. Its glow goes beyond that.
+    var size: CGFloat = 204
     @Environment(\.accessibilityReduceMotion) private var isStill
     @Environment(\.isColorful) private var isColorful
     @Environment(\.colorScheme) private var scheme
     @State private var isSeen = true
 
-    private var isLarge: Bool { size > 180 }
+    private var isLarge: Bool { size > 160 }
     /// From the top of the shape to its bottom.
     private var light: (top: Color, bottom: Color) {
         guard isColorful else { return (Color(white: 0.85), Color(white: 0.55)) }
@@ -31,16 +32,16 @@ struct AgeOrb: View {
 
     var body: some View {
         ZStack {
-            if age == nil { Circle().fill(Color.primary.opacity(0.08)).padding(size * 0.1) } else {
+            if age == nil { Circle().fill(Color.primary.opacity(0.08)) } else {
                 TimelineView(.animation(minimumInterval: 1 / 60, paused: isStill || !isSeen)) { time in
                     let t = isStill ? 4 : time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 100_000)
                     // Larger than its place, so that the glow isn't cut off.
-                    Canvas { c, s in draw(&c, s, t) }.frame(width: size * 1.5, height: size * 1.5)
+                    Canvas { c, s in draw(&c, s, t) }.frame(width: size * 1.8, height: size * 1.8)
                 }
                 .frame(width: size, height: size)
             }
             VStack(spacing: 0) {
-                Text(verbatim: age?.digits(1) ?? "–").font(.system(size: size * (isLarge ? 0.22 : 0.25), weight: .semibold)).monospacedDigit().contentTransition(.numericText())
+                Text(verbatim: age?.digits(1) ?? "–").font(.system(size: size * (isLarge ? 0.27 : 0.28), weight: .semibold)).monospacedDigit().contentTransition(.numericText())
                 if isLarge { Text("Body age").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft) }
             }
             .lineLimit(1)
@@ -50,35 +51,41 @@ struct AgeOrb: View {
     }
 
     private func draw(_ c: inout GraphicsContext, _ s: CGSize, _ t: Double) {
-        let middle = CGPoint(x: s.width / 2, y: s.height / 2), r = size * 0.4, light = light
+        let middle = CGPoint(x: s.width / 2, y: s.height / 2), r = size * 0.5, light = light, isDark = scheme == .dark
         // Older than the calendar makes it a little more restless.
-        let unrest = 0.022 + 0.02 * min(max(((age ?? own) - own) / 8 + 0.4, 0), 1)
-        let shape = Self.shape(middle, r, unrest, t), box = CGRect(x: middle.x - r, y: middle.y - r, width: 2 * r, height: 2 * r)
+        let unrest = 0.014 + 0.016 * min(max(((age ?? own) - own) / 8 + 0.4, 0), 1)
+        let shape = Self.shape(middle, r * 0.97, unrest, t), box = CGRect(x: middle.x - r, y: middle.y - r, width: 2 * r, height: 2 * r)
         let wash = GraphicsContext.Shading.linearGradient(Gradient(colors: [light.top, light.bottom]), startPoint: CGPoint(x: box.midX, y: box.minY), endPoint: CGPoint(x: box.midX, y: box.maxY))
-        c.drawLayer { g in g.opacity = 0.55 + 0.1 * sin(t * 0.6); g.addFilter(.blur(radius: r * 0.2)); g.stroke(shape, with: wash, lineWidth: r * 0.2) }
+        c.drawLayer { g in g.opacity = (isDark ? 0.3 : 0.4) + 0.06 * sin(t * 0.6); g.addFilter(.blur(radius: r * 0.22)); g.stroke(shape, with: wash, lineWidth: r * 0.24) }
+        // No outline and nothing dark in it: the page shows through, and the edge melts into the glow. The clear middle wanders, so the light does too.
+        let clear = CGPoint(x: middle.x + cos(t * 0.31) * r * 0.08, y: middle.y + sin(t * 0.23) * r * 0.08)
+        let fade = Gradient(stops: (0...10).map { i in let x = Double(i) / 10; return .init(color: .black.opacity(1 - 0.08 - 0.8 * pow(x, 2.6)), location: x) })
+        c.drawLayer { o in
+            o.addFilter(.blur(radius: r * 0.03))
+            o.drawLayer { g in
+                g.fill(shape, with: wash)
+                g.blendMode = .destinationOut
+                g.fill(Path(box.insetBy(dx: -r * 0.3, dy: -r * 0.3)), with: .radialGradient(fade, center: clear, startRadius: 0, endRadius: r * 1.04))
+            }
+        }
         c.drawLayer { g in
             g.clip(to: shape)
-            g.fill(shape, with: wash)
-            // The inside is deep and clears towards the edge. Its middle wanders, so that the light on the edge does too.
-            let well = CGPoint(x: middle.x + cos(t * 0.31) * r * 0.09, y: middle.y + sin(t * 0.23) * r * 0.09), deep = scheme == .dark ? Color(white: 0.05) : .white
-            g.fill(Path(box.insetBy(dx: -r * 0.3, dy: -r * 0.3)), with: .radialGradient(Gradient(stops: [.init(color: deep.opacity(0.94), location: 0), .init(color: deep.opacity(0.88), location: 0.5), .init(color: deep.opacity(0.45), location: 0.8), .init(color: deep.opacity(0), location: 1)]), center: well, startRadius: 0, endRadius: r * 1.06))
             for i in 0..<(isLarge ? 110 : 54) {
                 let n = Double(i), way = (t * (0.035 + 0.02 * Self.chance(n)) + Self.chance(n + 0.5)).truncatingRemainder(dividingBy: 1), a = n * 2.39996 + t * 0.06
                 let far = r * (0.3 + 0.75 * way), d = size * (0.004 + 0.004 * Self.chance(n + 0.25))
-                g.fill(Path(ellipseIn: CGRect(x: middle.x + cos(a) * far - d, y: middle.y + sin(a) * far - d, width: 2 * d, height: 2 * d)), with: .color((scheme == .dark ? Color.white : light.bottom).opacity(0.6 * sin(.pi * way))))
+                g.fill(Path(ellipseIn: CGRect(x: middle.x + cos(a) * far - d, y: middle.y + sin(a) * far - d, width: 2 * d, height: 2 * d)), with: .color((isDark ? Color.white : light.bottom).opacity(0.45 * sin(.pi * way))))
             }
         }
-        c.stroke(shape, with: wash, lineWidth: max(size * 0.008, 1.2))
     }
 
     /// A number from 0 to 1 that is always the same for a speck.
     private static func chance(_ n: Double) -> Double { let v = sin(n * 12.9898) * 43_758.5453; return v - v.rounded(.down) }
 
-    /// A circle that three slow waves run around, each at its own pace, so that it never repeats.
+    /// A circle that two slow waves run around, each at its own pace, so that it never repeats.
     private static func shape(_ m: CGPoint, _ r: CGFloat, _ unrest: Double, _ t: Double) -> Path {
         Path { p in
             for i in 0..<120 {
-                let a = Double(i) / 120 * 2 * .pi, wave = 0.9 * sin(2 * a + t * 0.42) + 0.8 * sin(3 * a - t * 0.56 + 1.3) + 0.4 * sin(5 * a + t * 0.83 + 2.1), far = r * (1 + unrest * wave)
+                let a = Double(i) / 120 * 2 * .pi, wave = sin(2 * a + t * 0.42) + 0.7 * sin(3 * a - t * 0.56 + 1.3), far = r * (1 + unrest * wave)
                 let q = CGPoint(x: m.x + cos(a) * far, y: m.y + sin(a) * far)
                 if i == 0 { p.move(to: q) } else { p.addLine(to: q) }
             }

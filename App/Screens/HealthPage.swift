@@ -252,7 +252,7 @@ private struct AgeTop: View {
     @Environment(Model.self) private var model
     var body: some View {
         let own = model.person.age(on: day), age = model.fitness(on: day)?.age
-        CircleTop { AgeOrb(age: age, own: own, size: 128) } words: {
+        CircleTop { AgeOrb(age: age, own: own, size: 132) } words: {
             Text("Body age").font(.subheadline.weight(.medium)).foregroundStyle(Color.soft)
             Text(verbatim: age.map { BodyAgePage.words($0 - own) } ?? tr("After about two weeks")).font(.title3.weight(.semibold))
         }

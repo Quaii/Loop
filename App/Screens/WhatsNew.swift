@@ -21,6 +21,7 @@ struct Release: Identifiable {
             Note(.better, icon: "moon.fill", tone: .sleep, text: tr("Lying awake before you fall asleep no longer counts as sleep, because the band notices it. For the 5.0 and MG.")),
             Note(.better, icon: "bell.fill", tone: .stress, text: tr("Loop tells you that nothing arrives from your band even after you swiped it away. It needs the battery message in Settings.")),
             Note(.better, icon: "bolt.fill", tone: .health, text: tr("New calculations take it slower in the background, so iOS no longer has a reason to stop Loop.")),
+            Note(.better, icon: "figure", tone: .health, text: tr("Body age is as large as the rings on the other pages, and softer.")),
             Note(.fixed, icon: "doc.text.fill", tone: .plain, text: tr("Licenses say more clearly who owns the pictures and where the protocol comes from.")),
             Note(.fixed, icon: "heart.fill", tone: .heart, text: tr("The sample data no longer calls an ordinary resting heart rate unusual.")),
         ]),
