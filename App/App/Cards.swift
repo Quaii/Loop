@@ -119,6 +119,7 @@ import SwiftUI
     }
 
     /// What a stopped app left behind.
+    static func endAll() { end(Card.activities) }
     static func tidy() { end(all(.sync).filter { $0.id != syncing?.id }) }
 }
 

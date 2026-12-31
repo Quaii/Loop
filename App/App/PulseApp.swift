@@ -2,6 +2,8 @@ import Handoff
 import SwiftUI
 
 @main struct PulseApp: App {
+    /// First of all, before anything reads what is to be deleted.
+    private let wiped: Void = Wipe.finish()
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = Model.shared
     @AppStorage(Color.colorfulKey) private var colorful = true
@@ -15,7 +17,7 @@ import SwiftUI
 
     var body: some Scene {
         WindowGroup {
-            Group { if introduced { Shell().transition(.opacity) } else { OnboardingView { UserDefaults.standard.set(Release.current, forKey: Release.seenKey); withAnimation(.fade) { introduced = true } }.transition(.opacity) } }
+            Group { if model.isErased { ErasedView().transition(.opacity) } else if introduced { Shell().transition(.opacity) } else { OnboardingView { UserDefaults.standard.set(Release.current, forKey: Release.seenKey); withAnimation(.fade) { introduced = true } }.transition(.opacity) } }
                 .environment(model)
                 .environment(\.isColorful, colorful)
                 .environment(\.locale, language.locale).environment(\.layoutDirection, language.layoutDirection)

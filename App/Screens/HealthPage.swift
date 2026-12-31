@@ -149,6 +149,7 @@ struct BodyPage: View {
     private func words(_ s: HealthSummary?, _ day: Date) -> (large: String, small: String) {
         guard let s, let r = model.days[day] else { return (Calendar.current.isDateInToday(day) || model.days.isEmpty ? tr("No night yet") : tr("No results for this day."), "") }
         if s.outside.count > 1 { return (tr("\(s.outside.count) values are unusual"), s.outside.map(\.shortName).formatted(.list(type: .and).locale(AppLanguage.current.locale))) }
+        if picked == nil, let c = model.slowChange { return (tr("A slow change this week"), tr("\(c.shortNames), against the weeks before")) }
         if let v = s.outside.first, let now = v.value(r), let range = model.range(v, before: day) {
             let nights = model.nightsOff(v, until: day), isUp = now > range.upperBound
             return (isUp ? tr("\(v.fullName): a bit higher") : tr("\(v.fullName): a bit lower"), nights > 1 ? tr("\(nights) nights in a row") : tr("A single night like this is nothing special."))

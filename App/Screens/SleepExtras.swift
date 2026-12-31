@@ -62,6 +62,7 @@ struct NightNote: View {
         if let m = record.daily.totalSleepMin, let usual = model.usual(before: day, { $0.daily.totalSleepMin }), abs(m - usual) >= 30 {
             out.append(Line(icon: "moon.fill", text: m > usual ? tr("\((m - usual).hoursAndMinutes) more sleep than usual") : tr("\((usual - m).hoursAndMinutes) less sleep than usual")))
         }
+        if let m = record.afterAlarm, m >= 5 { out.append(Line(icon: "alarm.fill", text: tr("\(Double(m).hoursAndMinutes) awake in bed after the alarm"))) }
         if let c = model.bodyClock {
             let late = model.clock(night.lowerBound, day) - c.asleep
             if abs(late) >= 45 { out.append(Line(icon: "clock.fill", text: late > 0 ? tr("Asleep \(Double(late).hoursAndMinutes) later than usual") : tr("Asleep \(Double(-late).hoursAndMinutes) earlier than usual"))) }

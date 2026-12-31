@@ -13,14 +13,16 @@ struct FlowChart: View {
     var touched: Binding<Date?>?
     /// The least that the height stands for, so that tiny changes don't look large.
     var least = 0.0
-    private struct Shown: Equatable { let points: [Point], color: Color, usual: ClosedRange<Double>?, floor: Double, top: Double }
+    /// Points that stand out get a small ring.
+    var ringed: Set<Date> = []
+    private struct Shown: Equatable { let points: [Point], ringed: Set<Date>, color: Color, usual: ClosedRange<Double>?, floor: Double, top: Double }
 
     var body: some View {
         let known = points.map(\.value) + (usual.map { [$0.lowerBound, $0.upperBound] } ?? [])
         let low = known.min() ?? 0, high = known.max() ?? 1, width = max(high - low, abs(high) * 0.02, 0.1, least), spare = (width - (high - low)) / 2, floor = low - spare - width * (ends == nil ? 0.45 : 0.85), top = high + spare + width * 0.15
         let first = points.first?.at ?? .now, last = max(points.last?.at ?? .now, first.addingTimeInterval(1))
         let picked = touched?.wrappedValue.flatMap { t in points.min { abs($0.at.timeIntervalSince(t)) < abs($1.at.timeIntervalSince(t)) } }
-        let chart = Still(Shown(points: points, color: color, usual: usual, floor: floor, top: top)) { Chart {
+        let chart = Still(Shown(points: points, ringed: ringed, color: color, usual: usual, floor: floor, top: top)) { Chart {
             if let usual {
                 RectangleMark(xStart: .value("Start", first), xEnd: .value("End", last), yStart: .value("Low", usual.lowerBound), yEnd: .value("High", usual.upperBound)).foregroundStyle(Color.primary.opacity(0.04))
             }
@@ -29,6 +31,9 @@ struct FlowChart: View {
                     .foregroundStyle(LinearGradient(colors: [color.opacity(0.3), color.opacity(0)], startPoint: .top, endPoint: .bottom))
                 LineMark(x: .value("Time", p.at), y: .value("Value", p.value)).interpolationMethod(.monotone)
                     .foregroundStyle(color).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            }
+            ForEach(points.filter { ringed.contains($0.at) }) { p in
+                PointMark(x: .value("Time", p.at), y: .value("Value", p.value)).symbol { Circle().fill(.white).stroke(color, lineWidth: 2).frame(width: 9, height: 9) }
             }
         }
         .chartXScale(domain: first...last).chartYScale(domain: floor...top).chartXAxis(.hidden).chartYAxis(.hidden) }.equatable()

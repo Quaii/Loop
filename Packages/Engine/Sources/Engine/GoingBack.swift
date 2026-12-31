@@ -102,3 +102,15 @@ extension Health {
         }
     }
 }
+
+/// Deleting everything, for good.
+extension Health {
+    /// Takes away all files and forgets what is held in memory. Nothing may be calculating meanwhile.
+    public func erase() async {
+        let fm = FileManager.default
+        for f in [folder, copy] { for u in (try? fm.contentsOfDirectory(at: f, includingPropertiesForKeys: nil)) ?? [] { try? fm.removeItem(at: u) } }
+        try? fm.removeItem(at: copy)
+        wishes = Wishes(); tuning = Tuning(); person = Person(); corrections = [:]; families = [:]; claims = [:]; unscored = []; unsaved = []
+        await results.readAgain(); await notebook.readAgain()
+    }
+}

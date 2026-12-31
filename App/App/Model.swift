@@ -5,6 +5,7 @@ import Foundation
 import Handoff
 import Link
 import Observation
+import SwiftUI
 import UIKit
 import Vault
 import WidgetKit
@@ -20,6 +21,10 @@ import WidgetKit
     /// Another number whenever a day has changed.
     @ObservationIgnored private(set) var daysStamp = 0
     private(set) var problem: String?
+    /// Everything was deleted. Nothing is done any more until the app starts anew.
+    private(set) var isErased = false
+    @ObservationIgnored private var isErasing = false
+    var shownHealth: Health? { shown }
     private(set) var isCalculating = false
     private(set) var person = Person()
     private(set) var tuning = Tuning()
@@ -143,6 +148,7 @@ import WidgetKit
 
     /// Works out what is new. One at a time; a wish that comes in between runs right after.
     func calculate() {
+        guard !isErasing else { return }
         guard !isCalculating else { again = true; return }
         guard let own else { return }
         isCalculating = true
@@ -161,6 +167,7 @@ import WidgetKit
             await watchAlarm(own)
             ownStrap.setRhythm()
             await tell(own)
+            await watchSitting(own)
             Cards.always(self)
             await feedWidgets(own)
             if await appleHealth.sync(own) { await read(); await weigh() }
@@ -171,6 +178,7 @@ import WidgetKit
 
     /// iOS gives the app a moment now and then, best at night.
     func background() async {
+        guard !isErasing else { return }
         Self.planBackground()
         guard let own else { return }
         ownStrap.syncIfDue()
@@ -179,6 +187,7 @@ import WidgetKit
         renewAlarm()
         await watchAlarm(own)
         await tell(own)
+        await watchSitting(own)
         await feedWidgets(own)
         await appleHealth.sync(own)
         await keeper.backUpIfDue(own)
@@ -272,13 +281,37 @@ import WidgetKit
         let from = Self.key(Calendar.current.date(byAdding: .day, value: -28, to: start) ?? start)
         let earlier = await own.days().filter { $0.day >= from && $0.day < today.day }.sorted { $0.day < $1.day }
         // Somebody who said that they are ill knows it already.
-        if wishes.pause(on: today.day) != .ill { Notices.unusual(today, before: earlier, cycle: await own.cycle()) }
+        if wishes.pause(on: today.day) != .ill { Notices.unusual(today, before: earlier, cycle: await own.cycle()); await slowly(own, today) }
         let bed = tonight(today, earlier, start)?.bed
         Notices.bed(bed); Cards.bed(bed)
         // Both once a day, and only while it is still news.
         if !showsSample, today.stillAsleep != true, let plan = plan(on: start), plan.kind != .rest, let strain = Score.strain.value(today), strain >= plan.target.lowerBound { once(.goal, today.day) }
         if let bed, (0..<2_700).contains(Date.now.timeIntervalSince(bed)), today.stillAsleep != true { once(.bed, today.day) }
         Notices.evening(outlook.empty?.date, until: alarm.next().flatMap { $0.timeIntervalSinceNow < 86_400 && $0.timeIntervalSinceNow > 21_600 ? $0 : nil }, charging: ownStrap.paired?.facts.charging == true)
+    }
+
+    private func slowly(_ own: Health, _ today: DayRecord) async {
+        guard UserDefaults.standard.bool(forKey: Notices.unusualKey), Notices.isOver(today, now: .now) else { return }
+        let all = await own.days(), ill = await own.wishes.illDays(all.map(\.day))
+        if let change = SlowChange(until: today.day, all, ill: ill, cycle: await own.cycle()) { Notices.slow(change) }
+    }
+
+    /// Buzzes for somebody who has sat for too long, in the hours they chose.
+    private func watchSitting(_ own: Health) async {
+        guard SitReminder.isOn(), ownStrap.state == .connected, training.session == nil, let since = await own.sitting(), SitReminder.isDue(since: since) else { return }
+        ownStrap.play(.sit)
+    }
+
+    /// Deletes all that is on this iPhone. The band is let go first, so that nothing new arrives meanwhile.
+    func deleteEverything() async {
+        guard !isErasing, let own else { return }
+        do { try Wipe.ask() } catch { problem = error.localizedDescription; return }
+        isErasing = true
+        if training.session != nil { _ = training.finish() }; ownStrap.unpair(); files.stop(); Cards.endAll()
+        while isCalculating || files.isWorking || keeper.isWorking { try? await Task.sleep(for: .milliseconds(200)) }
+        await own.erase()
+        Wipe.clear()
+        withAnimation(.fade) { isErased = true }
     }
 
     private func feedWidgets(_ own: Health) async {
@@ -536,7 +569,7 @@ import WidgetKit
         return values.count < 5 ? nil : values.reduce(0, +) / Double(values.count)
     }
 
-    private static func date(_ key: String) -> Date? {
+    static func date(_ key: String) -> Date? {
         let p = key.split(separator: "-").compactMap { Int($0) }
         guard p.count == 3 else { return nil }
         return Calendar(identifier: .gregorian).date(from: DateComponents(year: p[0], month: p[1], day: p[2])).map(Calendar.current.startOfDay)

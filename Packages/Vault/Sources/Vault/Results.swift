@@ -60,6 +60,8 @@ public struct DayRecord: Codable, Equatable, Sendable {
     public var stepHours: [Int]?
     /// What the pulse alone gave strength workouts, 0 to 100, by when they began. Their strain has the muscles in it too.
     public var pulseStrain: [Int: Double]?
+    /// Minutes awake in bed after the band's alarm, which are not part of the sleep.
+    public var afterAlarm: Int?
 
     public init(day: String, origin: Origin, recipe: Int, daily: DailyMetric, sleeps: [CachedSleepSession] = [],
                 workouts: [WorkoutRow] = [], rest: Double? = nil, needHours: Double? = nil) {

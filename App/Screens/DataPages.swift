@@ -77,6 +77,7 @@ struct BackupPage: View {
     @State private var isLocking = false
     @State private var word = ""
     @State private var undoes = false
+    @State private var isErasing = false
     @State private var isUndoing = false
 
     var body: some View {
@@ -108,6 +109,13 @@ struct BackupPage: View {
                 } else { Button("Pick a folder") { pickFolder() }.disabled(files.isWorking) }
             } header: { Text("Every day by itself") } footer: { Text("For example a folder in iCloud Drive. The last three copies are kept.") }
             SettingsSection { PageLink { MacPage() } label: { LabeledContent("Mac") { Text(verbatim: model.keeper.mac?.name ?? tr("Off")) } } }
+            SettingsSection {
+                Button("Delete everything", role: .destructive) { isErasing = true }.disabled(files.isWorking)
+                    .confirmationDialog("Delete everything?", isPresented: $isErasing, titleVisibility: .visible) {
+                        Button("Save a backup first") { Task { words = nil; isTable = false; file = await model.makeFile(); isSaving = file != nil } }
+                        Button("Delete everything", role: .destructive) { Task { await model.deleteEverything() } }
+                    } message: { Text("All recordings, results, entries, settings and keys on this iPhone. The band no longer has them, so without a backup they are gone for good.") }
+            } footer: { Text("Saved files, the copies on your Mac and what is in Apple Health stay.") }
         }
         .fileMover(isPresented: $isSaving, file: file) { if case .success = $0 { if !isTable { model.files.saved() }; words = tr("Saved") } }
         .alert("Password for your backups", isPresented: $isLocking) {

@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.41, taken from the code. Every new version updates this list.
+Version 0.42, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet
@@ -22,6 +22,9 @@ Version 0.41, taken from the code. Every new version updates this list.
 - Naps, found by itself or added by hand
 - The times of a nap can be changed
 - Heart rate of the night, and what stood out that night
+- Lying awake after the band's alarm doesn't count as sleep (untried on a real band)
+- The three nights most like this one, and how the days after them went
+- Unusual nights have a ring in the charts, with what most likely went with them
 - Efficiency, regularity and missing sleep, with how many nights it takes to catch up
 - Sleep need from your usual need, strain, missing sleep and naps. It can learn from your own nights
 - Aim for 100, 85 or 70 % of the need, and bedtime follows
@@ -50,6 +53,7 @@ Version 0.41, taken from the code. Every new version updates this list.
 - The screen stays on while you train, can be switched off
 - Start and end of a workout can be corrected, its route is cut to them
 - Intervals with vibrations for work and rest
+- How fast the pulse falls after a hard workout: after 1, 2 and 5 minutes
 - Strength: 24 exercises and your own, sets, repetitions, weight, and a rest timer by time or by heart rate
 - Saved strength workouts to do again (untried from start to end on an iPhone)
 - One-rep max, strength over time, fastest distances from 1 km to the marathon
@@ -64,6 +68,7 @@ Version 0.41, taken from the code. Every new version updates this list.
 
 - Resting heart rate, HRV, breathing rate and skin temperature against your usual range. Breathing is an estimate, and so is skin temperature on a 4.0
 - Notice when values are unusual, or several nights in a row
+- Says when two or more values have slowly got worse over a week
 - Stress from 0 to 3 through the day (estimate)
 - Body age with its parts, and the pace of aging (estimate)
 - Fitness as VO₂max (estimate)
@@ -108,8 +113,9 @@ Version 0.41, taken from the code. Every new version updates this list.
 - "How is my band doing?" with what is wrong and what to do
 - Double tap: workout, lap, water, coffee, mark the moment or find the iPhone
 - Vibrates when the iPhone rings
-- Vibrations of your own for 13 occasions, tapped in by hand
+- Vibrations of your own for 14 occasions, tapped in by hand
 - Quiet hours, in which only the alarm and a workout vibrate
+- Buzz after sitting too long, in hours you choose (untried on a real band)
 - Power saving
 - A name of your own, changed right beside it. A 4.0 also shows it in Bluetooth (untried)
 - Restart, on 5.0 and MG (untried)
@@ -122,13 +128,14 @@ Version 0.41, taken from the code. Every new version updates this list.
 - Lock Screen and Dynamic Island: workout, bedtime, alarm and snooze, syncing, and one value that always stays (untried in parts)
 - Control Center from iOS 18: water, coffee, start a workout, coach
 - Shortcuts and Siri: recovery, water, coffee, start a workout, sync
-- Notifications: morning message, bedtime, battery, band is full (untried), unusual values
+- Notifications: morning message, bedtime, battery, band is full (untried), unusual values, several values that slowly get worse
 
 ## Data
 
 - Everything stays on the iPhone, without an account
 - Export as four tables, in the form of WHOOP's own export
 - Backup as a file, by itself into a folder once a day, with a password if you like, and a restore that can be undone
+- Delete everything on this iPhone at once
 - Mac app that keeps an encrypted backup over your own network
 - Import from WHOOP, NOOP, Forge, Aura, Zhoop, Atria, OpenStrap Edge and Loop
 - After a WHOOP import, the formulas adjust to you and show how close they come

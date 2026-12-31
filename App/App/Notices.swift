@@ -73,6 +73,14 @@ enum Notices {
         tell("unusual", tr("Several values are unusual"), values.map(\.shortName).formatted(.list(type: .and).locale(AppLanguage.current.locale)) + ". " + tr("Take it easy today."))
     }
 
+    /// Several values have moved the wrong way for a week. Said once in two weeks at most, because it doesn't change from one day to the next.
+    static func slow(_ c: SlowChange, now: Date = .now) {
+        let told = "slowNoticeDay"
+        guard UserDefaults.standard.bool(forKey: unusualKey), (UserDefaults.standard.object(forKey: told) as? Date).map({ now.timeIntervalSince($0) > 14 * 86_400 }) ?? true else { return }
+        UserDefaults.standard.set(now, forKey: told)
+        tell("slow", tr("A slow change this week"), c.names + ". " + tr("Easier days and more sleep may help."))
+    }
+
     /// Once each time the band runs low.
     static func battery(_ level: Double?, charging: Bool) {
         let told = "batteryNoticeTold"
@@ -138,4 +146,9 @@ enum Notices {
         c.sound = .default
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "morning", content: c, trigger: nil))
     }
+}
+
+extension SlowChange {
+    var names: String { parts.map { switch $0.kind { case .variability: tr("HRV"); case .resting: tr("Resting heart rate"); case .breathing: tr("Breathing"); case .sleep: tr("Sleep") } }.formatted(.list(type: .and).locale(AppLanguage.current.locale)) }
+    var shortNames: String { parts.map { switch $0.kind { case .variability: tr("HRV"); case .resting: tr("Resting"); case .breathing: tr("Breathing"); case .sleep: tr("Sleep") } }.formatted(.list(type: .and).locale(AppLanguage.current.locale)) }
 }

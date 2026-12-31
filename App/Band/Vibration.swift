@@ -36,13 +36,13 @@ struct Vibration: Codable, Identifiable, Equatable {
 
 /// Everything the band vibrates for.
 enum VibrationEvent: String, CaseIterable, Identifiable {
-    case zoneUp, zoneDown, work, pause, finished, rest, lap, call, wake, logged, workout, goal, bed
+    case zoneUp, zoneDown, work, pause, finished, rest, lap, call, wake, logged, workout, goal, bed, sit
     var id: Self { self }
     static let training = [zoneUp, zoneDown, work, pause, finished, rest, lap], day = [wake, call, logged, workout, goal, bed]
 
     /// The pattern as long as the person hasn't picked another. Nil is silent.
     var usual: String? {
-        switch self { case .zoneUp, .work, .workout: "2"; case .zoneDown, .pause, .lap, .logged: "1"; case .finished: "4"; case .rest, .call: "3"; case .wake: "5"; case .goal, .bed: nil }
+        switch self { case .zoneUp, .work, .workout: "2"; case .zoneDown, .pause, .lap, .logged: "1"; case .finished: "4"; case .rest, .call: "3"; case .wake: "5"; case .goal, .bed, .sit: nil }
     }
     /// The switch that this belongs to somewhere else in the app.
     var toggle: String? { switch self { case .zoneUp, .zoneDown: RestTimer.zoneKey; case .call: Calls.key; default: nil } }

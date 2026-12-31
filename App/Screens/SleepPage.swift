@@ -21,23 +21,23 @@ struct SleepPage: View {
 
 /// What the page about sleep is made of, in the order it begins with.
 enum SleepCard: String, BoardCard {
-    case night, stood, rough, tonight, missing, falling, gettingUp, efficiency, regularity, awake, naps, pulse, weeks
+    case night, stood, rough, tonight, missing, falling, gettingUp, efficiency, regularity, awake, naps, pulse, alike, weeks
     static let board = ".sleep"
     var name: LocalizedStringKey {
         switch self {
         case .night: "Sleep"; case .stood: "What stood out"; case .rough: "Was something different?"; case .tonight: "Tonight"; case .missing: "Missing sleep"; case .falling: "Falling asleep"; case .gettingUp: "Getting up"
-        case .efficiency: "Efficiency"; case .regularity: "Regularity"; case .awake: "Times awake"; case .naps: "Naps"; case .pulse: "Heart rate"; case .weeks: "Last five weeks"
+        case .efficiency: "Efficiency"; case .regularity: "Regularity"; case .awake: "Times awake"; case .naps: "Naps"; case .pulse: "Heart rate"; case .alike: "Nights like this one"; case .weeks: "Last five weeks"
         }
     }
     var icon: String {
         switch self {
         case .night: "moon.fill"; case .stood: "text.magnifyingglass"; case .rough: "questionmark.circle.fill"; case .tonight: "bed.double.fill"; case .missing: "zzz"; case .falling: "moon.fill"; case .gettingUp: "sunrise.fill"
-        case .efficiency: "bed.double.fill"; case .regularity: "calendar"; case .awake: "eye.fill"; case .naps: "zzz"; case .pulse: "heart.fill"; case .weeks: "chart.line.uptrend.xyaxis"
+        case .efficiency: "bed.double.fill"; case .regularity: "calendar"; case .awake: "eye.fill"; case .naps: "zzz"; case .pulse: "heart.fill"; case .alike: "square.on.square"; case .weeks: "chart.line.uptrend.xyaxis"
         }
     }
     var usualSize: CardSize { [.missing, .falling, .gettingUp, .efficiency, .regularity, .awake].contains(self) ? .small : .medium }
     var readsFinger: Bool { [.night, .pulse, .weeks].contains(self) }
-    var hasHeading: Bool { [.stood, .rough, .tonight, .naps, .pulse, .weeks].contains(self) }
+    var hasHeading: Bool { [.stood, .rough, .tonight, .naps, .pulse, .alike, .weeks].contains(self) }
 }
 
 /// One night, from the score to the last weeks.
@@ -104,6 +104,7 @@ private struct SleepCards: BoardCards {
         case .rough: return night != nil && (Score.sleep.value(r).map { $0 < 75 } ?? false || Score.recovery.value(r).map { $0 < 40 } ?? false)
         case .naps: return night != nil && !NightCourse.naps(r).isEmpty
         case .pulse: return night != nil && !pulse.isEmpty
+        case .alike: return night != nil && model.alike(r) != nil
         case .weeks: return WeeksCard.hasLine(model, day, Self.hours) || WeeksCard.hasLine(model, day, Self.score)
         default: return false
         }
@@ -123,6 +124,7 @@ private struct SleepCards: BoardCards {
                 case .rough: RoughNight(day: day)
                 case .naps: NapRows(naps: NightCourse.naps(r))
                 case .pulse: if let night { Part("Heart rate") { PulseCard(span: night.start.date...night.end.date, points: pulse, workouts: []) } }
+                case .alike: if let a = model.alike(r) { AlikeCard(alike: a) }
                 default: WeeksOfSleep(day: day, hours: Self.hours, score: Self.score)
                 }
             }
@@ -149,8 +151,8 @@ private struct WeeksOfSleep: View {
         Part("Last five weeks") {
             VStack(spacing: 10) {
                 if hasHours, hasScore { Picker("Last five weeks", selection: $showsScore) { Text("Time asleep").tag(false); Text("Sleep score").tag(true) }.pickerStyle(.segmented).labelsHidden() }
-                if hasScore, showsScore || !hasHours { WeeksCard(nil, day: day, tone: .sleep, value: score) { "\($0.digits(0)) %" } }
-                else { WeeksCard(nil, day: day, tone: .sleep, value: hours) { ($0 * 60).hoursAndMinutes } }
+                if hasScore, showsScore || !hasHours { WeeksCard(nil, day: day, tone: .sleep, odd: 12, value: score) { "\($0.digits(0)) %" } }
+                else { WeeksCard(nil, day: day, tone: .sleep, odd: 1, value: hours) { ($0 * 60).hoursAndMinutes } }
             }
         }
     }

@@ -82,7 +82,7 @@ public struct Person: Codable, Equatable, Sendable {
 /// never the whole history, so it takes as long after three years as in the first week.
 public enum Scorer {
     /// Raised whenever the calculations change what comes out of them.
-    public static let recipe = 11
+    public static let recipe = 12
     /// A night can begin long before the day it belongs to.
     static let lookback = 30 * 3_600
     /// Results older than this stay as they are, unless the person asks for a new calculation.
@@ -128,7 +128,7 @@ public enum Scorer {
 
         let earlier = before.suffix(28).compactMap(\.daily.restingHr).map(Double.init)
         let ceiling = Fitness.ceiling(person, years: profile.age, resting: earlier.isEmpty ? 60 : earlier.reduce(0, +) / Double(earlier.count))
-        let r = AnalyticsEngine.analyzeDay(
+        func analyze(_ given: [SleepSession]) -> AnalyticsEngine.DayResult { AnalyticsEngine.analyzeDay(
             day: day, hr: s.hr, rr: s.rr, resp: s.resp, gravity: s.gravity, steps: s.steps,
             dayHr: pulse, dayRr: today(s.rr) { $0.ts }, hrFamily: family,
             daySteps: today(s.steps) { $0.ts }, dayGravity: today(s.gravity) { $0.ts },
@@ -136,7 +136,11 @@ public enum Scorer {
             baselines: AnalyticsEngine.ProfileBaselines(hrv: base.hrv, restingHR: base.restingHR, resp: base.resp.usable ? base.resp : nil),
             maxHR: highest, tzOffsetSeconds: offset,
             wristOff: AnalyticsEngine.offWristIntervals(events: s.events, windowEnd: end, hr: s.hr),
-            bandSleepState: s.sleepState.map { ($0.ts, $0.state) }, providedSleep: given, deepHrvWindow: true, workoutPeakMET: ceiling, method: .v3)
+            bandSleepState: s.sleepState.map { ($0.ts, $0.state) }, providedSleep: given, deepHrvWindow: true, workoutPeakMET: ceiling, method: .v3) }
+        var r = analyze(given)
+        // An alarm the person noticed ends the night, or a part of it. Times they entered themself count more.
+        let alarms = AfterAlarm.times(s.events), waking = given.isEmpty && !alarms.isEmpty ? AfterAlarm.corrected(r.sleepSessions.filter { b in r.mainNightBlocks.contains { $0.start < b.end && b.start < $0.end } }, alarms: alarms, s.gravity) : nil
+        if let waking { r = analyze([waking.session]) }
 
         let main = r.mainNightBlocks.map { $0.start..<$0.end }
         let night = main.isEmpty ? nil : main.map(\.lowerBound).min()!..<main.map(\.upperBound).max()!
@@ -207,6 +211,10 @@ public enum Scorer {
                                workouts: rows, rest: performance, needHours: need.map { $0 / 60 })
         record.night = night
         record.bed = BedTimes.find(main.sorted { $0.lowerBound < $1.lowerBound }, given: correction?.night, s, family: family)
+        if let waking, let night {
+            record.afterAlarm = waking.awake
+            if waking.isCut, night.upperBound == waking.session.end { record.bed?.woke = night.upperBound; if let up = record.bed?.up, up < night.upperBound { record.bed?.up = nil } }
+        }
         if let night, correction?.lay != nil || correction?.up != nil {
             var bed = record.bed ?? BedTimes(asleep: night.lowerBound, woke: night.upperBound)
             if let lay = correction?.lay { bed.asleep = bed.asleep ?? night.lowerBound; bed.lay = min(lay, bed.asleep!) }
@@ -214,7 +222,7 @@ public enum Scorer {
             record.bed = bed
         }
         record.stepHours = stepHours(today(s.steps) { $0.ts }, family == .whoop4 ? today(s.gravity) { $0.ts } : [], start: start, person)
-        if correction?.night == nil, let night, let last = s.hr.map(\.ts).max(), last - night.upperBound < 1_800 { record.stillAsleep = true; record.bed?.woke = nil; record.bed?.up = nil }
+        if correction?.night == nil, waking?.isCut != true, let night, let last = s.hr.map(\.ts).max(), last - night.upperBound < 1_800 { record.stillAsleep = true; record.bed?.woke = nil; record.bed?.up = nil }
         record.consistency = consistency
         record.pulseStrain = pulseStrain.isEmpty ? nil : pulseStrain
         record.stress = StressScorer.score(start: start, pulse: pulse, gravity: today(s.gravity) { $0.ts }, sleeps: sleeps.map { $0.effectiveStartTs..<max($0.endTs, $0.effectiveStartTs) },

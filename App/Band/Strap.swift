@@ -155,7 +155,7 @@ import WhoopProtocol
     /// The person is back in the app: a band that was given up on in the night gets a new chance.
     /// It isn't asked again when it has just been.
     func wake() { if state == .refused { retry() } else if lastSync.map({ Date.now.timeIntervalSince($0) > 180 }) ?? true { syncNow() } }
-    func setRhythm() { band?.setRhythm(WakeAlarm.saved?.isWindow() == true ? 300 : Rhythm.current.seconds(battery: paired?.facts.battery)) }
+    func setRhythm() { band?.setRhythm(WakeAlarm.saved?.isWindow() == true ? 300 : SitReminder.isOn() && (paired?.facts.battery ?? 100) > 30 ? min(900, Rhythm.current.seconds(battery: paired?.facts.battery)) : Rhythm.current.seconds(battery: paired?.facts.battery)) }
     func syncNow() { band?.syncNow() }
     /// For the times iOS wakes the app by itself: only when the chosen time has passed.
     func syncIfDue() { if lastSync.map({ abs(Date.now.timeIntervalSince($0)) >= Rhythm.current.seconds(battery: paired?.facts.battery) - 60 }) ?? true { syncNow() } }

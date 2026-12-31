@@ -17,6 +17,15 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.42", notes: [
+            Note(icon: "alarm.fill", tone: .stress, text: tr("Lying awake after the alarm no longer counts as sleep.")),
+            Note(icon: "square.on.square", tone: .sleep, text: tr("Nights like this one: the three most alike, and how the days after them went.")),
+            Note(icon: "heart.fill", tone: .heart, text: tr("After a hard workout you see how fast your heart calms down.")),
+            Note(icon: "figure.stand", tone: .health, text: tr("The band can buzz when you have sat for too long. Turn it on in Vibrations.")),
+            Note(icon: "chart.line.downtrend.xyaxis", tone: .strain, text: tr("Body tells you when several values slowly get worse over a week.")),
+            Note(icon: "trash.fill", tone: .plain, text: tr("Delete everything at once, at the bottom of Backup.")),
+            Note(.better, icon: "circle.dashed", tone: .sleep, text: tr("Unusual nights have a ring in the charts. Touch one to see what went with it.")),
+        ]),
         Release(version: "0.41", notes: [
             Note(icon: "fireworks", tone: .heart, text: tr("New Year as a season: fireworks behind the cards, and confetti that lands on them. Shake your iPhone for more.")),
             Note(.better, icon: "arrow.triangle.2.circlepath", tone: .health, text: tr("Pull Today down, and the battery ring shows how the band syncs.")),

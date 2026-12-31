@@ -11,6 +11,9 @@ struct VibrationsPage: View {
     @AppStorage(Quiet.key) private var isQuiet = false
     @AppStorage(Quiet.fromKey) private var from = Quiet.usualFrom
     @AppStorage(Quiet.toKey) private var to = Quiet.usualTo
+    @AppStorage(SitReminder.afterKey) private var sitAfter = SitReminder.usualAfter
+    @AppStorage(SitReminder.fromKey) private var sitFrom = SitReminder.usualFrom
+    @AppStorage(SitReminder.toKey) private var sitTo = SitReminder.usualTo
     private let store = Vibrations.shared
 
     var body: some View {
@@ -28,6 +31,14 @@ struct VibrationsPage: View {
                 Button("New pattern") { edited = Vibration(id: UUID().uuidString, name: "", taps: []) }
             } footer: { Text(isOlder ? "Tap a rhythm, and the band plays it. On a WHOOP 4.0 each buzz is two short ones." : "Tap a rhythm, and the band plays it. How strong it vibrates can't be changed.") }
             SettingsSection("Workout") { ForEach(VibrationEvent.training) { row($0) } }
+            SettingsSection {
+                row(.sit)
+                if store.choice(.sit) != Vibrations.off {
+                    RowPicker("After", selection: $sitAfter) { ForEach([30, 45, 60, 90, 120], id: \.self) { Text(verbatim: Double($0).hoursAndMinutes).tag($0) } }
+                    DatePicker("From", selection: clock($sitFrom), displayedComponents: .hourAndMinute); DatePicker("To", selection: clock($sitTo), displayedComponents: .hourAndMinute)
+                }
+            } footer: { Text("The band buzzes when you have hardly moved for that long. Loop sees it with a sync, every 15 minutes in these hours, so it can come a bit later and needs your iPhone near.") }
+            .onChange(of: [sitAfter, sitFrom, sitTo]) { model.strap.setRhythm() }
             SettingsSection {
                 Toggle("Quiet hours", isOn: $isQuiet).switchTint()
                 if isQuiet { DatePicker("From", selection: clock($from), displayedComponents: .hourAndMinute); DatePicker("To", selection: clock($to), displayedComponents: .hourAndMinute) }
@@ -59,6 +70,7 @@ struct VibrationsPage: View {
             if e.toggle == Calls.key { calls = id != Vibrations.off }
             store.set(e, id)
             if e.toggle == RestTimer.zoneKey, store.choice(.zoneUp) == Vibrations.off, store.choice(.zoneDown) == Vibrations.off { zones = false; store.set(.zoneUp, "2"); store.set(.zoneDown, "1") }
+            if e == .sit { model.strap.setRhythm() }
             if let v = store.all.first(where: { $0.id == id }) { model.strap.play(v) }
         }
     }
@@ -66,7 +78,7 @@ struct VibrationsPage: View {
     private func name(_ e: VibrationEvent) -> LocalizedStringKey {
         switch e {
         case .zoneUp: "Into a higher zone"; case .zoneDown: "Into a lower zone"; case .work: "Interval: work"; case .pause: "Interval: rest"; case .finished: "Intervals finished"; case .rest: "Rest is over"; case .lap: "Lap"
-        case .wake: "Waking you again"; case .call: "iPhone rings"; case .logged: "Entry by double tap"; case .workout: "Workout by double tap"; case .goal: "Strain goal reached"; case .bed: "Bedtime"
+        case .wake: "Waking you again"; case .call: "iPhone rings"; case .logged: "Entry by double tap"; case .workout: "Workout by double tap"; case .goal: "Strain goal reached"; case .bed: "Bedtime"; case .sit: "Sitting too long"
         }
     }
 }

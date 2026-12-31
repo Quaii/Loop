@@ -214,6 +214,77 @@
         }
       }
     },
+    "%@ awake in bed after the alarm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ awake in bed after the alarm"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wach im Bett nach dem Wecker"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ d’éveil au lit après le réveil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ despierto en la cama tras la alarma"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ acordado na cama após o alarme"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ czuwania w łóżku po budziku"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ без сна в постели после будильника"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ مستيقظًا في السرير بعد المنبّه"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "闹钟后在床上清醒 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラーム後、ベッドで %@ 起きていました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알람 후 침대에서 %@ 깨어 있음"
+          }
+        }
+      }
+    },
     "%@ connected": {
       "extractionState": "manual",
       "localizations": {
@@ -1772,6 +1843,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@세 젊음"
+          }
+        }
+      }
+    },
+    "%@, against the weeks before": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, against the weeks before"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, verglichen mit den Wochen davor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, par rapport aux semaines d’avant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, frente a las semanas anteriores"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, em relação às semanas anteriores"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, w porównaniu z poprzednimi tygodniami"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, по сравнению с прошлыми неделями"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@، مقارنةً بالأسابيع السابقة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，与前几周相比"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@、これまでの数週間と比べて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, 지난 몇 주와 비교"
           }
         }
       }
@@ -5488,6 +5630,77 @@
         }
       }
     },
+    "A slow change this week": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A slow change this week"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine langsame Veränderung diese Woche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un lent changement cette semaine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cambio lento esta semana"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma mudança lenta esta semana"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Powolna zmiana w tym tygodniu"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медленные изменения на этой неделе"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر بطيء هذا الأسبوع"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本周有缓慢变化"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週はゆっくりとした変化"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 주 서서히 변화 중"
+          }
+        }
+      }
+    },
     "A sport appears here after three workouts.": {
       "extractionState": "manual",
       "localizations": {
@@ -7263,6 +7476,77 @@
         }
       }
     },
+    "After": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Через"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时长"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "経過時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "경과 시간"
+          }
+        }
+      }
+    },
     "After %lld min": {
       "extractionState": "manual",
       "localizations": {
@@ -7330,6 +7614,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld분 후"
+          }
+        }
+      }
+    },
+    "After a hard workout you see how fast your heart calms down.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After a hard workout you see how fast your heart calms down."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach einem harten Training siehst du, wie schnell sich dein Herz beruhigt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après un entraînement intense, vous voyez à quelle vitesse votre cœur se calme."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras un entrenamiento duro ves lo rápido que se calma tu corazón."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de um treino forte, você vê a rapidez com que seu coração se acalma."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po mocnym treningu widzisz, jak szybko uspokaja się serce."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После тяжёлой тренировки видно, как быстро успокаивается сердце."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد تمرين شاق ترى مدى سرعة هدوء قلبك."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高强度训练后，可以看到心率平复得有多快。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きつい運動の後、心拍がどれだけ早く落ち着くかが見えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "힘든 운동 뒤 심장이 얼마나 빨리 진정되는지 보여요."
           }
         }
       }
@@ -9318,6 +9673,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "최대 강도"
+          }
+        }
+      }
+    },
+    "All recordings, results, entries, settings and keys on this iPhone. The band no longer has them, so without a backup they are gone for good.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All recordings, results, entries, settings and keys on this iPhone. The band no longer has them, so without a backup they are gone for good."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Aufnahmen, Ergebnisse, Einträge, Einstellungen und Schlüssel auf diesem iPhone. Das Band hat sie nicht mehr, ohne Backup sind sie also endgültig weg."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les enregistrements, résultats, notes, réglages et clés sur cet iPhone. Le bracelet ne les a plus : sans sauvegarde, ils sont perdus pour de bon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las grabaciones, resultados, entradas, ajustes y claves de este iPhone. La pulsera ya no los tiene, así que sin una copia se pierden para siempre."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as gravações, resultados, registros, ajustes e chaves neste iPhone. A pulseira não os tem mais; sem um backup, somem para sempre."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie nagrania, wyniki, wpisy, ustawienia i klucze na tym iPhonie. Opaska już ich nie ma, więc bez kopii znikną na zawsze."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все записи, результаты, заметки, настройки и ключи на этом iPhone. На браслете их уже нет, поэтому без копии они пропадут навсегда."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل التسجيلات والنتائج والإدخالات والإعدادات والمفاتيح على هذا الـ iPhone. لم تعد موجودة على السوار، لذا ستضيع نهائيًا دون نسخة احتياطية."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 iPhone 上的所有记录、结果、条目、设置和密钥。手环上已没有这些数据，没有备份就会永久丢失。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone にある記録、結果、入力、設定、キーのすべて。バンドにはもう残っていないため、バックアップがなければ元に戻せません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 iPhone의 모든 기록, 결과, 입력, 설정, 키예요. 밴드에는 더 이상 없으므로 백업이 없으면 영영 사라져요."
           }
         }
       }
@@ -17345,6 +17771,77 @@
         }
       }
     },
+    "Body tells you when several values slowly get worse over a week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body tells you when several values slowly get worse over a week."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körper sagt dir, wenn mehrere Werte über eine Woche langsam schlechter werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corps vous dit quand plusieurs valeurs se dégradent lentement sur une semaine."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuerpo te avisa cuando varios valores empeoran poco a poco durante una semana."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corpo avisa quando vários valores pioram aos poucos durante uma semana."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciało mówi, gdy kilka wartości powoli pogarsza się przez tydzień."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раздел «Тело» подскажет, если несколько показателей медленно ухудшаются в течение недели."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يخبرك قسم الجسم عندما تسوء عدة قيم ببطء خلال أسبوع."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多项数值在一周内缓慢变差时，“身体”会告诉你。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いくつかの値が一週間かけてゆっくり悪くなると「からだ」が知らせます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여러 값이 일주일 동안 서서히 나빠지면 신체에서 알려 줘요."
+          }
+        }
+      }
+    },
     "Born": {
       "extractionState": "manual",
       "localizations": {
@@ -21605,6 +22102,77 @@
         }
       }
     },
+    "Close Loop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Loop"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop schließen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer Loop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar Loop"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar o Loop"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamknij Loop"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть Loop"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إغلاق Loop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭 Loop"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop を閉じる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop 닫기"
+          }
+        }
+      }
+    },
     "Close the WHOOP app": {
       "extractionState": "manual",
       "localizations": {
@@ -25439,6 +26007,219 @@
         }
       }
     },
+    "Delete everything": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete everything"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles löschen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout supprimer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar tudo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń wszystko"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить всё"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف كل شيء"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部删除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 삭제"
+          }
+        }
+      }
+    },
+    "Delete everything at once, at the bottom of Backup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete everything at once, at the bottom of Backup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles auf einmal löschen, ganz unten unter Backup."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout supprimer d’un coup, en bas de Sauvegarde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borra todo de una vez, al final de Copia de seguridad."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apague tudo de uma vez, no fim de Backup."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń wszystko naraz, na dole strony kopii."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить всё сразу можно внизу страницы копий."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احذف كل شيء دفعة واحدة أسفل صفحة النسخ الاحتياطي."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“备份”底部可一次删除全部内容。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「バックアップ」の一番下で、すべてを一度に削除できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업 맨 아래에서 모든 것을 한 번에 삭제할 수 있어요."
+          }
+        }
+      }
+    },
+    "Delete everything?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete everything?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles löschen?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout supprimer ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar todo?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar tudo?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunąć wszystko?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить всё?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف كل شيء؟"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部删除？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて削除しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 삭제할까요?"
+          }
+        }
+      }
+    },
     "Delete the older recordings?": {
       "extractionState": "manual",
       "localizations": {
@@ -27565,6 +28346,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "귀마개"
+          }
+        }
+      }
+    },
+    "Easier days and more sleep may help.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easier days and more sleep may help."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichtere Tage und mehr Schlaf können helfen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des journées plus légères et plus de sommeil peuvent aider."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días más suaves y dormir más pueden ayudar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dias mais leves e mais sono podem ajudar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mogą pomóc lżejsze dni i więcej snu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Могут помочь более лёгкие дни и больше сна."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد تساعد أيام أخف ونوم أكثر."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻松一些、多睡一点可能会有帮助。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無理のない日と多めの睡眠が助けになるかもしれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가벼운 하루와 더 많은 수면이 도움이 될 수 있어요."
           }
         }
       }
@@ -30476,6 +31328,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "모두 복원되었습니다."
+          }
+        }
+      }
+    },
+    "Everything is deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is deleted"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles ist gelöscht"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est supprimé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo está borrado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo foi apagado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystko usunięte"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё удалено"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف كل شيء"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已全部删除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて削除しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 삭제했어요"
           }
         }
       }
@@ -41485,6 +42408,77 @@
         }
       }
     },
+    "How your heart calmed down": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How your heart calmed down"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie sich dein Herz beruhigt hat"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment votre cœur s’est calmé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se calmó tu corazón"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como seu coração se acalmou"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak uspokoiło się twoje serce"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как успокаивалось ваше сердце"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف هدأ قلبك"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "心率如何平复"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "心拍の落ち着き方"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "심장이 진정된 과정"
+          }
+        }
+      }
+    },
     "I did it today": {
       "extractionState": "manual",
       "localizations": {
@@ -44463,6 +45457,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "자신과 비교합니다. 더 필요한 밤: %lld"
+          }
+        }
+      }
+    },
+    "It fell from %@ bpm. The faster it falls, the fitter you usually are. It is only shown after workouts that end hard.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It fell from %@ bpm. The faster it falls, the fitter you usually are. It is only shown after workouts that end hard."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er fiel von %@ bpm. Je schneller er fällt, desto fitter bist du meist. Das steht nur nach Trainings, die hart enden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il est descendu de %@ bpm. Plus il baisse vite, plus vous êtes en forme en général. Affiché seulement après un entraînement qui finit fort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajó desde %@ bpm. Cuanto más rápido baja, mejor suele ser tu forma. Solo aparece tras entrenamientos que acaban fuerte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caiu de %@ bpm. Quanto mais rápido cai, melhor costuma ser sua forma. Só aparece após treinos que terminam fortes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spadło z %@ bpm. Im szybciej spada, tym lepsza zwykle forma. Pokazywane tylko po treningach zakończonych mocno."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снизился с %@ уд/мин. Чем быстрее он падает, тем обычно лучше форма. Показывается только после тренировок с тяжёлым концом."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انخفض من %@ نبضة/د. كلما انخفض أسرع كانت لياقتك أفضل عادةً. يظهر فقط بعد تمارين تنتهي بشدة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %@ bpm 下降。降得越快，通常体能越好。仅在高强度结束的训练后显示。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bpm から下がりました。早く下がるほど、たいてい体力があります。強度が高いまま終えた運動の後だけ表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bpm에서 떨어졌어요. 빨리 떨어질수록 보통 체력이 좋아요. 강하게 끝난 운동 뒤에만 표시돼요."
           }
         }
       }
@@ -48084,6 +49149,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "늦은 밤 모드는 Loop을 훨씬 어둡고 따뜻하게 합니다. 자동으로도 됩니다."
+          }
+        }
+      }
+    },
+    "Late to bed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Late to bed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spät ins Bett"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coucher tardif"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te acostaste tarde"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foi dormir tarde"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Późno do łóżka"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поздний отход ко сну"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم متأخر"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡得晚"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "就寝が遅い"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "늦은 취침"
           }
         }
       }
@@ -52344,6 +53480,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "런지"
+          }
+        }
+      }
+    },
+    "Lying awake after the alarm no longer counts as sleep.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lying awake after the alarm no longer counts as sleep."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wach liegen nach dem Wecker zählt nicht mehr als Schlaf."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rester éveillé au lit après le réveil ne compte plus comme du sommeil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedarte despierto tras la alarma ya no cuenta como sueño."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficar acordado na cama após o alarme não conta mais como sono."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leżenie po budziku nie liczy się już jako sen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лежание без сна после будильника больше не считается сном."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاستلقاء مستيقظًا بعد المنبّه لم يعد يُحسب نومًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "闹钟响后清醒躺着不再算作睡眠。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラーム後に起きて横になっている時間は、もう睡眠に数えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알람 뒤 깨어 누워 있는 시간은 더 이상 수면으로 세지 않아요."
           }
         }
       }
@@ -58383,6 +59590,77 @@
         }
       }
     },
+    "Next recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next recovery"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erholung danach"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récup. suivante"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recup. siguiente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recup. seguinte"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regeneracja po"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восст. после"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي التالي"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次日恢复"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翌朝の回復"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 회복"
+          }
+        }
+      }
+    },
     "Night": {
       "extractionState": "manual",
       "localizations": {
@@ -58521,6 +59799,148 @@
           "stringUnit": {
             "state": "translated",
             "value": "기록이 끊긴 뒤의 밤도 더는 사라지지 않습니다."
+          }
+        }
+      }
+    },
+    "Nights like this one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nights like this one"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächte wie diese"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des nuits comme celle-ci"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noches como esta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noites como esta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podobne noce"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Похожие ночи"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليالٍ مثل هذه"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与今晚相似的夜晚"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この夜に似た夜"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 밤과 비슷한 밤"
+          }
+        }
+      }
+    },
+    "Nights like this one: the three most alike, and how the days after them went.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nights like this one: the three most alike, and how the days after them went."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächte wie diese: die drei ähnlichsten, und wie die Tage danach waren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des nuits comme celle-ci : les trois plus proches, et les jours qui ont suivi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noches como esta: las tres más parecidas y cómo fueron los días siguientes."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noites como esta: as três mais parecidas e como foram os dias seguintes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podobne noce: trzy najbliższe i to, jak minęły dni po nich."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Похожие ночи: три самые близкие и какими были дни после них."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليالٍ مثل هذه: الثلاث الأكثر شبهًا وكيف كانت الأيام بعدها."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相似的夜晚：最像的三晚，以及之后那天的情况。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この夜に似た夜：最も近い三夜と、その翌日の様子。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 밤과 비슷한 밤: 가장 비슷한 세 밤과 그다음 날의 모습."
           }
         }
       }
@@ -72796,6 +74216,77 @@
         }
       }
     },
+    "Rings are unusual nights. Touch one to see what went with it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rings are unusual nights. Touch one to see what went with it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ringe sind ungewöhnliche Nächte. Berühre einen für den Grund."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les anneaux sont des nuits inhabituelles. Touchez-en un."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los anillos son noches inusuales. Toca uno para ver por qué."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os anéis são noites incomuns. Toque em um para ver o motivo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kółka to nietypowe noce. Dotknij, by zobaczyć powód."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кольца — необычные ночи. Коснитесь, чтобы увидеть причину."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحلقات ليالٍ غير معتادة. المس واحدة لترى السبب."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圆环是异常的夜晚。轻触查看相关原因。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輪はいつもと違う夜です。触れると理由が見えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고리는 평소와 다른 밤이에요. 눌러서 이유를 보세요."
+          }
+        }
+      }
+    },
     "Rising": {
       "extractionState": "manual",
       "localizations": {
@@ -74074,6 +75565,77 @@
         }
       }
     },
+    "Save a backup first": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save a backup first"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erst ein Backup sichern"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer d’abord une sauvegarde"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar antes una copia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar um backup antes"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najpierw zapisz kopię"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала сохранить копию"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احفظ نسخة احتياطية أولًا"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先保存备份"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先にバックアップを保存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 백업 저장"
+          }
+        }
+      }
+    },
     "Save a file": {
       "extractionState": "manual",
       "localizations": {
@@ -74425,6 +75987,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "저장됨"
+          }
+        }
+      }
+    },
+    "Saved files, the copies on your Mac and what is in Apple Health stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved files, the copies on your Mac and what is in Apple Health stay."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesicherte Dateien, die Kopien auf deinem Mac und alles in Apple Health bleiben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers enregistrés, les copies sur votre Mac et ce qui est dans Apple Santé restent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los archivos guardados, las copias en tu Mac y lo que hay en Apple Salud se quedan."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os arquivos salvos, as cópias no seu Mac e o que está no Apple Saúde ficam."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisane pliki, kopie na Macu i dane w Apple Zdrowie zostają."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённые файлы, копии на Mac и данные в Apple Здоровье останутся."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى الملفات المحفوظة والنسخ على جهاز Mac وما في Apple Health."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存的文件、Mac 上的副本和 Apple 健康中的数据会保留。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存したファイル、Mac のコピー、Apple ヘルスケアの内容は残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장한 파일, Mac의 사본, Apple 건강의 내용은 그대로 남아요."
           }
         }
       }
@@ -76981,6 +78614,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "1분 동안 가만히 앉아 편안히 숨 쉬세요. 매일 같은 시간이 가장 좋습니다."
+          }
+        }
+      }
+    },
+    "Sitting too long": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitting too long"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu langes Sitzen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assis trop longtemps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mucho tiempo sentado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muito tempo sentado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zbyt długie siedzenie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Долгое сидение"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلوس طويل"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "久坐"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "座りすぎ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "너무 오래 앉음"
           }
         }
       }
@@ -87138,6 +88842,77 @@
         }
       }
     },
+    "The band buzzes when you have hardly moved for that long. Loop sees it with a sync, every 15 minutes in these hours, so it can come a bit later and needs your iPhone near.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The band buzzes when you have hardly moved for that long. Loop sees it with a sync, every 15 minutes in these hours, so it can come a bit later and needs your iPhone near."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Band vibriert, wenn du dich so lange kaum bewegt hast. Loop sieht das beim Sync, in diesen Stunden alle 15 Minuten. Es kann also etwas später kommen und braucht dein iPhone in der Nähe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bracelet vibre quand vous avez à peine bougé pendant ce temps. Loop le voit à la synchronisation, toutes les 15 minutes à ces heures : cela peut venir un peu plus tard, avec l’iPhone à proximité."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pulsera vibra cuando apenas te has movido durante ese tiempo. Loop lo ve al sincronizar, cada 15 minutos en esas horas, así que puede llegar algo más tarde y necesita tu iPhone cerca."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pulseira vibra quando você quase não se mexeu por esse tempo. O Loop vê isso ao sincronizar, a cada 15 minutos nesse horário; pode vir um pouco depois e precisa do iPhone por perto."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opaska wibruje, gdy przez ten czas prawie się nie ruszasz. Loop widzi to przy synchronizacji, w tych godzinach co 15 minut, więc może przyjść trochę później i wymaga iPhone’a w pobliżu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браслет вибрирует, если вы столько времени почти не двигались. Loop видит это при синхронизации, в эти часы каждые 15 минут, поэтому сигнал может прийти чуть позже, и iPhone должен быть рядом."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يهتز السوار عندما لا تتحرك تقريبًا طوال هذه المدة. يرى Loop ذلك عند المزامنة، كل 15 دقيقة في هذه الساعات، لذا قد يتأخر قليلًا ويحتاج إلى وجود iPhone قريبًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当你这么久几乎没有活动时，手环会振动。Loop 在同步时才能看到，这段时间每 15 分钟同步一次，所以可能稍晚，并需要 iPhone 在附近。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その時間ほとんど動いていないとバンドが振動します。Loop は同期時に気づきます。この時間帯は 15 分ごとなので少し遅れることがあり、iPhone が近くに必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 시간 동안 거의 움직이지 않으면 밴드가 진동해요. Loop은 동기화할 때 알 수 있고 이 시간대에는 15분마다 하므로 조금 늦을 수 있으며 iPhone이 가까이 있어야 해요."
+          }
+        }
+      }
+    },
     "The band can be restarted and get a name.": {
       "extractionState": "manual",
       "localizations": {
@@ -87205,6 +88980,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "밴드를 다시 시작하고 이름을 붙일 수 있습니다."
+          }
+        }
+      }
+    },
+    "The band can buzz when you have sat for too long. Turn it on in Vibrations.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The band can buzz when you have sat for too long. Turn it on in Vibrations."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Band kann vibrieren, wenn du zu lange sitzt. Schalte es unter Vibrationen ein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bracelet peut vibrer quand vous restez assis trop longtemps. À activer dans Vibrations."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pulsera puede vibrar si llevas mucho tiempo sentado. Actívalo en Vibraciones."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pulseira pode vibrar quando você fica sentado demais. Ative em Vibrações."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opaska może wibrować, gdy siedzisz zbyt długo. Włącz to w Wibracjach."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браслет может вибрировать, если вы долго сидите. Включите это в разделе вибраций."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن للسوار أن يهتز إذا جلست طويلًا. فعّل ذلك في الاهتزازات."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "久坐时手环可以振动提醒。可在“振动”中开启。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "座りすぎるとバンドが振動でお知らせします。「振動」でオンにできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "너무 오래 앉아 있으면 밴드가 진동할 수 있어요. 진동에서 켜세요."
           }
         }
       }
@@ -92530,6 +94376,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "목표는 최근 30일에서 나옵니다. 바꿀 수 있습니다."
+          }
+        }
+      }
+    },
+    "The three most alike, by length, stages, heart and bedtime, and how the days after them went.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The three most alike, by length, stages, heart and bedtime, and how the days after them went."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die drei ähnlichsten nach Länge, Phasen, Herz und Schlafenszeit, und wie die Tage danach waren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les trois plus proches par durée, phases, cœur et heure du coucher, et comment se sont passés les jours suivants."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las tres más parecidas por duración, fases, corazón y hora de dormir, y cómo fueron los días siguientes."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As três mais parecidas em duração, fases, coração e hora de dormir, e como foram os dias seguintes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trzy najbardziej podobne pod względem długości, faz, serca i pory snu oraz to, jak minęły dni po nich."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Три самые похожие по длине, фазам, пульсу и времени отхода ко сну, и какими были дни после них."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليالي الثلاث الأكثر شبهًا من حيث المدة والمراحل والقلب ووقت النوم، وكيف كانت الأيام بعدها."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按时长、阶段、心率和入睡时间最相似的三晚，以及之后那天的情况。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長さ、段階、心拍、就寝時刻が最も近い三夜と、その翌日の様子です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "길이, 단계, 심박, 취침 시간이 가장 비슷한 세 밤과 그다음 날의 모습이에요."
           }
         }
       }
@@ -99421,6 +101338,77 @@
         }
       }
     },
+    "Unusual nights have a ring in the charts. Touch one to see what went with it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unusual nights have a ring in the charts. Touch one to see what went with it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungewöhnliche Nächte haben einen Ring in den Verläufen. Berühre ihn und sieh, was dazu passt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nuits inhabituelles ont un anneau dans les graphiques. Touchez-le pour voir ce qui allait avec."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las noches inusuales llevan un anillo en las gráficas. Tócalo para ver qué las acompañó."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noites incomuns têm um anel nos gráficos. Toque para ver o que aconteceu junto."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nietypowe noce mają kółko na wykresach. Dotknij, by zobaczyć, co im towarzyszyło."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необычные ночи отмечены кольцом на графиках. Коснитесь, чтобы увидеть, что им сопутствовало."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لليالي غير المعتادة حلقة في الرسوم. المسها لترى ما رافقها."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "异常的夜晚在图表中有圆环。轻触可查看相关情况。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつもと違う夜はグラフに輪が付きます。触れると関係のあることが見えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소와 다른 밤은 차트에 고리로 표시돼요. 눌러서 함께 있던 일을 보세요."
+          }
+        }
+      }
+    },
     "Unusual values": {
       "extractionState": "manual",
       "localizations": {
@@ -104955,6 +106943,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "잠들 때"
+          }
+        }
+      }
+    },
+    "When you open Loop again, it starts from the beginning.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you open Loop again, it starts from the beginning."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du Loop wieder öffnest, beginnt es von vorn."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand vous rouvrirez Loop, tout recommencera depuis le début."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando vuelvas a abrir Loop, empezará desde cero."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando você abrir o Loop de novo, ele começará do zero."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy znów otworzysz Loop, zacznie od początku."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда вы снова откроете Loop, он начнёт с начала."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما تفتح Loop مجددًا سيبدأ من البداية."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次打开 Loop 时，一切从头开始。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次に Loop を開くと、最初から始まります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop을 다시 열면 처음부터 시작해요."
           }
         }
       }

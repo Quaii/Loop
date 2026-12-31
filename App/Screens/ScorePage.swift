@@ -46,7 +46,7 @@ struct ScorePage: View {
         // What the score is made of stands there with its value, so below it only the rest.
         if Shares.of(.recovery, day, model) != nil { Shares(score: .recovery, day: day); ValueRows(day: day, record: r, rows: [resting, breaths]) }
         else { ValueRows(day: day, record: r, rows: [.init("Heart rate variability", "ms") { $0.daily.avgHrv }, resting, breaths, .init("Sleep score", "%") { Score.sleep.value($0) }]) }
-        WeeksCard("Last five weeks", day: day, tone: .health, value: { Score.recovery.value($0) }) { "\($0.digits(0)) %" }
+        WeeksCard("Last five weeks", day: day, tone: .health, odd: 18, value: { Score.recovery.value($0) }) { "\($0.digits(0)) %" }
         Note("Recovery compares last night with what is usual for you. High heart rate variability, a low resting heart rate and good sleep raise it.")
     }
 
@@ -158,6 +158,7 @@ struct WorkoutPage: View {
     let workout: WorkoutRow
     @Environment(Model.self) private var model
     @State private var pulse: [PulsePoint] = []
+    @State private var drop: (now: PulseDrop, usual: [Double?])?
 
     var body: some View {
         SettingsForm(Text(verbatim: workout.name)) {
@@ -184,10 +185,11 @@ struct WorkoutPage: View {
                 row("Energy", workout.energyKcal.map { "\($0.digits(0)) kcal" })
             }
             if !pulse.isEmpty { Part("Heart rate") { PulseCard(span: workout.span, points: pulse, workouts: []) } }
+            if let drop { PulseDropRows(now: drop.now, usual: drop.usual) }
             if zones.contains(where: { $0 > 0 }) { ShareRows(title: "Heart rate zones", tone: .heart, rows: ShareRows.zones(zones)) }
             if let n = after { NightAfterRows(after: n) }
         }
-        .task { pulse = await model.pulse(in: workout.span) }
+        .task { pulse = await model.pulse(in: workout.span); drop = await model.pulseDrop(workout) }
     }
 
     @ViewBuilder private func figure(_ name: LocalizedStringKey, _ value: String?) -> some View {

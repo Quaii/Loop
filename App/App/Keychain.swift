@@ -19,5 +19,6 @@ enum Keychain {
         return status == errSecSuccess
     }
 
+    static func removeAll() { SecItemDelete([kSecClass: kSecClassGenericPassword, kSecAttrService: "local.pulse"] as CFDictionary) }
     static func remove(_ name: String) { SecItemDelete(query(name) as CFDictionary) }
 }
