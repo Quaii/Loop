@@ -73,3 +73,28 @@ private struct BarRemover: UIViewControllerRepresentable {
         }
     }
 }
+
+/// The first pages have no bar, so iOS slides it in with the page that opens. It moves the two apart from each other: the title and the buttons
+/// trail behind the page and drift to the left before they lock in place. Here they stand in their place from the beginning and only fade in.
+struct SteadyBar: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Holder { Holder() }
+    func updateUIViewController(_ holder: Holder, context: Context) {}
+
+    final class Holder: UIViewController {
+        override func loadView() { view = UIView(); view.isUserInteractionEnabled = false }
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            // A page that is pulled by a finger takes its bar along, which is as it should be.
+            guard let pages = navigationController, let move = pages.transitionCoordinator, !move.isInteractive else { return }
+            // One step later iOS has begun to move the bar. Between two pages that both have one, it doesn't.
+            DispatchQueue.main.async { [weak pages] in
+                guard let bar = pages?.navigationBar.layer, let slide = bar.animation(forKey: "position"), !(pages?.isNavigationBarHidden ?? true) else { return }
+                bar.removeAnimation(forKey: "position")
+                let fade = CABasicAnimation(keyPath: "opacity")
+                fade.fromValue = 0; fade.toValue = 1; fade.duration = slide.duration * 0.6; fade.beginTime = bar.convertTime(CACurrentMediaTime(), from: nil) + slide.duration * 0.35
+                fade.fillMode = .backwards; fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                bar.add(fade, forKey: "steady")
+            }
+        }
+    }
+}

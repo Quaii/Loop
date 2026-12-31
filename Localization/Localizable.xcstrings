@@ -5985,6 +5985,77 @@
         }
       }
     },
+    "A tap puts a page into the sidebar.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tap puts a page into the sidebar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Tipp legt eine Seite in die Seitenleiste."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un toucher ajoute une page à la barre latérale."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un toque pone una página en la barra lateral."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um toque coloca uma página na barra lateral."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuknięcie dodaje stronę do paska bocznego."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажатие добавляет страницу на боковую панель."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضغطة واحدة تضيف صفحة إلى الشريط الجانبي."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按即可将页面放入侧边栏。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップするとページがサイドバーに入ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "탭하면 페이지가 사이드바에 추가됩니다."
+          }
+        }
+      }
+    },
     "A usual night": {
       "extractionState": "manual",
       "localizations": {
@@ -12229,6 +12300,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "수면, 운동, 신체를 직접 정리하세요. 카드를 길게 누르거나 아래의 페이지 편집을 탭하세요."
+          }
+        }
+      }
+    },
+    "Arrange the sidebar: hold a link to move it, take it away or add others, such as your weight, the calendar or your body age.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrange the sidebar: hold a link to move it, take it away or add others, such as your weight, the calendar or your body age."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordne die Seitenleiste: Halte einen Link, um ihn zu verschieben, zu entfernen oder andere hinzuzufügen, etwa dein Gewicht, den Kalender oder dein Körperalter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisez la barre latérale : maintenez un lien pour le déplacer, le retirer ou en ajouter d’autres, comme votre poids, le calendrier ou votre âge corporel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organiza la barra lateral: mantén pulsado un enlace para moverlo, quitarlo o añadir otros, como tu peso, el calendario o tu edad corporal."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organize a barra lateral: segure um link para movê-lo, removê-lo ou adicionar outros, como seu peso, o calendário ou sua idade corporal."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uporządkuj pasek boczny: przytrzymaj link, aby go przenieść, usunąć lub dodać inne, na przykład wagę, kalendarz albo wiek ciała."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройте боковую панель: удерживайте ссылку, чтобы переместить её, убрать или добавить другие, например вес, календарь или возраст тела."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رتّب الشريط الجانبي: اضغط مطولًا على رابط لنقله أو إزالته أو إضافة غيره، مثل وزنك أو التقويم أو عمر جسمك."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理侧边栏：按住链接即可移动、移除或添加其他链接，例如体重、日历或身体年龄。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドバーを整理できます。リンクを長押しして移動したり、外したり、体重、カレンダー、体の年齢などを追加したりできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이드바를 정리하세요. 링크를 길게 눌러 옮기거나 빼고, 체중, 캘린더, 신체 나이 같은 다른 링크를 추가할 수 있습니다."
           }
         }
       }
@@ -31896,6 +32038,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "모두 정상입니다"
+          }
+        }
+      }
+    },
+    "Everything is in the sidebar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is in the sidebar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles ist in der Seitenleiste"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est dans la barre latérale"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo está en la barra lateral"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo está na barra lateral"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystko jest na pasku bocznym"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё уже на боковой панели"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل شيء في الشريط الجانبي"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有内容都已在侧边栏中"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてサイドバーにあります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 사이드바에 있습니다"
           }
         }
       }
@@ -89055,6 +89268,77 @@
         }
       }
     },
+    "Tap the minus on a link to take it away.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the minus on a link to take it away."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf das Minus an einem Link, um ihn zu entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez le moins d’un lien pour le retirer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el menos de un enlace para quitarlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque no menos de um link para removê-lo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuknij minus przy linku, aby go usunąć."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите минус у ссылки, чтобы убрать её."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط على علامة الناقص بجانب الرابط لإزالته."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按链接上的减号即可移除。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクのマイナスをタップすると外せます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "링크의 빼기를 탭하면 빠집니다."
+          }
+        }
+      }
+    },
     "Tap your rhythm here": {
       "extractionState": "manual",
       "localizations": {
@@ -97003,6 +97287,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "심장 박동 사이의 시간은 늘 조금씩 다릅니다. 밤에 많이 변할수록 몸이 더 잘 회복된 것입니다. 사람마다 많이 다르므로 자신과만 비교하세요."
+          }
+        }
+      }
+    },
+    "The title and the buttons at the top no longer shift when a page opens.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The title and the buttons at the top no longer shift when a page opens."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel und Knöpfe oben verrutschen nicht mehr, wenn sich eine Seite öffnet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le titre et les boutons en haut ne se décalent plus à l’ouverture d’une page."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El título y los botones de arriba ya no se desplazan al abrir una página."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O título e os botões no topo não se deslocam mais ao abrir uma página."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tytuł i przyciski u góry nie przesuwają się już przy otwieraniu strony."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заголовок и кнопки вверху больше не сдвигаются при открытии страницы."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد العنوان والأزرار في الأعلى تتحرك عند فتح صفحة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开页面时，顶部的标题和按钮不再偏移。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページを開くとき、上のタイトルとボタンがずれなくなりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페이지를 열 때 상단의 제목과 버튼이 더 이상 밀리지 않습니다."
           }
         }
       }

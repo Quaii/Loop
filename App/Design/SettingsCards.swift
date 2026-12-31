@@ -58,7 +58,7 @@ extension SettingsForm {
 private struct PageBar: ViewModifier {
     let title: Text?, isHidden: Bool
     func body(content: Content) -> some View {
-        if isHidden { content.withoutNavigationBar() } else { content.toolbarBackground(.hidden, for: .navigationBar).modifier(PageTitle(title: title)) }
+        if isHidden { content.withoutNavigationBar() } else { content.toolbarBackground(.hidden, for: .navigationBar).modifier(PageTitle(title: title)).background { SteadyBar().allowsHitTesting(false).accessibilityHidden(true) } }
     }
 }
 

@@ -147,6 +147,7 @@ Version 0.45, taken from the code. Every new version updates this list.
 - Dark, light and late night, which can also switch by itself
 - Seasons (off, automatic, winter, New Year, fall, Halloween): snow gathers slowly on the cards, leaves land on all of them, pumpkins sit on them while bats fly by, and for New Year rockets burst behind the cards and their confetti stays on them. A real shake makes snow, leaves and confetti fall, the pumpkins hop and three rockets rise
 - Two bars to choose from: in the frame below the page, or floating as a card
+- A sidebar to arrange: links to 19 pages, in your order
 - Undo for a few seconds after deleting something
 - Backgrounds, colorful values, ten app icons, haptics
 - 11 languages, own units

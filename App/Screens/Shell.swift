@@ -64,7 +64,7 @@ struct Shell: View {
     var body: some View {
         ZStack(alignment: .leading) {
             Color.frame.ignoresSafeArea()
-            Sidebar { sidePages[part] = $0; move(open: false) }.frame(width: width).offset(x: -60).modifier(Moved(by: aside, x: 60)).accessibilityHidden(!isOpen)
+            Sidebar(isOpen: isOpen) { sidePages[part] = $0; move(open: false) }.frame(width: width).offset(x: -60).modifier(Moved(by: aside, x: 60)).accessibilityHidden(!isOpen)
             VStack(spacing: 0) {
                 panel.zIndex(1)
                 if !isFloating { bar }

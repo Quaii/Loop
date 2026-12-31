@@ -131,18 +131,13 @@ struct BodyPage: View {
                 Arranged(cards: BodyCards(day: day, picked: picked, record: r, outside: summary?.outside ?? [], model: model))
                 QuickRow {
                     QuickTile("Measure HRV", "waveform.path.ecg", .health) { VariabilityPage() }
-                    if hasTrace { QuickTile("ECG", "bolt.heart.fill", .heart) { HeartTracePage() } }
+                    if HeartTracePage.isThere(model) { QuickTile("ECG", "bolt.heart.fill", .heart) { HeartTracePage() } }
                     if model.wishes.tracksCycle { QuickTile("Cycle", "circle.dotted.circle", .heart) { CyclePage() } }
                     QuickTile("More", "ellipsis", .plain) { BodyMore() }
                 }
                 ArrangeButton(board: BodyCard.board)
             }
         }
-    }
-
-    /// Only the MG can record one. Those that are there stay reachable with any band.
-    private var hasTrace: Bool {
-        model.strap.paired?.model?.uppercased().contains("MG") == true || model.entries.contains { if case .heart = $0.content { true } else { false } }
     }
 
     /// One value off for one night happens to everyone about once a week, just by chance. It is named, but nothing is made of it.

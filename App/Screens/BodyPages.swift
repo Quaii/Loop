@@ -315,6 +315,10 @@ struct VariabilityPage: View {
 }
 
 struct HeartTracePage: View {
+    /// Only the MG can record one. Those that are there stay reachable with any band.
+    static func isThere(_ model: Model) -> Bool {
+        model.strap.paired?.model?.uppercased().contains("MG") == true || model.entries.contains { if case .heart = $0.content { true } else { false } }
+    }
     @Environment(Model.self) private var model
     @AppStorage("wearsLeft") private var isLeft = true
 

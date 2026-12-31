@@ -1,22 +1,69 @@
 import SwiftUI
 
-/// The pages that open from the sidebar.
-enum SidePage: String, Identifiable, Hashable {
-    case lookback, coach, profile, journal, drinks, alarm, band, settings
+/// The pages that open from the sidebar. The profile, the band and the settings always stand there, the others as the person wants.
+enum SidePage: String, Identifiable, Hashable, CaseIterable {
+    case lookback, coach, calendar, report, journal, drinks, weight, cycle, habits, alarm, clock, vibrations, week, strength, fastest, age, fitness, hrv, ecg, profile, band, settings
     var id: Self { self }
 
     @MainActor @ViewBuilder var page: some View {
         switch self {
         case .lookback: OverviewPage(); case .coach: CoachPage(); case .profile: ProfilePage(); case .journal: JournalPage(); case .drinks: DrinksPage()
         case .alarm: AlarmPage(); case .band: BandPage(); case .settings: SettingsPage()
+        case .calendar: ScoreCalendar(); case .report: WeekPage(); case .weight: WeightPage(); case .cycle: CyclePage(); case .habits: TrialPage(); case .clock: ClockPage(); case .vibrations: VibrationsPage()
+        case .week: WeekPlanPage(); case .strength: StrengthPage(); case .fastest: FastestPage(); case .age: BodyAgePage(); case .fitness: FitnessPage(); case .hrv: VariabilityPage(); case .ecg: HeartTracePage()
+        }
+    }
+    var name: LocalizedStringKey {
+        switch self {
+        case .lookback: "Look back"; case .coach: "Coach"; case .calendar: "Calendar"; case .report: "Report"; case .journal: "Journal"; case .drinks: "Drinks"; case .weight: "Weight"; case .cycle: "Cycle"
+        case .habits: "Habits"; case .alarm: "Alarm"; case .clock: "Body clock"; case .vibrations: "Vibrations"; case .week: "Your week"; case .strength: "Strength"; case .fastest: "Fastest distances"
+        case .age: "Body age"; case .fitness: "Fitness"; case .hrv: "Measure HRV"; case .ecg: "ECG"; case .profile: "Profile"; case .band: "Band"; case .settings: "Settings"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .lookback: "chart.bar.fill"; case .coach: "sparkles"; case .calendar: "square.grid.3x3.fill"; case .report: "doc.text.fill"; case .journal: "book.closed.fill"; case .drinks: "drop.fill"; case .weight: "scalemass.fill"
+        case .cycle: "circle.dotted.circle"; case .habits: "checklist"; case .alarm: "alarm.fill"; case .clock: "clock.fill"; case .vibrations: "iphone.radiowaves.left.and.right"; case .week: "target"; case .strength: "dumbbell.fill"
+        case .fastest: "stopwatch.fill"; case .age: "figure"; case .fitness: "lungs.fill"; case .hrv: "waveform.path.ecg"; case .ecg: "bolt.heart.fill"; case .profile: "person.fill"; case .band: "sensor.tag.radiowaves.forward"; case .settings: "gearshape.fill"
+        }
+    }
+    var tone: Tone? {
+        switch self {
+        case .lookback, .calendar, .habits, .fastest, .age, .fitness, .hrv: .health; case .coach, .cycle, .ecg: .heart; case .journal: .sleep; case .drinks, .report, .clock, .week, .strength: .strain
+        case .weight: .steps; case .alarm, .vibrations: .stress; case .profile, .band, .settings: nil
+        }
+    }
+    /// What belongs together. A line stands between two rows that don't.
+    var kind: Int {
+        switch self { case .lookback, .coach, .calendar, .report: 0; case .journal, .drinks, .weight, .cycle, .habits: 1; case .alarm, .clock, .vibrations: 2; case .week, .strength, .fastest: 3; case .age, .fitness, .hrv, .ecg: 4; case .profile, .band, .settings: 5 }
+    }
+    /// Whether it is offered: not what always stands there, nothing the band can't do, and no cycle for a man who doesn't keep track of one.
+    @MainActor func isOffered(_ model: Model) -> Bool {
+        switch self {
+        case .profile, .band, .settings: false
+        case .ecg: HeartTracePage.isThere(model)
+        case .cycle: model.wishes.tracksCycle || model.person.sex != "male"
+        default: true
         }
     }
 }
 
-/// The person on top, a few pages, and at the bottom the band and the settings.
+/// The links the person has put into the sidebar, in their order.
+struct SideLinks: RawRepresentable, Equatable {
+    static let key = "sideLinks"
+    var rawValue = "lookback,coach,journal,drinks,alarm"
+    var all: [SidePage] {
+        get { rawValue.split(separator: ",").compactMap { SidePage(rawValue: String($0)) }.filter { $0.kind < 5 } }
+        set { rawValue = newValue.map(\.rawValue).joined(separator: ",") }
+    }
+}
+
+/// The person on top, the links they chose, and at the bottom the band and the settings.
 struct Sidebar: View {
+    let isOpen: Bool
     let go: (SidePage) -> Void
     @Environment(Model.self) private var model
+    @State private var isEditing = false
     @AppStorage(OwnName.key) private var name = ""
     @Environment(\.tones) private var tones
     private let photo = OwnPhoto.shared
@@ -38,17 +85,8 @@ struct Sidebar: View {
                 }
                 .padding(.horizontal, 20).padding(.vertical, 8).contentShape(.rect)
             }
-            ScrollView {
-                VStack(spacing: 0) {
-                    line
-                    row("Look back", "chart.bar.fill", .lookback, .health); row("Coach", "sparkles", .coach, .heart)
-                    line
-                    row("Journal", "book.closed.fill", .journal, .sleep); row("Drinks", "drop.fill", .drinks, .strain)
-                    line
-                    row("Alarm", "alarm.fill", .alarm, .stress)
-                }
-            }
-            .scrollBounceBehavior(.basedOnSize).padding(.top, 6)
+            line.padding(.top, 6)
+            ScrollView { SideList(isEditing: $isEditing, go: go) }.scrollBounceBehavior(.basedOnSize)
             line
             if Updates.shared.available != nil {
                 Link(destination: Updates.page) {
@@ -57,12 +95,16 @@ struct Sidebar: View {
                 }
             }
             band
-            row("Settings", "gearshape.fill", .settings, nil)
+            Button { go(.settings) } label: { SideRow(page: .settings) }
         }
         .buttonStyle(.plain).lineLimit(1).minimumScaleFactor(0.75).padding(.top, 6)
+        .onChange(of: isOpen) { if !isOpen { isEditing = false } }
+        #if DEBUG
+        .onAppear { isEditing = UserDefaults.standard.bool(forKey: "sideEdits") }
+        #endif
     }
 
-    private var line: some View { Rectangle().fill(Color.primary.opacity(0.1)).frame(height: 1).padding(.horizontal, 20).padding(.vertical, 8).accessibilityHidden(true) }
+    private var line: some View { SideLine() }
 
     private var band: some View {
         let strap = model.strap
@@ -95,17 +137,146 @@ struct Sidebar: View {
             .foregroundStyle(isRed ? AnyShapeStyle(Color.softRed) : AnyShapeStyle(.primary)).padding(.horizontal, 20).frame(minHeight: 50).contentShape(.rect)
         }
     }
+}
 
-    private func row(_ name: LocalizedStringKey, _ icon: String, _ page: SidePage, _ tone: Tone?) -> some View {
-        Button { go(page) } label: {
-            HStack(spacing: 14) {
-                Image(systemName: icon).font(.system(size: 18)).foregroundStyle(tone.map { AnyShapeStyle(tones($0)) } ?? AnyShapeStyle(Color.soft)).frame(width: 28).accessibilityHidden(true)
-                Text(name).fontWeight(.medium)
-                Spacer(minLength: 8)
-                SideDetail(page: page)
-            }
-            .padding(.horizontal, 20).frame(minHeight: 50).contentShape(.rect)
+private struct SideLine: View {
+    var body: some View { Rectangle().fill(Color.primary.opacity(0.1)).frame(height: 1).padding(.horizontal, 20).padding(.vertical, 8).accessibilityHidden(true) }
+}
+
+/// A picture, a name, and how things stand.
+private struct SideRow: View {
+    let page: SidePage
+    var hasDetail = true
+    @Environment(\.tones) private var tones
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: page.icon).font(.system(size: 18)).foregroundStyle(page.tone.map { AnyShapeStyle(tones($0)) } ?? AnyShapeStyle(Color.soft)).frame(width: 28).accessibilityHidden(true)
+            Text(page.name).fontWeight(.medium)
+            Spacer(minLength: 8)
+            if hasDetail { SideDetail(page: page) }
         }
+        .padding(.horizontal, 20).frame(minHeight: 50).contentShape(.rect)
+    }
+}
+
+/// The links in the middle. Holding one, or the word below them, lets the person arrange them, as on Home.
+private struct SideList: View {
+    @Binding var isEditing: Bool
+    let go: (SidePage) -> Void
+    @Environment(Model.self) private var model
+    @AppStorage(SideLinks.key) private var links = SideLinks()
+    @ScaledMetric(relativeTo: .body) private var height = 50.0
+    @State private var isAdding = false
+    /// The row under the finger, how far it was pulled, and the place it would take.
+    @State private var lifted: SidePage?
+    @State private var pulled: CGFloat = 0
+    @State private var target = 0
+
+    var body: some View {
+        let all = links.all, from = lifted.flatMap(all.firstIndex)
+        VStack(spacing: 0) {
+            ForEach(Array(all.enumerated()), id: \.element) { i, page in
+                VStack(spacing: 0) {
+                    if i > 0, !isEditing, all[i - 1].kind != page.kind { SideLine() }
+                    if isEditing { edited(page, i, all) } else {
+                        // The finger that began the arranging is still down, and letting go must not open the page.
+                        Button { if !isEditing { go(page) } } label: { SideRow(page: page) }
+                            .simultaneousGesture(LongPressGesture(minimumDuration: 0.45).onEnded { _ in edit(true) })
+                            .accessibilityAction(named: Text("Edit")) { edit(true) }
+                    }
+                }
+                .offset(y: page == lifted ? pulled : from.map { i > $0 && i <= target ? -height : i < $0 && i >= target ? height : 0 } ?? 0)
+                .zIndex(page == lifted ? 1 : 0)
+                .transition(.opacity)
+            }
+            if isEditing {
+                Button { isAdding = true } label: {
+                    HStack(spacing: 14) { Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(Color.soft).frame(width: 28).accessibilityHidden(true); Text("Add").fontWeight(.medium); Spacer(minLength: 0) }
+                        .padding(.horizontal, 20).frame(minHeight: 50).contentShape(.rect)
+                }
+                .transition(.opacity)
+            }
+            HStack {
+                Button { edit(!isEditing) } label: { Text(isEditing ? "Done" : "Edit").font(.subheadline.weight(.medium)).foregroundStyle(isEditing ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.soft)).padding(.horizontal, 20).frame(minHeight: 44).contentShape(.rect) }
+                Spacer(minLength: 0)
+            }
+        }
+        .haptic(.impact(weight: .medium), trigger: isEditing).haptic(.selection, trigger: target).haptic(.selection, trigger: links.rawValue)
+        .sheet(isPresented: $isAdding) { SideEditor().environment(model) }
+        .onChange(of: isEditing) { if !isEditing { lifted = nil; pulled = 0 } }
+    }
+
+    private func edit(_ on: Bool) { withAnimation(.move) { isEditing = on } }
+
+    private func edited(_ page: SidePage, _ i: Int, _ all: [SidePage]) -> some View {
+        HStack(spacing: 0) {
+            Button { withAnimation(.move) { links.all.removeAll { $0 == page } } } label: {
+                Image(systemName: "minus").font(.caption.weight(.heavy)).frame(width: 24, height: 24).background(Color.primary.opacity(0.12), in: .circle).frame(width: 44, height: height).contentShape(.rect)
+            }
+            .padding(.leading, 10).accessibilityLabel(Text("Remove") + Text(verbatim: " ") + Text(page.name))
+            SideRow(page: page, hasDetail: false).padding(.leading, -16)
+            Image(systemName: "line.3.horizontal").font(.body.weight(.medium)).foregroundStyle(Color.soft).frame(width: 60, height: height).contentShape(.rect).highPriorityGesture(drag(page, i, all.count)).accessibilityHidden(true)
+        }
+        .frame(height: height)
+        .background { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.frame).overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.primary.opacity(0.08)) }.padding(.horizontal, 8).opacity(page == lifted ? 1 : 0) }
+        .accessibilityElement(children: .contain)
+        .accessibilityActions { Button("Move up") { move(page, to: i - 1) }; Button("Move down") { move(page, to: i + 1) } }
+    }
+
+    /// The others only make way while the finger is down. The new order is kept once the row has come to rest, so nothing is laid out twice.
+    private func drag(_ page: SidePage, _ i: Int, _ count: Int) -> some Gesture {
+        DragGesture(minimumDistance: 1, coordinateSpace: .global)
+            .onChanged { v in
+                if lifted == nil { target = i; withAnimation(.quick) { lifted = page } }
+                guard lifted == page else { return }
+                pulled = min(max(v.translation.height, -CGFloat(i) * height - 12), CGFloat(count - 1 - i) * height + 12)
+                let to = min(max(i + Int((pulled / height).rounded()), 0), count - 1)
+                if to != target { withAnimation(.move) { target = to } }
+            }
+            .onEnded { _ in
+                guard lifted == page else { return }
+                let to = target
+                withAnimation(.quick, completionCriteria: .logicallyComplete) { pulled = CGFloat(to - i) * height } completion: {
+                    guard lifted == page else { return }
+                    var still = Transaction(); still.disablesAnimations = true
+                    withTransaction(still) { move(page, to: to); lifted = nil; pulled = 0 }
+                }
+            }
+    }
+
+    private func move(_ page: SidePage, to: Int) {
+        var all = links.all
+        guard all.indices.contains(to), let i = all.firstIndex(of: page), i != to else { return }
+        all.remove(at: i); all.insert(page, at: to); links.all = all
+    }
+}
+
+/// The pages that aren't in the sidebar yet. A tap adds one.
+private struct SideEditor: View {
+    @Environment(Model.self) private var model
+    @AppStorage(SideLinks.key) private var links = SideLinks()
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let has = links.all, open = SidePage.allCases.filter { !has.contains($0) && $0.isOffered(model) }
+        NavigationStack {
+            SettingsForm(Text("Add")) {
+                if open.isEmpty { Empty(icon: "sidebar.left", title: "Everything is in the sidebar", text: "Tap the minus on a link to take it away.") } else {
+                    SettingsSection {
+                        ForEach(open) { page in
+                            Button { withAnimation(.move) { links.all.append(page) } } label: {
+                                HStack(spacing: 14) { RowIcon(page.icon, page.tone ?? .plain); Text(page.name); Spacer(minLength: 8); Image(systemName: "plus").font(.subheadline.weight(.semibold)).foregroundStyle(Color.soft).accessibilityHidden(true) }.contentShape(.rect)
+                            }
+                        }
+                    } footer: { Text("A tap puts a page into the sidebar.") }
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Reset") { withAnimation(.move) { links = SideLinks() } }.disabled(links == SideLinks()) }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+        .haptic(.selection, trigger: links.rawValue)
     }
 }
 
