@@ -57,7 +57,7 @@ From Forge's `StrandAnalytics`. 40 files are the same. Left out: strength, food,
 | `HealthspanWindow.swift` | Changed | Only the part with the dates |
 | `StrideLength.swift` | Changed | Uses our own count of days |
 | `AnalyticsEngine`, `BasalFormula`, `Baselines`, `ChargeBaselines`, `ScoreConfidence`, `WorkoutDetector` | Changed | Only the line that loads Forge's database |
-| `BandSleep.swift`, `DayMath.swift` | Our own | Corrects the time awake with the band's own signal, and counts days |
+| `BandSleep.swift`, `DayMath.swift` | Our own | Corrects the time awake with the band's own signal, and counts days. When sleep begins (0.45) follows the rule of NOOP #3009: ten minutes in a row the band calls sleep |
 
 The tests come from Forge too. Nearly all of them differ only in the name of the package.
 

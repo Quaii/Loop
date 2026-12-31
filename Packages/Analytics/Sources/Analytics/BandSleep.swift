@@ -4,8 +4,9 @@ import WhoopProtocol
 extension SleepStager {
     /// Corrects stages with what the band itself noticed. It says "asleep" a little too generously and in long stretches, so it only counts
     /// where the wrist hardly moves: a moment staged as awake is light sleep then. Where the band says "awake", it is.
-    /// Falling asleep and waking up for good stay where they are.
-    public static func withBand(_ stages: [StageSegment], start: Int, end: Int, gravity: [GravitySample], band: [(ts: Int, state: Int)]) -> [StageSegment] {
+    /// Waking up for good stays where it is. Falling asleep comes later when the band says so: lying still before it is being awake.
+    /// - Parameter isGiven: the person entered when they fell asleep, and that counts more than the band.
+    public static func withBand(_ stages: [StageSegment], start: Int, end: Int, gravity: [GravitySample], band: [(ts: Int, state: Int)], isGiven: Bool = false) -> [StageSegment] {
         let epoch = 30, count = (end - start + epoch - 1) / epoch
         guard count > 0, !stages.isEmpty else { return stages }
         var said = [[Int]](repeating: [0, 0, 0, 0], count: count), moved = [Int](repeating: 0, count: count), seen = moved
@@ -22,8 +23,15 @@ extension SleepStager {
             while k < stages.count - 1, stages[k].end <= t { k += 1 }
             names[i] = stages[k].stage
         }
-        guard let first = names.firstIndex(where: { $0 != "wake" }), let last = names.lastIndex(where: { $0 != "wake" }) else { return stages }
         let before = names
+        // The first ten minutes in a row the band calls sleep. Before them, only what it calls sleep is sleep.
+        if !isGiven {
+            var run = 0
+            if let last = said.firstIndex(where: { s in run = s[2] * 2 > s.reduce(0, +) ? run + 1 : 0; return run == lastingSleep }) {
+                for i in 0..<(last - lastingSleep + 1) where said[i].contains(where: { $0 > 0 }) && said[i][2] * 2 <= said[i].reduce(0, +) { names[i] = "wake" }
+            }
+        }
+        guard let first = names.firstIndex(where: { $0 != "wake" }), let last = names.lastIndex(where: { $0 != "wake" }) else { return stages }
         for i in first...last {
             let all = said[i].reduce(0, +)
             guard all >= 10 else { continue }
@@ -39,6 +47,8 @@ extension SleepStager {
         }
         return out
     }
+    /// Half minutes in a row that make falling asleep, as in NOOP #3009.
+    static let lastingSleep = 20
     /// Seconds with movement within a minute and a half that are still turning over and not being awake. Chosen on 25 nights of a 5.0 band:
     /// deep sleep and REM keep their share, and the time awake that the band calls sleep stays at 25 minutes a night.
     static let turningOver = 15

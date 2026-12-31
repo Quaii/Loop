@@ -46,10 +46,10 @@ extension SleepStager {
     /// The one place a V2-family night is staged: every caller that used to call `SleepStagerV2.stageSession`
     /// stages through here, so a recipe choice cannot reach detection and miss the edit heal, or the reverse.
     public static func stageV2Family(_ recipe: StagingRecipe, start: Int, end: Int, grav: [GravitySample],
-                                     hr: [HRSample], rr: [RRInterval], resp: [RespSample], band: [(ts: Int, state: Int)] = []) -> [StageSegment] {
+                                     hr: [HRSample], rr: [RRInterval], resp: [RespSample], band: [(ts: Int, state: Int)] = [], isGiven: Bool = false) -> [StageSegment] {
         switch recipe {
         case .aura:
-            return withBand(SleepStagerAura.stageSession(start: start, end: end, grav: grav, hr: hr, rr: rr, resp: resp), start: start, end: end, gravity: grav, band: band)
+            return withBand(SleepStagerAura.stageSession(start: start, end: end, grav: grav, hr: hr, rr: rr, resp: resp), start: start, end: end, gravity: grav, band: band, isGiven: isGiven)
         case .standard:
             return SleepStagerV2.stageSession(start: start, end: end, grav: grav, hr: hr, rr: rr, resp: resp)
         case .restless:

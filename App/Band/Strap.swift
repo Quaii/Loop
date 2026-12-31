@@ -122,7 +122,7 @@ import WhoopProtocol
 
     private func changed(_ s: Sync) {
         sync = s; Cards.sync(s)
-        if case .done(let at) = s { UserDefaults.standard.set(at, forKey: Self.syncKey); Notices.arrived() }
+        if case .done(let at) = s { UserDefaults.standard.set(at, forKey: Self.syncKey); Notices.arrived(); Notices.quiet(since: at, isNear: true) }
         if case .running = s {} else { arrived() }
     }
 
@@ -159,7 +159,7 @@ import WhoopProtocol
 
     func stopSearching() { decision?.cancel(); decision = nil; band?.stopSearching() }
     func pair(_ f: Band.Found) { decision?.cancel(); decision = nil; mustChoose = false; keep(band?.paired(for: f)); band?.pair(f.id) }
-    func unpair() { band?.unpair(); keep(nil); sync = .idle }
+    func unpair() { band?.unpair(); keep(nil); sync = .idle; Notices.quiet(since: nil, isNear: false) }
     func retry() { band?.retry() }
     /// The person is back in the app: a band that was given up on in the night gets a new chance.
     /// It isn't asked again when it has just been.

@@ -52,4 +52,20 @@ final class CloserTests: XCTestCase {
         XCTAssertEqual(with(gravity(0..<0)) { 1_800..<2_100 ~= $0 ? 0 : 1 }, ["wake 0", "deep 600", "wake 1200", "rem 1500", "wake 1800", "rem 2100", "wake 2400"])
         XCTAssertEqual(SleepStager.withBand(stages, start: 0, end: 3_000, gravity: [], band: []), stages)
     }
+
+    func testLyingStillBeforeSleepIsAwake() {
+        let stages = [StageSegment(start: 0, end: 2_400, stage: "light"), .init(start: 2_400, end: 4_800, stage: "deep")]
+        func with(given: Bool = false, _ state: (Int) -> Int?) -> [String] {
+            SleepStager.withBand(stages, start: 0, end: 4_800, gravity: [], band: (0..<4_800).compactMap { t in state(t).map { (t, $0) } }, isGiven: given).map { "\($0.stage) \($0.start)" }
+        }
+        XCTAssertEqual(with { $0 < 1_200 ? 1 : 2 }, ["wake 0", "light 1200", "deep 2400"])
+        // Five minutes of sleep in between stay sleep, but only ten in a row are falling asleep.
+        XCTAssertEqual(with { 300..<600 ~= $0 || $0 >= 1_200 ? 2 : 1 }, ["wake 0", "light 300", "wake 600", "light 1200", "deep 2400"])
+        // Lying still later in the night is not touched, and neither is what the band says nothing about.
+        XCTAssertEqual(with { 3_000..<3_600 ~= $0 ? 1 : 2 }, ["light 0", "deep 2400"])
+        XCTAssertEqual(with { $0 < 1_200 ? nil : 2 }, ["light 0", "deep 2400"])
+        XCTAssertEqual(with { _ in 1 }, ["light 0", "deep 2400"])
+        // The person's own time counts more.
+        XCTAssertEqual(with(given: true) { $0 < 1_200 ? 1 : 2 }, ["light 0", "deep 2400"])
+    }
 }

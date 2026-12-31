@@ -105,7 +105,7 @@ struct NoticesPage: View {
             SettingsSection {
                 Toggle("Morning message", isOn: $notices).switchTint().onChange(of: notices) { ask($notices) }
                 Toggle("Time for bed", isOn: $bed).switchTint().onChange(of: bed) { ask($bed) }
-                Toggle("Band battery low", isOn: $battery).switchTint().onChange(of: battery) { ask($battery) }
+                Toggle("Band battery low", isOn: $battery).switchTint().onChange(of: battery) { ask($battery); if !battery { Notices.quiet(since: nil, isNear: false) } }
                 Toggle("Band is full", isOn: $full).switchTint().onChange(of: full) { ask($full) }
                 Toggle("Unusual values", isOn: $unusual).switchTint().onChange(of: unusual) { ask($unusual) }
             } footer: { Text("The battery message also comes in the evening when the band won't last through the night. It also tells you when nothing has arrived from the band for half a day. Unusual values come up when several point the way they often do before an illness. This is not a medical check.") }

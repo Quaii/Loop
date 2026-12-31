@@ -158,8 +158,7 @@ import WidgetKit
         Task {
             repeat {
                 again = false
-                // A few days at a time, so that after an import they appear one after the other.
-                do { while true { try await own.update(most: 12); guard await own.hasMore else { break }; await read() } } catch { problem = error.localizedDescription }
+                do { try await work(own) } catch { problem = error.localizedDescription }
             } while again
             await read()
             isCalculating = false
@@ -174,6 +173,21 @@ import WidgetKit
             if await appleHealth.sync(own) { await read(); await weigh() }
             if UIApplication.shared.applicationState == .active { await keeper.backUpIfDue(own); await files.copyIfDue(own) }
             UIApplication.shared.endBackgroundTask(time)
+        }
+    }
+
+    /// Every day that is new. On screen a few at a time, so that after an import they appear one after the other. In the background iOS ends an
+    /// app that calculates without a break, so there it goes day by day and rests as long as each one took. What is left waits for the next time.
+    private func work(_ own: Health) async throws {
+        while !isErasing {
+            let isHidden = UIApplication.shared.applicationState == .background, start = ContinuousClock.now
+            try await own.update(most: isHidden ? 1 : 12)
+            guard await own.hasMore else { return }
+            guard isHidden else { await read(); continue }
+            let took = max(.now - start, .milliseconds(200))
+            // Enough has to be left for the next day and for what comes after the calculation.
+            guard UIApplication.shared.applicationState != .background || .seconds(min(UIApplication.shared.backgroundTimeRemaining, 3_600)) > took * 2 + .seconds(10) else { return }
+            try await Task.sleep(for: took)
         }
     }
 
@@ -438,7 +452,7 @@ import WidgetKit
     }
 
     /// The person is back in the app.
-    func wake() { ownStrap.wake(); Cards.always(self); training.showOutside(); planMessages(); calculate(); Task { await countSteps(); if source != .opening { await takeWaiting() } } }
+    func wake() { ownStrap.wake(); Cards.always(self); training.showOutside(); planMessages(); calculate(); Task { await countSteps(); if source != .opening { await takeWaiting() }; if let own { await watchSilence(own) } } }
 
     /// Lets the phone's own step count teach what the motion of a WHOOP 4.0 is worth.
     func countSteps() async {

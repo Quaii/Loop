@@ -365,6 +365,8 @@ final class SessionTests: XCTestCase {
         func tells(_ gap: Double, told: Date? = nil, hour: Double = 0) -> Bool { let n = at(noon + hour); return Silence.isWorthTelling(since: n.addingTimeInterval(-gap * 3_600), told: told, now: n, calendar: c) }
         XCTAssertFalse(tells(11.9)); XCTAssertTrue(tells(12)); XCTAssertFalse(tells(20, hour: 11)); XCTAssertFalse(tells(20, hour: -6))
         XCTAssertFalse(tells(20, told: at(noon - 20))); XCTAssertTrue(tells(20, told: at(noon - 90)))
+        // Planned ahead: twelve hours later, or at eight in the morning when that is at night.
+        for (last, due) in [(-2.0, 10.0), (9, 21), (10, 32), (15, 32), (20, 32)] { XCTAssertEqual(Silence.due(after: at(noon - 12 + last), calendar: c), at(noon - 12 + due), "\(last)") }
     }
 
     func testEventsDoNotKeepAStuckTransferOpen() {

@@ -100,13 +100,16 @@ enum Notices {
         tell("battery", tr("Charge your band"), tr("Its battery is at \(Int(level.rounded())) %."))
     }
 
-    /// Once for each time nothing arrives for half a day. Gone again as soon as something does.
+    /// Once for each time nothing arrives for half a day. Gone again as soon as something does. It is planned ahead and moved on with every
+    /// sync, so it also comes when the app was swiped away and can't look by itself any more.
     static func quiet(since last: Date?, isNear: Bool, now: Date = .now) {
         let told = "quietNoticeSince", before = UserDefaults.standard.object(forKey: told) as? Date
         if let last, let before, last > before { arrived() }
-        guard UserDefaults.standard.bool(forKey: batteryKey), !isNear, let last, Silence.isWorthTelling(since: last, told: before, now: now) else { return }
+        guard UserDefaults.standard.bool(forKey: batteryKey), let last else { return UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["quiet"]) }
+        let due = Silence.due(after: isNear ? now : last)
+        guard due > now || Silence.isWorthTelling(since: last, told: before, now: now) else { return }
         UserDefaults.standard.set(last, forKey: told)
-        tell("quiet", tr("Nothing new from your band"), tr("The last data is from \(last.formatted(.inApp.weekday(.wide).hour().minute())). Keep the band near and open Loop."))
+        tell("quiet", tr("Nothing new from your band"), tr("The last data is from \(last.formatted(.inApp.weekday(.wide).hour().minute())). Keep the band near and open Loop."), at: due > now ? due : nil)
     }
 
     /// Something came from the band, so the message that nothing does goes away.

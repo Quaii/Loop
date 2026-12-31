@@ -23,6 +23,7 @@ Version 0.45, taken from the code. Every new version updates this list.
 - The times of a nap can be changed
 - Heart rate of the night, and what stood out that night
 - Lying awake after the band's alarm doesn't count as sleep (untried on a real band)
+- Lying still before falling asleep doesn't count as sleep when the band notices it (5.0 and MG)
 - The three nights most like this one, and how the days after them went
 - Unusual nights have a ring in the charts, with what most likely went with them
 - Efficiency, regularity and missing sleep, with how many nights it takes to catch up
@@ -107,6 +108,7 @@ Version 0.45, taken from the code. Every new version updates this list.
 
 - WHOOP 4.0, 5.0 and MG, with battery pack
 - Syncs by itself when near, also while the app is closed
+- Says when nothing has arrived for half a day, also after the app was swiped away (with the battery message on)
 - Pull a first page down to sync. On Today the ring of the battery shows it
 - Battery, charging, whether it is worn, and the firmware version below its name
 - "How is my band doing?" with what is wrong and what to do

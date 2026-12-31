@@ -53981,6 +53981,77 @@
         }
       }
     },
+    "Loop tells you that nothing arrives from your band even after you swiped it away. It needs the battery message in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop tells you that nothing arrives from your band even after you swiped it away. It needs the battery message in Settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop sagt dir auch dann, dass nichts mehr von deinem Band ankommt, wenn du die App weggewischt hast. Dafür muss die Akku-Mitteilung in den Einstellungen an sein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop vous prévient que plus rien n’arrive de votre bracelet, même après avoir fermé l’app d’un balayage. Le message de batterie doit être activé dans les réglages."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop te avisa de que no llega nada de tu banda aunque hayas cerrado la app deslizándola. Necesita el aviso de batería en Ajustes."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Loop avisa que nada chega da sua pulseira mesmo depois de você fechar o app deslizando. Precisa do aviso de bateria nos Ajustes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop powie ci, że nic nie przychodzi z opaski, nawet gdy zamkniesz aplikację przesunięciem. Wymaga włączonego powiadomienia o baterii w Ustawieniach."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop сообщит, что от браслета ничего не приходит, даже если вы смахнули приложение. Для этого нужно включить сообщение о батарее в настройках."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يخبرك Loop بأن لا شيء يصل من سوارك حتى بعد إغلاق التطبيق بالسحب. يحتاج ذلك إلى تفعيل رسالة البطارية في الإعدادات."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使你已划掉 Loop，它也会告诉你手环没有新数据传来。需要在设置中打开电量消息。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリをスワイプで終了したあとでも、バンドから何も届いていないことをLoopが知らせます。設定でバッテリーの通知をオンにしておく必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱을 밀어서 종료한 뒤에도 밴드에서 아무것도 오지 않으면 Loop가 알려 줍니다. 설정에서 배터리 알림을 켜야 합니다."
+          }
+        }
+      }
+    },
     "Loop tells you when there is a new version.": {
       "extractionState": "manual",
       "localizations": {
@@ -54545,6 +54616,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "알람 뒤 깨어 누워 있는 시간은 더 이상 수면으로 세지 않아요."
+          }
+        }
+      }
+    },
+    "Lying awake before you fall asleep no longer counts as sleep, because the band notices it. For the 5.0 and MG.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lying awake before you fall asleep no longer counts as sleep, because the band notices it. For the 5.0 and MG."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wach liegen vor dem Einschlafen zählt nicht mehr als Schlaf, weil das Band es merkt. Für das 5.0 und das MG."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rester éveillé avant de vous endormir ne compte plus comme du sommeil, car le bracelet le remarque. Pour le 5.0 et le MG."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estar despierto en la cama antes de dormirte ya no cuenta como sueño, porque la banda lo nota. Para la 5.0 y la MG."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficar acordado na cama antes de pegar no sono não conta mais como sono, porque a pulseira percebe. Para a 5.0 e a MG."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leżenie bez snu przed zaśnięciem nie liczy się już jako sen, bo opaska to zauważa. Dla 5.0 i MG."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Время без сна перед засыпанием больше не считается сном, потому что браслет это замечает. Для 5.0 и MG."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد الاستلقاء مستيقظًا قبل النوم يُحسب نومًا، لأن السوار يلاحظ ذلك. لسواري 5.0 وMG."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入睡前清醒躺着的时间不再算作睡眠，因为手环能察觉到。适用于 5.0 和 MG。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "眠りにつく前に横になって起きている時間は、バンドが気づくので睡眠に数えなくなりました。5.0とMG向けです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠들기 전 깨어 누워 있는 시간은 밴드가 알아차리므로 더 이상 수면으로 계산되지 않습니다. 5.0과 MG용입니다."
           }
         }
       }
@@ -60083,6 +60225,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "계절에 새해가 추가되었습니다. 카드 뒤로 불꽃이 터지고 색종이가 카드에 내려앉습니다. iPhone을 흔들면 더 터집니다."
+          }
+        }
+      }
+    },
+    "New calculations take it slower in the background, so iOS no longer has a reason to stop Loop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New calculations take it slower in the background, so iOS no longer has a reason to stop Loop."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Berechnungen lassen sich im Hintergrund mehr Zeit, damit iOS keinen Grund mehr hat, Loop zu beenden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouveaux calculs prennent leur temps en arrière-plan, pour qu’iOS n’ait plus de raison d’arrêter Loop."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los cálculos nuevos van más despacio en segundo plano, para que iOS ya no tenga motivo para cerrar Loop."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novos cálculos vão mais devagar em segundo plano, para que o iOS não tenha mais motivo para encerrar o Loop."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowe obliczenia w tle działają wolniej, więc iOS nie ma już powodu, by zatrzymywać Loop."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новые расчёты в фоне идут медленнее, чтобы у iOS больше не было причин останавливать Loop."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسير الحسابات الجديدة ببطء أكبر في الخلفية، فلا يعود لدى iOS سبب لإيقاف Loop."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新的计算在后台会放慢进行，这样 iOS 就没有理由停止 Loop。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい計算はバックグラウンドでゆっくり進むので、iOSがLoopを止める理由がなくなりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새로운 계산은 백그라운드에서 더 천천히 진행되므로 iOS가 Loop를 중지할 이유가 없어졌습니다."
           }
         }
       }

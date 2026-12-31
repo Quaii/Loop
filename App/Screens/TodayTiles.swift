@@ -31,7 +31,8 @@ extension Model {
         var out: [Mark] = []
         if let r = days[day] {
             if let n = r.night, !r.isRunning() {
-                if Calendar.current.isDate(n.lowerBound.date, inSameDayAs: day) { out.append(Mark(id: "asleep", at: n.lowerBound.date, kind: .asleep, name: tr("Fell asleep"), detail: "")) }
+                let asleep = (r.bed?.asleep ?? n.lowerBound).date
+                if Calendar.current.isDate(asleep, inSameDayAs: day) { out.append(Mark(id: "asleep", at: asleep, kind: .asleep, name: tr("Fell asleep"), detail: "")) }
                 out.append(Mark(id: "up", at: n.upperBound.date, kind: .up, name: tr("Woke up"), detail: r.daily.totalSleepMin?.hoursAndMinutes ?? ""))
             }
             for n in NightCourse.naps(r) { out.append(Mark(id: "nap\(n.time.lowerBound)", at: n.time.lowerBound.date, kind: .nap, name: tr("Nap"), detail: n.asleep.hoursAndMinutes)) }

@@ -77,7 +77,7 @@ public struct Person: Codable, Equatable, Sendable {
 /// never the whole history, so it takes as long after three years as in the first week.
 public enum Scorer {
     /// Raised whenever the calculations change what comes out of them.
-    public static let recipe = 14
+    public static let recipe = 15
     /// A night can begin long before the day it belongs to.
     static let lookback = 30 * 3_600
     /// Results older than this stay as they are, unless the person asks for a new calculation.
@@ -119,7 +119,7 @@ public enum Scorer {
         var given: [SleepSession] = []
         if let n = correction?.night, n.count >= 1_200 {
             func part<T>(_ v: [T], _ ts: (T) -> Int) -> [T] { v.filter { n.contains(ts($0)) } }
-            let stages = SleepStager.stageV2Family(.aura, start: n.lowerBound, end: n.upperBound, grav: part(s.gravity) { $0.ts }, hr: part(s.hr) { $0.ts }, rr: part(s.rr) { $0.ts }, resp: part(s.resp) { $0.ts }, band: s.sleepState.map { ($0.ts, $0.state) })
+            let stages = SleepStager.stageV2Family(.aura, start: n.lowerBound, end: n.upperBound, grav: part(s.gravity) { $0.ts }, hr: part(s.hr) { $0.ts }, rr: part(s.rr) { $0.ts }, resp: part(s.resp) { $0.ts }, band: s.sleepState.map { ($0.ts, $0.state) }, isGiven: true)
             let asleep = stages.filter { !SleepStageVocabulary.isWake($0.stage) }.reduce(0) { $0 + $1.end - $1.start }
             given = [SleepSession(start: n.lowerBound, end: n.upperBound, efficiency: Double(asleep) / Double(n.count), stages: stages, restingHR: nil, avgHRV: nil)]
         }
@@ -211,6 +211,9 @@ public enum Scorer {
                                workouts: rows, rest: performance, needHours: need.map { $0 / 60 })
         record.night = night
         record.bed = BedTimes.find(main.sorted { $0.lowerBound < $1.lowerBound }, given: correction?.night, s, family: family)
+        // Nobody fell asleep before the first sleep in the picture of the night.
+        if correction?.night == nil, !s.sleepState.isEmpty, let a = record.bed?.asleep, let first = r.sleepSessions.filter({ b in main.contains { $0.lowerBound < b.end && b.start < $0.upperBound } })
+            .flatMap(\.stages).filter({ !SleepStageVocabulary.isWake($0.stage) }).map(\.start).min(), first > a, first < record.bed?.woke ?? .max { record.bed?.asleep = first }
         if let waking, let night {
             record.afterAlarm = waking.awake
             if waking.isCut, night.upperBound == waking.session.end { record.bed?.woke = night.upperBound; if let up = record.bed?.up, up < night.upperBound { record.bed?.up = nil } }
@@ -269,7 +272,7 @@ public enum Scorer {
     private static func nap(_ n: Range<Int>, _ s: Streams) -> CachedSleepSession {
         func part<T>(_ v: [T], _ ts: (T) -> Int) -> [T] { v.filter { n.contains(ts($0)) } }
         let hr = part(s.hr) { $0.ts }
-        let stages = hr.count < 60 ? [] : SleepStager.stageV2Family(.aura, start: n.lowerBound, end: n.upperBound, grav: part(s.gravity) { $0.ts }, hr: hr, rr: part(s.rr) { $0.ts }, resp: part(s.resp) { $0.ts }, band: part(s.sleepState) { $0.ts }.map { ($0.ts, $0.state) })
+        let stages = hr.count < 60 ? [] : SleepStager.stageV2Family(.aura, start: n.lowerBound, end: n.upperBound, grav: part(s.gravity) { $0.ts }, hr: hr, rr: part(s.rr) { $0.ts }, resp: part(s.resp) { $0.ts }, band: part(s.sleepState) { $0.ts }.map { ($0.ts, $0.state) }, isGiven: true)
         // The person says they slept, so a reading of only being awake doesn't count.
         let asleep = stages.filter { !SleepStageVocabulary.isWake($0.stage) }.reduce(0) { $0 + $1.end - $1.start }, json = asleep * 3 < n.count ? nil : try? JSONSerialization.data(withJSONObject: stages.map { ["start": $0.start, "end": $0.end, "stage": $0.stage] as [String: Any] }, options: .sortedKeys)
         return CachedSleepSession(startTs: n.lowerBound, endTs: n.upperBound, efficiency: json == nil ? 0.9 : Double(asleep) / Double(n.count), restingHr: nil, avgHrv: nil, stagesJSON: json.flatMap { String(data: $0, encoding: .utf8) })
