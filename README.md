@@ -230,6 +230,8 @@ The other packages work the same way.
 
 </details>
 
+**Releases:** `main` holds what is released, `testing` the next version. How one becomes the other is in [docs/RELEASING.md](docs/RELEASING.md).
+
 **Languages:** English, German, French, Spanish, Portuguese (Brazil), Polish, Russian, Arabic, Chinese (Simplified), Japanese and Korean.
 
 ## Image credits

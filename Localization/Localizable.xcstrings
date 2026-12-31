@@ -9890,6 +9890,77 @@
         }
       }
     },
+    "All rights to the pictures of the bands and the battery pack and to the WHOOP logo belong to WHOOP, Inc.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All rights to the pictures of the bands and the battery pack and to the WHOOP logo belong to WHOOP, Inc."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Rechte an den Bildern der Bänder und des Akkupacks und am WHOOP-Logo liegen bei WHOOP, Inc."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les droits sur les images des bracelets et de la batterie et sur le logo WHOOP appartiennent à WHOOP, Inc."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los derechos sobre las imágenes de las pulseras y la batería y sobre el logotipo de WHOOP pertenecen a WHOOP, Inc."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os direitos sobre as imagens das pulseiras e da bateria e sobre o logo do WHOOP pertencem à WHOOP, Inc."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszelkie prawa do zdjęć opasek i baterii oraz do logo WHOOP należą do WHOOP, Inc."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все права на изображения браслетов и аккумулятора и на логотип WHOOP принадлежат WHOOP, Inc."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جميع حقوق صور الأساور والبطارية وشعار WHOOP مملوكة لشركة WHOOP, Inc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手环和电池组图片以及 WHOOP 标志的所有权利归 WHOOP, Inc. 所有。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドとバッテリーパックの画像およびWHOOPロゴのすべての権利はWHOOP, Inc.に帰属します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드와 배터리 팩 사진 및 WHOOP 로고에 대한 모든 권리는 WHOOP, Inc.에 있어요."
+          }
+        }
+      }
+    },
     "All sets done": {
       "extractionState": "manual",
       "localizations": {
@@ -51354,6 +51425,77 @@
         }
       }
     },
+    "Licenses say more clearly who owns the pictures and where the protocol comes from.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licenses say more clearly who owns the pictures and where the protocol comes from."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Lizenzen sagen klarer, wem die Bilder gehören und woher das Protokoll kommt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les licences indiquent plus clairement à qui sont les images et d'où vient le protocole."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las licencias dicen con más claridad de quién son las imágenes y de dónde viene el protocolo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As licenças dizem com mais clareza de quem são as imagens e de onde vem o protocolo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licencje mówią jaśniej, do kogo należą zdjęcia i skąd pochodzi protokół."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В лицензиях яснее сказано, кому принадлежат изображения и откуда взят протокол."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توضح التراخيص بشكل أفضل لمن تعود الصور ومن أين جاء البروتوكول."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "许可页面更清楚地说明了图片归谁所有，以及协议来自哪里。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像の権利者とプロトコルの出どころを、ライセンスでよりはっきり示しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라이선스에서 사진의 소유자와 프로토콜의 출처를 더 분명하게 알려 줘요."
+          }
+        }
+      }
+    },
     "Lifting now counts in your strain, by your sets or by time.": {
       "extractionState": "manual",
       "localizations": {
@@ -58947,6 +59089,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "NOOP 백업"
+          }
+        }
+      }
+    },
+    "NOOP learned how the bands speak from my-whoop and goose. Loop uses NOOP's version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP learned how the bands speak from my-whoop and goose. Loop uses NOOP's version."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP hat von my-whoop und goose gelernt, wie die Bänder sprechen. Loop nutzt die Version von NOOP."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP a appris le langage des bracelets grâce à my-whoop et goose. Loop utilise la version de NOOP."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP aprendió cómo hablan las pulseras de my-whoop y goose. Loop usa la versión de NOOP."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O NOOP aprendeu como as pulseiras se comunicam com o my-whoop e o goose. O Loop usa a versão do NOOP."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP poznał język opasek dzięki my-whoop i goose. Loop używa wersji z NOOP."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP узнал язык браслетов из my-whoop и goose. Loop использует версию NOOP."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعلّم NOOP لغة الأساور من my-whoop وgoose. ويستخدم Loop نسخة NOOP."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP 从 my-whoop 和 goose 了解了手环的通信方式，Loop 使用的是 NOOP 的版本。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOPはmy-whoopとgooseからバンドの通信方法を学びました。LoopはNOOP版を使っています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP는 my-whoop과 goose에서 밴드의 통신 방식을 배웠어요. Loop는 NOOP의 버전을 사용해요."
           }
         }
       }

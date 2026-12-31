@@ -109,8 +109,8 @@ struct LicensesPage: View {
                 }
             }
             VStack(alignment: .leading, spacing: 12) {
-                fact("dot.radiowaves.left.and.right", "How the bands speak was learned from my-whoop and goose. No code was taken from them.")
-                fact("photo", "The pictures of the bands and of the battery pack and the WHOOP logo belong to WHOOP, Inc.")
+                fact("dot.radiowaves.left.and.right", "NOOP learned how the bands speak from my-whoop and goose. Loop uses NOOP's version.")
+                fact("photo", "All rights to the pictures of the bands and the battery pack and to the WHOOP logo belong to WHOOP, Inc.")
                 fact("sparkles", "The logos of the services for the coach belong to their companies.")
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardSurface()

@@ -34,7 +34,7 @@ They are only used to show which band is meant, and they are not covered by the 
 Loop is not made, endorsed or supported by WHOOP, Inc. All other names, logos and trademarks belong to their rightful owners.
 Owners who want something removed can open an issue at https://github.com/Quaii/Loop/issues.
 
-Protocol facts, without code, come from:
+The protocol package comes from NOOP by way of NOOP Forge. NOOP built it on these two. Loop took nothing from them directly:
   johnmiddleton12/my-whoop: https://github.com/johnmiddleton12/my-whoop (WHOOP 4.0)
   b-nnett/goose: https://github.com/b-nnett/goose (WHOOP 5.0 and MG)
 

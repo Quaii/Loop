@@ -17,6 +17,9 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.45", notes: [
+            Note(.fixed, icon: "doc.text.fill", tone: .plain, text: tr("Licenses say more clearly who owns the pictures and where the protocol comes from.")),
+        ]),
         Release(version: "0.44", notes: [
             Note(icon: "alarm.fill", tone: .stress, text: tr("Choose how the band's alarm feels, gentle, normal or strong, and how long it vibrates. For the 5.0 and MG, as an experiment.")),
             Note(icon: "stop.fill", tone: .heart, text: tr("Stop the band while it vibrates: tap it twice, or tap Stop on your iPhone. Taking a call stops it too.")),

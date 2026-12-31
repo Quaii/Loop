@@ -37,6 +37,9 @@ out.append('## Download\n\n'
            + (f' All changes in the code: [{last} to {v}]({repo}/compare/v{last}...v{v}).' if last else ''))
 text = '\n\n'.join(x for x in out if x) + '\n'
 if '--publish' not in sys.argv: print(text); sys.exit()
+def git(*a): return subprocess.run(['git', *a], capture_output=True, text=True).stdout.strip()
+assert git('branch', '--show-current') == 'main', 'releases are published from main, see docs/RELEASING.md'
+assert git('ls-remote', 'origin', f'refs/tags/v{v}'), f'the tag v{v} is not pushed yet'
 gh = next((p for p in ('/opt/homebrew/bin/gh', '/usr/local/bin/gh') if os.path.exists(p)), 'gh')
 files = [os.path.expanduser(f'~/Downloads/Loop-{v}{e}') for e in ('.ipa', '-Mac.zip')]
 with tempfile.NamedTemporaryFile('w', suffix='.md', encoding='utf-8') as f:
