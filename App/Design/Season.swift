@@ -3,16 +3,17 @@ import SwiftUI
 
 /// The theme of a season: what falls from the sky, lands on the cards and can be shaken off.
 enum Season: String, CaseIterable, Identifiable {
-    case off, automatic, winter, fall, halloween
+    case off, automatic, winter, newYear, fall, halloween
     static let key = "season"
     var id: Self { self }
-    var name: LocalizedStringKey { switch self { case .off: "Off"; case .automatic: "Automatic"; case .winter: "Winter"; case .fall: "Fall"; case .halloween: "Halloween" } }
+    var name: LocalizedStringKey { switch self { case .off: "Off"; case .automatic: "Automatic"; case .winter: "Winter"; case .newYear: "New Year"; case .fall: "Fall"; case .halloween: "Halloween" } }
 
     enum Look: String {
-        case winter, fall, halloween
+        case winter, newYear, fall, halloween
         var colors: (high: Color, low: Color, hill: Color) {
             switch self {
             case .winter: (Color(dark: 0x2B4260, light: 0x7FA9D0), Color(dark: 0x58728D, light: 0xB9D3E8), Color(dark: 0x101A26, light: 0xD5E3EF))
+            case .newYear: (Color(dark: 0x141B3F, light: 0x8C9BD0), Color(dark: 0x4B3A66, light: 0xF1CDBE), Color(dark: 0x0B0C1A, light: 0xEEE5EA))
             case .fall: (Color(dark: 0x5A3A2B, light: 0xE0A46F), Color(dark: 0x8A5A35, light: 0xF4D2A4), Color(dark: 0x1C110B, light: 0xF1E4D3))
             case .halloween: (Color(dark: 0x2A1B40, light: 0x9A86C6), Color(dark: 0x8A4A2C, light: 0xF3BC8C), Color(dark: 0x120B16, light: 0xEFE3E2))
             }
@@ -21,13 +22,14 @@ enum Season: String, CaseIterable, Identifiable {
 
     @MainActor var look: Look? {
         switch self {
-        case .off: nil; case .winter: .winter; case .fall: .fall; case .halloween: .halloween
+        case .off: nil; case .winter: .winter; case .newYear: .newYear; case .fall: .fall; case .halloween: .halloween
         case .automatic: Self.look(on: .now, isSouth: (Weather.shared.city?.latitude ?? 0) < 0)
         }
     }
-    /// Winter from December to February, fall from 22 September, and Halloween in the last days of October. Half a year later south of the equator.
+    /// New Year from 30 December to 2 January, winter from December to February, fall from 22 September, and Halloween in the last days of October. Half a year later south of the equator.
     static func look(on date: Date, isSouth: Bool) -> Look? {
         let c = Calendar(identifier: .gregorian).dateComponents([.month, .day], from: date), month = c.month ?? 1, day = c.day ?? 1
+        if month == 12 && day >= 30 || month == 1 && day <= 2 { return .newYear }
         if month == 10 && day >= 20 || month == 11 && day == 1 { return .halloween }
         let m = isSouth ? (month + 5) % 12 + 1 : month
         if m == 12 || m <= 2 { return .winter }
@@ -91,7 +93,7 @@ struct SeasonPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+            HStack(spacing: 7) {
                 ForEach(Season.allCases) { s in
                     Button { withAnimation(.fade) { season = s } } label: { picture(s) }.buttonStyle(CardPress())
                         .accessibilityLabel(s.name).accessibilityAddTraits(season == s ? .isSelected : [])
@@ -111,6 +113,7 @@ struct SeasonPicker: View {
                     SmallSeason(look: .fall)
                     SmallSeason(look: .winter).mask { LinearGradient(stops: [.init(color: .black, location: 0.42), .init(color: .clear, location: 0.58)], startPoint: .leading, endPoint: .trailing) }
                 case .winter: SmallSeason(look: .winter)
+                case .newYear: SmallSeason(look: .newYear)
                 case .fall: SmallSeason(look: .fall)
                 case .halloween: SmallSeason(look: .halloween)
                 }
@@ -136,14 +139,24 @@ struct SeasonPicker: View {
                             var p = Path(); p.move(to: CGPoint(x: r.minX + 1, y: r.minY + 2))
                             p.addCurve(to: CGPoint(x: r.maxX - 1, y: r.minY + 2), control1: CGPoint(x: r.minX + w * 0.2, y: r.minY - (i == 0 ? 8 : 4)), control2: CGPoint(x: r.maxX - w * 0.2, y: r.minY - (i == 0 ? 3 : 8))); p.closeSubpath()
                             c.fill(p, with: .color(.white))
+                        case .newYear: for n in 0..<6 { put(SeasonArt.confetti[(n * 3 + i) % SeasonArt.confetti.count], CGPoint(x: r.minX + r.width * (0.12 + 0.15 * Double(n)), y: r.minY - 0.5), 5, Double(n * 47 - 60), c) }
                         case .fall: for n in 0..<3 { put(SeasonArt.leaves[(n + i) % SeasonArt.leaves.count], CGPoint(x: r.minX + r.width * (0.2 + 0.29 * Double(n)), y: r.minY - 1), 9, Double(n * 40 - 30), c) }
                         case .halloween: put(SeasonArt.pumpkins[i], CGPoint(x: r.minX + r.width * (i == 0 ? 0.7 : 0.28), y: r.minY - 5), 14, 0, c)
+                        }
+                    }
+                    if look == .newYear {
+                        for (at, long, color) in [(CGPoint(x: w * 0.36, y: h * 0.17), w * 0.25, 0), (CGPoint(x: w * 0.72, y: h * 0.31), w * 0.17, 1)] {
+                            for k in 0..<14 {
+                                let a = Double(k) / 14 * 2 * .pi, p = Path { $0.move(to: CGPoint(x: at.x + cos(a) * long * 0.4, y: at.y + sin(a) * long * 0.4)); $0.addLine(to: CGPoint(x: at.x + cos(a) * long, y: at.y + sin(a) * long)) }
+                                c.stroke(p, with: .color(Color(uiColor: SeasonArt.sparks[color])), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+                            }
                         }
                     }
                     for n in 0..<9 {
                         let at = CGPoint(x: w * (Double(n * 37 % 100) / 100), y: h * (0.06 + 0.34 * Double(n * 53 % 100) / 100))
                         switch look {
                         case .winter: c.fill(Path(ellipseIn: CGRect(x: at.x, y: at.y, width: 2.4, height: 2.4)), with: .color(.white))
+                        case .newYear: break
                         case .fall: if n < 4 { put(SeasonArt.leaves[n % SeasonArt.leaves.count], at, 8, Double(n * 70), c) }
                         case .halloween: if n < 2 { put(SeasonArt.bat, CGPoint(x: w * (0.3 + 0.4 * Double(n)), y: h * (0.16 + 0.14 * Double(n))), 17, n == 0 ? -8 : 10, c) }
                         }
@@ -166,6 +179,25 @@ struct SeasonPicker: View {
         c.drawRadialGradient(g, startCenter: CGPoint(x: 8, y: 8), startRadius: 0, endCenter: CGPoint(x: 8, y: 8), endRadius: 8, options: [])
     }
     static let leaves: [UIImage] = [(0xC8452B, true), (0xE08A2C, false), (0xE7B23C, true), (0x9C4A2A, false), (0xD9662B, true)].map { leaf($0.0, isMaple: $0.1) }
+    /// Strips, stars and curls of paper.
+    static let confetti: [UIImage] = [0xF2C14E, 0xE8567C, 0x5AA9E6, 0xF4F1E8, 0x7BD3A8, 0xB58BE8].flatMap { c in [paper(c, 0), paper(c, 1), paper(c, 2)] }
+    /// What the fireworks are made of. By day they need stronger colors to be seen.
+    static let sparks: [UIColor] = [(0xFFD27A, 0xD98A1F), (0xFF7FA2, 0xD43A6A), (0x8CC8FF, 0x2F74C9), (0xA6F0C6, 0x1F9A6B), (0xD3A8FF, 0x8246C9)].map { d, l in UIColor { color($0.userInterfaceStyle == .dark ? d : l) } }
+    /// A spark with a light head and a tail that fades out, for dark and for light backgrounds.
+    static let streaks: [[CGImage?]] = [UIUserInterfaceStyle.dark, .light].map { style in
+        sparks.map { spark in
+            let color = spark.resolvedColor(with: UITraitCollection(userInterfaceStyle: style)), head = style == .dark ? UIColor(white: 1, alpha: 0.95) : color
+            return draw(CGSize(width: 32, height: 6)) { c in
+                UIBezierPath(roundedRect: CGRect(x: 0, y: 1, width: 32, height: 4), cornerRadius: 2).addClip()
+                c.drawLinearGradient(CGGradient(colorsSpace: nil, colors: [color.withAlphaComponent(0).cgColor, color.withAlphaComponent(0.75).cgColor, color.cgColor, head.cgColor] as CFArray, locations: [0, 0.55, 0.85, 1])!, start: .zero, end: CGPoint(x: 32, y: 0), options: [])
+            }.cgImage
+        }
+    }
+    static let flashes: [CGImage?] = [UIColor(red: 1, green: 0.9, blue: 0.75, alpha: 0.5), UIColor(white: 1, alpha: 0.75)].map { color in
+        draw(CGSize(width: 40, height: 40)) { c in
+            c.drawRadialGradient(CGGradient(colorsSpace: nil, colors: [color.cgColor, color.withAlphaComponent(0).cgColor] as CFArray, locations: [0, 1])!, startCenter: CGPoint(x: 20, y: 20), startRadius: 0, endCenter: CGPoint(x: 20, y: 20), endRadius: 20, options: [])
+        }.cgImage
+    }
     static let pumpkins = [pumpkin(hasFace: true), pumpkin(hasFace: false)]
     // The bat in pieces: the body, and a wing in two parts, each drawn from the joint it turns around.
     static let batColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.05, green: 0.03, blue: 0.08, alpha: 1) : UIColor(red: 0.16, green: 0.10, blue: 0.22, alpha: 1) }
@@ -196,6 +228,21 @@ struct SeasonPicker: View {
     }
     private static func color(_ hex: Int, _ light: Double = 1) -> UIColor {
         UIColor(red: min(1, Double(hex >> 16 & 255) / 255 * light), green: min(1, Double(hex >> 8 & 255) / 255 * light), blue: min(1, Double(hex & 255) / 255 * light), alpha: 1)
+    }
+    private static func paper(_ hex: Int, _ kind: Int) -> UIImage {
+        draw(CGSize(width: 16, height: 16)) { c in
+            color(hex).setFill(); color(hex).setStroke()
+            switch kind {
+            case 0: UIBezierPath(roundedRect: CGRect(x: 1.5, y: 5, width: 13, height: 6), cornerRadius: 1).fill()
+            case 1:
+                let p = UIBezierPath()
+                for i in 0..<10 { let a = Double(i) / 10 * 2 * .pi - .pi / 2, r = i % 2 == 0 ? 7.2 : 3.2, q = CGPoint(x: 8 + cos(a) * r, y: 8 + sin(a) * r); if i == 0 { p.move(to: q) } else { p.addLine(to: q) } }
+                p.close(); p.fill()
+            default:
+                let p = UIBezierPath(); p.lineWidth = 2.4; p.lineCapStyle = .round
+                p.move(to: CGPoint(x: 1.6, y: 9.5)); p.addCurve(to: CGPoint(x: 14.4, y: 6.5), controlPoint1: CGPoint(x: 6, y: -1), controlPoint2: CGPoint(x: 9.5, y: 17)); p.stroke()
+            }
+        }
     }
     private static func leaf(_ hex: Int, isMaple: Bool) -> UIImage {
         draw(CGSize(width: 32, height: 32)) { c in

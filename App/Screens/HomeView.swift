@@ -37,7 +37,7 @@ struct HomeView: View {
                 let today = Calendar.current.startOfDay(for: .now)
                 if phase == .active, today != openedOn { openedOn = today; day = today }
             }
-            .scenicPage(isFirst: true) { header }
+            .scenicPage(isFirst: true, pull: .today) { header }
             .onChange(of: mood, initial: true) { SharedScene.shared.mood = mood }
             .withoutNavigationBar()
             #if DEBUG
@@ -71,45 +71,46 @@ struct HomeView: View {
     }
 }
 
-/// The band in the corner of Home: a small vessel that is as full as the battery. Without a connected band it shows the band itself.
+/// The band in the corner of Home: its charge as a ring, the same as in Settings. Pulling the page down closes the ring, it turns while the band sends, and then it fills up to the charge again. Without a connected band it shows the band itself.
 private struct BandCircle: View {
     let open: () -> Void
     @Environment(Model.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var isStill
     /// Set once it has been without a connection for a moment, so that it doesn't flash each time the app opens.
     @State private var isAway = false
+    private let pull = PullToSync.Pull.today
+    private static let line = StrokeStyle(lineWidth: 3.2, lineCap: .round)
 
     var body: some View {
-        let strap = model.strap, level = strap.paired?.facts.battery.map { min(max($0, 0), 100) }, isSyncing = if case .running = strap.sync { true } else { false }
+        let strap = model.strap, level = strap.paired?.facts.battery.map { min(max($0, 0), 100) }, isSending = if case .running = strap.sync { true } else { false }
+        let isBusy = pull.isRunning || isSending, pulled = isBusy ? 0 : pull.part, isAsked = isBusy || pulled > 0.02
         BandButton(open: open) { refuses in
             let isMissing = refuses || strap.paired == nil || isAway
             ZStack {
                 // Only the tap that can't lead anywhere turns it red.
-                if refuses { RadialGradient(colors: [Color.deepRed.opacity(0.5), Color.deepRed.opacity(0.12)], center: .center, startRadius: 0, endRadius: 18) }
-                if isMissing { BandIcon() }
-                else {
-                    if let level { Filling(part: level / 100).fill(level > 20 ? Color.primary.opacity(0.17) : .red.opacity(0.55)) }
-                    if isSyncing { Image(systemName: "arrow.triangle.2.circlepath").font(.caption.weight(.semibold)) }
-                    else if strap.state == .refused { Image(systemName: "exclamationmark").font(.caption.weight(.bold)) }
-                    else { Text(verbatim: level?.digits(0) ?? "–").font(.caption.weight(.semibold)).monospacedDigit().minimumScaleFactor(0.7).padding(.horizontal, 5) }
+                if refuses { Circle().fill(RadialGradient(colors: [Color.deepRed.opacity(0.5), Color.deepRed.opacity(0.12)], center: .center, startRadius: 0, endRadius: 18)) }
+                Group {
+                    Circle().stroke(Color.primary.opacity(0.14), style: Self.line)
+                    Circle().trim(from: 0, to: isAsked || isMissing ? 0 : max(level ?? 0, 2) / 100).stroke(level ?? 100 > 20 ? Tones.good : Tones.bad, style: Self.line).rotationEffect(.degrees(-90))
+                        .opacity(isAsked || isMissing || level == nil ? 0 : 1).animation(.smooth(duration: 0.6), value: isAsked)
+                    if pulled > 0.02 { Circle().trim(from: 0, to: pulled).stroke(Color.primary, style: Self.line).rotationEffect(.degrees(-90)) }
+                    if isBusy {
+                        TimelineView(.animation(paused: isStill)) { t in
+                            Circle().trim(from: 0, to: 0.72).stroke(Color.primary, style: Self.line).rotationEffect(.degrees(t.date.timeIntervalSinceReferenceDate.remainder(dividingBy: 0.9) / 0.9 * 360 - 90))
+                        }
+                        .transition(.opacity)
+                    }
                 }
+                .padding(1.6)
+                if isAsked { Image(systemName: "arrow.triangle.2.circlepath").font(.caption2.weight(.bold)).rotationEffect(.degrees(pulled * 180)).transition(.opacity) }
+                else if isMissing { BandIcon(size: 17) }
+                else if strap.state == .refused { Image(systemName: "exclamationmark").font(.caption.weight(.bold)) }
+                else { Text(verbatim: level?.digits(0) ?? "–").font(.caption2.weight(.bold)).monospacedDigit().minimumScaleFactor(0.7).padding(.horizontal, 6) }
             }
-            .lineLimit(1).frame(width: 34, height: 34).clipShape(.circle).contentShape(.circle)
+            .lineLimit(1).frame(width: 34, height: 34).contentShape(.circle)
         }
-        .buttonStyle(.plain).cardSurface(in: .circle).animation(.fade, value: isSyncing)
+        .buttonStyle(.plain).animation(.fade, value: isBusy)
         .task(id: strap.state) { if strap.state == .connected { withAnimation(.fade) { isAway = false } } else { try? await Task.sleep(for: .seconds(4)); if !Task.isCancelled { withAnimation(.fade) { isAway = true } } } }
-        .accessibilityLabel(strap.paired == nil ? "Connect a band" : "Band").accessibilityValue(level.map { "\($0.digits(0)) %" } ?? "")
-    }
-}
-
-/// Fills its place from below, with a soft wave on top.
-private struct Filling: Shape {
-    let part: Double
-    func path(in r: CGRect) -> Path {
-        let y = r.maxY - r.height * part, bow = part > 0.95 ? 0 : r.height * 0.07
-        return Path { p in
-            p.move(to: CGPoint(x: r.minX, y: y))
-            p.addCurve(to: CGPoint(x: r.maxX, y: y), control1: CGPoint(x: r.minX + r.width * 0.35, y: y - bow * 2), control2: CGPoint(x: r.minX + r.width * 0.65, y: y + bow * 2))
-            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY)); p.closeSubpath()
-        }
+        .accessibilityLabel(strap.paired == nil ? "Connect a band" : "Band").accessibilityValue(isBusy ? tr("Syncing") : level.map { "\($0.digits(0)) %" } ?? "")
     }
 }

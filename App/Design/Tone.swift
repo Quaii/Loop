@@ -178,10 +178,10 @@ extension [Gradient.Stop] {
 extension View {
     /// The first pages of the four parts have nothing of their own behind them: the landscape there belongs to all four.
     /// Like `pinnedHeader`, for a page that isn't one plain color: what scrolls away fades out itself, so nothing has to be painted over it.
-    func scenicPage<Header: View>(isFirst: Bool = false, @ViewBuilder header: () -> Header) -> some View {
+    func scenicPage<Header: View>(isFirst: Bool = false, pull: PullToSync.Pull? = nil, @ViewBuilder header: () -> Header) -> some View {
         let header = header()
         return softTop().scrollIndicators(.hidden).environment(\.ground, isFirst ? .open : .none)
-            .modifier(PullToSync(isOn: isFirst))
+            .modifier(PullToSync(isOn: isFirst, shared: pull))
             .mask {
                 GeometryReader { space in
                     VStack(spacing: 0) {

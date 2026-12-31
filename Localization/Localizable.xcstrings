@@ -57673,6 +57673,148 @@
         }
       }
     },
+    "New Year": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Year"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silvester"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel An"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Año Nuevo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano-Novo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowy Rok"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый год"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رأس السنة"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新年"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お正月"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새해"
+          }
+        }
+      }
+    },
+    "New Year as a season: fireworks behind the cards, and confetti that lands on them. Shake your iPhone for more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Year as a season: fireworks behind the cards, and confetti that lands on them. Shake your iPhone for more."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silvester als Jahreszeit: Feuerwerk hinter den Karten und Konfetti, das auf ihnen landet. Schüttel dein iPhone für mehr."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Nouvel An comme saison : un feu d’artifice derrière les cartes et des confettis qui s’y posent. Secouez votre iPhone pour en voir plus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Año Nuevo como estación: fuegos artificiales detrás de las tarjetas y confeti que cae sobre ellas. Agita tu iPhone para ver más."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano-Novo como estação: fogos atrás dos cartões e confete que cai sobre eles. Agite o iPhone para ver mais."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowy Rok jako pora roku: fajerwerki za kartami i konfetti, które na nie opada. Potrząśnij iPhone’em, by zobaczyć więcej."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый год как сезон: салют за карточками и конфетти, которое на них ложится. Встряхните iPhone, чтобы увидеть больше."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رأس السنة كموسم: ألعاب نارية خلف البطاقات وقصاصات ملوّنة تستقر عليها. هزّ iPhone للمزيد."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增新年主题：卡片后面烟花绽放，彩纸落在卡片上。摇一摇 iPhone 会有更多。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "季節に「お正月」が加わりました。カードの後ろで花火が上がり、紙吹雪がカードに積もります。iPhoneを振るともっと上がります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계절에 새해가 추가되었습니다. 카드 뒤로 불꽃이 터지고 색종이가 카드에 내려앉습니다. iPhone을 흔들면 더 터집니다."
+          }
+        }
+      }
+    },
     "New code": {
       "extractionState": "manual",
       "localizations": {
@@ -67751,6 +67893,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "프로토콜과 계산"
+          }
+        }
+      }
+    },
+    "Pull Today down, and the battery ring shows how the band syncs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull Today down, and the battery ring shows how the band syncs."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zieh Heute nach unten, und der Akkuring zeigt, wie das Band synchronisiert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirez Aujourd’hui vers le bas, et l’anneau de la batterie montre la synchronisation du bracelet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desliza Hoy hacia abajo y el anillo de la batería muestra cómo se sincroniza la pulsera."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puxe Hoje para baixo, e o anel da bateria mostra a sincronização da pulseira."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pociągnij Dziś w dół, a pierścień baterii pokaże synchronizację opaski."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потяните «Сегодня» вниз, и кольцо батареи покажет синхронизацию браслета."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسحب صفحة اليوم إلى الأسفل فتُظهر حلقة البطارية مزامنة السوار."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“今天”页面下拉，电量圆环会显示手环的同步状态。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「今日」を下に引くと、バッテリーのリングにバンドの同期が表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘 화면을 아래로 당기면 배터리 링에 밴드 동기화가 표시됩니다."
           }
         }
       }
@@ -88980,6 +89193,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "밴드가 밤새 버티지 못할 때는 저녁에도 배터리 알림이 옵니다. 반나절 동안 밴드에서 아무것도 오지 않을 때도 알려 줍니다. 여러 수치가 아프기 전에 흔한 방향으로 바뀌면 평소와 다른 수치로 알립니다. 의료 검사가 아닙니다."
+          }
+        }
+      }
+    },
+    "The battery on Today is a ring, the same as in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The battery on Today is a ring, the same as in Settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Akku auf Heute ist ein Ring, genau wie in den Einstellungen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La batterie sur Aujourd’hui est un anneau, comme dans les réglages."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La batería en Hoy es un anillo, igual que en los ajustes."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bateria em Hoje é um anel, igual ao dos ajustes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bateria na stronie Dziś to pierścień, taki sam jak w ustawieniach."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Батарея на странице «Сегодня» теперь кольцо, как в настройках."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البطارية في صفحة اليوم أصبحت حلقة، كما في الإعدادات."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“今天”页面的电量现在是圆环，与设置中一致。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「今日」のバッテリーは、設定と同じリングになりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘 화면의 배터리가 설정에서와 같은 링으로 바뀌었습니다."
           }
         }
       }

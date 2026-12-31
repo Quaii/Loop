@@ -47,6 +47,7 @@ final class Ledge: UIView {
             snow = (0..<Int(width / Self.step) + 1).map { i in let x = Double(i) * Self.step; return min(cap(x), full * (0.75 + 0.3 * sin(x / 31 + a) + 0.2 * sin(x / 13 + b))) }
             drawn = snow; draw()
         case .fall: for _ in 0..<Int.random(in: 1...max(1, Int(width / 70))) { rest(Thing(.leaf), at: .random(in: 16...width - 16)) }
+        case .newYear: for _ in 0..<Int.random(in: 2...max(2, Int(width / 32))) { rest(Thing(.confetti), at: .random(in: 14...width - 14)) }
         case .halloween: if Double.random(in: 0...1) < (width > 220 ? 0.6 : 0.35) { rest(Thing(.pumpkin), at: .random(in: 26...width - 26)) }
         case nil: break
         }
@@ -125,16 +126,16 @@ final class Ledge: UIView {
     func rest(_ t: Thing, at x: Double, falls: Bool = false) {
         t.ledge = self; t.x = min(max(x, 8), width - 8); t.vy = 0; t.vx = 0; t.isLoose = false; things.append(t)
         let under = things.filter { $0 !== t && abs($0.x - t.x) < 11 }.count
-        t.lift = t.kind == .leaf ? Double(min(under, 3)) * 3 : 0
+        t.lift = t.kind == .leaf ? Double(min(under, 3)) * 3 : t.kind == .confetti ? Double(min(under, 3)) : 0
         if t.kind == .leaf {
             // It lies on its side, the way it already leans.
             let half = Double.pi, side = ((t.angle - half / 2) / half).rounded() * half + half / 2
             t.aim = side + .random(in: -0.4...0.4)
-        }
+        } else if t.kind == .confetti { t.aim = (t.angle / .pi).rounded() * .pi + .random(in: -0.3...0.3) }
         if !falls { t.angle = t.aim; t.lie = 1; t.y = level(t) }
         layer.addSublayer(t.layer); t.layer.opacity = 1; t.show(at: CGPoint(x: t.x, y: t.y))
     }
-    func level(_ t: Thing) -> Double { edge(t.x) - (t.kind == .leaf ? 3 : t.size * 0.42) - t.lift }
+    func level(_ t: Thing) -> Double { edge(t.x) - (t.kind == .leaf ? 3 : t.kind == .confetti ? 1.4 : t.size * 0.42) - t.lift }
     /// What just landed turns and sinks into its place.
     func calm(_ t: Thing, _ dt: Double) {
         guard t.lie < 1 else { return }
@@ -145,9 +146,9 @@ final class Ledge: UIView {
     }
 }
 
-/// A leaf or a pumpkin.
+/// A leaf, a pumpkin or a piece of confetti.
 @MainActor final class Thing {
-    enum Kind { case leaf, pumpkin }
+    enum Kind { case leaf, pumpkin, confetti }
     let kind: Kind, layer = CALayer(), size: Double, phase = Double.random(in: 0...6.28), glows: Bool
     var x = 0.0, y = 0.0, vx = 0.0, vy = 0.0, angle = 0.0, spin = 0.0, turn = Double.random(in: 0...6.28), lift = 0.0
     /// The angle it is to lie at, and how far it has settled there, up to 1.
@@ -168,6 +169,7 @@ final class Ledge: UIView {
         let image: UIImage
         switch kind {
         case .leaf: image = SeasonArt.leaves.randomElement()!; size = .random(in: 17...25); glows = false
+        case .confetti: image = SeasonArt.confetti.randomElement()!; size = .random(in: 7...10.5); glows = false
         case .pumpkin: glows = Double.random(in: 0...1) < 0.7; image = SeasonArt.pumpkins[glows ? 0 : 1]; size = .random(in: 22...30)
         }
         layer.contents = image.cgImage; layer.contentsScale = 4; layer.allowsEdgeAntialiasing = true
@@ -178,7 +180,12 @@ final class Ledge: UIView {
     func show(at p: CGPoint) {
         layer.position = p
         // A falling leaf turns over again and again, a lying one is seen from the side. Flat on purpose: with real depth, leaves that cross each other would flicker.
-        let high = kind == .leaf ? (0.68 + 0.32 * cos(turn)) * (1 - lie) + 0.66 * lie : 1
+        let high = switch kind {
+        case .leaf: (0.68 + 0.32 * cos(turn)) * (1 - lie) + 0.66 * lie
+        // Paper is thin: it flashes by from its edge to its side.
+        case .confetti: (0.2 + 0.8 * abs(cos(turn))) * (1 - lie) + 0.6 * lie
+        case .pumpkin: 1.0
+        }
         layer.setAffineTransform(CGAffineTransform(scaleX: 1, y: high).rotated(by: angle))
     }
     /// The candle inside, never quite still.
@@ -244,13 +251,47 @@ final class Ledge: UIView {
     }
 }
 
+/// One spark of a firework, drawn as a streak along its way. Or the flash in the middle, which only grows and fades.
+@MainActor final class Spark {
+    let layer = CALayer(), size: Double, life: Double, drop: Double, isFlash: Bool
+    var x: Double, y: Double, vx: Double, vy: Double, age = 0.0
+    init(_ image: CGImage?, isFlash: Bool = false, at p: CGPoint, vx: Double, vy: Double, size: Double, life: Double, drop: Double) {
+        x = p.x; y = p.y; self.vx = vx; self.vy = vy; self.size = size; self.life = life; self.drop = drop
+        layer.contents = image; self.isFlash = isFlash
+        layer.actions = ["position": NSNull(), "transform": NSNull(), "opacity": NSNull(), "bounds": NSNull()]
+    }
+    func fly(_ dt: Double, _ wind: Double, _ dim: Double) {
+        age += dt
+        if isFlash {
+            let p = min(1, age / life), d = size * (0.35 + 0.65 * (1 - (1 - p) * (1 - p)))
+            layer.bounds = CGRect(x: 0, y: 0, width: d, height: d); layer.position = CGPoint(x: x, y: y); layer.opacity = Float((1 - p) * (1 - p) * dim); return
+        }
+        vx += (wind * 0.4 - vx) * min(1, dt * 1.7); vy += (drop - vy) * min(1, dt * 1.7); x += vx * dt; y += vy * dt
+        let fast = (vx * vx + vy * vy).squareRoot(), left = max(0, 1 - age / life)
+        layer.bounds = CGRect(x: 0, y: 0, width: size * 1.6 + min(26, fast * 0.2), height: size)
+        layer.position = CGPoint(x: x, y: y); layer.setAffineTransform(CGAffineTransform(rotationAngle: atan2(vy, vx)))
+        // It fades towards the end and glitters a little while it does.
+        let glitter = left < 0.45 ? 0.72 + 0.28 * sin(age * 31 + vx) : 1
+        layer.opacity = Float(min(1, left * 1.7) * glitter * dim)
+    }
+}
+
+/// A rocket on its way up. Where it runs out of speed, it bursts.
+@MainActor final class Rocket {
+    let way: Double, from: CGPoint, to: CGPoint, color: Int
+    var age: Double, trail = 0.0
+    let time: Double
+    init(from: CGPoint, to: CGPoint, color: Int, wait: Double) { self.from = from; self.to = to; self.color = color; way = to.x - from.x; age = -wait; time = max(0.7, min(1.3, (from.y - to.y) / 330)) }
+    var place: CGPoint { let p = min(1, max(0, age / time)), e = 1 - (1 - p) * (1 - p); return CGPoint(x: from.x + way * p, y: from.y + (to.y - from.y) * e) }
+}
+
 /// Moves everything, thirty to sixty times a second, and only while a page with cards is really seen.
 @MainActor final class SeasonStage: NSObject {
     static let shared = SeasonStage()
     weak var back: UIView?, front: UIView?
     let ledges = NSHashTable<Ledge>.weakObjects()
     private final class Flake { let layer = CALayer(); var x = 0.0, y = 0.0, vx = 0.0, vy = 0.0, size = 3.0, phase = 0.0, isClump = false, lands = true, area = 0.0 }
-    private var flakes: [Flake] = [], pool: [Flake] = [], things: [Thing] = [], bats: [Bat] = []
+    private var flakes: [Flake] = [], pool: [Flake] = [], things: [Thing] = [], bats: [Bat] = [], sparks: [Spark] = [], rockets: [Rocket] = []
     private var isShown = true
     private var look: Season.Look?, link: CADisplayLink?, last = 0.0, time = 0.0, next = 0.0
     private var tilt = 0.0, wind = 0.0, shaken = 0.0, jerks: [(at: Double, way: CGVector)] = []
@@ -284,7 +325,7 @@ final class Ledge: UIView {
         for f in flakes where f.isClump { f.layer.isHidden = true; pool.append(f) }
         flakes.removeAll(where: \.isClump)
     }
-    private func empty() { for f in flakes + pool { f.layer.removeFromSuperlayer() }; for t in things { t.layer.removeFromSuperlayer() }; for b in bats { b.layer.removeFromSuperlayer() }; flakes = []; pool = []; things = []; bats = []; next = 0 }
+    private func empty() { for f in flakes + pool { f.layer.removeFromSuperlayer() }; for t in things { t.layer.removeFromSuperlayer() }; for b in bats { b.layer.removeFromSuperlayer() }; for s in sparks { s.layer.removeFromSuperlayer() }; sparks = []; rockets = []; flakes = []; pool = []; things = []; bats = []; next = 0 }
 
     // MARK: One moment
 
@@ -307,6 +348,7 @@ final class Ledge: UIView {
             if next == 0 { for _ in 0..<5 { drop(seen, size, isFirst: true) } }
             if time > next, things.count < 9 { next = time + .random(in: 1.1...2.4); drop(seen, size, isFirst: false) }
             leaves(seen, size, dt)
+        case .newYear: fireworks(seen, size, dt); leaves(seen, size, dt)
         case .halloween: night(seen, size, dt)
         }
         CATransaction.commit()
@@ -341,6 +383,7 @@ final class Ledge: UIView {
         }
         for f in flakes where !f.isClump { f.vx += way.dx * .random(in: 80...220); f.vy += .random(in: -90...30) }
         for t in things { t.vx += way.dx * 150 }
+        if look == .newYear, rockets.count < 3 { for i in 0..<3 { launch(back.bounds.size, sky, wait: Double(i) * 0.28) }; fell = true }
         for b in bats { b.hurry = 1; b.lane -= .random(in: 10...50) }
         if fell, UserDefaults.standard.object(forKey: Haptics.key) as? Bool ?? true { tap.impactOccurred() }
     }
@@ -417,7 +460,7 @@ final class Ledge: UIView {
     private func aim(_ t: Thing, _ seen: [Seen], _ h: Double) {
         let open = seen.filter { $0.rect.minY > t.y + 60 && $0.rect.minY < h - 30 }
         let weights = open.map { s in
-            let coming = things.count { $0.goal === s.ledge }, full = Double(s.ledge.things.count + coming) / max(1, Double(s.rect.width) / 60)
+            let coming = things.count { $0.goal === s.ledge }, full = Double(s.ledge.things.count + coming) / max(1, Double(s.rect.width) / (look == .newYear ? 24 : 60))
             // The bar is always there, so it would get more than its share.
             return Double(s.rect.width) / 360 / (0.25 + full * full * 3) * (s.ledge.corner > 22 ? 0.3 : 1)
         }
@@ -443,12 +486,12 @@ final class Ledge: UIView {
             let g = s.ledge, wide = Double(s.rect.width)
             for t in g.things { g.calm(t, dt) }
             // Full: the oldest one makes room and sails down to a lower card.
-            if g.things.count > max(2, Int(wide / 42)), let t = g.things.first, t.lie >= 1 { g.things.removeFirst(); loosen(t, s.rect, CGVector(dx: t.x < wide / 2 ? -30 : 30, dy: -30), lands: true) }
+            if g.things.count > max(2, Int(wide / (look == .newYear ? 17 : 42))), let t = g.things.first, t.lie >= 1 { g.things.removeFirst(); loosen(t, s.rect, CGVector(dx: t.x < wide / 2 ? -30 : 30, dy: -30), lands: true) }
         }
         var gone: Set<ObjectIdentifier> = []
         for t in things {
             let before = t.y, sway = sin(time * 1.5 + t.phase)
-            t.turn += dt * 1.9
+            t.turn += dt * (t.kind == .confetti ? 5.5 : 1.9)
             if t.isLoose, !t.lands { t.vy = min(t.vy + 330 * dt, 230); t.vx *= 1 - 0.6 * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.angle += t.spin * dt }
             else {
                 if t.isLoose { t.vy += (52 - t.vy) * min(1, dt * 2) }
@@ -482,6 +525,65 @@ final class Ledge: UIView {
             t.show(at: CGPoint(x: t.x, y: t.y))
         }
         if !gone.isEmpty { things.removeAll { t in guard gone.contains(ObjectIdentifier(t)) else { return false }; if t.ledge == nil { t.layer.removeFromSuperlayer() }; return true } }
+    }
+
+    // MARK: New Year
+
+    /// How far down the open sky above the cards reaches.
+    private var sky = 200.0
+    private func launch(_ size: CGSize, _ low: Double, wait: Double = 0) {
+        let w = Double(size.width), h = Double(size.height)
+        // Of a few places the one farthest from the last ones.
+        let x = (0..<5).map { _ in Double.random(in: w * 0.14...w * 0.86) }.max { a, b in abs(a - lastBurst) < abs(b - lastBurst) } ?? w / 2
+        lastBurst = x
+        let up = CGPoint(x: x, y: .random(in: h * 0.09...max(h * 0.12, low - 40)))
+        rockets.append(Rocket(from: CGPoint(x: x + .random(in: -34...34), y: up.y + .random(in: 250...330)), to: up, color: .random(in: 0..<SeasonArt.sparks.count), wait: wait))
+    }
+    private var lastBurst = 0.0
+
+    /// Now and then a rocket climbs into the open sky above the cards and bursts. Its confetti sails down and stays lying on them.
+    private func fireworks(_ seen: [Seen], _ size: CGSize, _ dt: Double) {
+        guard let back else { return }
+        let h = Double(size.height), light = back.traitCollection.userInterfaceStyle == .light ? 1 : 0
+        let first = Double(seen.map(\.rect.minY).filter { $0 > 0 }.min() ?? h * 0.3)
+        sky = max(h * 0.2, min(first, h * 0.42))
+        if next == 0 { next = time + 0.5 }
+        if time > next, rockets.isEmpty { launch(size, sky); if Double.random(in: 0...1) < 0.3 { launch(size, sky, wait: 0.45) }; next = time + .random(in: 2.8...5.5) }
+        func add(_ s: Spark) { guard sparks.count < 230 else { return }; s.layer.opacity = 0; sparks.append(s); back.layer.insertSublayer(s.layer, at: 0) }
+        for r in rockets {
+            r.age += dt
+            guard r.age > 0 else { continue }
+            let p = r.place, colors = SeasonArt.streaks[light]
+            r.trail += dt
+            if r.trail > 0.024 { r.trail = 0; add(Spark(colors[0], at: p, vx: .random(in: -7...7), vy: .random(in: 14...44), size: 2.4, life: .random(in: 0.3...0.6), drop: 40)) }
+            guard r.age >= r.time else { continue }
+            add(Spark(SeasonArt.flashes[light], isFlash: true, at: p, vx: 0, vy: 0, size: 210, life: 0.55, drop: 0))
+            burst(at: p, r.color, colors, add)
+            for _ in 0..<Int.random(in: 4...7) where things.count < 26 {
+                let t = Thing(.confetti); t.x = p.x + .random(in: -16...16); t.y = p.y + .random(in: -12...12); t.vx = .random(in: -110...110); t.vy = .random(in: 38...58); t.angle = .random(in: 0...6.28); t.turn = .random(in: 0...6.28); t.layer.opacity = 0
+                aim(t, seen, h); things.append(t); back.layer.addSublayer(t.layer)
+            }
+        }
+        rockets.removeAll { $0.age >= $0.time }
+        for s in sparks {
+            // Behind a card only a hint of it is left, so that the words stay easy to read.
+            s.fly(dt, wind, seen.contains { $0.rect.contains(CGPoint(x: s.x, y: s.y)) } ? 0.14 : 0.95)
+        }
+        sparks.removeAll { s in guard s.age >= s.life else { return false }; s.layer.removeFromSuperlayer(); return true }
+    }
+    /// A ball, a ring around a heart of another color, or a golden willow that hangs down for long.
+    private func burst(at p: CGPoint, _ n: Int, _ colors: [CGImage?], _ add: (Spark) -> Void) {
+        let kind = Int.random(in: 0...2), wide = Double.random(in: 0.8...1.15), count = 54, color = colors[n]
+        for i in 0..<count {
+            let a = (Double(i) + .random(in: -0.3...0.3)) / Double(count) * 2 * .pi
+            switch kind {
+            case 0: let v = 165 * wide * Double.random(in: 0.25...1).squareRoot(); add(Spark(color, at: p, vx: cos(a) * v, vy: sin(a) * v, size: 3, life: .random(in: 1.3...2), drop: 34))
+            case 1:
+                let isHeart = i % 3 == 0, v = (isHeart ? 62 : 158) * wide * .random(in: 0.95...1.05)
+                add(Spark(isHeart ? colors[(n + 2) % colors.count] : color, at: p, vx: cos(a) * v, vy: sin(a) * v, size: 3, life: .random(in: 1.3...1.8), drop: 30))
+            default: let v = 140 * wide * Double.random(in: 0.3...1).squareRoot(); add(Spark(colors[0], at: p, vx: cos(a) * v, vy: sin(a) * v - 18, size: 2.6, life: .random(in: 1.9...2.9), drop: 52))
+            }
+        }
     }
 
     // MARK: Halloween

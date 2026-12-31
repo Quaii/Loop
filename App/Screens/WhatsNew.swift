@@ -17,6 +17,11 @@ struct Release: Identifiable {
     var id: String { version }
 
     @MainActor static var all: [Release] { [
+        Release(version: "0.41", notes: [
+            Note(icon: "fireworks", tone: .heart, text: tr("New Year as a season: fireworks behind the cards, and confetti that lands on them. Shake your iPhone for more.")),
+            Note(.better, icon: "arrow.triangle.2.circlepath", tone: .health, text: tr("Pull Today down, and the battery ring shows how the band syncs.")),
+            Note(.better, icon: "circle.dotted.circle", tone: .plain, text: tr("The battery on Today is a ring, the same as in Settings.")),
+        ]),
         Release(version: "0.40", notes: [
             Note(.better, icon: "chart.xyaxis.line", tone: .heart, text: tr("Charts have room around them again, the same on every card.")),
         ]),

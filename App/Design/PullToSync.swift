@@ -3,9 +3,13 @@ import SwiftUI
 
 /// Pulling a first page down asks the band for what is new. A ring closes while pulling and then turns until it is done.
 /// Not the spinner of iOS: it stays invisible below a header of our own.
+/// On Today the ring of the battery does that, on the other pages one that comes up below the header.
 struct PullToSync: ViewModifier {
     let isOn: Bool
-    @State private var pull = Pull()
+    /// Shown by the header itself.
+    var shared: Pull?
+    @State private var own = Pull()
+    private var pull: Pull { shared ?? own }
     private static let room = 46.0
 
     func body(content: Content) -> some View {
@@ -13,13 +17,14 @@ struct PullToSync: ViewModifier {
             content
                 .background { Finder(pull: pull).allowsHitTesting(false).accessibilityHidden(true) }
                 // The page itself steps aside. A larger inset would leave it there after the ring is gone.
-                .offset(y: pull.isRunning ? Self.room : 0)
-                .overlay(alignment: .top) { Ring(pull: pull).padding(.top, 20) }
+                .offset(y: shared == nil && pull.isRunning ? Self.room : 0)
+                .overlay(alignment: .top) { if shared == nil { Ring(pull: pull).padding(.top, 20) } }
                 .accessibilityAction(named: Text("Sync now")) { pull.run() }
         } else { content }
     }
 
     @MainActor @Observable final class Pull {
+        static let today = Pull()
         /// From nothing to 1, where letting go is no longer needed.
         var part = 0.0
         private(set) var isRunning = false

@@ -1,6 +1,6 @@
 # What Loop can do
 
-Version 0.40, taken from the code. Every new version updates this list.
+Version 0.41, taken from the code. Every new version updates this list.
 
 - **(estimate)**: worked out from what the band measures, not measured directly
 - **(untried)**: built, but not confirmed on a real band or iPhone yet
@@ -103,7 +103,7 @@ Version 0.40, taken from the code. Every new version updates this list.
 
 - WHOOP 4.0, 5.0 and MG, with battery pack
 - Syncs by itself when near, also while the app is closed
-- Pull a first page down to sync
+- Pull a first page down to sync. On Today the ring of the battery shows it
 - Battery, charging, whether it is worn, and the firmware version below its name
 - "How is my band doing?" with what is wrong and what to do
 - Double tap: workout, lap, water, coffee, mark the moment or find the iPhone
@@ -137,7 +137,7 @@ Version 0.40, taken from the code. Every new version updates this list.
 ## Look and language
 
 - Dark, light and late night, which can also switch by itself
-- Seasons (off, automatic, winter, fall, Halloween): snow gathers slowly on the cards, leaves land on all of them, pumpkins sit on them while bats fly by. A real shake makes snow and leaves fall and the pumpkins hop
+- Seasons (off, automatic, winter, New Year, fall, Halloween): snow gathers slowly on the cards, leaves land on all of them, pumpkins sit on them while bats fly by, and for New Year rockets burst behind the cards and their confetti stays on them. A real shake makes snow, leaves and confetti fall, the pumpkins hop and three rockets rise
 - Two bars to choose from: in the frame below the page, or floating as a card
 - Undo for a few seconds after deleting something
 - Backgrounds, colorful values, ten app icons, haptics
