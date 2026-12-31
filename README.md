@@ -235,7 +235,9 @@ The other packages work the same way.
 ## Image credits
 
 > [!IMPORTANT]
-> **The pictures of the bands and the battery pack are not ours.** They belong to WHOOP, Inc., are not covered by the license, and are only meant for private builds. Details are in [NOTICE](NOTICE).
+> **We don't own the pictures of the bands and the battery pack, or the WHOOP logo.** All rights to them belong to WHOOP, Inc. They are only here to show which band is meant, and the license of Loop doesn't cover them. All other names, logos and trademarks belong to their rightful owners too. Details are in [NOTICE](NOTICE).
+>
+> Do you own something shown here and want it removed? Open an issue, and it will be taken out.
 
 ## Thanks
 

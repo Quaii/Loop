@@ -92,14 +92,14 @@ Our own code. These parts follow somebody else's:
 
 ## Pictures and logos
 
-| Picture | Belongs to | May be passed on |
+| Picture | All rights belong to | Used for |
 |---|---|---|
-| Bands and battery pack, `App/Band/Bands.xcassets` | WHOOP, Inc. | **No.** To be replaced by our own |
-| WHOOP logo, `app-whoop` | WHOOP, Inc. | **No.** To be replaced or left out |
+| Bands and battery pack, `App/Band/Bands.xcassets` | WHOOP, Inc. | To show which band is meant. Not ours, and not covered by our license |
+| WHOOP logo, `app-whoop` | WHOOP, Inc. | To name WHOOP on the import page. Not ours, and not covered by our license |
 | Icons of other apps on the import page | Their projects, see NOTICE | To name the app |
 | Profile pictures on the credits page | The people themselves, from GitHub | To credit them |
 | Logos of the coach services | Their companies | To name the service |
-| App icons of Loop | Our own | Yes |
+| App icons of Loop | Loop | The app itself |
 
 ## Never used
 
