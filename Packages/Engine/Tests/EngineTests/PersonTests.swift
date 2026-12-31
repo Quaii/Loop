@@ -37,7 +37,7 @@ final class PersonTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         let health = try Health(folder: folder), first = 20_800
-        for d in first...first + 2 { try await health.take(Simulated.day(d, sleep: 90_000..<115_200, resting: 52, workout: nil, extras: false), from: "A", .whoop5) }
+        for d in first...first + 2 { try await health.take(Simulated.day(d, sleep: 90_000..<115_200, resting: 52, workout: d == first + 2 ? 1_000..<3_000 : nil, extras: false), from: "A", .whoop5) }
         try await health.update(now: (first + 3) * 86_400 + 50_000)
         let key = Vault.key(first + 1), bySleep = await health.results.day(key)
         let hours = Double(bySleep!.zones!.reduce(0, +)) / 60
@@ -47,6 +47,7 @@ final class PersonTests: XCTestCase {
         var p = Person(); p.countsFromMidnight = true
         try await health.set(p); try await health.mark([first + 1]); try await health.update(now: (first + 3) * 86_400 + 50_000)
         let plain = await health.results.day(key)
-        XCTAssertNotEqual(plain!.daily.strain, bySleep!.daily.strain)
+        // The workout just after midnight is still part of the evening before, or of the new day.
+        XCTAssertGreaterThan(bySleep!.daily.strain ?? 0, (plain!.daily.strain ?? 0) + 5)
     }
 }

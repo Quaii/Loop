@@ -1,0 +1,4 @@
+- The last five weeks are calculated again the first time you open the app, as far as their recordings are still there.
+- Your resting heart rate reads higher than before, on the recordings we tried by about 7 beats. That is the new way of measuring, not your body.
+- Because of that, strain on calm days reads lower, on the same recordings by about 2 of 21.
+- Alarm feel, stopping and renaming haven't been confirmed on a real band yet. Try them while you are awake, and keep an alarm on your iPhone as well.

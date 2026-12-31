@@ -1,0 +1,1 @@
+- Taken out: body fat from the tape measure, comparing two values, one-rep max, the timeline and weekday averages.
