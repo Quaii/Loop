@@ -19,6 +19,7 @@ struct Release: Identifiable {
     @MainActor static var all: [Release] { [
         Release(version: "0.45", notes: [
             Note(.fixed, icon: "doc.text.fill", tone: .plain, text: tr("Licenses say more clearly who owns the pictures and where the protocol comes from.")),
+            Note(.fixed, icon: "heart.fill", tone: .heart, text: tr("The sample data no longer calls an ordinary resting heart rate unusual.")),
         ]),
         Release(version: "0.44", notes: [
             Note(icon: "alarm.fill", tone: .stress, text: tr("Choose how the band's alarm feels, gentle, normal or strong, and how long it vibrates. For the 5.0 and MG, as an experiment.")),

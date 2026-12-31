@@ -122,8 +122,8 @@ public enum Sample {
         let light = asleep - deep - rem, (json, t) = cycles(from: start, light: light, deep: deep, rem: rem, awake: awake, &g)
         // Warmer in the second half of the cycle that the entries below tell of.
         let place = ((last - 10 - d) % 28 + 28) % 28, warmer = 1...14 ~= place ? 0.35 : 0.0
-        let hrv = 54 + g.normal() * 5, resting = Int((48 + g.normal() * 1.6).rounded())
-        let recovery = min(max(62 + (hrv - 54) * 4 - Double(resting - 48) * 4 + (asleep - 450) * 0.1 + g.normal() * 5, 8), 98)
+        let hrv = 54 + g.normal() * 5, resting = Int((54 + g.normal() * 1.6).rounded())
+        let recovery = min(max(62 + (hrv - 54) * 4 - Double(resting - 54) * 4 + (asleep - 450) * 0.1 + g.normal() * 5, 8), 98)
         let daily = DailyMetric(day: key, totalSleepMin: asleep, efficiency: asleep / (asleep + awake), deepMin: deep, remMin: rem, lightMin: light, disturbances: 5,
                                 restingHr: resting, avgHrv: hrv, recovery: recovery, strain: min(max(52 + g.normal() * 14, 15), 92), exerciseCount: 0,
                                 respRateBpm: 14.6 + g.normal() * 0.3, steps: Int(9_500 + g.normal() * 2_200), activeKcalEst: 2_060 + g.normal() * 130, skinTempC: 34.7 + g.normal() * 0.1 + warmer)

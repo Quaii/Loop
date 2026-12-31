@@ -26,7 +26,8 @@ final class ScorerTests: XCTestCase {
             print(r.day, "sleep \(Int(r.daily.totalSleepMin ?? -1)) min, rest \(r.rest ?? -1), hrv \(Int(r.daily.avgHrv ?? -1)), rhr \(r.daily.restingHr ?? -1), recovery \(r.daily.recovery ?? -1), strain \(Scale.strain(r.daily.strain ?? -1)), steps \(r.daily.steps ?? -1), workouts \(r.workouts.count)")
             // Asleep from 22:00 to 06:00.
             XCTAssertEqual(r.daily.totalSleepMin ?? 0, 480, accuracy: 60)
-            XCTAssertEqual(Double(r.daily.restingHr ?? 0), 52, accuracy: 6)
+            // Made with 54 to 56, and a little more at the start of the night, where most of the deep sleep is.
+            XCTAssertEqual(Double(r.daily.restingHr ?? 0), 56, accuracy: 4)
             XCTAssertNotNil(r.daily.avgHrv); XCTAssertNotNil(r.daily.strain)
             XCTAssertEqual(r.workouts.count, 1)
             // The simulated band says 96 while it sleeps.

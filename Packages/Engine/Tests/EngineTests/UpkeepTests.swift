@@ -27,7 +27,13 @@ final class UpkeepTests: XCTestCase {
         try await health.correct(key) { $0.night = later; $0.names = [.init(time: run.startTs..<run.endTs, name: "Running")]; $0.added = [.init(time: extra)] }
         var now = try await XCTUnwrapAsync(await health.results.day(key))
         XCTAssertEqual(now.night, later)
-        XCTAssertEqual(first.daily.totalSleepMin! - now.daily.totalSleepMin!, 90, accuracy: 25)
+        // What was cut off counts no more, apart from the minutes that were spent awake there anyway.
+        let cut = first.sleeps.compactMap(\.stagesJSON).flatMap { (try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [[String: Any]]) ?? [] }.reduce(0.0) { n, s in
+            guard let a = s["start"] as? Int, let b = s["end"] as? Int, let stage = s["stage"] as? String, stage != "wake" else { return n }
+            return n + Double(max(0, min(b, later.lowerBound) - a)) / 60
+        }
+        print("asleep in the 90 minutes cut off", cut, "missing now", first.daily.totalSleepMin! - now.daily.totalSleepMin!)
+        XCTAssertGreaterThan(cut, 45); XCTAssertEqual(first.daily.totalSleepMin! - now.daily.totalSleepMin!, cut, accuracy: 15)
         XCTAssertEqual(now.workouts.map(\.sport), ["", "Running"]); XCTAssertNotNil(now.workouts[0].strain); XCTAssertEqual(now.workouts[1].strain!, run.strain!, accuracy: 0.5)
 
         try await health.correct(key) { $0.removed = [run.startTs..<run.endTs]; $0.added = []; $0.night = nil }

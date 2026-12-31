@@ -15,9 +15,11 @@ public enum Simulated {
             let asleep = sleep.contains(t) || sleep.contains(t + 86_400)
             let into = Double((t + 86_400 - sleep.lowerBound) % 86_400) / Double(sleep.count)
             let busy = workout?.contains(t) ?? false
+            // A walk of four minutes every hour, some brisker than others, with the pulse going up and coming down again.
+            let walks = !asleep && !busy && t % 3_600 < 240, walked = asleep || busy ? 0 : walks ? min(1, Double(t % 3_600) / 60) : max(0, 1 - Double(t % 3_600 - 240) / 90)
             drift += (g.normal() * 0.35 - drift * 0.01)
             let cycle = asleep ? sin(into * 5 * 2 * .pi) * 2.5 : 0
-            let base = busy ? 146 : asleep ? resting + 4 - 6 * sin(into * .pi) + cycle : resting + 14 + 7 * sin(Double(t) / 4_000)
+            let base = busy ? 146 : asleep ? resting + 4 - 6 * sin(into * .pi) + cycle : resting + 14 + 7 * sin(Double(t) / 4_000) + (6 + 20 * abs(sin(Double(t / 3_600) * 2.4))) * walked
             let bpm = max(38, base + drift * (busy ? 2 : 1) + (busy ? 10 * sin(Double(t) / 180) : 0))
             let ts = start + t
             s.hr.append(HRSample(ts: ts, bpm: Int(bpm.rounded())))
@@ -35,8 +37,7 @@ public enum Simulated {
             s.gravity.append(GravitySample(ts: ts, x: a.0, y: a.1, z: a.2, dynAccel: abs(g.normal()) * shake))
             temp += (asleep ? 3480 - temp : 3320 - temp) * 0.0006 + g.normal() * 0.8
             s.skinTemp.append(SkinTempSample(ts: ts, raw: Int(temp + g.normal() * 2)))
-            // A walk of four minutes every hour, and in between the hand moves now and then, which the band counts as well.
-            let walks = !asleep && !busy && t % 3_600 < 240
+            // Between the walks the hand moves now and then, which the band counts as well.
             if busy || walks { steps += 2 } else if !asleep, still > 0, g.unit() < 0.03 { steps += 1 }
             s.steps.append(StepSample(ts: ts, counter: steps & 0xFFFF, activityClass: busy ? 2 : walks || still > 0 ? 1 : 0))
             s.sleepState.append(SleepStateSample(ts: ts, state: asleep ? 2 : 0, rawByte: asleep ? 0x21 : 0x01))

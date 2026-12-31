@@ -96013,6 +96013,77 @@
         }
       }
     },
+    "The sample data no longer calls an ordinary resting heart rate unusual.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sample data no longer calls an ordinary resting heart rate unusual."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Beispieldaten nennen einen normalen Ruhepuls nicht mehr ungewöhnlich."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données d'exemple ne signalent plus un pouls au repos normal comme inhabituel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos de ejemplo ya no marcan como inusual un pulso en reposo normal."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os dados de exemplo não chamam mais de incomum uma frequência em repouso normal."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przykładowe dane nie oznaczają już zwykłego tętna spoczynkowego jako nietypowego."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Примерные данные больше не называют обычный пульс в покое необычным."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد البيانات التجريبية تعتبر نبض الراحة العادي غير معتاد."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示例数据不再把正常的静息心率标为异常。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンプルデータで、普通の安静時心拍数が「いつもと違う」と表示されなくなりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "샘플 데이터가 평범한 안정 시 심박수를 더 이상 평소와 다르다고 하지 않아요."
+          }
+        }
+      }
+    },
     "The score compares how long you slept with what you needed. It also counts how regular and how sound your nights are.": {
       "extractionState": "manual",
       "localizations": {
