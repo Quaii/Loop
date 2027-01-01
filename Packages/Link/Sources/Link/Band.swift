@@ -321,7 +321,7 @@ public final class Band: NSObject, @unchecked Sendable {
         case let .trace(t): isTracing = !t.isOver; handlers.trace(t)
         case let .named(ok): report(ok ? "Name taken over" : "Name refused"); handlers.named(ok)
         case .refused: turnedDown()
-        case let .log(t): log.info("\(t)")
+        case let .log(t): report(t)
         }
     }
 

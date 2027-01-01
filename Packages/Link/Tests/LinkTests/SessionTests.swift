@@ -5,10 +5,10 @@ import XCTest
 /// A band made of code. It keeps records until they are acknowledged, like a real one.
 final class FakeBand {
     let family: DeviceFamily, at: Int
-    var stored: [Int], perRound = 3, perPart = 40, clock: Int?, out: [[UInt8]] = [], heard: [UInt8] = [], silentAfter = Int.max, takesShort = true, step = 1, onlyEndAgain = false
+    var stored: [Int], perRound = 3, perPart = 40, clock: Int?, out: [[UInt8]] = [], heard: [UInt8] = [], silentAfter = Int.max, takesShort = true, step = 1, onlyEndAgain = false, ignoresRepeat = false, endsAfterStop = false, chatter = false
     /// The last thing each command carried, and the commands it turns down.
     var bodies: [UInt8: [UInt8]] = [:], refuses: Set<UInt8> = []
-    private var offered = 0, left = 0, parts = 0, pending = 0
+    private var offered = 0, left = 0, parts = 0, pending = 0, deaf = false, closing = false
 
     init(_ family: DeviceFamily, stored: [Int], clock: Int? = nil) { self.family = family; self.stored = stored; self.clock = clock; at = family == .whoop5 ? 8 : 4 }
 
@@ -36,6 +36,7 @@ final class FakeBand {
         // Some bands may not repeat the records of a part that is still waiting for its answer.
         if pending == 0 { out += stored.prefix(offered).map(record) }
         pending = 0
+        if chatter { var f = wrap(40, 0, 0, [1, 2, 3, 4, 5, 6, 7, 8]); f[f.count - 1] ^= 0xFF; out.append(f) }
         out.append(meta(2, le(stored[offered - 1]) + [0, 0] + (family == .whoop5 ? [0, 0, 0, 0] : [0, 0, 0, 0]) + le(stored[offered - 1]) + [7, 7, 7, 7]))
     }
 
@@ -52,7 +53,10 @@ final class FakeBand {
             if family == .whoop4, takesShort || f.count == 20 { clock = (0..<4).reduce(0) { $0 | Int(body[$1]) << (8 * $1) } }
             say([])
         case 11: if let clock { say(le(clock) + [0, 0]) }
-        case 20: left = 0; if onlyEndAgain { pending = offered }; offered = 0; say([0])
+        case 20: if ignoresRepeat { deaf = true }; if endsAfterStop { closing = true }; left = 0; if onlyEndAgain { pending = offered }; offered = 0; say([0])
+        // One that says nothing the next time, and one whose end of the whole transfer comes late.
+        case 22 where deaf: deaf = false
+        case 22 where closing: closing = false; out.append(meta(1, [UInt8](repeating: 0, count: 14))); out.append(meta(3, [UInt8](repeating: 0, count: 14)))
         case 22: left = perRound; out.append(meta(1, [UInt8](repeating: 0, count: 14))); offer()
         case 23:
             XCTAssertEqual(Array(body[5..<9]), [7, 7, 7, 7])

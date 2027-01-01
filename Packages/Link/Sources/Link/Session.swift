@@ -24,11 +24,9 @@ public struct Facts: Equatable, Codable, Sendable {
     public var isLockUnknown: Bool?
     /// The times the band's clock began at zero again and what it recorded since then is still on it, oldest first.
     public var restarts: [ClockRestart]?
-    /// A part of the history that keeps arriving with much missing.
-    public var stuck: Stuck?
+    /// The band didn't take being asked for a part again.
+    public var neverRepeats: Bool?
     public init() {}
-
-    public struct Stuck: Equatable, Codable, Sendable { public var part: UInt32, times: Int }
 
     /// Whether this firmware can hold back the recordings from other apps, which began with 50.42.
     public var canLock: Bool {
@@ -100,10 +98,8 @@ public struct Session {
     static let alarmWaits = 60.0
     /// Rounds in a row, each up to a few hours of data. More than two weeks fit in no band.
     static let mostRounds = 60
-    /// How often a part that came incomplete is asked for again right away, the pause before that, and in how many syncs if much is missing.
-    static let mostTries = 2, pause = 2.0, mostStuck = 4, mostVain = 3
-    /// Up to so many lost records, about as many seconds, don't hold up the rest.
-    static let fewRecords = 60
+    /// How often on one connection a damaged part is asked for again, and the pause before that.
+    static let mostRepeats = 2, pause = 2.0
 
     public let family: DeviceFamily
     public private(set) var facts: Facts
@@ -126,13 +122,9 @@ public struct Session {
     private var isWanted = false
     /// Until when a new alarm waits for the round of history that is running.
     private var armBy: Double?
-    private var frames: [[UInt8]] = [], number = 0, waiting: (number: Int, end: [UInt8], trim: UInt32, rows: Int, last: Int?, count: Int?, dated: Int?)?, complete = false
-    /// Whole records of earlier tries of the same part, how often it was asked for again, what was missing then, and whether something came broken this time.
-    private var kept: [[UInt8]] = [], tries = 0, lacked: Int?, spoiled: [[UInt8]] = [], wasHurt = false, isDamaged = false
-    /// Parts that came the same way a second time. After a few of them it is clear that this band just sends it like that.
-    private var vain = 0
-    /// The number of the last record that is stored, and the last part that was acknowledged.
-    private var counted: Int?, answered: [UInt8]?
+    private var frames: [[UInt8]] = [], number = 0, waiting: (number: Int, end: [UInt8], trim: UInt32, rows: Int, last: Int?, dated: Int?)?, complete = false
+    /// The first try of a part that came damaged, until the second is here, and how often that happened on this connection.
+    private var kept: [[UInt8]] = [], spoiled: [[UInt8]] = [], isSecond = false, repeats = 0, isDamaged = false
     /// The time of the last record whose own date is right.
     private var dated: Int?
     private var rounds = 0, rows = 0, last: Int?, trim: UInt32?, before: UInt32?
@@ -206,11 +198,12 @@ public struct Session {
         // A WHOOP 4.0 also tells of events while it hands over nothing. They must not keep a stuck transfer open (NOOP #2816).
         if history, !(family == .whoop4 && type == 48), quiet != nil, waiting == nil { quiet = now + Self.silence }
         let p = parseFrame(f, family: family)
-        if quiet != nil, !p.ok { isDamaged = true }
         if history, quiet != nil {
             switch classifyHistoricalMeta(p) {
             case .start: frames = []; isDamaged = false
             case .end(_, let trim): end(f, trim, now)
+            // After a part was asked for again this may still belong to the try before. Nothing has to be lost over it: the next round brings the part.
+            case .complete where isSecond && waiting == nil: giveUpRepeating(); quiet = nil; frames = []; next = now + 0.5
             case .complete: if waiting == nil { finish(now) } else { complete = true }
             case .other: if type != 49, type != 56 { frames.append(f) }
             }
@@ -232,13 +225,12 @@ public struct Session {
     public mutating func tick(now: Double) -> [Act] {
         if let w = clock.wakeAt, w <= now { let out = clock.tick(now: now); apply(out, now) }
         if let q = quiet, q <= now {
-            // The end of a part can get lost too. Then the band waits for an answer that never comes, and a second try helps at once.
-            let isCut = frames.contains { History.isRecord($0, family) } && tries < Self.mostTries
-            if isCut { tries += 1; wasHurt = true; kept = History.joined(kept, History.whole(frames, family), family) }
+            let wasSecond = isSecond
+            if isSecond { giveUpRepeating() }
             quiet = nil; frames = []; complete = false
             acts.append(.log("The band went silent during a sync"))
             // What came is saved. The band sends the rest again.
-            if rows > 0 || isCut, rounds < Self.mostRounds { next = now + 5 } else { sync = .failed(.silent); rounds = 0; next = now + min(rhythm, Self.retry) }
+            if rows > 0 || wasSecond, rounds < Self.mostRounds { next = now + 5 } else { sync = .failed(.silent); rounds = 0; next = now + min(rhythm, Self.retry) }
         }
         if let a = armBy, quiet == nil || a <= now { armBy = nil; arm(now) }
         if let t = tracing {
@@ -273,9 +265,7 @@ public struct Session {
             return take()
         }
         rows += w.rows; last = [last, w.last].compactMap { $0 }.max()
-        counted = w.count ?? counted
         note { f in
-            if f.stuck != nil { f.stuck = nil }
             // What was recorded after the clock was set right comes with its own date, so that restart is dealt with.
             if let d = w.dated, let r = f.restarts { let left = r.filter { $0.at > d }; f.restarts = left.isEmpty ? nil : left }
         }
@@ -492,35 +482,25 @@ public struct Session {
     private mutating func end(_ f: [UInt8], _ trim: UInt32, _ now: Double) {
         let from = family == .whoop5 ? 21 : 17
         guard f.count >= from + 8, waiting == nil else { return }
-        let end = Array(f[from..<from + 8]), whole = History.whole(frames, family), came = frames.filter { !whole.contains($0) }
-        let got = History.joined(kept, whole, family), lacks = History.missing(got, after: counted, family), wasDamaged = isDamaged
+        let end = Array(f[from..<from + 8])
+        var whole: [[UInt8]] = [], came: [[UInt8]] = []
+        for x in frames { if verifyFrame(x, family: family).ok { whole.append(x) } else { came.append(x) } }
+        let wasDamaged = isDamaged || !came.isEmpty
         frames = []; isDamaged = false
-        // Asked again, a band may only repeat the end of a part. That says nothing new, so what is known from before still counts.
-        let isBare = whole.isEmpty && came.isEmpty && !wasDamaged && (wasHurt || !kept.isEmpty || !spoiled.isEmpty), broken = isBare ? spoiled : came
-        // The same end again only means that the band missed the answer.
-        if got.isEmpty, !wasDamaged, !isBare, end == answered { acknowledge(end, trim, now); return }
-        // The band erases what is acknowledged, so a part with something missing is asked for again. What lacks twice in the same way isn't on the band.
-        let isSame = !isBare && tries > 0 && lacks == lacked && broken == spoiled && (!wasDamaged || !broken.isEmpty)
-        let isWhole = !isBare && !wasDamaged && !(got.isEmpty && tries == 0) && lacks == 0
-        if isSame, !isWhole, !got.isEmpty { vain += 1 }
-        if !isWhole, !isSame, vain < Self.mostVain {
-            if tries < Self.mostTries, !isBare { spoiled = broken; wasHurt = wasHurt || wasDamaged; again(got, lacks, now); return }
-            // A few seconds are no reason to hold back everything after them. More than that gets another chance later.
-            if max(lacks, got.isEmpty ? .max : broken.count) > Self.fewRecords {
-                let times = (facts.stuck?.part == trim ? facts.stuck?.times ?? 0 : 0) + 1
-                note { $0.stuck = Facts.Stuck(part: trim, times: times) }
-                if times < Self.mostStuck {
-                    // What came whole stays here, in case the band never sends it again.
-                    kept = got; lacked = lacks; spoiled = broken; wasHurt = wasHurt || wasDamaged; tries = 0
-                    quiet = nil; complete = false; rounds = 0; next = now + min(rhythm, Self.retry)
-                    send(.stopHistory, [0], confirmed: true)
-                    sync = .failed(.silent)
-                    return
-                }
-            }
-            acts.append(.log("A part of the history stayed incomplete: \(lacks) records missing, \(broken.count) broken"))
+        // The band erases what is acknowledged, so a part that came damaged is asked for once more. Only once, and only a few times on a connection:
+        // whatever a band makes of that, the sync has to go on. Gaps in the numbers say nothing, real bands leave some out by themselves.
+        if wasDamaged, !isSecond, repeats < Self.mostRepeats, facts.neverRepeats != true {
+            kept = whole; spoiled = came; isSecond = true; repeats += 1
+            quiet = nil; complete = false
+            send(.stopHistory, [0], confirmed: true)
+            // Late messages of this try have to be through before the next one begins.
+            next = now + Self.pause
+            acts.append(.log("A part of the history came damaged, it is asked for again"))
+            return
         }
-        forgetTries()
+        // Asked again, a band may only repeat the end of a part. Then what came the first time counts, with what was broken kept as it is.
+        let got = History.joined(kept, whole, family), broken = whole.isEmpty && came.isEmpty ? spoiled : came
+        forgetFirst()
         let all = got + broken
         guard !all.isEmpty else { acknowledge(end, trim, now); return }
         // A WHOOP 5.0 dates every record itself. A 4.0 may be off by what the clock exchange found.
@@ -541,28 +521,24 @@ public struct Session {
         let undated = zip(all, parsed).filter { _, p in p.ok && History.date(p).map { $0.0 == "unix" && !rule.isPlausible(rule.candidate($0.1), stamp: $0.1) } ?? false }.map(\.0)
         let rejected = rejectedHistoricalRecords(all, parsed: parsed, family: family)
         let c = Chunk(number: number, family: family, streams: s, unread: rejected + undated.filter { !rejected.contains($0) })
-        waiting = (number, end, trim, s.hr.count + s.gravity.count + s.rr.count, [s.hr.last?.ts, s.gravity.last?.ts].compactMap { $0 }.max(), History.numbers(got, family).max(), dated)
+        waiting = (number, end, trim, s.hr.count + s.gravity.count + s.rr.count, [s.hr.last?.ts, s.gravity.last?.ts].compactMap { $0 }.max(), dated)
         number += 1
         // Saving takes as long as it takes, the band waits for the answer.
         quiet = .infinity
         acts.append(.save(c))
     }
 
-    /// Asks for the same part once more. The band still has it, because nothing was acknowledged.
-    private mutating func again(_ got: [[UInt8]], _ lacks: Int, _ now: Double) {
-        kept = got; lacked = lacks; tries += 1
-        quiet = nil; complete = false; rounds = max(0, rounds - 1)
-        send(.stopHistory, [0], confirmed: true)
-        // Late messages of this try have to be through before the next one begins.
-        next = now + Self.pause
-        acts.append(.log("A part of the history came incomplete, it is asked for again"))
-    }
+    private mutating func forgetFirst() { kept = []; spoiled = []; isSecond = false }
 
-    private mutating func forgetTries() { kept = []; tries = 0; lacked = nil; spoiled = []; wasHurt = false }
+    /// Asked again, the band sent nothing useful. It isn't tried any more with this one, and the sync goes on as if it never had been.
+    private mutating func giveUpRepeating() {
+        note { $0.neverRepeats = true }
+        isSecond = false
+        acts.append(.log("The band doesn't repeat a part, so it is never asked to again"))
+    }
 
     private mutating func acknowledge(_ end: [UInt8], _ trim: UInt32, _ now: Double) {
         send(.historyStored, [1] + end, confirmed: true)
-        answered = end
         if trim != .max { self.trim = trim }
         quiet = now + Self.silence
     }
@@ -647,8 +623,8 @@ public struct Session {
     /// Events also come with the history. Only fresh ones say how things are now.
     private mutating func event(_ p: ParsedFrame, _ f: [UInt8], _ now: Double) {
         guard let name = p.parsed["event"]?.stringValue else { return }
-        // Its own date can't be right, so this comes before the look at that.
-        if name.hasPrefix("RTC_LOST") { lostTime = true }
+        // Its own date can't be right, so this comes before the look at that. Those in the history are from before the clock was set on connecting.
+        if name.hasPrefix("RTC_LOST") { if quiet == nil { lostTime = true }; return }
         if let t = p.parsed["event_timestamp"]?.intValue {
             guard abs(now - Double(t)) < 120 else { return }
             if family == .whoop4, quiet == nil { let out = clock.liveTime(t, now: now); apply(out, now) }

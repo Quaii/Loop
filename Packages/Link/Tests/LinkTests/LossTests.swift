@@ -42,23 +42,58 @@ final class LossTests: XCTestCase {
         var s = Session(family: b.family, facts: facts); let a = s.start(now: now); return (s, a)
     }
 
-    func testARecordThatComesBrokenOrNotAtAllIsAskedForAgain() {
+    func testARecordThatComesBrokenIsAskedForAgain() {
         let all = Array(1_789_999_000..<1_789_999_300)
-        let ways: [(String, ([UInt8]) -> [UInt8])] = [
-            ("content", { var f = $0; f[40] ^= 0xFF; return f }), ("length", { var f = $0; f[2] ^= 1; return f }), ("cut off", { Array($0.dropLast(30)) }), ("gone", { _ in [] })]
+        let ways: [(String, ([UInt8]) -> [UInt8])] = [("content", { var f = $0; f[40] ^= 0xFF; return f }), ("length", { var f = $0; f[2] ^= 1; return f })]
         for family in DeviceFamily.allCases {
-            for (name, way) in ways where family == .whoop5 || name != "gone" {
-                for which in [1, 40, 41, 77, 300] {
+            for (name, way) in ways {
+                for which in [1, 40, 41, 77] {
                     let b = FakeBand(family, stored: all, clock: 1_790_000_000); var (s, a) = start(b)
                     run(&s, b, a, until: now + 200) { $0 == which ? way($1) : $1 }
-                    // Nothing says that the first one ever or the last of a part is missing, and that is known.
-                    let isTraceless = name == "gone" && [1, 40, 300].contains(which)
-                    if !isTraceless { XCTAssertEqual(Set(hours), Set(all), "\(family) \(name) \(which)") }
-                    XCTAssertEqual(b.stored, [], "\(family) \(name) \(which)")
+                    XCTAssertEqual(Set(hours), Set(all), "\(family) \(name) \(which)"); XCTAssertEqual(b.stored, [])
                     guard case .done = s.sync else { return XCTFail("\(family) \(name) \(which) \(s.sync)") }
                 }
             }
         }
+    }
+
+    /// Whatever the band does and however bad the connection is, all of it is through in about the time it takes without any trouble.
+    func testNothingEverHoldsUpTheSync() {
+        let all = Array(1_789_999_000..<1_790_000_000 - 200)
+        for family in DeviceFamily.allCases {
+            for way in 0..<4 {
+                let b = FakeBand(family, stored: all, clock: 1_790_000_000); b.step = [3, 7, 1, 1][way]; b.ignoresRepeat = way == 2; b.endsAfterStop = way == 3
+                var (s, a) = start(b), other = 0
+                let from = now
+                run(&s, b, a, until: now + 400) { n, f in
+                    if way == 0 { return f }
+                    other += 1
+                    return n % 10 == 0 ? { var f = f; f[40] ^= UInt8(1 + other % 200); return f }() : f
+                }
+                XCTAssertEqual(b.stored, [], "\(family) \(way)")
+                XCTAssertLessThanOrEqual(b.heard.filter { $0 == 20 }.count, 2)
+                XCTAssertGreaterThanOrEqual(Set(hours).count, all.count * 9 / 10 - 5); XCTAssertGreaterThanOrEqual(Set(hours).count + unread, all.count)
+                XCTAssertFalse(syncs.contains(.failed(.silent)) && way < 2, "\(family) \(way)")
+                _ = from
+            }
+        }
+    }
+
+    func testUnreadableMessagesThatAreNoHistoryChangeNothing() {
+        for family in DeviceFamily.allCases {
+            let all = Array(1_789_999_000..<1_789_999_300), b = FakeBand(family, stored: all, clock: 1_790_000_000); var (s, a) = start(b)
+            b.chatter = true
+            run(&s, b, a, until: now + 200)
+            XCTAssertEqual(hours.count, 300); XCTAssertFalse(b.heard.contains(20), "\(family)")
+        }
+    }
+
+    func testALargePartIsCheckedQuickly() {
+        let all = Array(1_789_980_000..<1_789_990_000), b = FakeBand(.whoop5, stored: all); b.perPart = 10_000
+        var (s, a) = start(b); let began = Date()
+        run(&s, b, a, until: now + 100)
+        XCTAssertEqual(hours.count, 10_000); XCTAssertLessThan(Date().timeIntervalSince(began), 20)
+        print("10,000 records took", Date().timeIntervalSince(began))
     }
 
     func testAWholeTransferIsNeverAskedForTwice() {
@@ -87,26 +122,6 @@ final class LossTests: XCTestCase {
                 XCTAssertEqual(Set(hours).count, 300 - many, "\(family) \(many)"); XCTAssertEqual(unread, many, "\(family) \(many)"); XCTAssertEqual(b.stored, [])
             }
         }
-    }
-
-    func testNumbersThatAlwaysHaveGapsCostLittle() {
-        let b = FakeBand(.whoop5, stored: Array(1_789_999_000..<1_789_999_800)); b.step = 3
-        var (s, a) = start(b)
-        run(&s, b, a, until: now + 300)
-        XCTAssertEqual(Set(hours).count, 800); XCTAssertEqual(b.stored, [])
-        XCTAssertLessThanOrEqual(b.heard.filter { $0 == 20 }.count, 3)
-    }
-
-    func testAPartWithMuchMissingWaitsForLaterButNotForever() {
-        let b = FakeBand(.whoop5, stored: Array(1_789_999_000..<1_789_999_100)); b.perPart = 100
-        var (s, a) = start(b), n = 0
-        // Other ones are broken each time, and nearly all of them.
-        let noise: (Int, [UInt8]) -> [UInt8] = { _, f in n += 1; var f = f; if n % 97 != 0 { f[40] ^= UInt8(1 + n % 200) }; return f }
-        run(&s, b, a, until: now + 100, spoil: noise)
-        XCTAssertEqual(b.stored.count, 100); XCTAssertEqual(s.sync, .failed(.silent)); XCTAssertEqual(s.facts.stuck?.times, 1)
-        run(&s, b, [], until: now + 4_000, spoil: noise)
-        XCTAssertEqual(b.stored, []); XCTAssertNil(s.facts.stuck)
-        XCTAssertGreaterThanOrEqual(unread + Set(hours).count, 100)
     }
 
     func testRecordsFromBeforeTheClockWasSetGetTheirRealTime() {

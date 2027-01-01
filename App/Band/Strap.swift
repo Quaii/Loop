@@ -122,6 +122,7 @@ import WhoopProtocol
 
     private func changed(_ s: Sync) {
         sync = s; Cards.sync(s)
+        switch s { case .running(let at?): record("Saved, up to \(Int(Date.now.timeIntervalSince(at) / 60)) minutes ago", .now); case .running: record("Sync begins", .now); case .done: record("Sync done", .now); case .failed(let f): record("Sync failed: \(f)", .now); default: break }
         if case .done(let at) = s { UserDefaults.standard.set(at, forKey: Self.syncKey); Notices.arrived(); Notices.quiet(since: at, isNear: true) }
         if case .running = s {} else { arrived() }
     }

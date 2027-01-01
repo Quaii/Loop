@@ -20,7 +20,8 @@ struct Release: Identifiable {
         Release(version: "0.45", notes: [
             Note(icon: "sidebar.left", tone: .strain, text: tr("Arrange the sidebar: hold a link to move it, take it away or add others, such as your weight, the calendar or your body age.")),
             Note(icon: "exclamationmark.triangle.fill", tone: .stress, text: tr("The introduction says right away if the firmware of your band won't work with Loop, and the band's page says until when it still sends its recordings.")),
-            Note(.better, icon: "arrow.triangle.2.circlepath", tone: .health, text: tr("If a part of the history arrives damaged or with gaps, Loop asks for it again before the band erases it.")),
+            Note(.better, icon: "arrow.triangle.2.circlepath", tone: .health, text: tr("If a part of the history arrives damaged, Loop asks for it once more before the band erases it.")),
+            Note(.better, icon: "doc.text.magnifyingglass", tone: .plain, text: tr("\"How is my band doing?\" can share a log of the connection, for when syncing has trouble.")),
             Note(.better, icon: "airplane", tone: .strain, text: tr("Every day keeps the time zone you spent it in, so your older nights stay where they were after a trip.")),
             Note(.better, icon: "questionmark.circle.fill", tone: .plain, text: tr("Days and nights without results say why, if the band knows: not arrived yet, not worn, or an empty battery.")),
             Note(.better, icon: "moon.fill", tone: .sleep, text: tr("Lying awake before you fall asleep no longer counts as sleep, because the band notices it. For the 5.0 and MG.")),

@@ -1,6 +1,77 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "\"How is my band doing?\" can share a log of the connection, for when syncing has trouble.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"How is my band doing?\" can share a log of the connection, for when syncing has trouble."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Wie geht es meinem Band?“ kann ein Protokoll der Verbindung teilen, falls das Synchronisieren Probleme macht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Comment va mon bracelet ? » permet de partager un journal de la connexion, en cas de problème de synchronisation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«¿Cómo está mi pulsera?» permite compartir un registro de la conexión, por si la sincronización falla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Como está minha pulseira?” permite compartilhar um registro da conexão, se a sincronização tiver problemas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Jak się ma moja opaska?” pozwala udostępnić dziennik połączenia, gdy synchronizacja sprawia kłopoty."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Как дела у моего браслета?» позволяет поделиться журналом соединения, если синхронизация не ладится."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لصفحة «كيف حال سواري؟» مشاركة سجل الاتصال عند وجود مشكلة في المزامنة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“我的手环状态如何？”可以分享连接日志，以便在同步出问题时使用。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「バンドの調子は？」から接続ログを共有できます。同期がうまくいかないときに使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"내 밴드는 어떤가요?\"에서 연결 로그를 공유할 수 있어요. 동기화에 문제가 있을 때 쓰세요."
+          }
+        }
+      }
+    },
     "%": {
       "extractionState": "manual",
       "localizations": {
@@ -43899,73 +43970,73 @@
         }
       }
     },
-    "If a part of the history arrives damaged or with gaps, Loop asks for it again before the band erases it.": {
+    "If a part of the history arrives damaged, Loop asks for it once more before the band erases it.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If a part of the history arrives damaged or with gaps, Loop asks for it again before the band erases it."
+            "value": "If a part of the history arrives damaged, Loop asks for it once more before the band erases it."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kommt ein Teil des Verlaufs beschädigt oder lückenhaft an, fragt Loop noch einmal danach, bevor das Band ihn löscht."
+            "value": "Kommt ein Teil des Verlaufs beschädigt an, fragt Loop noch einmal danach, bevor das Band ihn löscht."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si une partie de l'historique arrive abîmée ou incomplète, Loop la redemande avant que le bracelet ne l'efface."
+            "value": "Si une partie de l'historique arrive abîmée, Loop la redemande une fois avant que le bracelet ne l'efface."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si una parte del historial llega dañada o con huecos, Loop la pide otra vez antes de que la pulsera la borre."
+            "value": "Si una parte del historial llega dañada, Loop la pide una vez más antes de que la pulsera la borre."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se uma parte do histórico chega danificada ou com falhas, o Loop pede de novo antes que a pulseira a apague."
+            "value": "Se uma parte do histórico chega danificada, o Loop pede mais uma vez antes que a pulseira a apague."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeśli część historii dotrze uszkodzona lub z lukami, Loop prosi o nią ponownie, zanim opaska ją usunie."
+            "value": "Jeśli część historii dotrze uszkodzona, Loop prosi o nią jeszcze raz, zanim opaska ją usunie."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Если часть истории приходит повреждённой или с пропусками, Loop запрашивает её снова, прежде чем браслет её сотрёт."
+            "value": "Если часть истории приходит повреждённой, Loop запрашивает её ещё раз, прежде чем браслет её сотрёт."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إذا وصل جزء من السجل تالفًا أو ناقصًا، يطلبه Loop مرة أخرى قبل أن يمسحه السوار."
+            "value": "إذا وصل جزء من السجل تالفًا، يطلبه Loop مرة أخرى قبل أن يمسحه السوار."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "如果某段历史记录损坏或有缺失，Loop 会在手环删除之前再次请求。"
+            "value": "如果某段历史记录损坏，Loop 会在手环删除之前再请求一次。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "履歴の一部が壊れていたり抜けていたりすると、バンドが消す前に Loop がもう一度求めます。"
+            "value": "履歴の一部が壊れて届くと、バンドが消す前に Loop がもう一度求めます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기록 일부가 손상되거나 빠진 채로 오면, 밴드가 지우기 전에 Loop가 다시 요청해요."
+            "value": "기록 일부가 손상된 채로 오면, 밴드가 지우기 전에 Loop가 한 번 더 요청해요."
           }
         }
       }

@@ -30,14 +30,12 @@ public struct ClockRestart: Equatable, Codable, Sendable {
 /// What the records of a transfer say about each other.
 enum History {
     static func isRecord(_ f: [UInt8], _ family: DeviceFamily) -> Bool { let at = family == .whoop5 ? 8 : 4; return f.count > at && f[at] == 47 }
-    static func whole(_ f: [[UInt8]], _ family: DeviceFamily) -> [[UInt8]] { f.filter { verifyFrame($0, family: family).ok } }
 
     /// A 5.0 numbers its records, whatever they hold. Where a 4.0 does that isn't known.
     static func number(_ f: [UInt8], _ family: DeviceFamily) -> Int? {
         guard family == .whoop5, isRecord(f, family), f.count >= 19 else { return nil }
         return (0..<4).reduce(0) { $0 | Int(f[11 + $1]) << (8 * $1) }
     }
-    static func numbers(_ f: [[UInt8]], _ family: DeviceFamily) -> [Int] { f.compactMap { number($0, family) } }
 
     /// Two tries of the same part as one, each message once and in the band's order.
     static func joined(_ old: [[UInt8]], _ new: [[UInt8]], _ family: DeviceFamily) -> [[UInt8]] {
@@ -46,16 +44,6 @@ enum History {
         guard !extra.isEmpty else { return new }
         let all = extra + new, records = all.filter { number($0, family) != nil }
         return all.filter { number($0, family) == nil } + records.enumerated().sorted { (number($0.element, family)!, $0.offset) < (number($1.element, family)!, $1.offset) }.map(\.element)
-    }
-
-    /// How many numbers were left out. A larger step means that the band counts from somewhere else now.
-    static func missing(_ f: [[UInt8]], after: Int?, _ family: DeviceFamily) -> Int {
-        var last = after, n = 0
-        for i in numbers(f, family) {
-            if let l = last, i > l + 1, i - l <= 3_600 { n += i - l - 1 }
-            last = i
-        }
-        return n
     }
 
     static func date(_ p: ParsedFrame) -> (String, Int)? {

@@ -30,6 +30,7 @@ struct BandHealthPage: View {
                     tile("Connection", "antenna.radiowaves.left.and.right", isNear ? tr("Connected") : tr("Out of reach"), strap.lastSync.map { $0.formatted(.relative(presentation: .named).locale(AppLanguage.current.locale)) } ?? tr("Not synced yet"), nil)
                 }
                 drain.padding(.top, -20)
+                SettingsSection { ShareLink(item: strap.report) { Text("Share the connection log") }.choiceRow() } footer: { Text("Has no name, no serial number and nothing about your body.") }
             }
         }
         .task(id: strap.lastSync) {
