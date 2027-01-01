@@ -25,7 +25,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "«¿Cómo está mi pulsera?» permite compartir un registro de la conexión, por si la sincronización falla."
+            "value": "«¿Cómo está mi banda?» permite compartir un registro de la conexión, por si la sincronización falla."
           }
         },
         "pt-BR": {
@@ -37,13 +37,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Jak się ma moja opaska?” pozwala udostępnić dziennik połączenia, gdy synchronizacja sprawia kłopoty."
+            "value": "„Jak działa moja opaska?” pozwala udostępnić dziennik połączenia, gdy synchronizacja sprawia kłopoty."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Как дела у моего браслета?» позволяет поделиться журналом соединения, если синхронизация не ладится."
+            "value": "«Как там мой браслет?» позволяет поделиться журналом соединения, если синхронизация не ладится."
           }
         },
         "ar": {
@@ -55,19 +55,19 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "“我的手环状态如何？”可以分享连接日志，以便在同步出问题时使用。"
+            "value": "“我的手环还好吗？”可以分享连接日志，以便在同步出问题时使用。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「バンドの調子は？」から接続ログを共有できます。同期がうまくいかないときに使えます。"
+            "value": "「バンドの調子」から接続ログを共有できます。同期がうまくいかないときに使えます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "\"내 밴드는 어떤가요?\"에서 연결 로그를 공유할 수 있어요. 동기화에 문제가 있을 때 쓰세요."
+            "value": "\"밴드 상태는 어떤가요?\"에서 연결 로그를 공유할 수 있어요. 동기화에 문제가 있을 때 쓰세요."
           }
         }
       }
