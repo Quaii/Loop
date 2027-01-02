@@ -1,3 +1,4 @@
+import CoreBluetooth
 import WhoopProtocol
 import XCTest
 @testable import Link
@@ -395,5 +396,12 @@ final class SessionTests: XCTestCase {
         XCTAssertNil(Band.pulse([0x08, 72])); XCTAssertNil(Band.pulse([0x01, 72])); XCTAssertNil(Band.pulse([0x10, 72, 0, 4, 255]))
         XCTAssertEqual(Band.beats([0x10, 72, 0, 4, 255], .whoop5), [])
         XCTAssertEqual(Band.pulse([0x08, 72, 1, 0]), 72); XCTAssertEqual(Band.pulse([0x10, 72]), 72); XCTAssertEqual(Band.pulse([0x10, 72, 0, 4]), 72)
+    }
+}
+
+final class IdleTests: XCTestCase {
+    func testWithoutBluetoothNothingIsSearchedFor() {
+        XCTAssertEqual(Band.idle(.poweredOff), .off); XCTAssertEqual(Band.idle(.unsupported), .off); XCTAssertEqual(Band.idle(.unauthorized), .denied)
+        XCTAssertEqual(Band.idle(.poweredOn), .none); XCTAssertEqual(Band.idle(.unknown), .none)
     }
 }

@@ -116,7 +116,7 @@ struct Sidebar: View {
                     Spacer(minLength: 8)
                     Group {
                         if case .running = strap.sync { Text("Syncing") }
-                        else if strap.state == .refused { Text("Turned down") }
+                        else if strap.state == .refused { Text(strap.needsPairing ? "Pair it again" : "Turned down") }
                         else if strap.state == .connecting { Text("Connecting") }
                         else {
                             HStack(spacing: 14) {

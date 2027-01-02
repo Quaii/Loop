@@ -1,6 +1,17 @@
 import Link
 import SwiftUI
 
+/// What has to be done before a band lets itself be paired.
+struct PairingSteps: View {
+    var body: some View {
+        NumberedRow(number: 1, text: "Close the WHOOP app")
+        NumberedRow(number: 2, text: "Forget the band in Bluetooth")
+        // While it thinks that it is being worn, it doesn't go into pairing mode.
+        NumberedRow(number: 3, text: "Take it off, hold it upright")
+        NumberedRow(number: 4, text: "Tap it until it blinks blue")
+    }
+}
+
 /// Looks for the band by itself, shows which one it is and connects it. Used by the introduction and the band's own page.
 struct BandFinder: View {
     var height: CGFloat = 190
@@ -9,6 +20,7 @@ struct BandFinder: View {
     @State private var turn = 1
 
     private var strap: Strap { model.strap }
+    private var hasBluetooth: Bool { strap.state != .off && strap.state != .denied }
     private var isConnected: Bool { strap.paired != nil && strap.state == .connected }
     /// The kind that is near, once it is known.
     private var family: String? { strap.paired?.family ?? (Set(strap.found.map(\.family)).count == 1 ? strap.found[0].family.rawValue : nil) }
@@ -17,7 +29,7 @@ struct BandFinder: View {
         VStack(alignment: .leading, spacing: 20) {
             ZStack {
                 BandWaves(isSearching: !isConnected).frame(width: height * 1.8, height: height * 1.8).opacity(strap.state == .searching || strap.state == .connecting || isConnected ? 1 : 0)
-                let shown = family ?? BandPicture.families[turn], needsLight = !isConnected && (strap.found.isEmpty || strap.state == .refused)
+                let shown = family ?? BandPicture.families[turn], needsLight = hasBluetooth && !isConnected && (strap.found.isEmpty || strap.state == .refused)
                 BandPicture(isPairing: needsLight, family: shown, height: height).id("\(shown)\(needsLight)").transition(.swap)
             }
             .frame(maxWidth: .infinity).frame(height: height * 1.35)
@@ -38,7 +50,8 @@ struct BandFinder: View {
     }
 
     @ViewBuilder private var details: some View {
-        if let band = strap.paired, strap.state != .refused {
+        if !hasBluetooth { EmptyView() }
+        else if let band = strap.paired, strap.state != .refused {
             SettingsSection {
                 LabeledContent("Band") { Text(verbatim: band.name) }
                 LabeledContent("Battery") { if let level = band.facts.battery { BatteryLevel(level: Int(level.rounded())) } else { Text(verbatim: "–") } }
@@ -48,18 +61,15 @@ struct BandFinder: View {
         } else if strap.mustChoose {
             SettingsSection { ForEach(strap.found) { FoundRow(band: $0) } }
         } else if strap.state == .searching || strap.state == .refused || strap.state == .none {
-            SettingsSection {
-                NumberedRow(number: 1, text: "Close the WHOOP app")
-                NumberedRow(number: 2, text: "Forget the band in Bluetooth")
-                NumberedRow(number: 3, text: "Tap it until it blinks blue")
-            }
+            SettingsSection { PairingSteps() }
             if strap.state == .refused { SettingsSection { ShareLink(item: strap.report) { Text("Share the connection log") }.choiceRow() } footer: { Text("Has no name, no serial number and nothing about your body.") } }
         }
     }
 
     private var title: String {
         switch strap.state {
-        case .off, .denied: return tr("No Bluetooth")
+        case .off: return tr("Bluetooth is off")
+        case .denied: return tr("No Bluetooth")
         case .refused: return strap.isStale ? tr("Forget the old pairing") : tr("Tap it until it blinks blue")
         default: break
         }
@@ -70,8 +80,9 @@ struct BandFinder: View {
 
     private var text: String {
         switch strap.state {
-        case .off, .denied: return strap.trouble ?? ""
-        case .refused: return strap.isStale ? strap.trouble ?? "" : tr("The band is there but isn't in pairing mode yet. The app keeps trying.")
+        case .off: return tr("Turn it on in Control Center. Loop then looks for your band by itself.")
+        case .denied: return strap.trouble ?? ""
+        case .refused: return strap.isStale ? strap.trouble ?? "" : tr("It is there but isn't in pairing mode yet. While it thinks it is being worn, it refuses to pair. So take it off and hold it upright for a moment.")
         default: break
         }
         if isConnected, let facts = strap.paired?.facts {

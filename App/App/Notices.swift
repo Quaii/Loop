@@ -100,6 +100,9 @@ enum Notices {
         tell("battery", tr("Charge your band"), tr("Its battery is at \(Int(level.rounded())) %."))
     }
 
+    /// The band turns this iPhone down. The app sets it.
+    nonisolated(unsafe) static var needsPairing = false
+
     /// Once for each time nothing arrives for half a day. Gone again as soon as something does. It is planned ahead and moved on with every
     /// sync, so it also comes when the app was swiped away and can't look by itself any more.
     static func quiet(since last: Date?, isNear: Bool, now: Date = .now) {
@@ -109,6 +112,7 @@ enum Notices {
         let due = Silence.due(after: isNear ? now : last)
         guard due > now || Silence.isWorthTelling(since: last, told: before, now: now) else { return }
         UserDefaults.standard.set(last, forKey: told)
+        if needsPairing { return tell("quiet", tr("Your band needs to be paired again"), tr("Open Loop and go to the band's page. It shows how."), at: due > now ? due : nil) }
         tell("quiet", tr("Nothing new from your band"), tr("The last data is from \(last.formatted(.inApp.weekday(.wide).hour().minute())). Keep the band near and open Loop."), at: due > now ? due : nil)
     }
 

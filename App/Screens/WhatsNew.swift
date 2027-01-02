@@ -20,6 +20,7 @@ struct Release: Identifiable {
         Release(version: "0.45", notes: [
             Note(icon: "sidebar.left", tone: .strain, text: tr("Arrange the sidebar: hold a link to move it, take it away or add others, such as your weight, the calendar or your body age.")),
             Note(icon: "exclamationmark.triangle.fill", tone: .stress, text: tr("The introduction says right away if the firmware of your band won't work with Loop, and the band's page says until when it still sends its recordings.")),
+            Note(.better, icon: "link", tone: .strain, text: tr("Loop says when your band needs to be paired again, and how: take it off and hold it upright first, because it refuses to pair while it thinks it is being worn.")),
             Note(.better, icon: "arrow.triangle.2.circlepath", tone: .health, text: tr("If a part of the history arrives damaged, Loop asks for it once more before the band erases it.")),
             Note(.better, icon: "doc.text.magnifyingglass", tone: .plain, text: tr("\"How is my band doing?\" can share a log of the connection, for when syncing has trouble.")),
             Note(.better, icon: "airplane", tone: .strain, text: tr("Every day keeps the time zone you spent it in, so your older nights stay where they were after a trip.")),
@@ -30,6 +31,7 @@ struct Release: Identifiable {
             Note(.better, icon: "figure", tone: .health, text: tr("Body age is as large as the rings on the other pages, and softer.")),
             Note(.fixed, icon: "clock.fill", tone: .sleep, text: tr("After the battery has run empty, the band's clock starts anew. What it records until the next sync now gets its real time instead of being lost.")),
             Note(.fixed, icon: "clock.arrow.circlepath", tone: .sleep, text: tr("If the band loses the time while it is connected, Loop sets it again right away.")),
+            Note(.fixed, icon: "antenna.radiowaves.left.and.right", tone: .strain, text: tr("Connecting a band no longer says that Loop is searching while Bluetooth is off.")),
             Note(.fixed, icon: "rectangle.on.rectangle", tone: .plain, text: tr("The title and the buttons at the top no longer shift when a page opens.")),
             Note(.fixed, icon: "doc.text.fill", tone: .plain, text: tr("Licenses say more clearly who owns the pictures and where the protocol comes from.")),
             Note(.fixed, icon: "heart.fill", tone: .heart, text: tr("The sample data no longer calls an ordinary resting heart rate unusual.")),

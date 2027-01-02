@@ -21,7 +21,13 @@ struct BandPage: View {
         SettingsForm(Text("Band")) {
             if let trouble = strap.trouble, strap.paired != nil { SettingsSection {
                 if strap.state == .refused, let band = strap.paired { BandPicture(isPairing: true, family: band.family, height: 170).frame(maxWidth: .infinity).padding(.vertical, 6) }
-                Text(trouble)
+                if strap.needsPairing {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Your band needs to be paired again").font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+                        Text("It no longer accepts this iPhone, so nothing can sync. What it has recorded is still on it.").font(.subheadline).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true)
+                    }
+                    PairingSteps()
+                } else { Text(trouble) }
                 if strap.state == .refused { ShareLink(item: strap.report) { Text("Share the connection log") }.choiceRow() }
             } }
             else if let warning = strap.paired?.facts.warning { SettingsSection { Text(warning) } }
@@ -144,7 +150,7 @@ struct BandPage: View {
 
     private var status: String {
         switch model.strap.state {
-        case .connected: tr("Connected"); case .connecting: tr("Out of reach"); case .searching: tr("Searching"); case .refused: tr("Turned down"); case .off, .denied: tr("No Bluetooth"); case .none: tr("Not connected")
+        case .connected: tr("Connected"); case .connecting: tr("Out of reach"); case .searching: tr("Searching"); case .refused: model.strap.needsPairing ? tr("Pair it again") : tr("Turned down"); case .off: tr("Bluetooth is off"); case .denied: tr("No Bluetooth"); case .none: tr("Not connected")
         }
     }
 }

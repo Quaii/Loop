@@ -66,14 +66,17 @@ import WhoopProtocol
         if paired != nil { open() }
     }
 
+    /// The band once worked with this iPhone and now turns it down. Nothing syncs until it is paired again.
+    var needsPairing: Bool { state == .refused && paired?.facts.firmware != nil }
+
     /// What is wrong and what helps, in words.
     var trouble: String? {
         let facts = paired?.facts
         switch state {
         case .off: return tr("Bluetooth is off. Turn it on in Control Center.")
         case .denied: return tr("The app may not use Bluetooth. Allow it in the Settings app, under Loop.")
-        case .refused where isStale: return tr("This iPhone still has an old pairing with the band. Open the Settings app, Bluetooth, tap the i next to the band and choose Forget. Then tap the band until it blinks blue.")
-        case .refused: return tr("The band refused the connection. Close the WHOOP app, remove the band from the Bluetooth settings of this iPhone, and tap the band until its light blinks blue. Then try again.")
+        case .refused where isStale: return tr("This iPhone still has an old pairing with the band. Open the Settings app, Bluetooth, tap the i next to the band and choose Forget. Then take the band off, hold it upright for a moment and tap it until it blinks blue.")
+        case .refused: return tr("The band refused the connection. Close the WHOOP app and remove the band from the Bluetooth settings of this iPhone. Then take the band off, hold it upright for a moment and tap it until it blinks blue.")
         default: break
         }
         if facts?.locked == true { return tr("The band's firmware keeps its recordings from other apps. The live heart rate may still work, the history doesn't.") }
@@ -192,6 +195,8 @@ import WhoopProtocol
         }
     }
     fileprivate func moved(_ s: Band.State) {
+        // The message that nothing arrives then says what has to be done.
+        if Notices.needsPairing != needsPairing { Notices.needsPairing = needsPairing; if needsPairing, let lastSync { Notices.quiet(since: lastSync, isNear: false) } }
         if s == .connected { if restarting == .away { watch?.cancel(); restarting = nil } } else if restarting != nil { restarting = .away }
     }
     func rename(_ name: String) {
@@ -255,10 +260,14 @@ final class SampleStrap: Strap {
     override init() {
         super.init()
         paired = Self.band; state = .connected; sync = .done(synced)
+        #if targetEnvironment(simulator)
+        // To look at a band that lost its pairing, with `-sampleRefused YES`.
+        if UserDefaults.standard.bool(forKey: "sampleRefused") { state = .refused }
+        #endif
     }
 
     override var lastSync: Date? { synced }
-    override var trouble: String? { nil }
+    override var trouble: String? { state == .refused ? super.trouble : nil }
 
     private func then(_ seconds: Double, _ what: @escaping @MainActor () -> Void) {
         step?.cancel()

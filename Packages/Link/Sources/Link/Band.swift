@@ -139,7 +139,7 @@ public final class Band: NSObject, @unchecked Sendable {
     }
 
     /// Forgets the band. Its recordings stay.
-    public func unpair() { queue.async { self.letGo(); self.paired = nil; self.state = .none } }
+    public func unpair() { queue.async { self.letGo(); self.paired = nil; self.state = self.idle } }
 
     /// Tries again after the band turned this phone down.
     public func retry() { queue.async { self.refusals = 0; self.reconnect() } }
@@ -219,10 +219,14 @@ public final class Band: NSObject, @unchecked Sendable {
         return last.count >= 8 && last.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) } ? last.uppercased() : String(id.uuidString.prefix(8))
     }
 
+    /// What is going on while nothing is: a wish can't change that Bluetooth is off, and iOS doesn't say it a second time.
+    static func idle(_ s: CBManagerState) -> State { switch s { case .poweredOn, .unknown: .none; case .unauthorized: .denied; default: .off } }
+    private var idle: State { Self.idle(central.state) }
+
     private var now: Double { Date().timeIntervalSince1970 }
 
     private func look() {
-        guard central.state == .poweredOn else { return }
+        guard central.state == .poweredOn else { state = idle; return }
         state = .searching
         central.scanForPeripherals(withServices: Array(Self.families.keys), options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
         lookForHeld()
@@ -248,7 +252,8 @@ public final class Band: NSObject, @unchecked Sendable {
     private func tell() { handlers.found(found.values.map(\.0).sorted { $0.signal > $1.signal }) }
 
     private func reconnect() {
-        guard central.state == .poweredOn, let paired else { return }
+        guard central.state == .poweredOn else { state = idle; return }
+        guard let paired else { return }
         if let p = peripheral, p.state == .connected || p.state == .connecting { return }
         guard let p = central.retrievePeripherals(withIdentifiers: [paired.peripheral]).first else { state = .none; return }
         connect(p)
@@ -256,6 +261,8 @@ public final class Band: NSObject, @unchecked Sendable {
 
     /// Has no time limit: iOS connects whenever the band is near again, even while Pulse is not running.
     private func connect(_ p: CBPeripheral) {
+        // Goes on by itself as soon as Bluetooth is on.
+        guard central.state == .poweredOn else { state = idle; return }
         peripheral = p; p.delegate = self; state = .connecting
         if p.state == .connected { begin(p) } else { central.connect(p, options: nil) }
     }
@@ -369,8 +376,10 @@ extension Band: CBCentralManagerDelegate, CBPeripheralDelegate {
                 // Handed back by iOS after a restart. The conversation starts anew, nothing is lost by that.
                 connect(p)
             } else if paired != nil { reconnect() } else { state = .none }
-        case .unauthorized: ended(); state = .denied
-        default: ended(); state = .off
+        default:
+            ended(); state = Self.idle(central.state)
+            // Without Bluetooth nothing is near any more.
+            if !found.isEmpty { found = [:]; tell() }
         }
     }
 
@@ -397,6 +406,7 @@ extension Band: CBCentralManagerDelegate, CBPeripheralDelegate {
         // A band that isn't in pairing mode often gives no answer at all and hangs up after three seconds.
         let isRefusal = isStale || code == .encryptionTimedOut || hasRefused && session?.phase != .ready || session?.phase == .bonding
         report("Ended: \(Self.words(error)), \(session.map { "\($0.phase)" } ?? "before the first message")")
+        guard central.state == .poweredOn else { ended(); state = idle; return }
         if isRefusal { refusals += 1; if isPatient || refusals >= 2 { state = .refused } }
         if isStale { handlers.stale(true) }
         ended()

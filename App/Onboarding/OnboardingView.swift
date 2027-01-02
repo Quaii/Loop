@@ -116,9 +116,10 @@ struct OnboardingView: View {
         switch step {
         case .connect where strap.state == .refused: tr("Try again")
         case .connect where strap.state == .denied: tr("Open the Settings app")
+        case .connect where !isConnected && strap.state == .off: tr("Bluetooth is off")
         case .connect where strap.mustChoose: tr("Choose your band")
-        case .connect where strap.paired != nil && !isConnected && strap.state != .off: tr("Connecting")
-        case .connect where !isConnected && strap.state != .off: tr("Searching")
+        case .connect where strap.paired != nil && !isConnected: tr("Connecting")
+        case .connect where !isConnected: tr("Searching")
         // Nothing was brought in, so going on means leaving this out.
         case .history where model.tuning.whoop.isEmpty && (model.source != .own || model.days.isEmpty): tr("Skip")
         case .daily: tr("Start")

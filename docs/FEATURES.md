@@ -109,6 +109,7 @@ Version 0.45, taken from the code. Every new version updates this list.
 - WHOOP 4.0, 5.0 and MG, with battery pack
 - Syncs by itself when near, also while the app is closed
 - Says when nothing has arrived for half a day, also after the app was swiped away (with the battery message on)
+- Says when the band has to be paired again and how, and when Bluetooth is off
 - A log of the connection to share when syncing has trouble
 - Asks once more for a part of the history that arrives damaged, before the band erases it
 - Gives recordings their real time when the band's clock started anew after an empty battery (untried on a real band)

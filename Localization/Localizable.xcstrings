@@ -17789,13 +17789,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bluetooth est désactivé"
+            "value": "Le Bluetooth est désactivé"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bluetooth está desactivado"
+            "value": "El Bluetooth está desactivado"
           }
         },
         "pt-BR": {
@@ -24441,6 +24441,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "연결 중"
+          }
+        }
+      }
+    },
+    "Connecting a band no longer says that Loop is searching while Bluetooth is off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting a band no longer says that Loop is searching while Bluetooth is off."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Verbinden eines Bands steht nicht mehr da, dass Loop sucht, während Bluetooth aus ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lors de la connexion d'un bracelet, Loop ne dit plus qu'il cherche alors que le Bluetooth est désactivé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al conectar una pulsera, Loop ya no dice que está buscando cuando el Bluetooth está desactivado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao conectar uma pulseira, o Loop não diz mais que está procurando com o Bluetooth desligado."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przy łączeniu opaski Loop nie pisze już, że szuka, gdy Bluetooth jest wyłączony."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При подключении браслета Loop больше не пишет, что идёт поиск, когда Bluetooth выключен."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند توصيل سوار، لم يعد Loop يقول إنه يبحث بينما البلوتوث مغلق."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接手环时，如果蓝牙已关闭，Loop 不再显示正在搜索。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドの接続時、Bluetoothがオフなのに「検索中」と表示されることはなくなりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드를 연결할 때 Bluetooth가 꺼져 있는데도 검색 중이라고 나오지 않아요."
           }
         }
       }
@@ -46952,6 +47023,77 @@
         }
       }
     },
+    "It is there but isn't in pairing mode yet. While it thinks it is being worn, it refuses to pair. So take it off and hold it upright for a moment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is there but isn't in pairing mode yet. While it thinks it is being worn, it refuses to pair. So take it off and hold it upright for a moment."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist da, aber noch nicht im Kopplungsmodus. Solange es glaubt, dass es getragen wird, lässt es sich nicht koppeln. Nimm es also ab und halte es kurz aufrecht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il est là, mais pas encore en mode jumelage. Tant qu'il pense être porté, il refuse le jumelage. Retirez-le donc et tenez-le droit un instant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está ahí, pero aún no en modo de enlace. Mientras cree que la llevas puesta, no se deja enlazar. Quítatela y mantenla vertical un momento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ela está aí, mas ainda não no modo de emparelhamento. Enquanto acha que está sendo usada, não aceita emparelhar. Tire-a e segure-a na vertical por um momento."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jest w pobliżu, ale jeszcze nie w trybie parowania. Dopóki myśli, że jest noszona, nie da się sparować. Zdejmij ją i przytrzymaj chwilę pionowo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Он рядом, но ещё не в режиме сопряжения. Пока он думает, что его носят, сопряжение невозможно. Снимите его и немного подержите вертикально."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنه موجود لكنه ليس في وضع الاقتران بعد. ما دام يظن أنك ترتديه، يرفض الاقتران. لذا انزعه وأمسكه عموديًا للحظة."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它就在附近，但还未进入配对模式。只要它认为自己正被佩戴，就会拒绝配对。请取下它，竖直拿一会儿。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近くにありますが、まだペアリングモードではありません。装着中だと判断している間はペアリングできません。外して、少しの間縦に持ってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "근처에 있지만 아직 페어링 모드가 아니에요. 착용 중이라고 여기는 동안에는 페어링되지 않아요. 벗어서 잠시 세워 드세요."
+          }
+        }
+      }
+    },
     "It keeps recording for days on its own and sends everything once it is near your iPhone again.": {
       "extractionState": "manual",
       "localizations": {
@@ -47019,6 +47161,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "며칠간 혼자 기록하고 iPhone 근처로 돌아오면 모두 전송합니다."
+          }
+        }
+      }
+    },
+    "It no longer accepts this iPhone, so nothing can sync. What it has recorded is still on it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It no longer accepts this iPhone, so nothing can sync. What it has recorded is still on it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es nimmt dieses iPhone nicht mehr an, deshalb wird nichts synchronisiert. Was es aufgezeichnet hat, ist noch darauf."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n'accepte plus cet iPhone, rien ne peut donc se synchroniser. Ce qu'il a enregistré est toujours dessus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya no acepta este iPhone, así que no se puede sincronizar nada. Lo que ha grabado sigue en ella."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ela não aceita mais este iPhone, então nada sincroniza. O que ela gravou ainda está nela."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie przyjmuje już tego iPhone'a, więc nic się nie synchronizuje. To, co zapisała, nadal na niej jest."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Он больше не принимает этот iPhone, поэтому синхронизация невозможна. Записи всё ещё хранятся на браслете."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد يقبل هذا الـ iPhone، لذا لا تتم أي مزامنة. ما سجّله لا يزال محفوظًا عليه."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它不再接受这部 iPhone，因此无法同步。已记录的数据仍保存在手环上。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneを受け付けなくなったため、同期できません。記録したデータはまだバンドに残っています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 이상 이 iPhone을 받아들이지 않아 동기화할 수 없어요. 기록한 내용은 아직 밴드에 남아 있어요."
           }
         }
       }
@@ -54971,6 +55184,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loop는 WHOOP이 만든 앱이 아니며 관련이 없습니다. 의료 기기가 아닙니다."
+          }
+        }
+      }
+    },
+    "Loop says when your band needs to be paired again, and how: take it off and hold it upright first, because it refuses to pair while it thinks it is being worn.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop says when your band needs to be paired again, and how: take it off and hold it upright first, because it refuses to pair while it thinks it is being worn."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop sagt dir, wenn dein Band neu gekoppelt werden muss, und wie: Nimm es erst ab und halte es aufrecht, denn solange es glaubt, getragen zu werden, lässt es sich nicht koppeln."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop vous dit quand votre bracelet doit être jumelé à nouveau, et comment : retirez-le et tenez-le droit d'abord, car il refuse le jumelage tant qu'il pense être porté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop te avisa cuando hay que volver a enlazar tu pulsera y cómo: primero quítatela y mantenla vertical, porque no se deja enlazar mientras cree que la llevas puesta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Loop avisa quando sua pulseira precisa ser emparelhada de novo e como: primeiro tire-a e segure-a na vertical, pois ela não aceita emparelhar enquanto acha que está sendo usada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop mówi, kiedy opaskę trzeba sparować ponownie i jak: najpierw ją zdejmij i przytrzymaj pionowo, bo nie da się sparować, dopóki myśli, że jest noszona."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop сообщает, когда браслет нужно подключить заново, и как: сначала снимите его и держите вертикально, ведь пока он думает, что его носят, сопряжение невозможно."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يخبرك Loop عندما يحتاج سوارك إلى اقتران جديد وكيف: انزعه أولًا وأمسكه عموديًا، لأنه يرفض الاقتران ما دام يظن أنك ترتديه."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手环需要重新配对时，Loop 会告诉你，并说明方法：先取下并竖直拿着，因为它认为自己正被佩戴时会拒绝配对。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドの再ペアリングが必要なとき、Loopが方法と一緒に知らせます。装着中だと判断している間はペアリングできないので、まず外して縦に持ってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드를 다시 페어링해야 할 때 Loop이 방법과 함께 알려줘요. 착용 중이라고 여기는 동안에는 페어링되지 않으니, 먼저 벗어서 세워 드세요."
           }
         }
       }
@@ -68465,6 +68749,77 @@
         }
       }
     },
+    "Open Loop and go to the band's page. It shows how.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Loop and go to the band's page. It shows how."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Loop und gehe zur Seite des Bands. Dort steht, wie es geht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Loop et allez à la page du bracelet. Elle explique comment faire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Loop y ve a la página de la pulsera. Allí se explica cómo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Loop e vá à página da pulseira. Ela mostra como."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz Loop i przejdź do strony opaski. Tam jest opisane, jak to zrobić."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте Loop и перейдите на страницу браслета. Там показано, как это сделать."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح Loop وانتقل إلى صفحة السوار. ستجد الطريقة هناك."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Loop，进入手环页面，那里有操作方法。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopを開いてバンドのページへ進んでください。方法が書かれています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop을 열고 밴드 페이지로 가세요. 방법이 나와 있어요."
+          }
+        }
+      }
+    },
     "Open Loop on your Mac. It sits in the menu bar and shows a code. Scan it with the Camera app, or type it here. Both need to be on the same network. The way there is encrypted, and nothing goes over the internet.": {
       "extractionState": "manual",
       "localizations": {
@@ -69668,6 +70023,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "파델"
+          }
+        }
+      }
+    },
+    "Pair it again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair it again"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu koppeln"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À jumeler"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enlázala de nuevo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparelhe de novo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparuj ponownie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужно сопряжение"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعد الاقتران"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需重新配对"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再ペアリングが必要"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 페어링 필요"
           }
         }
       }
@@ -89623,6 +90049,77 @@
         }
       }
     },
+    "Take it off, hold it upright": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take it off, hold it upright"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimm es ab, halte es aufrecht"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirez-le, tenez-le droit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quítatela y ponla vertical"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tire e segure na vertical"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdejmij i trzymaj pionowo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снимите и держите вертикально"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انزعه وأمسكه عموديًا"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取下并竖直拿着"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外して縦に持つ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "벗어서 세워 들기"
+          }
+        }
+      }
+    },
     "Taking turns on purpose shows more than what happens by itself.": {
       "extractionState": "manual",
       "localizations": {
@@ -93173,77 +93670,6 @@
         }
       }
     },
-    "The band is there but isn't in pairing mode yet. The app keeps trying.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The band is there but isn't in pairing mode yet. The app keeps trying."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Band ist da, aber noch nicht im Kopplungsmodus. Die App versucht es weiter."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le bracelet est là, mais pas encore en mode jumelage. L’app continue d’essayer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La pulsera está ahí, pero aún no en modo de enlace. La app sigue intentándolo."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A pulseira está aí, mas ainda não no modo de emparelhamento. O app continua tentando."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opaska jest w pobliżu, ale jeszcze nie w trybie parowania. Aplikacja próbuje dalej."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Браслет рядом, но ещё не в режиме сопряжения. Приложение продолжает попытки."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "السوار موجود لكنه ليس في وضع الاقتران بعد. يواصل التطبيق المحاولة."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手环就在附近，但还未进入配对模式。App 会继续尝试。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バンドは近くにありますが、まだペアリングモードではありません。アプリが試し続けます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "밴드가 근처에 있지만 아직 페어링 모드가 아닙니다. 앱이 계속 시도합니다."
-          }
-        }
-      }
-    },
     "The band keeps its own name in Bluetooth. Only Loop shows the new one.": {
       "extractionState": "manual",
       "localizations": {
@@ -93386,73 +93812,73 @@
         }
       }
     },
-    "The band refused the connection. Close the WHOOP app, remove the band from the Bluetooth settings of this iPhone, and tap the band until its light blinks blue. Then try again.": {
+    "The band refused the connection. Close the WHOOP app and remove the band from the Bluetooth settings of this iPhone. Then take the band off, hold it upright for a moment and tap it until it blinks blue.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The band refused the connection. Close the WHOOP app, remove the band from the Bluetooth settings of this iPhone, and tap the band until its light blinks blue. Then try again."
+            "value": "The band refused the connection. Close the WHOOP app and remove the band from the Bluetooth settings of this iPhone. Then take the band off, hold it upright for a moment and tap it until it blinks blue."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Band hat die Verbindung abgelehnt. Schließe die WHOOP-App, entferne das Band aus den Bluetooth-Einstellungen dieses iPhones und tippe auf das Band, bis sein Licht blau blinkt. Versuche es dann noch einmal."
+            "value": "Das Band hat die Verbindung abgelehnt. Schließe die WHOOP-App und entferne das Band aus den Bluetooth-Einstellungen dieses iPhones. Nimm das Band dann ab, halte es kurz aufrecht und tippe darauf, bis es blau blinkt."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le bracelet a refusé la connexion. Fermez l’app WHOOP, supprimez le bracelet des réglages Bluetooth de cet iPhone et tapotez-le jusqu’à ce que sa lumière clignote en bleu. Puis réessayez."
+            "value": "Le bracelet a refusé la connexion. Fermez l'app WHOOP et supprimez le bracelet des réglages Bluetooth de cet iPhone. Retirez ensuite le bracelet, tenez-le droit un instant et touchez-le jusqu'à ce qu'il clignote en bleu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La pulsera rechazó la conexión. Cierra la app WHOOP, elimina la pulsera de los ajustes de Bluetooth de este iPhone y dale toques hasta que su luz parpadee en azul. Después, inténtalo de nuevo."
+            "value": "La pulsera rechazó la conexión. Cierra la app de WHOOP y quita la pulsera de los ajustes de Bluetooth de este iPhone. Luego quítate la pulsera, mantenla vertical un momento y tócala hasta que parpadee en azul."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A pulseira recusou a conexão. Feche o app WHOOP, remova a pulseira dos ajustes de Bluetooth deste iPhone e toque nela até a luz piscar em azul. Depois tente de novo."
+            "value": "A pulseira recusou a conexão. Feche o app do WHOOP e remova a pulseira dos ajustes de Bluetooth deste iPhone. Depois tire a pulseira, segure-a na vertical por um momento e toque nela até piscar em azul."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opaska odrzuciła połączenie. Zamknij aplikację WHOOP, usuń opaskę z ustawień Bluetooth tego iPhone’a i stukaj w nią, aż dioda zacznie migać na niebiesko. Potem spróbuj ponownie."
+            "value": "Opaska odrzuciła połączenie. Zamknij aplikację WHOOP i usuń opaskę z ustawień Bluetooth tego iPhone'a. Potem zdejmij opaskę, przytrzymaj ją chwilę pionowo i stukaj, aż zacznie migać na niebiesko."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Браслет отклонил подключение. Закройте приложение WHOOP, удалите браслет из настроек Bluetooth этого iPhone и постукивайте по нему, пока индикатор не замигает синим. Затем повторите попытку."
+            "value": "Браслет отклонил соединение. Закройте приложение WHOOP и удалите браслет из настроек Bluetooth этого iPhone. Затем снимите браслет, немного подержите его вертикально и стучите по нему, пока он не замигает синим."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رفض السوار الاتصال. أغلق تطبيق WHOOP، وأزل السوار من إعدادات البلوتوث على هذا الـiPhone، وانقر على السوار حتى يومض ضوؤه بالأزرق. ثم حاول مرة أخرى."
+            "value": "رفض السوار الاتصال. أغلق تطبيق WHOOP وأزل السوار من إعدادات البلوتوث في هذا الـ iPhone. ثم انزع السوار وأمسكه عموديًا للحظة واضغط عليه حتى يومض بالأزرق."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "手环拒绝了连接。请关闭 WHOOP App，从此 iPhone 的蓝牙设置中移除手环，然后轻敲手环直到指示灯闪烁蓝光，再重试。"
+            "value": "手环拒绝了连接。关闭 WHOOP App，并在这部 iPhone 的蓝牙设置中移除手环。然后取下手环，竖直拿一会儿，再轻敲直到蓝灯闪烁。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "バンドが接続を拒否しました。WHOOPアプリを閉じ、このiPhoneのBluetooth設定からバンドを削除し、ライトが青く点滅するまでバンドを軽くたたいてください。その後もう一度お試しください。"
+            "value": "バンドが接続を拒否しました。WHOOPアプリを閉じ、このiPhoneのBluetooth設定からバンドを削除してください。その後バンドを外し、少しの間縦に持ってから、青く点滅するまでタップします。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "밴드가 연결을 거부했습니다. WHOOP 앱을 닫고 이 iPhone의 Bluetooth 설정에서 밴드를 제거한 뒤, 불빛이 파란색으로 깜빡일 때까지 밴드를 두드리세요. 그런 다음 다시 시도하세요."
+            "value": "밴드가 연결을 거부했어요. WHOOP 앱을 닫고 이 iPhone의 Bluetooth 설정에서 밴드를 지우세요. 그런 다음 밴드를 벗어 잠시 세워 들고, 파란색으로 깜빡일 때까지 탭하세요."
           }
         }
       }
@@ -100628,73 +101054,73 @@
         }
       }
     },
-    "This iPhone still has an old pairing with the band. Open the Settings app, Bluetooth, tap the i next to the band and choose Forget. Then tap the band until it blinks blue.": {
+    "This iPhone still has an old pairing with the band. Open the Settings app, Bluetooth, tap the i next to the band and choose Forget. Then take the band off, hold it upright for a moment and tap it until it blinks blue.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This iPhone still has an old pairing with the band. Open the Settings app, Bluetooth, tap the i next to the band and choose Forget. Then tap the band until it blinks blue."
+            "value": "This iPhone still has an old pairing with the band. Open the Settings app, Bluetooth, tap the i next to the band and choose Forget. Then take the band off, hold it upright for a moment and tap it until it blinks blue."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses iPhone hat noch eine alte Kopplung mit dem Band. Öffne die Einstellungen, Bluetooth, tippe auf das i neben dem Band und wähle „Ignorieren“. Tippe dann auf das Band, bis es blau blinkt."
+            "value": "Dieses iPhone hat noch eine alte Kopplung mit dem Band. Öffne die App Einstellungen, Bluetooth, tippe auf das i neben dem Band und wähle Ignorieren. Nimm das Band dann ab, halte es kurz aufrecht und tippe darauf, bis es blau blinkt."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet iPhone a encore un ancien jumelage avec le bracelet. Ouvrez Réglages, Bluetooth, touchez le i à côté du bracelet et choisissez Oublier. Tapotez ensuite le bracelet jusqu’à ce qu’il clignote en bleu."
+            "value": "Cet iPhone garde un ancien jumelage avec le bracelet. Ouvrez l'app Réglages, Bluetooth, touchez le i à côté du bracelet et choisissez Oublier. Retirez ensuite le bracelet, tenez-le droit un instant et touchez-le jusqu'à ce qu'il clignote en bleu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este iPhone aún tiene un enlace antiguo con la pulsera. Abre Ajustes, Bluetooth, toca la i junto a la pulsera y elige Omitir. Luego toca la pulsera hasta que parpadee en azul."
+            "value": "Este iPhone aún tiene un enlace antiguo con la pulsera. Abre la app Ajustes, Bluetooth, toca la i junto a la pulsera y elige Omitir. Luego quítate la pulsera, mantenla vertical un momento y tócala hasta que parpadee en azul."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este iPhone ainda tem um pareamento antigo com a pulseira. Abra Ajustes, Bluetooth, toque no i ao lado da pulseira e escolha Esquecer. Depois toque na pulseira até ela piscar em azul."
+            "value": "Este iPhone ainda tem um emparelhamento antigo com a pulseira. Abra o app Ajustes, Bluetooth, toque no i ao lado da pulseira e escolha Esquecer. Depois tire a pulseira, segure-a na vertical por um momento e toque nela até piscar em azul."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten iPhone ma jeszcze stare parowanie z opaską. Otwórz Ustawienia, Bluetooth, stuknij i obok opaski i wybierz Zapomnij. Potem stukaj w opaskę, aż zacznie migać na niebiesko."
+            "value": "Ten iPhone ma jeszcze stare parowanie z opaską. Otwórz aplikację Ustawienia, Bluetooth, stuknij i obok opaski i wybierz Zapomnij. Potem zdejmij opaskę, przytrzymaj ją chwilę pionowo i stukaj, aż zacznie migać na niebiesko."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "На этом iPhone осталось старое сопряжение с браслетом. Откройте Настройки, Bluetooth, коснитесь i рядом с браслетом и выберите «Забыть». Затем постукивайте по браслету, пока он не замигает синим."
+            "value": "На этом iPhone осталось старое сопряжение с браслетом. Откройте приложение «Настройки», Bluetooth, нажмите i рядом с браслетом и выберите «Забыть». Затем снимите браслет, немного подержите его вертикально и стучите по нему, пока он не замигает синим."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يزال هذا الـiPhone يحتفظ باقتران قديم مع السوار. افتح الإعدادات ثم Bluetooth واضغط على i بجانب السوار واختر النسيان. ثم انقر على السوار حتى يومض بالأزرق."
+            "value": "لا يزال لدى هذا الـ iPhone اقتران قديم مع السوار. افتح تطبيق الإعدادات، ثم البلوتوث، واضغط على i بجانب السوار واختر نسيان. ثم انزع السوار وأمسكه عموديًا للحظة واضغط عليه حتى يومض بالأزرق."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此 iPhone 仍保留与手环的旧配对。打开“设置”>“蓝牙”，轻点手环旁的 i 并选择忽略。然后轻敲手环，直到闪蓝光。"
+            "value": "这部 iPhone 仍保留着与手环的旧配对。打开“设置”App，进入蓝牙，轻点手环旁的 i，选择忽略。然后取下手环，竖直拿一会儿，再轻敲直到蓝灯闪烁。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このiPhoneにはバンドとの古いペアリングが残っています。設定のBluetoothでバンドの横のiをタップして登録を解除し、青く点滅するまでバンドをタップしてください。"
+            "value": "このiPhoneにはバンドとの古いペアリングが残っています。設定アプリのBluetoothを開き、バンドの横のiをタップして登録を解除してください。その後バンドを外し、少しの間縦に持ってから、青く点滅するまでタップします。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 iPhone에 밴드와의 이전 페어링이 남아 있습니다. 설정의 Bluetooth에서 밴드 옆의 i를 눌러 지우고, 파랗게 깜빡일 때까지 밴드를 두드리세요."
+            "value": "이 iPhone에 밴드와의 예전 페어링이 남아 있어요. 설정 앱의 Bluetooth에서 밴드 옆의 i를 탭하고 지우기를 선택하세요. 그런 다음 밴드를 벗어 잠시 세워 들고, 파란색으로 깜빡일 때까지 탭하세요."
           }
         }
       }
@@ -104671,6 +105097,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "습관 시험하기"
+          }
+        }
+      }
+    },
+    "Turn it on in Control Center. Loop then looks for your band by itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn it on in Control Center. Loop then looks for your band by itself."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte es im Kontrollzentrum ein. Loop sucht dein Band dann von selbst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez-le dans le centre de contrôle. Loop cherchera ensuite votre bracelet tout seul."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actívalo en el centro de control. Después Loop busca tu pulsera por sí solo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligue-o na Central de Controle. Depois o Loop procura sua pulseira sozinho."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Włącz go w centrum sterowania. Loop sam poszuka wtedy twojej opaski."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите его в Пункте управления. После этого Loop сам найдёт ваш браслет."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّله من مركز التحكم. سيبحث Loop بعدها عن سوارك تلقائيًا."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在控制中心打开。之后 Loop 会自动寻找你的手环。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コントロールセンターでオンにしてください。その後Loopが自動でバンドを探します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제어 센터에서 켜세요. 그러면 Loop이 알아서 밴드를 찾아요."
           }
         }
       }
@@ -116812,6 +117309,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "밴드가 아직 WHOOP 앱에 연결되어 있습니다. 그 앱을 닫으면 여기서 자동으로 계속됩니다."
+          }
+        }
+      }
+    },
+    "Your band needs to be paired again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your band needs to be paired again"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Band muss neu gekoppelt werden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre bracelet doit être jumelé à nouveau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay que volver a enlazar tu pulsera"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua pulseira precisa ser emparelhada de novo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opaskę trzeba sparować ponownie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браслет нужно подключить заново"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجب إقران سوارك من جديد"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的手环需要重新配对"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドの再ペアリングが必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밴드를 다시 페어링해야 해요"
           }
         }
       }
